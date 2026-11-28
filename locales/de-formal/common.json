@@ -2684,7 +2684,7 @@
         "jmap_username_label": "Benutzername",
         "copy": "Kopieren",
         "copied": "Kopiert",
-        "password_instructions": "Nutzen Sie als Passwort ein App-Passwort, nicht Ihr normales. Ein App-Passwort erstellen Sie weiter unten auf dieser Seite."
+        "password_instructions": "Geben Sie in Ihrem Mailprogramm einfach Ihre Adresse und Ihr Passwort ein. Fragt Ihr Programm (z. B. Thunderbird) nach einem App-Passwort, erstellen Sie es weiter unten auf dieser Seite."
       },
       "link_device": {
         "title": "Mobile App verknüpfen",

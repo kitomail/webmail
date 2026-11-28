@@ -2707,7 +2707,7 @@
         "jmap_username_label": "User name",
         "copy": "Copy",
         "copied": "Copied",
-        "password_instructions": "For the password, use an app password, not your normal one. You can create one in the section below."
+        "password_instructions": "Enter your address and password in your mail app. If your app (for example Thunderbird) asks for an app password, create one in the section below."
       },
       "link_device": {
         "title": "Link the mobile app",
