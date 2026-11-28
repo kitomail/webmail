@@ -8691,6 +8691,8 @@
     "help": "A kiszolgáló szuperfelhasználói az adminisztrátori jelszó nélkül jelentkeznek be az adminisztrációs felületre, ahogy a fő JMAP-kiszolgáló szuperfelhasználói is. Csak olyan kiszolgálónál kapcsolja be, amelyet Ön üzemeltet."
   },
   "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
     "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
     "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
     "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."

@@ -150,6 +150,7 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import { PromptDialog } from "@/components/ui/prompt-dialog";
 import { DragDropProvider } from "@/contexts/drag-drop-context";
 import { jmapErrorType } from "@/lib/jmap/jmap-error";
+import { showKitomailLimit } from "@/components/kitomail/limit-dialog";
 import { isFilterEmpty, isPluginMessageList, activeFilterCount, DEFAULT_SEARCH_FILTERS } from "@/lib/jmap/search-utils";
 import { SearchBox, type ContactSearchField } from "@/components/search/search-box";
 import { FilterPanelHost } from "@/components/search/filter-panel-host";
@@ -5053,7 +5054,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
       if (await createMailbox(client, name, parentId)) toast.success(tCtxMenu('mailbox_context_menu.toast_folder_created'));
     } catch (err) {
       // kitomail: the folder limit of the plan gets its own message.
-      toast.error(jmapErrorType(err) === 'overQuota' ? tCtxMenu('kitomail_limits.folders') : tCtxMenu('mailbox_context_menu.toast_error_create'));
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(tCtxMenu('mailbox_context_menu.toast_error_create'));
     }
   };
 
@@ -5070,7 +5072,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
       if (await createMailbox(client, name, undefined, accountId)) toast.success(tCtxMenu('mailbox_context_menu.toast_folder_created'));
     } catch (err) {
       // kitomail: the folder limit of the plan gets its own message.
-      toast.error(jmapErrorType(err) === 'overQuota' ? tCtxMenu('kitomail_limits.folders') : tCtxMenu('mailbox_context_menu.toast_error_create'));
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(tCtxMenu('mailbox_context_menu.toast_error_create'));
     }
   };
 

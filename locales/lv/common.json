@@ -8691,6 +8691,8 @@
     "help": "Šī servera superlietotāji piesakās administrēšanas panelī bez administratora paroles, tāpat kā galvenā JMAP servera superlietotāji. Ieslēdziet to tikai serverim, ko uzturat paši."
   },
   "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
     "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
     "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
     "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."

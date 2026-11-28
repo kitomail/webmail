@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import { Mail, Pencil, Trash2, Plus, AlertTriangle, Star } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -54,7 +55,6 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
   const t = useTranslations('identities');
   const tAddr = useTranslations('uxs2_ident.addresses');
   const tNotif = useTranslations('notifications');
-  const tLimits = useTranslations('kitomail_limits');
   // A locked or hidden signature: the identity's own isn't what it sends with.
   const signatureRestriction = useRestriction('signature');
   const showOwnSignature = !signatureRestriction.locked && !signatureRestriction.hidden;
@@ -150,7 +150,7 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
     } catch (error) {
       // kitomail: the identity limit of the plan gets its own message.
       if (jmapErrorType(error) === 'overQuota') {
-        toast.error(tLimits('identities'));
+        showKitomailLimit('identities');
         throw error;
       }
       const message = error instanceof Error ? error.message : t('validation_errors.unknown_error');

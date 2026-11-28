@@ -24,6 +24,7 @@ import { ContextMenu, ContextMenuItem, ContextMenuSeparator, ContextMenuSubMenu 
 import { useContextMenu } from '@/hooks/use-context-menu';
 import { cn, buildMailboxTree, flattenMailboxTree, type MailboxNode } from '@/lib/utils';
 import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import {
   flattenVisibleTree, removeSubtree, getProjection, getDropPlan,
   type FlatFolder,
@@ -166,7 +167,6 @@ function SortableFolderRow({ id, title, children }: { id: string; title: string;
 
 export function FolderSettings() {
   const t = useTranslations('settings.folders');
-  const tLimits = useTranslations('kitomail_limits');
   const tSidebar = useTranslations('sidebar');
   // Folders with a role read as in the sidebar (Sent, Spam, Trash), never
   // by the server's name ("Sent Items", "Junk Mail").
@@ -439,7 +439,8 @@ export function FolderSettings() {
       toast.success(t('folder_created'));
     } catch (err) {
       // kitomail: the folder limit of the plan gets its own message.
-      toast.error(jmapErrorType(err) === 'overQuota' ? tLimits('folders') : t('error_create'));
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(t('error_create'));
     } finally {
       setIsLoading(false);
     }

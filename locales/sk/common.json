@@ -8691,6 +8691,8 @@
     "help": "Superpoužívatelia tohto servera sa prihlasujú do administrácie bez hesla správcu, rovnako ako tí z hlavného servera JMAP. Zapnite to len pre server, ktorý sami prevádzkujete."
   },
   "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
     "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
     "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
     "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."

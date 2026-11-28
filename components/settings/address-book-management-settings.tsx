@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { jmapErrorType } from "@/lib/jmap/jmap-error";
+import { showKitomailLimit } from "@/components/kitomail/limit-dialog";
 import { Book, BookPlus, MoreVertical, Pencil, Share2, Star, Tag, Trash2, Users } from "@/components/icons";
 import { useContactStore } from "@/stores/contact-store";
 import { useAuthStore } from "@/stores/auth-store";
@@ -80,7 +81,6 @@ function AddressBookEditRow({
 
 export function AddressBookManagementSettings() {
   const t = useTranslations("contacts.address_books");
-  const tLimits = useTranslations("kitomail_limits");
   const tContacts = useTranslations("contacts");
   const tSettings = useTranslations("settings.contacts");
   const tWording = useTranslations("uxs_wording");
@@ -112,7 +112,8 @@ export function AddressBookManagementSettings() {
       toast.success(t("created"));
     } catch (err) {
       // kitomail: the address book limit of the plan gets its own message.
-      toast.error(jmapErrorType(err) === "overQuota" ? tLimits("address_books") : t("create_failed"));
+      if (jmapErrorType(err) === "overQuota") showKitomailLimit("address_books");
+      else toast.error(t("create_failed"));
     } finally {
       setIsLoading(false);
     }

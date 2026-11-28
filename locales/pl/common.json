@@ -8691,6 +8691,8 @@
     "help": "Superużytkownicy tego serwera logują się do panelu administracyjnego bez hasła administratora, tak jak superużytkownicy głównego serwera JMAP. Włącz tylko dla serwera, którym zarządzasz samodzielnie."
   },
   "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
     "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
     "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
     "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
