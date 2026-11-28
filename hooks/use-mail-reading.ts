@@ -11,6 +11,8 @@ import {
   mailFrameCss,
   mailOverrideActive,
   mailTextFactor,
+  mobileMailTextFactor,
+  mobilePlainBodyFontSize,
   plainBodyFontSize,
   readingCardWidth,
   resolveSystemToggle,
@@ -94,9 +96,12 @@ export function useMailReading({ wide = false }: { wide?: boolean } = {}): MailR
   const forcedColors = useMediaQuery("(forced-colors: active)");
   const systemReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const systemMoreContrast = useMediaQuery("(prefers-contrast: more)");
+  // kitomail: a phone, as the kitomail stylesheet draws it.
+  const phone = useMediaQuery("(max-width: 767px)");
 
   return useMemo(() => {
-    const textFactor = mailTextFactor(s.mailTextScale, s.fontSize);
+    const phoneAuto = phone && !(s.mailTextScale > 0);
+    const textFactor = phoneAuto ? mobileMailTextFactor(s.fontSize) : mailTextFactor(s.mailTextScale, s.fontSize);
     const minFontSize = s.mailMinFontSize || 0;
     const reduceMotion = resolveSystemToggle(s.reduceMotion, systemReducedMotion);
     // "System" follows reduce motion, which itself may follow the OS.
@@ -130,12 +135,14 @@ export function useMailReading({ wide = false }: { wide?: boolean } = {}): MailR
       reduceMotion,
       pauseImages,
       overrideStyles,
-      plainFontSize: (basePx: number) => plainBodyFontSize(basePx, s.mailTextScale, s.fontSize, minFontSize),
+      plainFontSize: (basePx: number) => phoneAuto
+        ? mobilePlainBodyFontSize(basePx, s.fontSize, minFontSize)
+        : plainBodyFontSize(basePx, s.mailTextScale, s.fontSize, minFontSize),
       frameCss: mailFrameCss({ reduceMotion, underlineLinks: s.underlineLinks, comfortableWidth, override, fontFaceCss: fontFaces.css }),
       fontSources: fontFaces.sources,
       frameKey: `${textFactor}/${minFontSize}${overrideStyles ? '/o' : ''}${s.mailFitWidth ? '/f' : ''}${pauseImages ? '/p' : ''}`,
     };
     // `theme` only marks that the page's colours changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, wide, forcedColors, systemReducedMotion, systemMoreContrast, theme]);
+  }, [s, wide, forcedColors, systemReducedMotion, systemMoreContrast, theme, phone]);
 }
