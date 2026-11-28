@@ -5471,7 +5471,7 @@ export class JMAPClient implements IJMAPClient {
         if (error.type === "forbidden") {
           throw new Error("You are not authorized to send from this email address");
         }
-        throw new Error(error.description || "Failed to create identity");
+        throw jmapError(error.description || "Failed to create identity", error);
       }
 
       const createdId = result.created?.["new-identity"]?.id;
@@ -8158,7 +8158,7 @@ export class JMAPClient implements IJMAPClient {
         return { id: created.id, name, ...created } as AddressBook;
       }
       const err = result.notCreated?.["new-book"];
-      throw new Error(err?.description || "Failed to create address book");
+      throw jmapError(err?.description || "Failed to create address book", err);
     }
     throw new Error("Failed to create address book");
   }

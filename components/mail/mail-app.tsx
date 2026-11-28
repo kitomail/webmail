@@ -5051,8 +5051,9 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     if (!name) return;
     try {
       if (await createMailbox(client, name, parentId)) toast.success(tCtxMenu('mailbox_context_menu.toast_folder_created'));
-    } catch {
-      toast.error(tCtxMenu('mailbox_context_menu.toast_error_create'));
+    } catch (err) {
+      // kitomail: the folder limit of the plan gets its own message.
+      toast.error(jmapErrorType(err) === 'overQuota' ? tCtxMenu('kitomail_limits.folders') : tCtxMenu('mailbox_context_menu.toast_error_create'));
     }
   };
 
@@ -5067,8 +5068,9 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     if (!name) return;
     try {
       if (await createMailbox(client, name, undefined, accountId)) toast.success(tCtxMenu('mailbox_context_menu.toast_folder_created'));
-    } catch {
-      toast.error(tCtxMenu('mailbox_context_menu.toast_error_create'));
+    } catch (err) {
+      // kitomail: the folder limit of the plan gets its own message.
+      toast.error(jmapErrorType(err) === 'overQuota' ? tCtxMenu('kitomail_limits.folders') : tCtxMenu('mailbox_context_menu.toast_error_create'));
     }
   };
 

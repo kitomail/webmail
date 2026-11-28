@@ -8689,5 +8689,10 @@
   "admin_access": {
     "label": "Superuser dieses Servers dürfen das Admin-Dashboard öffnen",
     "help": "Superuser dieses Servers melden sich ohne das Admin-Passwort im Admin-Dashboard an, wie die des Haupt-JMAP-Servers. Schalten Sie dies nur für einen Server ein, den Sie selbst betreiben."
+  },
+  "kitomail_limits": {
+    "folders": "Sie haben die Höchstzahl an Ordnern erreicht. Löschen Sie einen Ordner oder wechseln Sie in einen größeren Tarif.",
+    "identities": "Sie haben die Höchstzahl an Identitäten erreicht. Löschen Sie eine Identität oder wechseln Sie in einen größeren Tarif.",
+    "address_books": "Sie haben die Höchstzahl an Adressbüchern erreicht. Löschen Sie ein Adressbuch oder wechseln Sie in einen größeren Tarif."
   }
 }

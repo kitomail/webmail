@@ -8690,5 +8690,10 @@
   "admin_access": {
     "label": "משתמשי העל של שרת זה יכולים לפתוח את לוח הניהול",
     "help": "משתמשי העל של שרת זה נכנסים ללוח הניהול בלי סיסמת המנהל, כמו משתמשי העל של שרת ה-JMAP הראשי. יש להפעיל זאת רק עבור שרת שמופעל על ידיך."
+  },
+  "kitomail_limits": {
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

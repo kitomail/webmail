@@ -8701,5 +8701,10 @@
   "admin_access": {
     "label": "Οι υπερχρήστες αυτού του διακομιστή μπορούν να ανοίγουν τον πίνακα ελέγχου διαχειριστή",
     "help": "Οι υπερχρήστες αυτού του διακομιστή συνδέονται στον πίνακα ελέγχου διαχειριστή χωρίς τον κωδικό διαχειριστή, όπως και εκείνοι του κύριου διακομιστή JMAP. Ενεργοποιήστε το μόνο για διακομιστή που διαχειρίζεστε εσείς."
+  },
+  "kitomail_limits": {
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -8689,5 +8689,10 @@
   "admin_access": {
     "label": "Суперпользователи этого сервера могут открывать панель администратора",
     "help": "Суперпользователи этого сервера входят в панель администратора без пароля администратора, как и суперпользователи основного JMAP-сервера. Включайте это только для сервера, которым управляете сами."
+  },
+  "kitomail_limits": {
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

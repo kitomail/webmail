@@ -8689,5 +8689,10 @@
   "admin_access": {
     "label": "کاربران ارشد این سرور می‌توانند داشبورد مدیریت را باز کنند",
     "help": "کاربران ارشد این سرور بدون رمز عبور مدیر وارد داشبورد مدیریت می‌شوند، مانند کاربران ارشد سرور اصلی JMAP. این گزینه را فقط برای سروری روشن کنید که خودتان آن را اداره می‌کنید."
+  },
+  "kitomail_limits": {
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }
