@@ -6521,7 +6521,7 @@
     "keep_folders": "Recreate the folders from the file",
     "keep_folders_hint": "Folders with the same name are used again.",
     "resume": "Continue where the last import of these files stopped (messages already done: {count})",
-    "quota_note": "Many servers take only about 1000 messages or 50 MB an hour from one user. A larger import pauses and then goes on by itself.",
+    "quota_note": "The server limits how much you can import per hour. A larger import pauses and then goes on by itself.",
     "start": "Import",
     "cancel": "Cancel",
     "running_title": "Importing mail",

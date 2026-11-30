@@ -6206,7 +6206,7 @@
     "keep_folders": "Ordner aus der Datei übernehmen",
     "keep_folders_hint": "Ordner mit gleichem Namen werden wiederverwendet.",
     "resume": "Dort weitermachen, wo der letzte Import dieser Dateien aufgehört hat (bereits erledigte Nachrichten: {count})",
-    "quota_note": "Viele Server nehmen pro Benutzer nur etwa 1000 Nachrichten oder 50 MB pro Stunde an. Ein größerer Import pausiert und läuft dann von selbst weiter.",
+    "quota_note": "Der Server begrenzt, wie viel du pro Stunde importieren kannst. Ein größerer Import pausiert und läuft dann von selbst weiter.",
     "start": "Importieren",
     "cancel": "Abbrechen",
     "running_title": "E-Mails werden importiert",

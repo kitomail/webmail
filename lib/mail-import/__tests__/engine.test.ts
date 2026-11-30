@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { runImport, uploadWindowEnd, quotaFrom, FolderResolver, type ImportProgress, type ImportOptions } from '@/lib/mail-import/engine';
+import { runImport, uploadWindowEnd, RATE_LIMIT_PAUSE_MS, quotaFrom, FolderResolver, type ImportProgress, type ImportOptions } from '@/lib/mail-import/engine';
 import { checkpointKey, deleteCheckpoint, readCheckpoint } from '@/lib/mail-import/checkpoints';
 import type { IJMAPClient, UploadedEmailImport } from '@/lib/jmap/client-interface';
 import type { Mailbox } from '@/lib/jmap/types';
@@ -22,6 +22,8 @@ const mailbox = (id: string, name: string, extra: Partial<Mailbox> = {}): Mailbo
 function fakeClient(opts: {
   failWhen?: (text: string) => boolean;
   quotaAfter?: number;
+  /** kitomail: a 429 without the quota text (Stalwart's request rate limit) once, at upload n. */
+  rateLimitAfter?: number;
   uploadConcurrency?: number;
   /** Upload errors with no HTTP status (a dropped connection), for the first n uploads. */
   networkErrors?: number;
@@ -64,6 +66,10 @@ function fakeClient(opts: {
         if (opts.quotaAfter !== undefined && n >= opts.quotaAfter && !quotaHit) {
           quotaHit = true;
           throw new Error('Failed to upload file: 429 - {"title":"Quota exceeded","detail":"You have exceeded the blob upload quota of 1000 files or 50000000 bytes."}');
+        }
+        if (opts.rateLimitAfter !== undefined && n >= opts.rateLimitAfter && !quotaHit) {
+          quotaHit = true;
+          throw new Error('Failed to upload file: 429 - Too many requests');
         }
         const text = await f.text();
         if (opts.failWhen?.(text)) throw new Error('Failed to upload file: 500 - oops');
@@ -188,6 +194,18 @@ describe('runImport', () => {
     expect(result.phase).toBe('done');
     expect(result.imported).toBe(6);
     expect(fake.imported.map((e) => e.text.split('\n')[0]).sort()).toEqual(['Subject: m0', 'Subject: m1', 'Subject: m2', 'Subject: m3', 'Subject: m4', 'Subject: m5']);
+  });
+
+  it('pauses only briefly on the request rate limit (a 429 without the upload quota) (kitomail)', async () => {
+    const fake = fakeClient({ rateLimitAfter: 3 });
+    const seen: ImportProgress[] = [];
+    const result = await runImport(options(fake.client, [file(mbox(6))], { onProgress: (p) => seen.push(p) }));
+    const paused = seen.find((p) => p.phase === 'paused');
+    expect(paused?.pausedUntil).toBe(T0 + RATE_LIMIT_PAUSE_MS);
+    expect(paused?.pausedUntil).toBeLessThan(uploadWindowEnd(T0));
+    expect(paused?.quota).toBeUndefined();
+    expect(result.phase).toBe('done');
+    expect(result.imported).toBe(6);
   });
 
   it('counts a message that keeps failing and carries on with the rest', async () => {
