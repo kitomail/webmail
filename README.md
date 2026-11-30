@@ -21,10 +21,16 @@ Changes against upstream 1.22.1:
 - Switched off in `lib/kitomail-features.ts`: the plus-address helper and its
   settings (sub-addressing is disabled on the server), and the "How you sign
   in" and "Mail server address" rows.
+- Phone (home-screen web app): after turning the phone, the page goes back
+  to the top; iOS left it shifted by the status bar
+  (`components/kitomail/scroll-reset.tsx`).
+- Mail import: a 429 without the upload quota (the server's request rate
+  limit) pauses 20 seconds instead of until the hour ends; the note before
+  an import no longer names fixed limits.
 - `kitomail/kitomail.css`: visual adjustments, injected by the reverse proxy
   (not part of the image).
 
 Build:
-  docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD) -t kitomail/bulwark:1.22.1-du9 .
+  docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD) -t kitomail/bulwark:1.22.1-du11 .
 
 Original Bulwark README: [README.bulwark.md](README.bulwark.md)

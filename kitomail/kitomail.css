@@ -976,3 +976,55 @@ html.dark div.p-3.rounded-md:has(> div > div.flex > input[readonly]) div.flex > 
   html.dark body:has(main[data-pane="main"] > div[role="toolbar"].h-14.border-b)::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--app-top-inset, 0px) + 14px);background:linear-gradient(to bottom,rgba(10,10,12,.95) 0%,rgba(10,10,12,.95) calc(var(--app-top-inset, 0px)),rgba(10,10,12,.40) 100%);z-index:15;pointer-events:none}
 }
 
+
+
+/* .bak127 – Handy: Fussleiste (Abbrechen/Speichern) im Kontakt-Formular
+   schwebt halbtransparent ueber der Menueleiste (ersetzt .bak126) */
+html:has(nav[data-mobile-navigation]) form:has(> fieldset.flex-1.overflow-y-auto) {
+  position: relative !important;
+}
+html:has(nav[data-mobile-navigation]) form:has(> fieldset.flex-1.overflow-y-auto) > div.border-t.flex-shrink-0:last-child {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(80px + env(safe-area-inset-bottom) / 2) !important;
+  z-index: 20 !important;
+  background: rgba(249, 248, 252, .6) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+}
+html.dark:has(nav[data-mobile-navigation]) form:has(> fieldset.flex-1.overflow-y-auto) > div.border-t.flex-shrink-0:last-child {
+  background: rgba(20, 19, 23, .6) !important;
+}
+html:has(nav[data-mobile-navigation]) form:has(> fieldset.flex-1.overflow-y-auto) > fieldset::after {
+  content: "";
+  display: block;
+  height: calc(80px + 80px + env(safe-area-inset-bottom) / 2);
+}
+
+/* === kitomail: Mobil – Kontakt-Ansicht und Kontakt-Formular: "Zurueck"-Leiste und Formularkopf schweben
+   durchscheinend wie in Einstellungen, Inhalt scrollt dahinter (.bak128) === */
+@media (max-width:767px){
+  [data-contacts-side-panel-column]{position:relative}
+  [data-contacts-side-panel-column] > div.px-3.py-2.border-b,
+  [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > div[data-window-top-row]{position:absolute!important;left:0;right:0;z-index:20;box-sizing:border-box!important;background:rgba(255,255,255,.40)!important;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+  [data-contacts-side-panel-column] > div.px-3.py-2.border-b{top:0;height:52px;padding-top:0!important;padding-bottom:0!important}
+  [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > div[data-window-top-row]{top:52px;height:76px;padding-top:0!important;padding-bottom:0!important}
+  [data-contacts-side-panel-column] div.flex.flex-col.h-full.overflow-y-auto::before{content:"";display:block;flex:none;height:52px}
+  [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > fieldset::before{content:"";display:block;height:calc(52px + 76px)}
+  html.dark [data-contacts-side-panel-column] > div.px-3.py-2.border-b,
+  html.dark [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > div[data-window-top-row]{background:rgba(38,37,42,.40)!important}
+}
+@media (max-width:767px) and (display-mode: standalone){
+  [data-contacts-side-panel-column] > div.px-3.py-2.border-b{height:calc(52px + var(--app-top-inset, 0px) + 14px)!important;padding-top:calc(var(--app-top-inset, 0px) + 14px)!important}
+  [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > div[data-window-top-row]{top:calc(52px + var(--app-top-inset, 0px) + 14px)}
+  [data-contacts-side-panel-column] div.flex.flex-col.h-full.overflow-y-auto::before{height:calc(52px + var(--app-top-inset, 0px) + 14px)}
+  [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > fieldset::before{height:calc(52px + 76px + var(--app-top-inset, 0px) + 14px)}
+  html.dark [data-contacts-side-panel-column] > div.px-3.py-2.border-b{background:linear-gradient(to bottom,rgba(10,10,12,.95) 0%,rgba(10,10,12,.95) calc(var(--app-top-inset, 0px)),rgba(10,10,12,.40) 100%)!important}
+  html.dark [data-contacts-side-panel-column] form:has(> fieldset.flex-1.overflow-y-auto) > div[data-window-top-row]{background:rgba(10,10,12,.40)!important}
+}
+
+/* === kitomail: Mobil – Betreff in der Leseansicht 20 px / Zeile 28 px (.bak130) statt 23,4 / 36,3 px (.bak129) === */
+@media (max-width:767px){
+  [data-reader-subject] h2{font-size:20px!important;line-height:28px!important}
+}
