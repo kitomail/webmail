@@ -7,6 +7,7 @@ import { useICalSubscriptionRefresh } from '@/hooks/use-ical-subscription-refres
 import { ToastContainer } from '@/components/ui/toast';
 import { LiveRegions } from '@/components/ui/live-regions';
 import { KitomailLimitDialog } from '@/components/kitomail/limit-dialog';
+import { KitomailScrollReset } from '@/components/kitomail/scroll-reset';
 import { useToastStore } from '@/stores/toast-store';
 
 export function CalendarAlertProvider({ children }: { children: React.ReactNode }) {
@@ -23,6 +24,7 @@ export function CalendarAlertProvider({ children }: { children: React.ReactNode 
       <ToastContainer toasts={toasts} onClose={removeToast} />
       <MissedRemindersDialog />
       <KitomailLimitDialog />
+      <KitomailScrollReset />
       <LiveRegions />
     </>
   );
