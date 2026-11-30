@@ -6,6 +6,9 @@ import { usePolicyStore } from '@/stores/policy-store';
 
 // ─── Heavy component mocks (mirrors composer-reopened-draft-signature.test.tsx) ─
 
+// kitomail: these tests cover Bulwark's own rows, which kitomail switches off.
+vi.mock('@/lib/kitomail-features', () => ({ KITOMAIL_FEATURES: { subAddressing: true, serverDetails: true } }));
+
 vi.mock('@/components/email/rich-text-editor', () => ({
   RichTextEditor: () => React.createElement('div', { 'data-testid': 'rich-text-editor' }),
 }));

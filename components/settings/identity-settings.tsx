@@ -8,6 +8,7 @@ import { IdentityManagerModal } from '@/components/identity/identity-manager-mod
 import { SignatureDetailsSection } from './signature-details-section';
 import { useIdentityStore } from '@/stores/identity-store';
 import { useSettingsStore } from '@/stores/settings-store';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import {
   SUPPORTED_SUB_ADDRESS_DELIMITERS,
   isSupportedSubAddressDelimiter,
@@ -48,6 +49,8 @@ export function EmailAddressesSection() {
           </div>
         </SettingItem>
 
+        {/* kitomail: no sub-addressing on the server, so no rows about it. */}
+        {KITOMAIL_FEATURES.subAddressing && (<>
         {/* Sub-Addressing Info: the description says it all. Its "Learn
             more" opened the identity manager, which says nothing about it. */}
         <SettingItem
@@ -102,6 +105,7 @@ export function EmailAddressesSection() {
             )}
           </div>
         </SettingItem>
+        </>)}
       </SettingsSection>
 
       {/* The details the organisation signature asks for, if it asks. */}

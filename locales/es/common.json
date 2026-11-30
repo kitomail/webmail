@@ -8720,5 +8720,12 @@
   "admin_access": {
     "label": "Los superusuarios de este servidor pueden abrir el panel de administración",
     "help": "Los superusuarios de este servidor inician sesión en el panel de administración sin la contraseña de administrador, como los del servidor JMAP principal. Actívalo solo para un servidor que administres tú mismo."
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -90,12 +90,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
   account: [
     { label: 'uxs2_ident.your_name.label', synonyms: 'uxs2_ident.search.your_name' },
     { label: 'settings.account.email.label' },
-    { label: 'settings.account.auth_method_label' },
-    { label: 'settings.account.server.label', advanced: true },
     { label: 'settings.account.sections.addresses', synonyms: 'uxs2_ident.search.addresses' },
     { label: 'uxs2_ident.addresses.label' },
-    { label: 'settings.identities.sub_addressing.label' },
-    { label: 'settings.email_behavior.sub_address_delimiter.label', advanced: true },
     { label: 'settings.account.accounts.title', when: 'multiAccount' },
     { label: 'sidebar.sign_out', synonyms: syn('sign_out') },
   ],

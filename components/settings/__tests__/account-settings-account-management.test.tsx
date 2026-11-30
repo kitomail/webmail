@@ -9,6 +9,9 @@ import { useAuthStore } from '@/stores/auth-store';
 
 const config = { accountManagementUrl: '', accountManagementLabel: '' };
 
+// kitomail: these tests cover Bulwark's own rows, which kitomail switches off.
+vi.mock('@/lib/kitomail-features', () => ({ KITOMAIL_FEATURES: { subAddressing: true, serverDetails: true } }));
+
 vi.mock('next-intl', () => {
   const t = (key: string) => key;
   return { useTranslations: () => t, useLocale: () => 'en' };

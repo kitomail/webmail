@@ -142,6 +142,7 @@ import { OrgDisclaimerPreview } from "@/components/email/org-disclaimer-preview"
 // Registers the organisation signature check and the disclaimer on the send path.
 import "@/lib/org/outgoing";
 import { SubAddressHelper } from "@/components/identity/sub-address-helper";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { generateSubAddress } from "@/lib/sub-addressing";
 import { substitutePlaceholders, spliceTemplateAboveSignature, composeBodyHasUserContent, embedTemplateImages } from "@/lib/template-utils";
 import { findUnfilledPlaceholders, stripEmbeddedSignatureHtml } from "@/lib/placeholder-check";
@@ -6087,7 +6088,7 @@ export function EmailComposer({
                           </option>
                         );
                       })}
-                  <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>
+                  {KITOMAIL_FEATURES.subAddressing && <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>}
                   {customFromEnabled && <option value={FROM_EDIT_SENDER}>{tUx('from_edit_sender')}</option>}
                 </select>
               ) : (
@@ -6105,7 +6106,7 @@ export function EmailComposer({
                   )}
                 </span>
               )}
-              {!fromOverrideEnabled && (
+              {KITOMAIL_FEATURES.subAddressing && !fromOverrideEnabled && (
                 <SubAddressHelper
                   hideTrigger={identities.length > 0}
                   open={identities.length > 0 ? subAddressOpen : undefined}

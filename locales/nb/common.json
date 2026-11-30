@@ -8720,5 +8720,12 @@
   "admin_access": {
     "label": "Superbrukere på denne serveren kan åpne administrasjonspanelet",
     "help": "Superbrukere på denne serveren logger på administrasjonspanelet uten administratorpassordet, slik som de på hoved-JMAP-serveren. Slå det bare på for en server du drifter selv."
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

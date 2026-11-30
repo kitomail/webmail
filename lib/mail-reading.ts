@@ -48,6 +48,27 @@ export function plainBodyFontSize(basePx: number, mailTextScale: number, fontSiz
 }
 
 /**
+ * kitomail: on a phone, message text follows the iPhone's body size (17 px)
+ * while the mail text size is left on "follow the app" (0). The app's own
+ * text size setting still scales it. A size the person picked always wins.
+ */
+export const MOBILE_MAIL_FONT_PX = 17;
+
+/** The factor message text is drawn at on a phone with the mail text size on "follow the app". */
+export function mobileMailTextFactor(fontSize: FontSize): number {
+  return Math.round((MOBILE_MAIL_FONT_PX / MAIL_BASE_FONT_PX) * (FONT_SIZE_SCALE[fontSize] ?? 1) * 10000) / 10000;
+}
+
+/**
+ * Plain-text body size on a phone with the mail text size on "follow the app",
+ * in px, so the page's own root size doesn't scale it a second time.
+ */
+export function mobilePlainBodyFontSize(basePx: number, fontSize: FontSize, minPx: number): string {
+  const px = Math.round(basePx * mobileMailTextFactor(fontSize) * 100) / 100;
+  return minPx > 0 ? `max(${px}px, ${minPx}px)` : `${px}px`;
+}
+
+/**
  * Widest the message card gets with the reading width at about 80
  * characters: the 80-character column at the mail's text size (a character
  * of the body fonts is about 0.55em, so 44em) and its gutters, 1.25rem a side.

@@ -8720,5 +8720,12 @@
   "admin_access": {
     "label": "이 서버의 슈퍼유저가 관리 대시보드를 열 수 있음",
     "help": "이 서버의 슈퍼유저는 기본 JMAP 서버의 슈퍼유저처럼 관리자 비밀번호 없이 관리 대시보드에 로그인합니다. 직접 운영하는 서버에만 켜세요."
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

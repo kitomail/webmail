@@ -7,6 +7,9 @@ import { EmailAddressesSection } from '../identity-settings';
 // which says nothing about sub-addressing. The row keeps its description;
 // only "Manage" opens the identity manager.
 
+// kitomail: these tests cover Bulwark's own rows, which kitomail switches off.
+vi.mock('@/lib/kitomail-features', () => ({ KITOMAIL_FEATURES: { subAddressing: true, serverDetails: true } }));
+
 vi.mock('@/components/identity/identity-manager-modal', () => ({
   IdentityManagerModal: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div role="dialog">identities</div> : null),
 }));

@@ -33,7 +33,7 @@ describe('settings page wording', () => {
   it('describes setting up other mail apps without JMAP or TOTP', () => {
     expect(text('settings.security.email_client.title')).toBe('Use your mail in other apps');
     expect(text('settings.security.email_client.jmap_username_label')).toBe('User name');
-    expect(text('settings.security.totp.label')).toBe('Two-step sign-in');
+    expect(text('settings.security.totp.label')).toBe('Two-step sign-in (2FA)');
     const all = ['title', 'description', 'jmap_username_label', 'password_instructions']
       .map((k) => text(`settings.security.email_client.${k}`)).join(' ');
     expect(all).not.toMatch(/JMAP/);

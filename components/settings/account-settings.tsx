@@ -26,6 +26,7 @@ import { MultipleAccountsSection } from './layout-settings';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
 import { useConfig } from '@/hooks/use-config';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 
 function hostnameOf(serverUrl: string): string {
   try { return toUnicodeDomain(new URL(serverUrl).hostname); } catch { return serverUrl; }
@@ -165,6 +166,9 @@ export function AccountSettings() {
           </SettingItem>
         )}
 
+        {/* kitomail: password sign-in on one server for everyone, so the
+            sign-in method and server address rows stay hidden. */}
+        {KITOMAIL_FEATURES.serverDetails && (<>
         {/* Authentication Method */}
         <SettingItem label={t('auth_method_label')}>
           <div className="flex flex-col items-end gap-1 text-end">
@@ -194,6 +198,7 @@ export function AccountSettings() {
             {serverUrl || tCommon('unknown')}
           </span>
         </SettingItem>
+        </>)}
 
         {/* Storage */}
         {quota && quota.total > 0 && (

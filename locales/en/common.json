@@ -2614,7 +2614,7 @@
       },
       "totp": {
         "section_title": "Two-factor authentication",
-        "label": "Two-step sign-in",
+        "label": "Two-step sign-in (2FA)",
         "description": "Add an extra layer of security with a time-based one-time password",
         "active": "Enabled",
         "inactive": "Disabled",
@@ -2716,7 +2716,7 @@
         "jmap_username_label": "User name",
         "copy": "Copy",
         "copied": "Copied",
-        "password_instructions": "For the password, use an app password, not your normal one. You can create one in the section below."
+        "password_instructions": "Enter your address and password in your mail app. If you've turned on two-step sign-in (2FA), you need an app password instead. Create one in the section below, under App passwords."
       },
       "link_device": {
         "title": "Link the mobile app",
@@ -8720,5 +8720,12 @@
   "admin_access": {
     "label": "This server’s superusers may open the admin dashboard",
     "help": "Superusers of this server sign in to the admin dashboard without the admin password, like those of the main JMAP server. Turn this on only for a server you run yourself."
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

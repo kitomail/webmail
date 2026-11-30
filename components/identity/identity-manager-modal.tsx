@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
+import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import { Mail, Pencil, Trash2, Plus, AlertTriangle, Star } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -146,6 +148,11 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
       setIsCreating(false);
       toast.success(tAddr('added'));
     } catch (error) {
+      // kitomail: the identity limit of the plan gets its own message.
+      if (jmapErrorType(error) === 'overQuota') {
+        showKitomailLimit('identities');
+        throw error;
+      }
       const message = error instanceof Error ? error.message : t('validation_errors.unknown_error');
       toast.error(tNotif('identity_create_failed', { error: message }));
       throw error;

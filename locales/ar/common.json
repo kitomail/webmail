@@ -8720,5 +8720,12 @@
   "admin_access": {
     "label": "يمكن للمستخدمين الخارقين لهذا الخادم فتح لوحة الإدارة",
     "help": "يسجّل المستخدمون الخارقون لهذا الخادم الدخول إلى لوحة الإدارة دون كلمة مرور المسؤول، مثل مستخدمي خادم JMAP الرئيسي الخارقين. فعّل هذا الخيار فقط لخادم تديره بنفسك."
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

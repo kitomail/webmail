@@ -24,6 +24,7 @@ import { ContextMenu, ContextMenuItem, ContextMenuSeparator, ContextMenuSubMenu 
 import { useContextMenu } from '@/hooks/use-context-menu';
 import { cn, buildMailboxTree, flattenMailboxTree, type MailboxNode } from '@/lib/utils';
 import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import {
   flattenVisibleTree, removeSubtree, getProjection, getDropPlan,
   type FlatFolder,
@@ -436,8 +437,10 @@ export function FolderSettings() {
       setIsCreating(false);
       setCreatingParentId(null);
       toast.success(t('folder_created'));
-    } catch {
-      toast.error(t('error_create'));
+    } catch (err) {
+      // kitomail: the folder limit of the plan gets its own message.
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(t('error_create'));
     } finally {
       setIsLoading(false);
     }

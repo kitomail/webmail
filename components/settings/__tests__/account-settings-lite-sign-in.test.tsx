@@ -9,6 +9,9 @@ import { clearAllLiteSessions, saveLiteRefreshToken } from '@/lib/auth/lite-toke
 // Every Lite sign-in ends as a token session, so Settings > Account read
 // "Sign-in page of your organisation" after a password sign-in.
 
+// kitomail: these tests cover Bulwark's own rows, which kitomail switches off.
+vi.mock('@/lib/kitomail-features', () => ({ KITOMAIL_FEATURES: { subAddressing: true, serverDetails: true } }));
+
 vi.mock('@/lib/lite', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/lite')>()),
   IS_LITE: true,

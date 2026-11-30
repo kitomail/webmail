@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeFitScale } from '@/lib/email-fit-width';
-import { applyMailTextSize, mailFitOptions, mailFrameCss, mailOverrideActive, mailOverrideCss, mailTextFactor, plainBodyFontSize, readingCardWidth, resolveSystemToggle, scaledTextSize } from '@/lib/mail-reading';
+import { applyMailTextSize, mailFitOptions, mailFrameCss, mailOverrideActive, mailOverrideCss, mailTextFactor, mobileMailTextFactor, mobilePlainBodyFontSize, plainBodyFontSize, readingCardWidth, resolveSystemToggle, scaledTextSize } from '@/lib/mail-reading';
 
 describe('mailTextFactor', () => {
   it('follows the app text size when the mail size is 0', () => {
@@ -178,5 +178,18 @@ describe('mailFitOptions', () => {
     const options = mailFitOptions(false, true);
     expect(options.enabled).toBe(true);
     expect(computeFitScale(1200, 800, options)).toBeCloseTo(2 / 3);
+  });
+});
+
+describe('kitomail: message text on a phone', () => {
+  it('draws body text at 17 px with the app at its standard size', () => {
+    expect(14 * mobileMailTextFactor('medium')).toBeCloseTo(17, 2);
+  });
+  it('still follows the app text size', () => {
+    expect(mobileMailTextFactor('large')).toBeGreaterThan(mobileMailTextFactor('medium'));
+  });
+  it('sizes a plain-text body in px, with the minimum as a floor', () => {
+    expect(mobilePlainBodyFontSize(14, 'medium', 0)).toBe('17px');
+    expect(mobilePlainBodyFontSize(14, 'medium', 18)).toBe('max(17px, 18px)');
   });
 });

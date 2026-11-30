@@ -66,7 +66,7 @@ describe('settings search index (English messages)', () => {
     expect(resultsFor('message_list', 'inbox type').map((r) => r.label)).toEqual(['Inbox type']);
     expect(resultsFor('calendar', 'import calendar').map((r) => r.label)).toContain('Import calendar');
     expect(resultsFor('composing', 'mention').map((r) => r.label).slice(0, 2)).toEqual(['Mention recipients with @', 'Contacts in @ mentions']);
-    expect(resultsFor('security', 'two-factor').map((r) => r.label)).toContain('Two-step sign-in');
+    expect(resultsFor('security', 'two-factor').map((r) => r.label)).toContain('Two-step sign-in (2FA)');
     expect(resultsFor('filters', 'new rule').map((r) => r.label)).toEqual(['New rule']);
     // "add rule" finds the Filters page itself.
     expect(matchesAllWords(tabKeywords.filters, 'add rule')).toBe(true);
@@ -123,8 +123,8 @@ describe('settings search: words, word starts and synonyms', () => {
     ['vacation', 'vacation: Reply automatically'],
     ['logout', 'account: Sign out'],
     ['sign out', 'account: Sign out'],
-    ['2fa', 'security: Two-step sign-in'],
-    ['two-factor', 'security: Two-step sign-in'],
+    ['2fa', 'security: Two-step sign-in (2FA)'],
+    ['two-factor', 'security: Two-step sign-in (2FA)'],
     ['password', 'security: Change password'],
     ['signature', 'composing: Signatures'],
     ['font size', 'accessibility: Text size'],
