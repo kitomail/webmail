@@ -132,6 +132,9 @@ interface EmailListProps {
   onTogglePinned?: (email: Email) => void;
   onDelete?: (email: Email) => void;
   onArchive?: (email: Email) => void;
+  /** kitomail: a conversation row's swipe acts on all of its messages. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   /**
    * `emailKey` (emailKeyFor of the row) tells namesakes in other accounts apart.
    * `conversation`: every message of a conversation row, which the change covers.
@@ -234,6 +237,8 @@ export function EmailList({
   onTogglePinned,
   onDelete,
   onArchive,
+  onDeleteConversation,
+  onArchiveConversation,
   onSetTag,
   onMarkAsSpam,
   onUndoSpam,
@@ -1321,6 +1326,8 @@ export function EmailList({
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1489,6 +1496,8 @@ export function EmailList({
           onMarkAsRead={rowHandlers.onMarkAsRead}
           onDelete={rowHandlers.onDelete}
           onArchive={rowHandlers.onArchive}
+          onDeleteConversation={onDeleteConversation ? rowHandlers.onDeleteConversation : undefined}
+          onArchiveConversation={onArchiveConversation ? rowHandlers.onArchiveConversation : undefined}
           onSetTag={rowHandlers.onSetTag}
           onMarkAsSpam={rowHandlers.onMarkAsSpam}
           onUndoSpam={rowHandlers.onUndoSpam}

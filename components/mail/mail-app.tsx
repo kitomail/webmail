@@ -4380,6 +4380,37 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     if (!done) useEmailStore.setState({ selectedEmailKeys: before });
   };
 
+  // kitomail: Archive on a whole conversation (a conversation row's swipe):
+  // the batch archive over its messages, asked first as the settings say,
+  // with Undo. In Archive, where Archive brings a message back to the Inbox,
+  // the newest message goes as before.
+  const handleArchiveConversation = async (members: Email[]) => {
+    if (!client || members.length === 0) return;
+    const latest = [...members].sort((a, b) => (a.receivedAt || '').localeCompare(b.receivedAt || '')).at(-1)!;
+    if (members.length < 2 || (!isUnifiedView && archiveInboxTarget(viewMailboxes, selectedMailbox))) {
+      await handleArchive(latest);
+      return;
+    }
+    if (!isArchiveActionEnabled()) return;
+    const before = useEmailStore.getState().selectedEmailKeys;
+    useEmailStore.setState({ selectedEmailKeys: new Set(members.map(emailKeyFor)) });
+    const count = members.length;
+    if (!(await confirmMailRemoval('archive', count, confirmDialog, tRemove))) {
+      useEmailStore.setState({ selectedEmailKeys: before });
+      return;
+    }
+    const rows = selectionRowCount(resolveSelectedEmails(useEmailStore.getState()), count, disableThreading);
+    const restore = restoreBatchesForSelection(client);
+    await runBatchEmailAction(() => batchArchive(client), {
+      success: batchToastTitle(t, 'archive', rows, disableThreading),
+      undo: undoMoveAction(client, restore, undo),
+      error: t('notifications.error_archiving'),
+      describeError: (error) => error instanceof ArchiveMailboxNotFoundError
+        ? t('email_viewer.archive_mailbox_not_found')
+        : undefined,
+    });
+  };
+
   const handleArchive = async (emailToArchive: Email | null = selectedEmail) => {
     if (!client || !emailToArchive) return;
     // In Archive, E and Archive's place in the menus bring it back to the
@@ -7132,6 +7163,13 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                 }}
                 onArchive={archiveActionEnabled ? async (email) => {
                   await handleArchive(email);
+                } : undefined}
+                onDeleteConversation={async (emails) => {
+                  if (emails.length < 2) { if (emails[0]) await handleDelete(emails[0]); return; }
+                  await handleDeleteConversation(emails, () => {});
+                }}
+                onArchiveConversation={archiveActionEnabled ? async (emails) => {
+                  await handleArchiveConversation(emails);
                 } : undefined}
                 onSetTag={(emailId, color, emailKey) => {
                   handleSetTag(emailId, color, emailKey);

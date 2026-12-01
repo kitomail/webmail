@@ -950,9 +950,53 @@ describe('ThreadListItem swipe on a conversation', () => {
     );
     const row = container.querySelector('[data-unread]')!;
     fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
-    fireEvent.touchMove(row, { touches: [{ clientX: 160, clientY: 12 }] });
+    // kitomail: a long swipe (half the row; 360 px assumed without layout) fires.
+    fireEvent.touchMove(row, { touches: [{ clientX: 260, clientY: 12 }] });
     fireEvent.touchEnd(row);
     expect(onArchive).toHaveBeenCalledWith(expect.objectContaining({ id: 'b' }));
+  });
+
+  // kitomail: the whole conversation goes, not only its newest message.
+  it('archives every message of the conversation when the list offers it', () => {
+    useUIStore.setState({ isMobile: true, isCompact: false, isDesktop: false });
+    useSettingsStore.setState({ swipeRightAction: 'archive', swipeLeftAction: 'delete' } as never);
+    const first = makeEmail({ id: 'a', threadId: 't', receivedAt: '2024-01-15T09:00:00Z' });
+    const second = makeEmail({ id: 'b', threadId: 't', receivedAt: '2024-01-15T10:00:00Z' });
+    const [thread] = groupEmailsByThread([first, second]);
+    const onArchive = vi.fn();
+    const onArchiveConversation = vi.fn();
+    const { container } = render(
+      <ThreadListItem thread={thread} isExpanded={false} onToggleExpand={() => {}} onEmailSelect={() => {}} onArchive={onArchive} onArchiveConversation={onArchiveConversation} onDelete={vi.fn()} />,
+    );
+    const row = container.querySelector('[data-unread]')!;
+    fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+    fireEvent.touchMove(row, { touches: [{ clientX: 260, clientY: 12 }] });
+    fireEvent.touchEnd(row);
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(onArchiveConversation).toHaveBeenCalledWith(expect.arrayContaining([
+      expect.objectContaining({ id: 'a' }), expect.objectContaining({ id: 'b' }),
+    ]));
+  });
+
+  // kitomail: a short swipe opens the row on the action's button; nothing
+  // happens until the button is tapped.
+  it('opens on a short swipe and deletes only when the button is tapped', () => {
+    useUIStore.setState({ isMobile: true, isCompact: false, isDesktop: false });
+    useSettingsStore.setState({ swipeRightAction: 'archive', swipeLeftAction: 'delete' } as never);
+    const [thread] = groupEmailsByThread([makeEmail({ id: 'a', threadId: 't' })]);
+    const onDelete = vi.fn();
+    const { container } = render(
+      <ThreadListItem thread={thread} isExpanded={false} onToggleExpand={() => {}} onEmailSelect={() => {}} onArchive={vi.fn()} onDelete={onDelete} />,
+    );
+    const row = container.querySelector('[data-unread]')!;
+    fireEvent.touchStart(row, { touches: [{ clientX: 300, clientY: 10 }] });
+    fireEvent.touchMove(row, { touches: [{ clientX: 240, clientY: 12 }] });
+    fireEvent.touchEnd(row);
+    expect(onDelete).not.toHaveBeenCalled();
+    const button = container.querySelector('button[data-swipe-action="delete"]') as HTMLButtonElement;
+    expect(button).not.toBeNull();
+    fireEvent.click(button);
+    expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
   // A tablet draws the compact desktop layout (600-1024px), or the full one in
@@ -984,7 +1028,7 @@ describe('ThreadListItem swipe on a conversation', () => {
       );
       const row = container.querySelector('[data-unread]')!;
       fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
-      fireEvent.touchMove(row, { touches: [{ clientX: 160, clientY: 12 }] });
+      fireEvent.touchMove(row, { touches: [{ clientX: 260, clientY: 12 }] });
       fireEvent.touchEnd(row);
       expect(onArchive).toHaveBeenCalledTimes(calls);
     } finally {

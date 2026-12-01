@@ -41,16 +41,48 @@ function playBeep() {
   oscillator.onended = () => audioContext.close();
 }
 
+// kitomail: the sound files play through Web Audio, as the beep does, not
+// through an <audio> element. iOS shows any <audio> playback as a player on
+// the lock screen, titled with the page (the mailbox address); Web Audio it
+// does not.
+const decoded = new Map<string, Promise<AudioBuffer>>();
+
 function playFile(file: string) {
   // Prefix with the deployment base path (e.g. /webmail); a raw "/notification/
   // x.mp3" 404s under a subpath, which made playFile fall back to the beep for
   // every choice.
-  const audio = new Audio(withBasePath(file));
-  audio.volume = 0.3;
-  audio.play().catch((e) => {
-    debug.log('push', 'Could not play audio file, falling back to beep:', e);
-    playBeep();
-  });
+  const url = withBasePath(file);
+  const Context = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Context) { playBeep(); return; }
+  const audioContext = new Context();
+  let buffer = decoded.get(url);
+  if (!buffer) {
+    buffer = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.arrayBuffer();
+      })
+      .then((data) => audioContext.decodeAudioData(data));
+    decoded.set(url, buffer);
+    buffer.catch(() => decoded.delete(url));
+  }
+  buffer
+    .then((audio) => {
+      const source = audioContext.createBufferSource();
+      const gainNode = audioContext.createGain();
+      gainNode.gain.value = 0.3;
+      source.buffer = audio;
+      source.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      source.onended = () => { void audioContext.close(); };
+      void audioContext.resume?.();
+      source.start();
+    })
+    .catch((e) => {
+      void audioContext.close();
+      debug.log('push', 'Could not play audio file, falling back to beep:', e);
+      playBeep();
+    });
 }
 
 export function playNotificationSound(sound?: NotificationSoundChoice) {

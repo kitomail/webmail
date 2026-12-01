@@ -480,6 +480,9 @@ interface ThreadListItemProps {
   onMarkAsRead?: (email: Email, read: boolean, conversation?: Email[]) => void;
   onDelete?: (email: Email) => void;
   onArchive?: (email: Email) => void;
+  /** kitomail: a conversation row's swipe moves the whole conversation, not only its newest message. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   onSetTag?: (emailId: string, tagId: string | null, emailKey?: string, conversation?: Email[]) => void;
   onMarkAsSpam?: (email: Email) => void;
   onUndoSpam?: (email: Email) => void;
@@ -529,6 +532,18 @@ const SWIPE_ACTION_META: Record<Exclude<SwipeAction, 'none'>, { icon: AppIcon; b
   star: { icon: Star, bg: 'bg-amber-500' },
   spam: { icon: ShieldAlert, bg: 'bg-orange-600' },
 };
+
+/** kitomail: the name of a swipe action, for the button an open row shows (the hover actions' names). */
+function swipeActionName(action: SwipeAction, tHover: (key: string) => string): string {
+  switch (action) {
+    case 'archive': return tHover('archive');
+    case 'delete': return tHover('delete');
+    case 'markRead': return tHover('mark_read');
+    case 'star': return tHover('star');
+    case 'spam': return tHover('spam');
+    default: return '';
+  }
+}
 
 const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
   function SingleEmailItem({ email, selected, onClick, onTick, onDoubleClick, onPrefetch, onContextMenu, showPreview: showPreviewProp, rowTint, onToggleStar, onMarkAsRead, onDelete, onArchive, onSetTag, onMarkAsSpam, onUndoSpam, onOpenAttachment, loadAttachments, listFolder, hasReplyDraft = false }, ref) {
@@ -684,7 +699,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     const hasRight = isActionable(swipeRightAction);
     const hasLeft = isActionable(swipeLeftAction);
     const swipeEnabled = swipeRows && (hasLeft || hasRight);
-    const { swipeHandlers, offsetX, side: swipeSide, willCommit, consumeTap } = useSwipeActions({
+    const { swipeHandlers, offsetX, side: swipeSide, willCommit, consumeTap, dragging: swipeDragging, open: swipeOpen, commitOpen: swipeCommitOpen } = useSwipeActions({
       enabled: swipeEnabled,
       hasLeft,
       hasRight,
@@ -832,23 +847,33 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
           </div>
         )}
         {swipeEnabled && swipeMeta && (
-          // Decorative reveal on the physically exposed edge. That edge
-          // follows the (physical) translate direction, not text direction,
-          // so force LTR to keep justify-start/-end as physical left/right
-          // (otherwise the icon flips to the wrong side under RTL).
+          // The reveal on the physically exposed edge. That edge follows the
+          // (physical) translate direction, not text direction, so force LTR
+          // to keep justify-start/-end as physical left/right (otherwise the
+          // icon flips to the wrong side under RTL). kitomail: an open row's
+          // icon is the button that runs the action.
           <div
-            aria-hidden
+            aria-hidden={swipeOpen ? undefined : true}
             dir="ltr"
-            className={cn('absolute inset-0 z-0 flex items-center px-5 text-white', swipeMeta.bg, swipeSide === 'right' ? 'justify-start' : 'justify-end')}
+            className={cn('absolute inset-0 z-0 flex items-stretch text-white', swipeMeta.bg, swipeSide === 'right' ? 'justify-start' : 'justify-end')}
           >
-            <swipeMeta.icon className={cn('h-5 w-5 transition-transform', willCommit ? 'scale-110' : 'scale-90 opacity-80')} />
+            <button
+              type="button"
+              tabIndex={swipeOpen ? 0 : -1}
+              aria-label={swipeActionName(swipeActiveAction, tHover)}
+              data-swipe-action={swipeActiveAction}
+              className="flex w-20 items-center justify-center"
+              onClick={(e) => { e.stopPropagation(); swipeCommitOpen(); }}
+            >
+              <swipeMeta.icon className={cn('h-5 w-5 transition-transform', willCommit || swipeOpen ? 'scale-110' : 'scale-90 opacity-80')} />
+            </button>
           </div>
         )}
         <div
           role="gridcell"
           data-row-text=""
           className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', swipeEnabled && 'relative z-10 bg-inherit')}
-          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && offsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && !swipeDragging ? 'transform 200ms ease-out' : undefined }}
         >
           {/* Checkbox - only for the densities without an avatar while in selection mode */}
           {!mvRow && !densityShowsAvatar(density) && selecting && (
@@ -1236,6 +1261,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1337,8 +1364,14 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const threadSwipeLeftAction = useSettingsStore((state) => state.swipeLeftAction);
     const runThreadSwipe = (action: SwipeAction) => {
       switch (action) {
-        case 'archive': onArchive?.(latestEmail); break;
-        case 'delete': onDelete?.(latestEmail); break;
+        case 'archive':
+          if (thread.emails.length > 1 && onArchiveConversation) onArchiveConversation(thread.emails);
+          else onArchive?.(latestEmail);
+          break;
+        case 'delete':
+          if (thread.emails.length > 1 && onDeleteConversation) onDeleteConversation(thread.emails);
+          else onDelete?.(latestEmail);
+          break;
         case 'markRead': onMarkAsRead?.(latestEmail, hasUnread, thread.emails); break;
         case 'star': onToggleStar?.(latestEmail); break;
         case 'spam': onMarkAsSpam?.(latestEmail); break;
@@ -1361,6 +1394,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const {
       swipeHandlers: threadSwipeHandlers, offsetX: threadOffsetX, side: threadSwipeSide,
       willCommit: threadWillCommit, consumeTap: threadConsumeTap,
+      dragging: threadSwipeDragging, open: threadSwipeOpen, commitOpen: threadSwipeCommitOpen,
     } = useSwipeActions({
       enabled: threadSwipeEnabled,
       hasLeft: threadHasLeft,
@@ -1582,20 +1616,30 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
             </div>
           )}
           {threadSwipeEnabled && threadSwipeMeta && (
-            // As on a single message's row: the physically exposed edge.
+            // As on a single message's row: the physically exposed edge, its
+            // icon the button of an open row.
             <div
-              aria-hidden
+              aria-hidden={threadSwipeOpen ? undefined : true}
               dir="ltr"
-              className={cn('absolute inset-0 z-0 flex items-center px-5 text-white', threadSwipeMeta.bg, threadSwipeSide === 'right' ? 'justify-start' : 'justify-end')}
+              className={cn('absolute inset-0 z-0 flex items-stretch text-white', threadSwipeMeta.bg, threadSwipeSide === 'right' ? 'justify-start' : 'justify-end')}
             >
-              <threadSwipeMeta.icon className={cn('h-5 w-5 transition-transform', threadWillCommit ? 'scale-110' : 'scale-90 opacity-80')} />
+              <button
+                type="button"
+                tabIndex={threadSwipeOpen ? 0 : -1}
+                aria-label={swipeActionName(threadSwipeAction, tHover)}
+                data-swipe-action={threadSwipeAction}
+                className="flex w-20 items-center justify-center"
+                onClick={(e) => { e.stopPropagation(); threadSwipeCommitOpen(); }}
+              >
+                <threadSwipeMeta.icon className={cn('h-5 w-5 transition-transform', threadWillCommit || threadSwipeOpen ? 'scale-110' : 'scale-90 opacity-80')} />
+              </button>
             </div>
           )}
           <div
             role="gridcell"
             data-row-text=""
             className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', threadSwipeEnabled && 'relative z-10 bg-inherit')}
-            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && threadOffsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && !threadSwipeDragging ? 'transform 200ms ease-out' : undefined }}
           >
             {/* Checkbox for thread selection - only for the densities without an avatar while in selection mode */}
             {!mvRow && !densityShowsAvatar(density) && selecting && (

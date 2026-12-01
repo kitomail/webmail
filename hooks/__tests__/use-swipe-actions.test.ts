@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
-import { useSwipeActions, SWIPE_COMMIT_DISTANCE } from "@/hooks/use-swipe-actions";
+import { useSwipeActions, SWIPE_REVEAL_DISTANCE, SWIPE_OPEN_OFFSET } from "@/hooks/use-swipe-actions";
 
 /** Build a minimal React.TouchEvent-like object with one touch point. */
 function touch(x: number, y: number) {
@@ -13,43 +13,78 @@ function drag(result: { current: ReturnType<typeof useSwipeActions> }, from: num
   act(() => result.current.swipeHandlers.onTouchEnd());
 }
 
+// No row to measure in a hook test: the hook assumes a 360 px row, so a long
+// swipe is anything past 180 px.
+const LONG = 200;
+
 describe("useSwipeActions", () => {
-  it("commits the right action when dragged right past the threshold", () => {
+  it("fires the right action on a long swipe to the right", () => {
     const onCommit = vi.fn();
     const { result } = renderHook(() =>
       useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
     );
-    drag(result, 0, SWIPE_COMMIT_DISTANCE + 20);
+    drag(result, 0, LONG);
     expect(onCommit).toHaveBeenCalledWith("right");
   });
 
-  it("commits the left action when dragged left past the threshold", () => {
+  it("fires the left action on a long swipe to the left", () => {
     const onCommit = vi.fn();
     const { result } = renderHook(() =>
       useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
     );
-    drag(result, 200, 200 - (SWIPE_COMMIT_DISTANCE + 20));
+    drag(result, 300, 300 - LONG);
     expect(onCommit).toHaveBeenCalledWith("left");
   });
 
-  it("does not commit a short drag", () => {
+  it("opens the row on a short swipe without firing, and fires when its button is tapped", () => {
+    const onCommit = vi.fn();
+    const { result } = renderHook(() =>
+      useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
+    );
+    drag(result, 300, 300 - (SWIPE_REVEAL_DISTANCE + 20));
+    expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current.open).toBe("left");
+    expect(result.current.offsetX).toBe(-SWIPE_OPEN_OFFSET);
+    act(() => result.current.commitOpen());
+    expect(onCommit).toHaveBeenCalledWith("left");
+    expect(result.current.open).toBeNull();
+  });
+
+  it("closes an open row on a tap, and the tap opens nothing", () => {
+    const onCommit = vi.fn();
+    const { result } = renderHook(() =>
+      useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
+    );
+    drag(result, 0, SWIPE_REVEAL_DISTANCE + 20);
+    expect(result.current.open).toBe("right");
+    result.current.consumeTap();
+    act(() => result.current.swipeHandlers.onTouchStart(touch(10, 0)));
+    act(() => result.current.swipeHandlers.onTouchEnd());
+    expect(result.current.open).toBeNull();
+    expect(result.current.offsetX).toBe(0);
+    expect(result.current.consumeTap()).toBe(true);
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
+  it("does nothing on a very short drag", () => {
     const onCommit = vi.fn();
     const { result } = renderHook(() =>
       useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
     );
     drag(result, 0, 30);
     expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current.open).toBeNull();
     expect(result.current.offsetX).toBe(0);
   });
 
-  it("does not commit toward a side with no action", () => {
+  it("does not open or fire toward a side with no action", () => {
     const onCommit = vi.fn();
     const { result } = renderHook(() =>
       useSwipeActions({ enabled: true, hasLeft: false, hasRight: true, onCommit }),
     );
-    // Big drag to the LEFT, but hasLeft is false.
-    drag(result, 200, 200 - (SWIPE_COMMIT_DISTANCE + 40));
+    drag(result, 300, 300 - LONG);
     expect(onCommit).not.toHaveBeenCalled();
+    expect(result.current.open).toBeNull();
   });
 
   it("ignores a mostly-vertical drag (list scroll)", () => {
@@ -64,12 +99,12 @@ describe("useSwipeActions", () => {
     expect(result.current.offsetX).toBe(0);
   });
 
-  it("reports a tap to consume after a committed swipe", () => {
+  it("reports a tap to consume after a swipe", () => {
     const onCommit = vi.fn();
     const { result } = renderHook(() =>
       useSwipeActions({ enabled: true, hasLeft: true, hasRight: true, onCommit }),
     );
-    drag(result, 0, SWIPE_COMMIT_DISTANCE + 20);
+    drag(result, 0, LONG);
     expect(result.current.consumeTap()).toBe(true);
     // Only once.
     expect(result.current.consumeTap()).toBe(false);
