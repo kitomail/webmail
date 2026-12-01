@@ -88,6 +88,7 @@ import { toast } from "@/stores/toast-store";
 import { toastWithUndo, undoLabels, undoMoveAction } from "@/lib/email-action-toast";
 import { debug } from "@/lib/debug";
 import { AccountSwitcher } from "./account-switcher";
+import { KitoDrawerHead, KitoDrawerFoot } from "./kito-drawer-head";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
 import { buildSettingsPath, SCHEDULED_MAILBOX_ID, scopedScheduledMailboxId } from "@/lib/deep-links";
 import { useTour } from "@/components/tour/tour-provider";
@@ -2685,6 +2686,7 @@ function SidebarImpl({
       } : undefined}
       data-folder-rail-labels={railLabels ? "" : undefined}
       data-mv-rail-peek={hoverExpanded && mvShell ? "" : undefined}
+      data-kito-drawer={isDrawer && !isEmbedded && !mvShell ? "" : undefined}
       data-folder-peek={isFolderDrawer ? "" : undefined}
       data-folder-drawer={isFolderDrawer ? "" : undefined}
       data-window-drawer={isFolderDrawer && !isEmbedded ? "" : undefined}
@@ -2718,7 +2720,14 @@ function SidebarImpl({
     >
       {/* Header - hidden in the Pro shell, which owns its own chrome and
           would otherwise render an empty strip (no collapse, no switcher). */}
-      {!isEmbedded && !mvShell && (
+      {/* kitomail: the phone's drawer has its own head (logo, login, X). */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerHead
+          login={activeAccountEntry ? (activeAccountEntry.email || activeAccountEntry.username) : ""}
+          onClose={onSidebarClose}
+        />
+      )}
+      {!isEmbedded && !mvShell && !isDrawer && (
         // Border lives on the wrapper (outside the h-14 box) so the bar's total
         // height matches the search/reply toolbars, which border-b their wrapper too.
         <div className="border-b border-border" data-sidebar-head="">
@@ -3129,6 +3138,11 @@ function SidebarImpl({
         {!isCollapsed && <PluginSlot name="sidebar-widget" className="border-t border-border" />}
       </nav>
       </RailLabelsContext.Provider>
+
+      {/* kitomail: the build at the drawer's foot, a link to Settings > About. */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerFoot onOpenAbout={() => { onSidebarClose?.(); router.push(buildSettingsPath('about')); }} />
+      )}
 
       {/* Folded: the whole tree, subfolders included, one click away (p2-9). */}
       {isCollapsed && !mvShell && (

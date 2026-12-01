@@ -100,7 +100,7 @@ export function useSwipeActions({
   hasRight,
   onCommit,
 }: UseSwipeActionsOptions): UseSwipeActionsResult {
-  const start = useRef<{ x: number; y: number; base: number; width: number } | null>(null);
+  const start = useRef<{ x: number; y: number; base: number; width: number; onAction: boolean } | null>(null);
   const claimed = useRef(false);
   const justSwiped = useRef(false);
   const [offsetX, setOffsetX] = useState(0);
@@ -149,7 +149,10 @@ export function useSwipeActions({
       if (width && width > 0) widthRef.current = width;
       // Another row stands open: this touch closes it first.
       if (closeOpenRow && closeOpenRow !== closeRef.current) closeOpenRow();
-      start.current = { x: t.clientX, y: t.clientY, base: open ? offsetX : 0, width: widthRef.current };
+      // A touch on the open row's button: its click runs the action, so the
+      // touch must not close the row first.
+      const onAction = !!(e.target as Element | null)?.closest?.('[data-swipe-action]');
+      start.current = { x: t.clientX, y: t.clientY, base: open ? offsetX : 0, width: widthRef.current, onAction };
       claimed.current = false;
       blockThisMove = false;
     },
@@ -195,8 +198,9 @@ export function useSwipeActions({
     const began = start.current;
     if (!began) { reset(); return; }
     if (!claimed.current) {
-      // A tap on an open row closes it instead of opening the message.
-      if (open) {
+      // A tap on an open row closes it instead of opening the message; a tap
+      // on its button is left to the button.
+      if (open && !began.onAction) {
         justSwiped.current = true;
         close();
       }

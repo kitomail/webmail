@@ -16,7 +16,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { Check, ChevronRight } from "@/components/icons";
+import { Check, ChevronRight, X } from "@/components/icons";
 import { placeMenu, placeSubmenu, windowTopEdge } from "@/lib/menu-placement";
 import { formatShortcutCombo } from "@/lib/shortcut-keys";
 import { InDialogContext, useDialogSurfaceContext } from "@/components/ui/dialog-surface";
@@ -68,7 +68,16 @@ interface ContextMenuProps {
    * dialog's own header uses it to stand above the plugin dialog layer.
    */
   zIndex?: number;
+  /**
+   * kitomail: on a phone the menu is a sheet from the bottom with this
+   * title and an X (Move and Tag). Elsewhere it stays a menu.
+   */
+  sheet?: { title: string; closeLabel: string };
 }
+
+/** kitomail: how long the sheet takes to slide down before it is gone. */
+const SHEET_CLOSE_MS = 220;
+const PHONE_QUERY = "(max-width: 767px)";
 
 const VIEWPORT_MARGIN = 10;
 const ANCHOR_GAP = 4;
@@ -334,7 +343,7 @@ function useMenuLevel(recentTouch: () => boolean): MenuLevel {
  * reach the app's shortcut handlers.
  */
 export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
-  ({ isOpen, position, onClose, children, label, overDialog, zIndex }, ref) => {
+  ({ isOpen, position, onClose, children, label, overDialog, zIndex, sheet }, ref) => {
     const inDialog = useContext(InDialogContext);
     const aboveDialog = overDialog ?? inDialog;
     // In the browser after hydration: a portal needs document.body. True from
@@ -346,6 +355,20 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     const ownerWin: Window = surface?.win ?? (typeof window === "undefined" ? (undefined as unknown as Window) : window);
     const ownerDoc: Document = surface?.doc ?? (typeof document === "undefined" ? (undefined as unknown as Document) : document);
     const [adjustedPosition, setAdjustedPosition] = useState<(Position & { maxHeight?: number }) | null>(null);
+    // kitomail: a sheet on a phone. Read when it opens; a sheet needs no placing.
+    const asSheet = !!sheet && isOpen && typeof ownerWin !== "undefined" && !!ownerWin.matchMedia?.(PHONE_QUERY).matches;
+    const [sheetClosing, setSheetClosing] = useState(false);
+    const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => clearTimeout(closeTimer.current ?? undefined), []);
+    useEffect(() => { if (!isOpen) setSheetClosing(false); }, [isOpen]);
+    const closeSheet = useCallback(() => {
+      if (closeTimer.current) return;
+      setSheetClosing(true);
+      closeTimer.current = setTimeout(() => {
+        closeTimer.current = null;
+        onCloseRef.current();
+      }, SHEET_CLOSE_MS);
+    }, []);
     const localRef = useRef<HTMLDivElement | null>(null);
     const onCloseRef = useRef(onClose);
     useEffect(() => {
@@ -381,6 +404,10 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
       }
       const node = localRef.current;
       if (!node) return;
+      if (asSheet) {
+        setAdjustedPosition({ x: 0, y: 0 });
+        return;
+      }
 
       const clamp = () => {
         const rect = node.getBoundingClientRect();
@@ -411,7 +438,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
       };
       // anchorKey stands for anchor, which callers build anew on each render.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, mounted, position.x, position.y, anchorKey]);
+    }, [isOpen, mounted, position.x, position.y, anchorKey, asSheet]);
 
     const isPositioned = adjustedPosition !== null;
 
@@ -610,6 +637,46 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     if (!mounted || !isOpen) return null;
 
     const renderPosition = adjustedPosition ?? position;
+
+    if (asSheet && sheet) {
+      return createPortal(
+        <MenuLevelContext.Provider value={level}>
+          <div
+            aria-hidden="true"
+            data-kito-sheet-backdrop=""
+            data-closing={sheetClosing ? "" : undefined}
+            className={cn("fixed inset-0", aboveDialog ? "z-[70]" : "z-50")}
+            style={{ zIndex }}
+            onClick={closeSheet}
+          />
+          <div
+            ref={setRefs}
+            className={cn("fixed inset-x-0 bottom-0 flex flex-col outline-none", aboveDialog ? "z-[70]" : "z-50")}
+            style={{ zIndex }}
+            role="menu"
+            aria-label={label ?? sheet.title}
+            aria-orientation="vertical"
+            tabIndex={-1}
+            data-kito-sheet=""
+            data-closing={sheetClosing ? "" : undefined}
+            onPointerDownCapture={(e) => {
+              if (e.pointerType === "touch" || e.pointerType === "pen") lastTouchAt.current = Date.now();
+            }}
+          >
+            <div data-kito-sheet-head="">
+              <span data-kito-sheet-title="">{sheet.title}</span>
+              <button type="button" onClick={closeSheet} aria-label={sheet.closeLabel} data-kito-sheet-close="">
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto" data-menu-scroll="" data-kito-sheet-body="">
+              {children}
+            </div>
+          </div>
+        </MenuLevelContext.Provider>,
+        ownerDoc.body
+      );
+    }
 
     return createPortal(
       <MenuLevelContext.Provider value={level}>

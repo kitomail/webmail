@@ -257,6 +257,7 @@ export function EmailList({
 }: EmailListProps) {
   const t = useTranslations('email_list');
   const tContextMenu = useTranslations('context_menu');
+  const tCommon = useTranslations('common');
   const openInWindow = useOpenEmailInWindow();
   const tSpam = useTranslations('email_viewer.spam');
   const tNotifications = useTranslations('notifications');
@@ -1896,6 +1897,7 @@ export function EmailList({
           position={moveMenu.contextMenu.position}
           onClose={moveMenu.closeContextMenu}
           label={tContextMenu('move_to')}
+          sheet={{ title: tContextMenu('move_to'), closeLabel: tCommon('close') }}
         >
           <div className="w-64 max-w-full">
             <MoveFolderList

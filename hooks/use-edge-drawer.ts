@@ -45,6 +45,63 @@ export function useEdgeDrawer({ open, onClose, returnFocus }: UseEdgeDrawerOptio
     }
   });
 
+  // kitomail: a swipe towards the start edge closes the drawer, as on
+  // Android and in Proton. The drawer follows the finger; let go past a
+  // third of its width (at most 80 px) and it closes, else it snaps back.
+  const onCloseRef = useRef(onClose);
+  useLayoutEffect(() => { onCloseRef.current = onClose; });
+  useEffect(() => {
+    const el = ref.current;
+    if (!open || !el) return;
+    const toStart = getComputedStyle(el).direction === 'rtl' ? 1 : -1;
+    let sx = 0, sy = 0, dx = 0;
+    let decided = false, dragging = false;
+    const start = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      dx = 0; decided = false; dragging = false;
+    };
+    const move = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const mx = e.touches[0].clientX - sx;
+      const my = e.touches[0].clientY - sy;
+      if (!decided) {
+        if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        decided = true;
+        dragging = mx * toStart > 0 && Math.abs(mx) > Math.abs(my) * 1.2;
+        if (dragging) el.style.transition = 'none';
+      }
+      if (!dragging) return;
+      e.preventDefault();
+      dx = mx * toStart > 0 ? mx : 0;
+      el.style.transform = `translateX(${dx}px)`;
+    };
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.transition = '';
+      if (Math.abs(dx) > Math.min(80, (el.offsetWidth || 288) / 3)) {
+        // The inline offset stays until the drawer is closed (cleanup
+        // below), so it slides on from where the finger let go.
+        onCloseRef.current();
+      } else {
+        el.style.transform = '';
+      }
+    };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+      el.style.transition = '';
+      el.style.transform = '';
+    };
+  }, [open, ref]);
+
   const wasOpen = useRef(false);
   useEffect(() => {
     if (open) {

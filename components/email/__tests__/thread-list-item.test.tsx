@@ -995,6 +995,9 @@ describe('ThreadListItem swipe on a conversation', () => {
     expect(onDelete).not.toHaveBeenCalled();
     const button = container.querySelector('button[data-swipe-action="delete"]') as HTMLButtonElement;
     expect(button).not.toBeNull();
+    // On a phone the tap reaches the row's touch handlers before the click.
+    fireEvent.touchStart(button, { touches: [{ clientX: 330, clientY: 12 }] });
+    fireEvent.touchEnd(button);
     fireEvent.click(button);
     expect(onDelete).toHaveBeenCalledTimes(1);
   });

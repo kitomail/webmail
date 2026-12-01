@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -39,6 +40,8 @@ export function BatchTagButton({
   showLabel?: boolean;
 }) {
   const menu = useContextMenu<null>();
+  const tMenu = useTranslations("context_menu");
+  const tCommon = useTranslations("common");
   const isOpen = menu.contextMenu.isOpen && active;
 
   return (
@@ -55,7 +58,7 @@ export function BatchTagButton({
         <Tag />
         {showLabel && <span data-selection-label="">{title}</span>}
       </IconButton>
-      <ContextMenu ref={menu.menuRef} isOpen={isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu} label={title}>
+      <ContextMenu ref={menu.menuRef} isOpen={isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu} label={title} sheet={{ title: tMenu("tag"), closeLabel: tCommon("close") }}>
         <div data-testid="batch-tag-picker" className="w-56 max-w-[18rem]">
           <TagPicker selectedIds={selectedIds} partialIds={partialIds} onToggle={onToggle} scope={scope} />
         </div>

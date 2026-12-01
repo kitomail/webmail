@@ -1232,12 +1232,17 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   };
   // Delete on the ticked rows: the batch delete, asked first as the
   // settings say, with Undo. False when the user said no.
-  const deleteSelectedRows = async (opts: { beforeDelete?: () => void; reopen?: () => void } = {}): Promise<boolean> => {
+  const deleteSelectedRows = async (opts: { beforeDelete?: () => void; reopen?: () => void; swipe?: boolean } = {}): Promise<boolean> => {
     if (!client) return false;
     const count = useEmailStore.getState().selectedEmailKeys.size;
     const currentMailbox = viewedFolder(mailboxes, { selectedMailbox, isUnifiedView, unifiedRole });
     const permanent = bulkDeleteIsPermanent(currentMailbox);
-    if (shouldConfirmBulkDelete(currentMailbox)) {
+    // kitomail: a swiped conversation is one row: no "Delete these emails?",
+    // Undo instead, as for a single message (asked only where it is gone for
+    // good, and when the "confirm delete" setting asks for every delete).
+    if (opts.swipe && !permanent) {
+      if (!(await confirmMailRemoval('delete', 1, confirmDialog, tRemove))) return false;
+    } else if (shouldConfirmBulkDelete(currentMailbox)) {
       const confirmed = await confirmDialog({
         // One wording for a delete for good (mail-p3-5).
         title: permanent
@@ -4372,11 +4377,11 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   // conversation's row in the list and Delete do, for the messages of it the
   // list holds (`members`), with the batch delete's question and Undo. Once
   // the user said yes, `leave` moves on as after Delete.
-  const handleDeleteConversation = async (members: Email[], leave: () => void, reopen?: () => void) => {
+  const handleDeleteConversation = async (members: Email[], leave: () => void, reopen?: () => void, swipe = false) => {
     if (!client || members.length < 2) return;
     const before = useEmailStore.getState().selectedEmailKeys;
     useEmailStore.setState({ selectedEmailKeys: new Set(members.map(emailKeyFor)) });
-    const done = await deleteSelectedRows({ beforeDelete: leave, reopen });
+    const done = await deleteSelectedRows({ beforeDelete: leave, reopen, swipe });
     if (!done) useEmailStore.setState({ selectedEmailKeys: before });
   };
 
@@ -4395,7 +4400,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     const before = useEmailStore.getState().selectedEmailKeys;
     useEmailStore.setState({ selectedEmailKeys: new Set(members.map(emailKeyFor)) });
     const count = members.length;
-    if (!(await confirmMailRemoval('archive', count, confirmDialog, tRemove))) {
+    // One row, as for a single message.
+    if (!(await confirmMailRemoval('archive', 1, confirmDialog, tRemove))) {
       useEmailStore.setState({ selectedEmailKeys: before });
       return;
     }
@@ -7166,7 +7172,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                 } : undefined}
                 onDeleteConversation={async (emails) => {
                   if (emails.length < 2) { if (emails[0]) await handleDelete(emails[0]); return; }
-                  await handleDeleteConversation(emails, () => {});
+                  await handleDeleteConversation(emails, () => {}, undefined, true);
                 }}
                 onArchiveConversation={archiveActionEnabled ? async (emails) => {
                   await handleArchiveConversation(emails);

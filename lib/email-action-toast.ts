@@ -12,10 +12,10 @@ import { currentStoreEpoch } from "@/lib/store-epoch";
 /** How long a toast with Undo stays, so there is time to reach the button. */
 export const UNDO_TOAST_DURATION = 8000;
 /**
- * kitomail: on a phone the Undo note of a mail action is a short one, 4 s,
+ * kitomail: on a phone the Undo note of a mail action is a short one, 2.5 s,
  * instead of 8 s: it covers the bottom of the list while it stands.
  */
-export const PHONE_UNDO_TOAST_DURATION = 4000;
+export const PHONE_UNDO_TOAST_DURATION = 2500;
 function undoToastDuration(): number {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return UNDO_TOAST_DURATION;
   return window.matchMedia('(max-width: 767px)').matches ? PHONE_UNDO_TOAST_DURATION : UNDO_TOAST_DURATION;

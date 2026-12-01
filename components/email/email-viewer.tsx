@@ -1572,6 +1572,7 @@ export function EmailViewer({
   withListSelection = true,
 }: EmailViewerProps) {
   const t = useTranslations('email_viewer');
+  const tCommonSheet = useTranslations("common");
   const archiveActionEnabled = useArchiveActionEnabled();
   const tWindows = useTranslations('pwaWindows');
   const tComposer = useTranslations('email_composer');
@@ -5077,7 +5078,7 @@ export function EmailViewer({
               <FolderInput className="w-4 h-4" />
               {showToolbarLabels && <span data-toolbar-label="primary" className="text-[0.625rem] leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('move')}</span>}
             </Button>
-            <ContextMenu ref={moveMenu.menuRef} isOpen={moveMenuOpen} position={moveMenu.contextMenu.position} onClose={closeMoveMenu} label={t('move_to')}>
+            <ContextMenu ref={moveMenu.menuRef} isOpen={moveMenuOpen} position={moveMenu.contextMenu.position} onClose={closeMoveMenu} label={t('move_to')} sheet={{ title: t('move_to'), closeLabel: tCommonSheet('close') }}>
               <div className="w-64 max-w-full" data-reader-move-menu="">
                 <MoveFolderList
                   model={moveModel}
@@ -5126,7 +5127,7 @@ export function EmailViewer({
             <Tag className="w-4 h-4" />
             {showToolbarLabels && <span data-toolbar-label="" className="text-[0.625rem] leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('tag')}</span>}
           </Button>
-          <ContextMenu ref={tagMenu.menuRef} isOpen={tagMenuOpen} position={tagMenu.contextMenu.position} onClose={closeTagMenu} label={t('tag')}>
+          <ContextMenu ref={tagMenu.menuRef} isOpen={tagMenuOpen} position={tagMenu.contextMenu.position} onClose={closeTagMenu} label={t('tag')} sheet={{ title: t('tag'), closeLabel: tCommonSheet('close') }}>
             <div className="w-56">
               <TagPicker
                 selectedIds={currentTagIds}
