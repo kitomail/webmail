@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { Loader2, CheckCircle, AlertCircle } from '@/components/icons';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { Loader2, CheckCircle, AlertCircle, MailFast } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import { isValidUnsubscribeUrl, parseUnsubscribeMailto } from '@/lib/validation';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -20,13 +20,20 @@ interface UnsubscribeBannerProps {
   // nowhere for most users.
   onSendMailtoUnsubscribe: (fields: { to: string[]; subject?: string; body?: string }) => Promise<void>;
   onDismiss: () => void;
+  /**
+   * kitomail: 'card' draws it as a notice of its own among the reader's
+   * notices (icon, "Newsletter", an Unsubscribe button) instead of the link
+   * on the sender's line.
+   */
+  variant?: 'inline' | 'card';
 }
 
 export function UnsubscribeBanner({
   listUnsubscribe,
   senderEmail: _senderEmail,
   onSendMailtoUnsubscribe,
-  onDismiss
+  onDismiss,
+  variant = 'inline',
 }: UnsubscribeBannerProps) {
   const t = useTranslations();
   const [showConfirm, setShowConfirm] = useState(false);
@@ -121,6 +128,40 @@ export function UnsubscribeBanner({
     }
   };
 
+  const card = variant === 'card';
+  // The card: the same parts as the other reader notices (icon, text, buttons).
+  const cardShell = (icon: ReactNode, text: ReactNode, actions?: ReactNode) => (
+    <div className="flex items-center gap-3" data-testid="unsubscribe-card">
+      <div className="w-10 h-10 rounded-full bg-primary/15 text-primary flex items-center justify-center flex-shrink-0 shadow-sm">
+        {icon}
+      </div>
+      <div className="flex-1 min-w-0 text-sm text-foreground break-words">{text}</div>
+      {actions && <div className="flex flex-wrap items-center gap-1.5">{actions}</div>}
+    </div>
+  );
+
+  if (success && card) {
+    return cardShell(
+      <CheckCircle className="w-5 h-5" />,
+      t(unsubMethod === 'http'
+        ? 'email_viewer.unsubscribe_banner.success_http'
+        : 'email_viewer.unsubscribe_banner.success_mailto'),
+    );
+  }
+
+  if (error && card) {
+    return cardShell(
+      <AlertCircle className="w-5 h-5" />,
+      t('email_viewer.unsubscribe_banner.error'),
+      <button
+        onClick={onDismiss}
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors min-h-[36px]"
+      >
+        {t('email_viewer.unsubscribe_banner.dismiss')}
+      </button>,
+    );
+  }
+
   if (success) {
     return (
       <span className="inline-flex items-center gap-1 ms-1">
@@ -149,21 +190,34 @@ export function UnsubscribeBanner({
     );
   }
 
-  return (
+  const trigger = card ? (
+    <button
+      onClick={() => setShowConfirm(true)}
+      className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors min-h-[36px]"
+    >
+      {t('email_viewer.unsubscribe_banner.button')}
+    </button>
+  ) : (
+    <>
+      <span className="text-muted-foreground/40 mx-1">·</span>
+      <button
+        onClick={() => setShowConfirm(true)}
+        className="text-xs text-blue-600 dark:text-blue-400 hover:underline bg-transparent p-0 min-h-0 leading-normal"
+      >
+        {t('email_viewer.unsubscribe_banner.button')}
+      </button>
+    </>
+  );
+
+  const content = (
     <>
       <span className="relative inline-flex items-center">
-        <span className="text-muted-foreground/40 mx-1">·</span>
-        <button
-          onClick={() => setShowConfirm(true)}
-          className="text-xs text-blue-600 dark:text-blue-400 hover:underline bg-transparent p-0 min-h-0 leading-normal"
-        >
-          {t('email_viewer.unsubscribe_banner.button')}
-        </button>
+        {trigger}
         {/* Desktop popover */}
         {showConfirm && isDesktop && (
           <div
             ref={popoverRef}
-            className="absolute top-full start-0 mt-1 z-50 bg-background border border-border rounded-lg shadow-lg p-3 min-w-[220px]"
+            className={card ? "absolute top-full end-0 mt-1 z-50 bg-background border border-border rounded-lg shadow-lg p-3 min-w-[220px]" : "absolute top-full start-0 mt-1 z-50 bg-background border border-border rounded-lg shadow-lg p-3 min-w-[220px]"}
           >
             <p className="text-sm text-foreground mb-2">
               {t('email_viewer.unsubscribe_banner.confirm_title')}
@@ -210,4 +264,8 @@ export function UnsubscribeBanner({
       )}
     </>
   );
+
+  return card
+    ? cardShell(<MailFast className="w-5 h-5" />, t('email_viewer.unsubscribe_banner.label'), content)
+    : content;
 }

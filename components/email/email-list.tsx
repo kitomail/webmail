@@ -784,6 +784,64 @@ export function EmailList({
     virtualizer.scrollToOffset(0);
   }, [viewKey, virtualizer]);
 
+  // kitomail: the list keeps its place while a message is open. The focused
+  // layout narrows the pane to 0 px and phones hide it; either way the
+  // container loses its scrollTop, and the rows are measured anew at the
+  // narrow width. Remember the first row in view (by key, so new mail above
+  // it does not shift the place) while the list is shown, and bring that row
+  // back to the same spot once the list is shown again.
+  const listAnchor = useRef<{ viewKey: string; key: string; offset: number } | null>(null);
+  const anchorItems = useRef({ getItemKey, count: items.length });
+  anchorItems.current = { getItemKey, count: items.length };
+  useEffect(() => {
+    const el = parentRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const shown = () => el.clientWidth >= 120 && el.clientHeight > 0 && !el.closest('[inert]');
+    let wasShown = shown();
+    let frame = 0;
+    const remember = () => {
+      if (!shown()) return;
+      const top = el.scrollTop;
+      if (top <= 0) { listAnchor.current = null; return; }
+      const first = virtualizer.getVirtualItems().find((item) => item.end > top);
+      listAnchor.current = first
+        ? { viewKey: shownViewKey.current, key: String(first.key), offset: top - first.start }
+        : null;
+    };
+    const restore = () => {
+      const anchor = listAnchor.current;
+      if (!anchor || anchor.viewKey !== shownViewKey.current) return;
+      const { getItemKey: keyOf, count } = anchorItems.current;
+      let index = -1;
+      for (let i = 0; i < count; i++) {
+        if (String(keyOf(i)) === anchor.key) { index = i; break; }
+      }
+      if (index < 0) return;
+      virtualizer.scrollToIndex(index, { align: 'start' });
+      // Once the rows in view are measured at the restored width, place the
+      // row exactly where it was.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const start = virtualizer.measurementsCache[index]?.start;
+          if (start !== undefined) virtualizer.scrollToOffset(start + anchor.offset);
+        });
+      });
+    };
+    const observer = new ResizeObserver(() => {
+      const now = shown();
+      if (now && !wasShown) restore();
+      wasShown = now;
+    });
+    el.addEventListener('scroll', remember, { passive: true });
+    observer.observe(el);
+    return () => {
+      el.removeEventListener('scroll', remember);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [virtualizer]);
+
   const hasSelection = selectedEmailKeys.size > 0;
   // What plugin buttons in the selection toolbar act on: the JMAP ids of the
   // selected messages, thread members included.

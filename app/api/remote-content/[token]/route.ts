@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { configManager } from '@/lib/admin/config-manager';
 import { hasSessionSecret } from '@/lib/auth/session-secret';
-import { isNoThirdPartyTrafficOn, thirdPartyRefusal } from '@/lib/admin/third-party-mode';
 import { decodeRemoteUrl } from '@/lib/remote-content-proxy';
 import { readBodyCapped } from '@/lib/security/capped-body';
 import { fetchPublicUrl, type PublicFetchResponse } from '@/lib/security/url-guard';
@@ -110,8 +109,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   // Without a session secret no reader can be told from anyone else, and the
   // route would fetch for whoever asks.
   if (!hasSessionSecret()) return refusal(404);
-  // The mode stops remote content in mail altogether (#903).
-  if (await isNoThirdPartyTrafficOn()) return thirdPartyRefusal('Remote content');
+  // kitomail: the no-third-party mode (#903) keeps the browser off outside
+  // hosts. This route is how it stays off them: the server fetches the
+  // picture, the reader's browser only talks to this origin. So the mode no
+  // longer refuses it.
 
   const access = await senderIconAccess(request, 'remote-content');
   if ('refusal' in access) return refusal(access.refusal.status);

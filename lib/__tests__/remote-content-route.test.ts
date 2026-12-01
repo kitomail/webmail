@@ -140,11 +140,14 @@ describe('GET /api/remote-content/<token>', () => {
     expect(state.calls).toHaveLength(0);
   });
 
-  it('fetches nothing with no third-party traffic', async () => {
+  // kitomail: the mode keeps the browser off outside hosts; this route is
+  // how it stays off them, so it still serves.
+  it('still serves with no third-party traffic', async () => {
     state.noThirdParty = true;
+    state.upstream.push(new Response(PNG, { headers: { 'content-type': 'image/png' } }));
     const { res } = await get('https://t.example/p.png');
-    expect(res.status).toBe(403);
-    expect(state.calls).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect(state.calls).toHaveLength(1);
   });
 
   it.each([

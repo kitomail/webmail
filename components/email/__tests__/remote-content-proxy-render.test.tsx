@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 import { setNoThirdPartyTraffic } from '@/lib/third-party-mode';
@@ -81,8 +81,8 @@ describe('reading pane', () => {
     expect(frame(container).srcdoc).not.toContain(proxyFolder);
     expect(frame(container).imgSrc).toBe('data: blob:');
     fireEvent.click(await screen.findByText('load_external_content'));
-    await settle();
-    expect(frame(container).srcdoc).toContain(`src="${proxied(PIXEL)}"`);
+    // kitomail: the card folds away first (about a quarter second).
+    await waitFor(() => expect(frame(container).srcdoc).toContain(`src="${proxied(PIXEL)}"`));
   });
 
   it('loads straight from the sender with the gate off, as before', async () => {

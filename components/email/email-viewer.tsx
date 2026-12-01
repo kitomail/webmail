@@ -1706,6 +1706,13 @@ export function EmailViewer({
   const mvOpenIndex = conversationViewer && mvConversation && email ? mvConversation.findIndex((e) => e.id === email.id) : -1;
   const mvBefore = mvOpenIndex > 0 ? mvConversation!.slice(0, mvOpenIndex) : [];
   const mvAfter = mvOpenIndex >= 0 ? mvConversation!.slice(mvOpenIndex + 1) : [];
+  // kitomail: on the phone the answer buttons (the ⋮ menu, the group under
+  // the message) answer the conversation's newest message, not an earlier
+  // one that happens to be open.
+  const mvNewest = mvMobileViewer && mvAfter.length > 0 ? mvAfter[mvAfter.length - 1] : null;
+  const replyTarget = mvNewest && onReplyConversationEmail ? () => onReplyConversationEmail(mvNewest) : onReply ? () => onReply() : undefined;
+  const replyAllTarget = mvNewest && onReplyAllConversationEmail ? () => onReplyAllConversationEmail(mvNewest) : onReplyAll;
+  const forwardTarget = mvNewest && onForwardConversationEmail ? () => onForwardConversationEmail(mvNewest) : onForward;
   const mvConversationIds = mvOpenIndex >= 0 ? mvConversation!.map((e) => e.id).join(',') : '';
   // Team mailboxes: the notes of the conversation on screen (or of the single message).
   const teamOfEmail = useTeamOf(email);
@@ -1925,6 +1932,19 @@ export function EmailViewer({
   const [isDownloadingAll, setIsDownloadingAll] = useState(false);
   const [imageThumbUrls, setImageThumbUrls] = useQuietState<Record<string, string>>(NO_URLS);
   const [allowExternalContent, setAllowExternalContent] = useState(false);
+  // kitomail: the blocked-content card folds away before the pictures load
+  // (kitomail.css animates [data-closing]); at once with reduced motion.
+  const [externalNoticeClosing, setExternalNoticeClosing] = useState(false);
+  const externalNoticeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(externalNoticeTimer.current), []);
+  const allowExternalAfterFold = (then?: () => void) => {
+    const run = () => { setExternalNoticeClosing(false); then?.(); setAllowExternalContent(true); };
+    // No matchMedia (tests, old engines) or reduced motion: no fold.
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { run(); return; }
+    setExternalNoticeClosing(true);
+    window.clearTimeout(externalNoticeTimer.current);
+    externalNoticeTimer.current = window.setTimeout(run, 260);
+  };
   const [cidBlobUrls, setCidBlobUrls] = useQuietState<Record<string, string>>(NO_URLS);
   // blob: URL -> the cid: part behind it, so a click on a link the body points
   // at a part can be routed through the attachment preview/download gate
@@ -2270,6 +2290,29 @@ export function EmailViewer({
     ro.observe(viewerRootEl);
     return () => ro.disconnect();
   }, [hasDetailSidebar, viewerRootEl]);
+  // kitomail: on the phone the subject scrolls with the message. Once it has
+  // gone under the toolbar, the root carries data-subject-out and the
+  // toolbar shows the subject instead (kitomail.css draws the change).
+  const subjectEmailId = email?.id;
+  useEffect(() => {
+    const root = viewerRootEl;
+    if (!mvMobileViewer || !root || typeof IntersectionObserver === 'undefined') return;
+    const scroll = root.querySelector<HTMLElement>('[data-reader-scroll]');
+    const heading = scroll?.querySelector<HTMLElement>('[data-reader-subject] h2');
+    if (!scroll || !heading) return;
+    const bar = root.querySelector<HTMLElement>('[data-viewer-top-toolbar]');
+    const barHeight = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      const out = !entry.isIntersecting && entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0) + barHeight + 1;
+      root.toggleAttribute('data-subject-out', out);
+    }, { root: scroll, rootMargin: `-${barHeight}px 0px 0px 0px`, threshold: 0 });
+    observer.observe(heading);
+    return () => {
+      observer.disconnect();
+      root.removeAttribute('data-subject-out');
+    };
+  }, [mvMobileViewer, viewerRootEl, subjectEmailId]);
   const readerTooNarrow = viewerWidth > 0 && viewerWidth - detailSidebarWidth < MIN_READER_WIDTH;
   const sidebarCollapsed = detailSidebarCollapsed || (readerTooNarrow && !detailSidebarForcedOpen);
   // Opened by hand while the message is too narrow for it: the panel lies over
@@ -2685,6 +2728,8 @@ export function EmailViewer({
   useEffect(() => {
     // 'allow' = always allow, 'block' = always block, 'ask' = user decides per email
     setAllowExternalContent(externalContentPolicy === 'allow');
+    window.clearTimeout(externalNoticeTimer.current);
+    setExternalNoticeClosing(false);
     setQuickReplyText("");
     setIsQuickReplyFocused(false);
     setShowSourceModal(false);
@@ -4327,6 +4372,14 @@ export function EmailViewer({
   const shouldShowUnsubBanner = !phishingMarked &&
     listHeaders?.listUnsubscribe?.preferred &&
     !dismissedUnsubBanners.has(email?.messageId || '');
+  // kitomail: Unsubscribe as a card among the reader's notices.
+  const unsubscribeCardShown = !!shouldShowUnsubBanner && !!listHeaders?.listUnsubscribe;
+  const dismissUnsubBanner = () => {
+    const messageId = email?.messageId || '';
+    const newSet = new Set(dismissedUnsubBanners).add(messageId);
+    setDismissedUnsubBanners(newSet);
+    localStorage.setItem('dismissed-unsub-banners', JSON.stringify([...newSet]));
+  };
 
   const hasCalendarInvitation = email
     ? calendarInvitationParsingEnabled && !!findCalendarAttachment(email)
@@ -4727,9 +4780,9 @@ export function EmailViewer({
     canMove: canMoveAnywhere && !!onMoveToMailbox,
     moveUnavailableHint: onMoveToMailbox ? undefined : moveUnavailableHint,
     canRemoveFromFolder: !!onRemoveFromFolder,
-    onReply: onReply ? () => onReply() : undefined,
-    onReplyAll,
-    onForward,
+    onReply: replyTarget,
+    onReplyAll: replyAllTarget,
+    onForward: forwardTarget,
     onForwardAsAttachment,
     onEditDraft,
     onEditAsNew,
@@ -4766,7 +4819,7 @@ export function EmailViewer({
   const renderToolbarItems = (showBackButton: boolean) => (
     <>
       {/* Left: Reply actions */}
-      <div className={cn("flex items-center gap-0", showBackButton ? "sm:gap-1" : "sm:gap-0.5")}>
+      <div className={cn("flex items-center gap-0", showBackButton ? "sm:gap-1" : "sm:gap-0.5")} data-reader-toolbar-start="">
         {showBackButton && (isMobile || isFocusedMailLayout) && onBack && (
           <Button
             variant="ghost"
@@ -4802,6 +4855,10 @@ export function EmailViewer({
             >
               <ChevronDown className="w-5 h-5" />
             </Button>
+            {/* kitomail: the subject, shown once the one above the message has scrolled away (data-subject-out). */}
+            <span data-reader-toolbar-title="" aria-hidden="true" dir="auto" className="min-w-0 flex-1 truncate text-base font-semibold text-foreground">
+              {email.subject || t('no_subject')}
+            </span>
           </>
         )}
         {isScheduled && canCancelScheduled && (
@@ -4924,7 +4981,7 @@ export function EmailViewer({
 
       {/* Right: Organize actions - order: archive, delete, move, tag, spam, read state, print, view source */}
       {!isScheduled && (
-      <div className="flex items-center gap-0 sm:gap-0.5">
+      <div className="flex items-center gap-0 sm:gap-0.5" data-reader-toolbar-end="">
         {/* Archive. In Spam "Not spam" takes its place, in Trash "Restore". */}
         {isInJunkFolder && onUndoSpam && (
           <Button
@@ -5299,117 +5356,9 @@ export function EmailViewer({
     </div>
   );
 
-  return (
-    <TeamNotesProvider email={email} messages={teamMessages}>
-    <div
-      ref={setViewerRootEl}
-      data-tour="email-viewer"
-      className={cn("flex-1 flex flex-col h-full bg-background overflow-hidden relative", className)}
-    >
-    {printCopyFields && <MessagePrint fields={printCopyFields} />}
-    {toolbarPosition === 'top' && liftToolbar ? topToolbar : toggleOnlyToolbar}
-    {/* The message and the side panels, below the toolbar. Overlays anchor here. */}
-    <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
-    <>
-    {/* Mobile More menu sidebar overlay. Inside a Pro pane both pieces
-        anchor to the viewer's relative root with absolute positioning: the
-        viewport is desktop-sized there even though the pane is phone-sized,
-        so neither viewport-fixed positioning nor the viewport-based
-        `sm:hidden` guard can be trusted (they used to leave the More button
-        opening an invisible panel in a split pane). */}
-    {!isScheduled && isMobile && moreMenuOpen && (
-      <div
-        className={cn(
-          "bg-black/50 z-[60]",
-          isPaneScoped ? "absolute inset-0" : "fixed inset-0 sm:hidden",
-        )}
-        onClick={() => setMoreMenuOpen(false)}
-      />
-    )}
-    {!isScheduled && isMobile && (
-      <div
-        ref={mobileMoreRef}
-        onKeyDown={handleMobileMoreKeyDown}
-        id={moreMenuId}
-        role="menu"
-        /* A sub-view replaces the panel wholesale, so the panel takes its name
-           rather than pretending the top level is still on screen. */
-        aria-label={moreMenuSub === 'move' ? t('move_to') : moreMenuSub === 'tag' ? t('tag') : moreMenuSub === 'rules' ? tContextMenu('rules.title') : t('more_actions')}
-        /* The panel is only slid off-screen, so without `inert` every action in
-           it stays permanently exposed to screen readers - and lands near the
-           top of the reading order, far from the toolbar it belongs to (#720). */
-        inert={!moreMenuOpen}
-        className={cn(
-        "bg-background border-s border-border z-[70]",
-        isPaneScoped ? "absolute inset-y-0 end-0 w-72" : "fixed inset-y-0 end-0 w-72 sm:hidden",
-        "transform",
-        moreMenuSlideEnabled && "transition-transform duration-300 ease-in-out",
-        "flex flex-col",
-        moreMenuOpen ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"
-      )}>
-        {/* The fixed panel spans the full viewport height, so in the iOS PWA
-            its header would sit under the status bar without the safe-area
-            inset (same treatment as the preview modals). (#936) */}
-        <div className={cn(
-          "flex items-center justify-between px-4 border-b border-border",
-          isPaneScoped ? "py-3" : "pb-3 pt-[calc(0.75rem+var(--app-top-inset))]"
-        )}>
-          {moreMenuSub ? (
-            <button
-              ref={mobileSubBackRef}
-              role="menuitem"
-              onClick={leaveMoreMenuSub}
-              className="flex items-center gap-1 -ms-2 px-2 py-1 rounded hover:bg-muted text-sm font-semibold text-foreground"
-            >
-              <ArrowLeft className="w-5 h-5" />
-              {moreMenuSub === 'move' ? t('move_to') : moreMenuSub === 'rules' ? tContextMenu('rules.title') : t('tag')}
-            </button>
-          ) : (
-            <span className="text-sm font-semibold text-foreground">{t('more_actions')}</span>
-          )}
-          <IconButton
-            size="icon-lg"
-            role="menuitem"
-            label={tCommon('close')}
-            data-testid="more-panel-close"
-            onClick={() => { setMoreMenuOpen(false); setMoreMenuSub(null); }}
-            className="-me-2"
-          >
-            <X className="w-5 h-5" />
-          </IconButton>
-        </div>
-        <div ref={mobileSubListRef} className="flex-1 overflow-y-auto py-2">
-          {/* Mounted from the first open on, so it doesn't cost a message
-              open and the panel isn't empty while it slides out. */}
-          {moreMenuSlideEnabled && (
-            <ReaderMorePanelBody
-              options={readerActionOptions}
-              sub={moreMenuSub}
-              openSub={setMoreMenuSub}
-              close={closeMoreMenu}
-              entryRefs={moreEntryRefs}
-              moveModel={moveModel}
-              onMoveToMailbox={onMoveToMailbox}
-              currentTagIds={currentTagIds}
-              sortedTagIds={sortedTagIds}
-              tagScope={tagScope}
-              onToggleTag={(tagId) => onSetTag?.(email.id, tagId)}
-              rulesTarget={rulesAvailability === 'available' ? rulesTarget ?? null : null}
-              pluginContext={readerActionContext}
-              pluginTarget={readerActionTarget}
-            />
-          )}
-        </div>
-      </div>
-    )}
-    {/* Main email content */}
-    <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-      {/* === TOOLBAR (top position) === */}
-      {toolbarPosition === 'top' && !liftToolbar && topToolbar}
-
-      <PluginSlot name="reader-header" className="w-full bg-background" extraProps={pluginEmailProps} />
-
-      {/* === SUBJECT BLOCK === data-reader-subject: a reply that takes the pane covers it and shows the subject in its bar. */}
+  // The subject block. kitomail: on the phone it scrolls with the message, so
+  // it can hand its place to the title in the toolbar (data-subject-out).
+  const subjectBlock = (
       <div data-reader-subject="" data-plugin-list-avoid="" className={cn(
         "bg-background",
         !mvViewer && "border-b border-border",
@@ -5545,6 +5494,121 @@ export function EmailViewer({
           </div>
         </div>
       </div>
+  );
+
+  return (
+    <TeamNotesProvider email={email} messages={teamMessages}>
+    <div
+      ref={setViewerRootEl}
+      data-tour="email-viewer"
+      className={cn("flex-1 flex flex-col h-full bg-background overflow-hidden relative", className)}
+    >
+    {printCopyFields && <MessagePrint fields={printCopyFields} />}
+    {toolbarPosition === 'top' && liftToolbar ? topToolbar : toggleOnlyToolbar}
+    {/* The message and the side panels, below the toolbar. Overlays anchor here. */}
+    <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
+    <>
+    {/* Mobile More menu sidebar overlay. Inside a Pro pane both pieces
+        anchor to the viewer's relative root with absolute positioning: the
+        viewport is desktop-sized there even though the pane is phone-sized,
+        so neither viewport-fixed positioning nor the viewport-based
+        `sm:hidden` guard can be trusted (they used to leave the More button
+        opening an invisible panel in a split pane). */}
+    {!isScheduled && isMobile && moreMenuOpen && (
+      <div
+        className={cn(
+          "bg-black/50 z-[60]",
+          isPaneScoped ? "absolute inset-0" : "fixed inset-0 sm:hidden",
+        )}
+        onClick={() => setMoreMenuOpen(false)}
+      />
+    )}
+    {!isScheduled && isMobile && (
+      <div
+        ref={mobileMoreRef}
+        onKeyDown={handleMobileMoreKeyDown}
+        id={moreMenuId}
+        role="menu"
+        /* A sub-view replaces the panel wholesale, so the panel takes its name
+           rather than pretending the top level is still on screen. */
+        aria-label={moreMenuSub === 'move' ? t('move_to') : moreMenuSub === 'tag' ? t('tag') : moreMenuSub === 'rules' ? tContextMenu('rules.title') : t('more_actions')}
+        /* The panel is only slid off-screen, so without `inert` every action in
+           it stays permanently exposed to screen readers - and lands near the
+           top of the reading order, far from the toolbar it belongs to (#720). */
+        inert={!moreMenuOpen}
+        className={cn(
+        "bg-background border-s border-border z-[70]",
+        isPaneScoped ? "absolute inset-y-0 end-0 w-72" : "fixed inset-y-0 end-0 w-72 sm:hidden",
+        "transform",
+        moreMenuSlideEnabled && "transition-transform duration-300 ease-in-out",
+        "flex flex-col",
+        moreMenuOpen ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"
+      )}>
+        {/* The fixed panel spans the full viewport height, so in the iOS PWA
+            its header would sit under the status bar without the safe-area
+            inset (same treatment as the preview modals). (#936) */}
+        <div className={cn(
+          "flex items-center justify-between px-4 border-b border-border",
+          isPaneScoped ? "py-3" : "pb-3 pt-[calc(0.75rem+var(--app-top-inset))]"
+        )}>
+          {moreMenuSub ? (
+            <button
+              ref={mobileSubBackRef}
+              role="menuitem"
+              onClick={leaveMoreMenuSub}
+              className="flex items-center gap-1 -ms-2 px-2 py-1 rounded hover:bg-muted text-sm font-semibold text-foreground"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              {moreMenuSub === 'move' ? t('move_to') : moreMenuSub === 'rules' ? tContextMenu('rules.title') : t('tag')}
+            </button>
+          ) : (
+            <span className="text-sm font-semibold text-foreground">{t('more_actions')}</span>
+          )}
+          <IconButton
+            size="icon-lg"
+            role="menuitem"
+            label={tCommon('close')}
+            data-testid="more-panel-close"
+            onClick={() => { setMoreMenuOpen(false); setMoreMenuSub(null); }}
+            className="-me-2"
+          >
+            <X className="w-5 h-5" />
+          </IconButton>
+        </div>
+        <div ref={mobileSubListRef} className="flex-1 overflow-y-auto py-2">
+          {/* Mounted from the first open on, so it doesn't cost a message
+              open and the panel isn't empty while it slides out. */}
+          {moreMenuSlideEnabled && (
+            <ReaderMorePanelBody
+              options={readerActionOptions}
+              sub={moreMenuSub}
+              openSub={setMoreMenuSub}
+              close={closeMoreMenu}
+              entryRefs={moreEntryRefs}
+              moveModel={moveModel}
+              onMoveToMailbox={onMoveToMailbox}
+              currentTagIds={currentTagIds}
+              sortedTagIds={sortedTagIds}
+              tagScope={tagScope}
+              onToggleTag={(tagId) => onSetTag?.(email.id, tagId)}
+              rulesTarget={rulesAvailability === 'available' ? rulesTarget ?? null : null}
+              pluginContext={readerActionContext}
+              pluginTarget={readerActionTarget}
+            />
+          )}
+        </div>
+      </div>
+    )}
+    {/* Main email content */}
+    <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+      {/* === TOOLBAR (top position) === */}
+      {toolbarPosition === 'top' && !liftToolbar && topToolbar}
+
+      <PluginSlot name="reader-header" className="w-full bg-background" extraProps={pluginEmailProps} />
+
+      {/* === SUBJECT BLOCK === data-reader-subject: a reply that takes the pane covers it and shows the subject in its bar. */}
+      {/* kitomail: on the phone the subject scrolls with the message (subjectBlock, in the scroller below). */}
+      {!mvMobileViewer && subjectBlock}
 
       {/* === TOOLBAR (below-subject position) === */}
       {toolbarPosition === 'below-subject' && (
@@ -5574,6 +5638,8 @@ export function EmailViewer({
         style={readingCard ? { '--reading-card-width': mvViewer ? `calc(${reading.cardWidth} + 4rem)` : reading.cardWidth } as CSSProperties : undefined}
         data-reading-card={readingCard ? "" : undefined}
       >
+
+      {mvMobileViewer && subjectBlock}
 
       {/* Above the messages of the open conversation. */}
       {mvOpenIndex >= 0 && (
@@ -5677,19 +5743,7 @@ export function EmailViewer({
                     <ReceivedLabelChip email={email} />
                     <ImportanceChip email={email} />
                     <EmailIdentityBadge email={email} identities={identities} />
-                    {shouldShowUnsubBanner && listHeaders?.listUnsubscribe && (
-                      <UnsubscribeBanner
-                        listUnsubscribe={listHeaders.listUnsubscribe}
-                        senderEmail={email?.from?.[0]?.email || ''}
-                        onSendMailtoUnsubscribe={handleSendMailtoUnsubscribe}
-                        onDismiss={() => {
-                          const messageId = email?.messageId || '';
-                          const newSet = new Set(dismissedUnsubBanners).add(messageId);
-                          setDismissedUnsubBanners(newSet);
-                          localStorage.setItem('dismissed-unsub-banners', JSON.stringify([...newSet]));
-                        }}
-                      />
-                    )}
+                    {/* kitomail: Unsubscribe is a card among the notices (unsubscribeCard). */}
                     {(mvViewer || inConversation) && (
                       <span className="ms-auto ps-2 flex items-center gap-1 -my-2 -me-2" data-mv-sender-actions="">
                         <span className="me-1" data-mv-sender-date="">
@@ -5816,19 +5870,7 @@ export function EmailViewer({
                 <ReceivedLabelChip email={email} />
                 <ImportanceChip email={email} />
                 <EmailIdentityBadge email={email} identities={identities} />
-                {shouldShowUnsubBanner && listHeaders?.listUnsubscribe && (
-                  <UnsubscribeBanner
-                    listUnsubscribe={listHeaders.listUnsubscribe}
-                    senderEmail={email?.from?.[0]?.email || ''}
-                    onSendMailtoUnsubscribe={handleSendMailtoUnsubscribe}
-                    onDismiss={() => {
-                      const messageId = email?.messageId || '';
-                      const newSet = new Set(dismissedUnsubBanners).add(messageId);
-                      setDismissedUnsubBanners(newSet);
-                      localStorage.setItem('dismissed-unsub-banners', JSON.stringify([...newSet]));
-                    }}
-                  />
-                )}
+                {/* kitomail: Unsubscribe is a card among the notices (unsubscribeCard). */}
               </div>
               {/* Email address under name - Mountain View keeps it in the details */}
               {!mvMobileViewer && sender?.email && sender?.name && (
@@ -6000,16 +6042,29 @@ export function EmailViewer({
         {((!plainView && !pluginBlocksExternal && hasBlockedContent && (remoteBlockedByOrg || (!allowExternalContent && externalContentPolicy !== 'allow'))) ||
           hasCalendarInvitation ||
           (askForReadReceipt && shouldOfferReadReceipt) ||
+          unsubscribeCardShown ||
           structuredCards.length > 0) && (
           <div className="border-b border-border bg-muted/30 isolate" data-reader-notices="" data-plugin-list-avoid="">
             <div className="px-6 py-1.5">
               <div className="flex flex-col gap-3 isolate">
+                {/* kitomail: a mailing list's Unsubscribe, as a card (Newsletter variant A). */}
+                {unsubscribeCardShown && listHeaders?.listUnsubscribe && (
+                  <div className="py-1">
+                    <UnsubscribeBanner
+                      variant="card"
+                      listUnsubscribe={listHeaders.listUnsubscribe}
+                      senderEmail={email?.from?.[0]?.email || ''}
+                      onSendMailtoUnsubscribe={handleSendMailtoUnsubscribe}
+                      onDismiss={dismissUnsubBanner}
+                    />
+                  </div>
+                )}
                 {/* External Content Controls */}
                 {/* shouldBlockExternal: gone once trust applies (e.g. the
                     policy finished loading after the first paint). */}
                 {/* A plugin's own banner says why it keeps external content off, and there's nothing to load. */}
                 {!plainView && !pluginBlocksExternal && hasBlockedContent && shouldBlockExternal && (remoteBlockedByOrg || (!allowExternalContent && externalContentPolicy !== 'allow')) && (
-                  <div className="flex items-start gap-3 py-1" data-testid="external-content-notice">
+                  <div className="flex items-start gap-3 py-1" data-testid="external-content-notice" data-closing={externalNoticeClosing ? "" : undefined}>
                     <div className="w-10 h-10 rounded-full bg-info/15 text-info flex items-center justify-center flex-shrink-0 shadow-sm">
                       <Image className="w-5 h-5" />
                     </div>
@@ -6026,7 +6081,7 @@ export function EmailViewer({
                       <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                         {externalContentPolicy === 'ask' && (
                           <button
-                            onClick={() => setAllowExternalContent(true)}
+                            onClick={() => allowExternalAfterFold()}
                             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors min-h-[36px]"
                           >
                             <Image className="w-3.5 h-3.5" />
@@ -6040,12 +6095,13 @@ export function EmailViewer({
                             onClick={() => {
                               const senderEmail = email.from?.[0]?.email;
                               if (senderEmail) {
-                                if (trustedSendersAddressBook && client) {
-                                  addToTrustedSendersBook(client, senderEmail).catch(console.error);
-                                } else {
-                                  addTrustedSender(senderEmail);
-                                }
-                                setAllowExternalContent(true);
+                                allowExternalAfterFold(() => {
+                                  if (trustedSendersAddressBook && client) {
+                                    addToTrustedSendersBook(client, senderEmail).catch(console.error);
+                                  } else {
+                                    addTrustedSender(senderEmail);
+                                  }
+                                });
                               }
                             }}
                             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-md border border-border hover:bg-muted transition-colors min-h-[36px]"
@@ -6229,15 +6285,15 @@ export function EmailViewer({
               className={cn("pb-6 pt-2", isMobile ? "grid grid-cols-3 gap-2 px-4" : "flex flex-wrap items-center gap-3 px-6 lg:ps-[80px] pt-6")}
               data-mv-reply-row=""
             >
-              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => onReply?.()}>
+              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => replyTarget?.()}>
                 <Reply className="w-4 h-4" />
                 {t('reply')}
               </Button>
-              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => onReplyAll?.()}>
+              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => replyAllTarget?.()}>
                 <ReplyAll className="w-4 h-4" />
                 {t('reply_all')}
               </Button>
-              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => onForward?.()}>
+              <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => forwardTarget?.()}>
                 <Forward className="w-4 h-4" />
                 {t('forward')}
               </Button>

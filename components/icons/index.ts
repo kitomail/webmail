@@ -163,6 +163,7 @@ export {
   IconLogout as LogOut,
   IconMail as Mail,
   IconMailCheck as MailCheck,
+  IconMailFast as MailFast,
   IconMailOpened as MailOpen,
   IconMailX as MailX,
   IconInbox as Mails,

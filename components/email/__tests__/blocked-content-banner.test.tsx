@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 import { useSettingsStore } from '@/stores/settings-store';
@@ -78,8 +78,9 @@ describe('blocked-content banner', () => {
     const { container } = render(viewer(message('e1', REMOTE)));
     await settle();
     fireEvent.click(screen.getByText('load_external_content'));
+    // kitomail: the card folds away first (about a quarter second).
+    await waitFor(() => expect(screen.queryByTestId('external-content-notice')).toBeNull());
     await settle();
-    expect(screen.queryByTestId('external-content-notice')).toBeNull();
     expect(container.querySelector('iframe')?.getAttribute('srcdoc') ?? '').toMatch(/\ssrc="https:\/\/cdn\.shop\.example/);
   });
 });
