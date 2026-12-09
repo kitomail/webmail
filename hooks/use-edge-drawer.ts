@@ -11,6 +11,31 @@ interface UseEdgeDrawerOptions {
    * gone by then (a header that rendered again).
    */
   returnFocus?: () => HTMLElement | null | undefined;
+  /**
+   * kitomail: a swipe towards the end edge opens the closed drawer, on a
+   * phone. It starts at least EDGE_KEEP px from the start edge: the edge
+   * itself stays iOS's Back gesture. Undefined where nothing opens it so.
+   */
+  onSwipeOpen?: () => void;
+}
+
+/** kitomail: the strip at the start edge left to the system's Back swipe. */
+export const EDGE_KEEP = 25;
+/** How far the finger travels before the drawer opens. */
+const SWIPE_OPEN_DISTANCE = 60;
+/** Where a swipe must not open the drawer: fields, open windows, sheets, bars. */
+const NO_SWIPE_OPEN =
+  'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="alertdialog"], [data-kito-sheet], [data-kito-select-bar], [data-no-drawer-swipe]';
+
+function scrollsSideways(el: Element | null): boolean {
+  for (let node = el; node && node !== document.body; node = node.parentElement) {
+    if (!(node instanceof HTMLElement)) continue;
+    if (node.scrollWidth > node.clientWidth + 1) {
+      const overflowX = getComputedStyle(node).overflowX;
+      if (overflowX === 'auto' || overflowX === 'scroll') return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -23,7 +48,7 @@ interface UseEdgeDrawerOptions {
  *
  * Returns the ref for the drawer's element.
  */
-export function useEdgeDrawer({ open, onClose, returnFocus }: UseEdgeDrawerOptions) {
+export function useEdgeDrawer({ open, onClose, returnFocus, onSwipeOpen }: UseEdgeDrawerOptions) {
   const ref = useFocusTrap({
     isActive: open,
     onEscape: onClose,
@@ -101,6 +126,58 @@ export function useEdgeDrawer({ open, onClose, returnFocus }: UseEdgeDrawerOptio
       el.style.transform = '';
     };
   }, [open, ref]);
+
+  // kitomail: the opening swipe, while the drawer is closed.
+  const onSwipeOpenRef = useRef(onSwipeOpen);
+  useLayoutEffect(() => { onSwipeOpenRef.current = onSwipeOpen; });
+  const swipeOpens = !!onSwipeOpen;
+  useEffect(() => {
+    if (open || !swipeOpens || typeof window === 'undefined') return;
+    if (!window.matchMedia?.('(max-width: 767px)').matches) return;
+    const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+    let sx = 0, sy = 0;
+    let tracking = false, decided = false;
+    const start = (e: TouchEvent) => {
+      tracking = false;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const fromStart = rtl ? window.innerWidth - t.clientX : t.clientX;
+      if (fromStart < EDGE_KEEP) return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest(NO_SWIPE_OPEN)) return;
+      if (document.querySelector('[data-kito-sheet], [aria-modal="true"]')) return;
+      if (scrollsSideways(target)) return;
+      sx = t.clientX; sy = t.clientY;
+      tracking = true; decided = false;
+    };
+    const move = (e: TouchEvent) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const mx = (e.touches[0].clientX - sx) * (rtl ? -1 : 1);
+      const my = e.touches[0].clientY - sy;
+      if (!decided) {
+        if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+        decided = true;
+        // Only a clearly sideways swipe towards the end edge; anything else
+        // (scrolling the list, a row's swipe to the start) is left alone.
+        if (!(mx > 0 && Math.abs(mx) > Math.abs(my) * 1.5)) { tracking = false; return; }
+      }
+      if (mx > SWIPE_OPEN_DISTANCE) {
+        tracking = false;
+        onSwipeOpenRef.current?.();
+      }
+    };
+    const stop = () => { tracking = false; };
+    document.addEventListener('touchstart', start, { passive: true });
+    document.addEventListener('touchmove', move, { passive: true });
+    document.addEventListener('touchend', stop);
+    document.addEventListener('touchcancel', stop);
+    return () => {
+      document.removeEventListener('touchstart', start);
+      document.removeEventListener('touchmove', move);
+      document.removeEventListener('touchend', stop);
+      document.removeEventListener('touchcancel', stop);
+    };
+  }, [open, swipeOpens]);
 
   const wasOpen = useRef(false);
   useEffect(() => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { spamApplicableIn } from "@/lib/spam-applicable";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { Email, ThreadGroup } from "@/lib/jmap/types";
 import { MemoizedThreadListItem, type ListFolder } from "./thread-list-item";
 import { useRowSlots } from "./list-row-slots";
@@ -25,6 +26,7 @@ import { createPortal } from "react-dom";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
+import { useNewFolderForMove } from "./kito-new-folder";
 import { resolveMoveOwnerAccountId } from "@/lib/move-targets";
 import { getMailboxPath } from "@/lib/utils";
 import { emptyFolderLabelKey, emptyFolderPrompt } from "@/lib/empty-folder-text";
@@ -1094,6 +1096,8 @@ export function EmailList({
     heading: selectionFolders.owner,
   });
   const chooseMoveFolder = useChooseMoveFolder();
+  const phoneViewport = useKitoPhone();
+  const newFolderForMove = useNewFolderForMove();
   // One read/unread button: "Mark as read" while any selected message is unread.
   const selectionHasUnread = selectedEmailsForRemoval.some((email) => !email.keywords?.$seen);
 
@@ -1194,6 +1198,18 @@ export function EmailList({
   // selection. At most SELECT_ALL_LIMIT messages are loaded for it.
   const [selectingAll, setSelectingAll] = useState(false);
   const allLoadedSelected = hasSelection && emails.length > 0 && emails.every((e) => selectedEmailKeys.has(emailKeyFor(e)));
+  // kitomail: on a phone the selection's actions float at the bottom, in
+  // place of the navigation; its header (count, X, Select all) is the phone
+  // bar's (mobile-header.tsx).
+  const phoneSelectBar = phoneViewport && !hideBatchToolbar;
+  const floatOnPhone = (node: React.ReactNode) => phoneSelectBar && typeof document !== 'undefined'
+    ? createPortal(
+        <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+          <div className="pointer-events-auto rounded-full border border-border bg-background shadow-lg">{node}</div>
+        </div>,
+        document.body,
+      )
+    : node;
   const offerSelectAll = allLoadedSelected && footerHasMore && !isScheduledView && !hideBatchToolbar && !!client
     && emails.length < SELECT_ALL_LIMIT;
   const inPlainFolder = !!currentMailbox && !searchQuery.trim() && isFilterEmpty(searchFilters) && !isUnifiedView;
@@ -1576,14 +1592,14 @@ export function EmailList({
         )}
       >
         {/* Only drawn while shown: collapsed it would still render every button. */}
-        {hasSelection && !isScheduledView && !hideBatchToolbar && (
-        <div className={cn("py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", batchNarrow ? "px-2" : "px-4")} data-batch-narrow={batchNarrow ? "" : undefined}>
-          <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
+        {hasSelection && !isScheduledView && !hideBatchToolbar && floatOnPhone(
+        <div className={cn(phoneSelectBar ? "flex items-center gap-1 px-2 py-1.5" : "py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", !phoneSelectBar && (batchNarrow ? "px-2" : "px-4"))} data-batch-narrow={batchNarrow ? "" : undefined} data-kito-select-bar-inner={phoneSelectBar ? "" : undefined}>
+          {!phoneSelectBar && <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
             {/* "5 conversations": the bar is narrow beside its buttons. */}
             <span className="text-sm font-medium text-foreground whitespace-nowrap truncate" title={selectionTitle}>
               {disableThreading ? selectionTitle : tListExtra('conversation_count', { count: selectionRows })}
             </span>
-          </div>
+          </div>}
           <div className={cn("flex items-center flex-shrink-0 animate-in fade-in slide-in-from-right-3 duration-300", batchNarrow ? "gap-0" : "gap-0.5")}>
             {/* Archive, Delete, Move, Mark read/unread, Tag, then what
                 fits a wide bar. The rest is in its ⋮, the selection's
@@ -1642,10 +1658,11 @@ export function EmailList({
                 className="flex-nowrap"
               />
             )}
-            <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />
+            {!phoneSelectBar && <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />}
             {/* The bar's buttons share one height (R1): 32px icons, and the
-                text button at xs when there is room for it. */}
-            {batchNarrow ? (
+                text button at xs when there is room for it. kitomail: on a
+                phone the header's X clears the selection. */}
+            {phoneSelectBar ? null : batchNarrow ? (
               <IconButton
                 label={t('batch_actions.clear_selection')}
                 onClick={clearSelection}
@@ -1905,6 +1922,9 @@ export function EmailList({
               onPick={(mailboxId) => { moveMenu.closeContextMenu(); void handleBatchMoveToMailbox(mailboxId); }}
               onChooseFolder={chooseMoveFolder
                 ? () => { moveMenu.closeContextMenu(); chooseMoveFolder({ emails: selectedEmailsForRemoval, onMove: (mailboxId) => void handleBatchMoveToMailbox(mailboxId) }); }
+                : undefined}
+              onNewFolder={newFolderForMove && !selectionMoveModel.heading
+                ? () => { moveMenu.closeContextMenu(); newFolderForMove((mailboxId) => void handleBatchMoveToMailbox(mailboxId)); }
                 : undefined}
             />
           </div>

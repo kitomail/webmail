@@ -15,6 +15,7 @@ import { Archive, FolderInput, MoreVertical, Trash2 } from "@/components/icons";
 import { EmailContextMenu } from "./email-context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
+import { useNewFolderForMove } from "./kito-new-folder";
 import { ViewSourceDialog } from "./view-source-dialog";
 import { canExport } from "@/lib/device-policy";
 import type { MessageActionKey } from "./message-actions";
@@ -65,6 +66,7 @@ export function ConversationHeaderActions({ email, actions }: { email: Email; ac
   const moveModel = useMoveMenu(mailboxes, { currentMailboxId: selectedMailbox, ownerAccountId, emails: moveEmails, heading: moveHeading });
   const canMove = !!onMoveToMailbox && !moveMenuIsEmpty(moveModel);
   const chooseMoveFolder = useChooseMoveFolder();
+  const newFolderForMove = useNewFolderForMove();
 
   const exportFollowUp = { onArchive, onDelete, archiveEnabled };
   const source = resolveEmailBlobContext(email, client);
@@ -110,6 +112,7 @@ export function ConversationHeaderActions({ email, actions }: { email: Email; ac
           position={moveMenu.contextMenu.position}
           onClose={moveMenu.closeContextMenu}
           label={t("email_viewer.move_to")}
+          sheet={{ title: t("email_viewer.move_to"), closeLabel: t("common.close") }}
         >
           <div className="w-64 max-w-full">
             <MoveFolderList
@@ -117,6 +120,9 @@ export function ConversationHeaderActions({ email, actions }: { email: Email; ac
               onPick={(mailboxId) => { moveMenu.closeContextMenu(); onMoveToMailbox!(mailboxId); }}
               onChooseFolder={chooseMoveFolder
                 ? () => { moveMenu.closeContextMenu(); chooseMoveFolder({ emails: moveEmails, onMove: onMoveToMailbox! }); }
+                : undefined}
+              onNewFolder={newFolderForMove && !moveModel.heading
+                ? () => { moveMenu.closeContextMenu(); newFolderForMove(onMoveToMailbox!); }
                 : undefined}
             />
           </div>

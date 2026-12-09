@@ -20,6 +20,8 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   variant?: "default" | "destructive";
+  /** kitomail: an icon beside the question instead of the warning sign (a calm question). */
+  icon?: React.ReactNode;
 }
 
 const noChanges = () => () => {};
@@ -111,6 +113,7 @@ export function ConfirmDialog({
   confirmText,
   cancelText,
   variant = "default",
+  icon,
 }: ConfirmDialogProps) {
   const t = useTranslations("confirm_dialog");
 
@@ -139,11 +142,11 @@ export function ConfirmDialog({
       description={message}
       showClose={false}
       icon={
-        variant === "destructive" ? (
+        icon ?? (variant === "destructive" ? (
           <div className="flex-shrink-0 w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-destructive" />
           </div>
-        ) : undefined
+        ) : undefined)
       }
       footer={
         <>

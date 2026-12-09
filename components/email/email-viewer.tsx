@@ -84,6 +84,7 @@ import type { ExternalLinkContext } from "@/lib/plugin-types";
 import { ViewSourceDialog } from "./view-source-dialog";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
+import { useNewFolderForMove } from "./kito-new-folder";
 import { SaveToFilesDialog, type SaveableAttachment } from "./save-to-files-dialog";
 import { RenameAttachmentDialog } from "./rename-attachment-dialog";
 import { usePolicyStore } from "@/stores/policy-store";
@@ -2377,6 +2378,7 @@ export function EmailViewer({
   });
   const canMoveAnywhere = !moveMenuIsEmpty(moveModel);
   const chooseMoveFolder = useChooseMoveFolder();
+  const newFolderForMove = useNewFolderForMove();
 
   // Where this device saw it come from, else a guess by what the message is.
   const restoreTarget = isInTrashFolder && email
@@ -2470,12 +2472,19 @@ export function EmailViewer({
       // Show all items, with their labels, to measure their natural widths
       items.forEach(item => { item.style.display = ''; });
       el.removeAttribute(TOOLBAR_COMPACT_ATTRIBUTE);
+      // kitomail: the phone's subject title takes whatever room the buttons
+      // leave; it is no button and must not push them into the More menu.
+      const toolbarTitle = el.querySelector<HTMLElement>('[data-reader-toolbar-title]');
+      if (toolbarTitle) toolbarTitle.style.display = 'none';
       const leftGroup = el.firstElementChild as HTMLElement;
       const rightGroup = el.lastElementChild as HTMLElement;
       const mainGap = parseFloat(getComputedStyle(el).gap) || 0;
       // Temporarily prevent flex shrinking so we can measure natural widths
       leftGroup.style.flexShrink = '0';
       rightGroup.style.flexShrink = '0';
+      // kitomail: a start group that grows for the phone's title would
+      // measure as wide as the toolbar.
+      leftGroup.style.flexGrow = '0';
       el.style.overflow = 'hidden';
       const containerWidth = el.clientWidth;
       const overflowNow = () => leftGroup.scrollWidth + rightGroup.scrollWidth + mainGap - (containerWidth + 1);
@@ -2533,7 +2542,9 @@ export function EmailViewer({
       // Restore layout
       leftGroup.style.flexShrink = '';
       rightGroup.style.flexShrink = '';
+      leftGroup.style.flexGrow = '';
       el.style.overflow = '';
+      if (toolbarTitle) toolbarTitle.style.display = '';
       const answers = measuredToolbarRef.current;
       if (answers.size >= 8) answers.delete(answers.keys().next().value!);
       answers.set(key, { hidden, compact });
@@ -4820,7 +4831,7 @@ export function EmailViewer({
   const renderToolbarItems = (showBackButton: boolean) => (
     <>
       {/* Left: Reply actions */}
-      <div className={cn("flex items-center gap-0", showBackButton ? "sm:gap-1" : "sm:gap-0.5")} data-reader-toolbar-start="">
+      <div className={cn("flex items-center gap-0", showBackButton ? "sm:gap-1" : "sm:gap-0.5", showBackButton && mvMobileViewer && "min-w-0 flex-1")} data-reader-toolbar-start="">
         {showBackButton && (isMobile || isFocusedMailLayout) && onBack && (
           <Button
             variant="ghost"
@@ -5084,6 +5095,7 @@ export function EmailViewer({
                   model={moveModel}
                   onPick={(mailboxId) => { onMoveToMailbox(mailboxId); closeMoveMenu(); }}
                   onChooseFolder={chooseMoveFolder ? () => { closeMoveMenu(); chooseMoveFolder({ emails: moveEmails, onMove: onMoveToMailbox, mailboxes, selectedMailbox, heading: moveHeading }); } : undefined}
+                  onNewFolder={newFolderForMove && !moveModel.heading ? () => { closeMoveMenu(); newFolderForMove(onMoveToMailbox); } : undefined}
                 />
               </div>
             </ContextMenu>

@@ -147,14 +147,14 @@ export function EventContextMenu({
 
   if (answersOnly && answers) {
     return (
-      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} overDialog={overDialog}>
+      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} overDialog={overDialog} sheet={{ title: event.title || undefined }}>
         {answers}
       </ContextMenu>
     );
   }
 
   return (
-    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} overDialog={overDialog}>
+    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} overDialog={overDialog} sheet={{ title: event.title || undefined }}>
       {answers && (
         <>
           {answers}

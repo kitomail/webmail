@@ -559,6 +559,7 @@ export function EmailContextMenu({
       position={position}
       onClose={onClose}
       label={label ?? (section === "more" ? tViewer("more_actions") : section === "rules" ? t("rules.title") : undefined)}
+      sheet={{ title: label ?? (section === "more" ? tViewer("more_actions") : section === "rules" ? t("rules.title") : (email.subject || undefined)) }}
     >
       {offline && <ContextMenuHeader>{tMenu("offline_header")}</ContextMenuHeader>}
       {body}

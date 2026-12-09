@@ -1472,6 +1472,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
             <EdgeDrawer
               open={narrowSidebarOpen}
               onClose={closeNarrowSidebar}
+              onSwipeOpen={() => setNarrowSidebarOpen(true)}
               contained={isEmbedded || mvShell}
               data-testid="contacts-sidebar-drawer"
               data-pane="sidebar"

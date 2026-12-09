@@ -22,7 +22,7 @@ import {
   CheckSquare,
 } from "@/components/icons";
 import type { ContactCard } from "@/lib/jmap/types";
-import { getContactPrimaryEmail } from "@/stores/contact-store";
+import { getContactDisplayName, getContactPrimaryEmail } from "@/stores/contact-store";
 import { exportContact, useContactExportBusy } from "./contact-export";
 import { printContact } from "./contact-print";
 import { useStrictestDevices } from "@/hooks/use-device-policy";
@@ -140,7 +140,7 @@ export function ContactContextMenu({
 
   if (showBatchActions) {
     return (
-      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
+      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} sheet={{ title: t("bulk.selected", { count: selectedCount }) }}>
         <ContextMenuHeader>
           {t("bulk.selected", { count: selectedCount })}
         </ContextMenuHeader>
@@ -182,7 +182,7 @@ export function ContactContextMenu({
   }
 
   return (
-    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
+    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} sheet={{ title: getContactDisplayName(contact) || undefined }}>
       {/* R6 order: Open, write, Edit, then the rest; the detail's ⋮ leaves
           out what it has as buttons (Edit, Send email, Call). */}
       {onOpen && <ContextMenuItem icon={Eye} label={t("context_menu.open")} onClick={handle(onOpen)} />}

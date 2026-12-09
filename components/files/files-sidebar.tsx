@@ -473,7 +473,8 @@ export function FilesSidebar({
         {KITOMAIL_TEXT_FILES && <ContextMenuItem icon={FilePlus} label={newFileLabel ?? tMenu("files_new_text_file")} onClick={() => { newMenu.closeContextMenu(); onNewTextFile(); }} />}
       </ContextMenu>
 
-      <ContextMenu ref={itemMenu.menuRef} isOpen={itemMenu.contextMenu.isOpen} position={itemMenu.contextMenu.position} onClose={itemMenu.closeContextMenu}>
+      <ContextMenu ref={itemMenu.menuRef} isOpen={itemMenu.contextMenu.isOpen} position={itemMenu.contextMenu.position} onClose={itemMenu.closeContextMenu}
+        sheet={menuTarget?.kind === "folder" ? { title: menuTarget.folder.name } : true}>
         {menuTarget?.kind === "root" && (
           <>
             <ContextMenuItem icon={FolderOpen} label={t("open")} onClick={() => run(() => onNavigate("/", null))} />

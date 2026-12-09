@@ -5912,8 +5912,36 @@ export function EmailComposer({
             )}
           </div>
         </div>
-        {/* Mobile: keep scheduled send reachable without consuming footer space. */}
-        {phoneLayout && (composerClient?.hasDelayedSend() || hasSendMenuActions ? (
+        {/* Mobile: keep scheduled send reachable without consuming footer space.
+            kitomail: where the arrow only schedules, it is a button of its
+            own beside Send ("Schedule send", the secondary pill). */}
+        {phoneLayout && sendArrowSchedules ? (
+          <div className="inline-flex items-center gap-2 md:hidden" data-kito-compose-send="">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => openScheduleDialog()}
+              disabled={!canSend || isSending || isSavingAndClosing}
+              data-testid="composer-schedule-send"
+              data-kito-schedule-send=""
+              aria-haspopup="dialog"
+              size="sm"
+              className="h-9 rounded-full px-3.5"
+            >
+              {t('schedule_send')}
+            </Button>
+            <Button
+              onClick={() => sendOrSayOffline()}
+              disabled={!canSend || isSending || isSavingAndClosing}
+              title={getSendTooltip()}
+              size="sm"
+              data-testid="composer-send"
+              className="h-9 rounded-full px-4"
+            >
+              {t('send')}
+            </Button>
+          </div>
+        ) : phoneLayout && (composerClient?.hasDelayedSend() || hasSendMenuActions ? (
           <div className="relative inline-flex md:hidden">
             <Button
               onClick={() => sendOrSayOffline()}

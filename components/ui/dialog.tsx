@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, type ReactNode, type RefObject, type FormEvent } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -118,16 +119,21 @@ export function Dialog({
   // A press that started on the backdrop, so a text selection dragged out of
   // a field and released outside doesn't count as an outside click.
   const pressedOnBackdrop = useRef(false);
+  // kitomail: on a phone a dialog is a sheet from the bottom, like the Move
+  // sheet; a short question (alertdialog) stays in the middle. The window's
+  // width decides, not a Pro pane's.
+  const phone = useKitoPhone();
 
   if (!isOpen || typeof document === "undefined" || surface.mode === "pending") return null;
   const inWindow = surface.mode === "window";
+  const asSheet = phone && !inWindow && role === "dialog";
 
   const blockOutside = preventOutsideClose || dirty;
 
   // In a window of its own the header is where the window is moved from.
   const heading = (
     <div data-dialog-drag="">
-      <h2 id={titleId} className={cn("text-lg font-semibold text-foreground", showClose && "pe-8")}>
+      <h2 id={titleId} data-kito-sheet-title={asSheet ? "" : undefined} className={cn("text-lg font-semibold text-foreground", (showClose || asSheet) && "pe-10")}>
         {title}
       </h2>
       {description && (
@@ -139,7 +145,7 @@ export function Dialog({
   );
 
   const footerRow = footer && (
-    <div className="flex flex-wrap items-center justify-end gap-3 px-6 pb-6 shrink-0">{footer}</div>
+    <div data-kito-sheet-foot={asSheet ? "" : undefined} className="flex flex-wrap items-center justify-end gap-3 px-6 pb-6 shrink-0">{footer}</div>
   );
 
   // With an icon the title, text and body sit in one column beside it (a
@@ -177,9 +183,12 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       data-testid={testId}
       data-dialog-window={inWindow ? "" : undefined}
+      data-kito-dialog-sheet={asSheet ? "" : undefined}
       className={cn(
-        "relative flex flex-col max-h-full bg-background border border-border rounded-lg shadow-xl w-full outline-none animate-in zoom-in-95 duration-200",
-        SIZES[size],
+        asSheet
+          ? "relative flex flex-col w-full max-h-[calc(100dvh-56px)] pb-[env(safe-area-inset-bottom)] bg-background border border-border border-b-0 rounded-t-[24px] rounded-b-none outline-none animate-in slide-in-from-bottom duration-200"
+          : "relative flex flex-col max-h-full bg-background border border-border rounded-lg shadow-xl w-full outline-none animate-in zoom-in-95 duration-200",
+        asSheet ? size === "full-on-phone" && "h-[calc(100dvh-56px)]" : SIZES[size],
         className
       )}
     >
@@ -195,7 +204,13 @@ export function Dialog({
           body
         )}
       </InDialogContext.Provider>
-      {showClose && (
+      {asSheet ? (
+        // kitomail: the sheet's round X, as on the Move sheet - always there,
+        // a sheet has no other way out but the backdrop.
+        <button type="button" onClick={onClose} aria-label={tCommon("close")} data-kito-sheet-close="" className="absolute top-5 end-5 w-8 h-8 inline-flex items-center justify-center rounded-full">
+          <X className="w-4 h-4" aria-hidden="true" />
+        </button>
+      ) : showClose && (
         // Last in the tab order, so the focus starts in the content.
         <IconButton label={tCommon("close")} onClick={onClose} className="absolute top-3 end-3">
           <X className="w-4 h-4" />
@@ -230,9 +245,12 @@ export function Dialog({
 
   return createPortal(
     <div
+      data-kito-sheet-backdrop={asSheet ? "" : undefined}
       className={cn(
-        "fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center z-[60] p-4 pt-[calc(1rem+var(--titlebar-row-height))] animate-in fade-in duration-150",
-        size === "full-on-phone" && "max-sm:p-0 max-sm:pt-[var(--titlebar-row-height)]"
+        asSheet
+          ? "fixed inset-0 bg-black/25 flex items-end justify-center z-[60] animate-in fade-in duration-150"
+          : "fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center z-[60] p-4 pt-[calc(1rem+var(--titlebar-row-height))] animate-in fade-in duration-150",
+        !asSheet && size === "full-on-phone" && "max-sm:p-0 max-sm:pt-[var(--titlebar-row-height)]"
       )}
       onMouseDown={(e) => {
         pressedOnBackdrop.current = e.target === e.currentTarget;

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { cleanPreview, formatDate } from "@/lib/utils";
 import { rowA11yProps, rowLabel } from "./list-a11y";
@@ -663,13 +664,14 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver(emailKeyFor(email));
+    const kitoPhone = useKitoPhone();
+    // kitomail: on a phone a long press ticks the row and starts selecting
+    // (the selection header and the floating bar take over); no menu.
     const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          email
-        );
-      }, [onContextMenu, email]),
+      useCallback(() => {
+        toggleEmailSelection(email);
+        onTick?.();
+      }, [toggleEmailSelection, email, onTick]),
       isMobile
     );
     const longPressHandlers = { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel };
@@ -696,7 +698,9 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
         default: return false;
       }
     };
-    const hasRight = isActionable(swipeRightAction);
+    // kitomail: a swipe to the right opens the folder drawer (use-edge-drawer);
+    // the row's own right swipe (archive by default) is gone on the phone.
+    const hasRight = !kitoPhone && isActionable(swipeRightAction);
     const hasLeft = isActionable(swipeLeftAction);
     const swipeEnabled = swipeRows && (hasLeft || hasRight);
     const { swipeHandlers, offsetX, side: swipeSide, willCommit, consumeTap, dragging: swipeDragging, open: swipeOpen, commitOpen: swipeCommitOpen } = useSwipeActions({
@@ -1345,14 +1349,11 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver();
+    const kitoPhone = useKitoPhone();
+    // kitomail: a long press ticks the conversation, as a single row's does.
+    const threadLongPressRef = useRef<() => void>(() => {});
     const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          latestEmail,
-          thread.threadKey,
-        );
-      }, [onContextMenu, latestEmail, thread.threadKey]),
+      useCallback(() => threadLongPressRef.current(), []),
       isMobile
     );
     const threadLongPressHandlers = { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel };
@@ -1388,7 +1389,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
         default: return false;
       }
     };
-    const threadHasRight = threadActionable(threadSwipeRightAction);
+    // kitomail: on a phone a swipe to the right opens the folders instead.
+    const threadHasRight = !kitoPhone && threadActionable(threadSwipeRightAction);
     const threadHasLeft = threadActionable(threadSwipeLeftAction);
     const threadSwipeEnabled = swipeRows && (threadHasLeft || threadHasRight);
     const {
@@ -1453,6 +1455,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
       useEmailStore.setState({ selectedEmailKeys: newSelection, lastSelectedEmailKey: emailKeyFor(latestEmail) });
       onTick?.(latestEmail);
     };
+
+    threadLongPressRef.current = toggleThreadSelection;
 
     const handleThreadCheckboxClick = (e: React.MouseEvent) => {
       e.stopPropagation();

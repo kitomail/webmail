@@ -129,6 +129,9 @@ export function useContextMenu<T>(): UseContextMenuReturn<T> {
       if (menuRef.current && e.target instanceof Node && menuRef.current.contains(e.target)) {
         return;
       }
+      // kitomail: a sheet covers the page and stays put; on a phone the
+      // keyboard opening for a field in it scrolls the page (a new tag's name).
+      if (menuRef.current?.hasAttribute("data-kito-sheet")) return;
       closeContextMenu();
     };
 

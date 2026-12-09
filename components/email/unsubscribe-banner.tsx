@@ -227,7 +227,7 @@ export function UnsubscribeBanner({
               <button
                 onClick={handleUnsubscribe}
                 disabled={processing}
-                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {processing && <Loader2 className="w-3 h-3 animate-spin" />}
                 {t('email_viewer.unsubscribe_banner.confirm_button')}
@@ -259,7 +259,13 @@ export function UnsubscribeBanner({
           details={mailtoDetails}
           confirmText={t('email_viewer.unsubscribe_banner.confirm_button')}
           cancelText={t('email_viewer.unsubscribe_banner.cancel')}
-          variant="destructive"
+          // kitomail: unsubscribing is no danger - a calm question with the
+          // newsletter sign, and the confirm in the brand colour.
+          icon={
+            <div data-kito-confirm-icon="" className="flex-shrink-0 w-10 h-10 rounded-xl bg-[#E3DDF3] text-[#534474] dark:bg-[#3B2F57] dark:text-[#E3DDF3] flex items-center justify-center">
+              <MailFast className="w-5 h-5" />
+            </div>
+          }
         />
       )}
     </>

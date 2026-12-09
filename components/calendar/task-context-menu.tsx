@@ -62,7 +62,7 @@ export function TaskContextMenu({ task, position, isOpen, onClose, menuRef, onOp
   const moveTargets = lists ?? [];
 
   return (
-    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} label={task.title || t("tasks.no_title")}>
+    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} label={task.title || t("tasks.no_title")} sheet>
       <ContextMenuItem icon={Eye} label={tPc("task_open")} onClick={handle(onOpen)} shortcut="Enter" />
       <ContextMenuItem icon={done ? RotateCcw : Check} label={done ? t("tasks.mark_incomplete") : t("tasks.mark_complete")} onClick={handle(onToggleComplete)} testId="task-menu-toggle" />
       {onAddSubtask && <ContextMenuItem icon={Subtask} label={t("tasks.add_subtask")} onClick={handle(onAddSubtask)} testId="task-menu-add-subtask" />}

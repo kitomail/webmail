@@ -151,6 +151,7 @@ import { PromptDialog } from "@/components/ui/prompt-dialog";
 import { DragDropProvider } from "@/contexts/drag-drop-context";
 import { jmapErrorType } from "@/lib/jmap/jmap-error";
 import { showKitomailLimit } from "@/components/kitomail/limit-dialog";
+import { useKitoNewFolderStore, type NewFolderForMove } from "@/components/email/kito-new-folder";
 import { isFilterEmpty, isPluginMessageList, activeFilterCount, DEFAULT_SEARCH_FILTERS } from "@/lib/jmap/search-utils";
 import { SearchBox, type ContactSearchField } from "@/components/search/search-box";
 import { FilterPanelHost } from "@/components/search/filter-panel-host";
@@ -2920,6 +2921,9 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     open: phoneDrawerOpen,
     onClose: closeSidebarDrawer,
     returnFocus: () => appRootRef.current?.querySelector<HTMLElement>('[data-sidebar-toggle]'),
+    // kitomail: from the list (not a message, not the composer) a swipe to
+    // the right opens the folders.
+    onSwipeOpen: isMobile && !selectedEmail && !showComposer ? () => setSidebarOpen(true) : undefined,
   });
   // The folded column's tree open over the page as a drawer (Sidebar's
   // onDrawerChange): the function that closes it, for the scrim.
@@ -5146,6 +5150,36 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     }
   };
 
+  // kitomail: "New folder…" in the phone's Move sheet: the same prompt as
+  // the folder menu's, then the messages move into the new folder.
+  const newFolderForMoveRef = useRef<NewFolderForMove | null>(null);
+  newFolderForMoveRef.current = (onCreated) => {
+    void (async () => {
+      if (!client) return;
+      const name = (await promptDialog({
+        title: tCtxMenu('mail_list_extra.new_folder_title'),
+        message: tCtxMenu('mailbox_context_menu.prompt_new_folder'),
+        placeholder: tCtxMenu('mailbox_context_menu.placeholder_folder_name'),
+        confirmText: tCtxMenu('mailbox_context_menu.create'),
+      }))?.trim();
+      if (!name) return;
+      try {
+        if (!(await createMailbox(client, name))) return;
+        toast.success(tCtxMenu('mailbox_context_menu.toast_folder_created'));
+        const created = useEmailStore.getState().mailboxes.find((mb) => !mb.parentId && !mb.isShared && mb.name === name);
+        if (created) onCreated(created.id);
+      } catch (err) {
+        if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+        else toast.error(tCtxMenu('mailbox_context_menu.toast_error_create'));
+      }
+    })();
+  };
+  useEffect(() => {
+    const register = useKitoNewFolderStore.getState().register;
+    register((onCreated) => newFolderForMoveRef.current?.(onCreated));
+    return () => register(null);
+  }, []);
+
   const handleRenameFolderFromContextMenu = async (mailboxId: string) => {
     if (!client) return;
     const mailbox = mailboxes.find(mb => mb.id === mailboxId);
@@ -6850,6 +6884,14 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                 allInboxesReachable ? () => handleMailboxSelect(UNIFIED_MAILBOX_IDS.inbox) : undefined
               }
               allInboxesSelected={allInboxesSelected}
+              // kitomail: ticked rows turn the bar into the selection's header.
+              selection={isMobile && !isScheduledView && selectedEmailKeys.size > 0 ? {
+                label: t('email_list.batch_actions.selected_messages', { count: selectedEmailKeys.size }),
+                clearLabel: t('email_list.batch_actions.clear_selection'),
+                selectAllLabel: t('email_list.batch_actions.select_all'),
+                onClear: clearSelection,
+                onSelectAll: activeEmails.length > 0 ? selectAllEmails : undefined,
+              } : undefined}
               // The list's own actions, which have no room in the phone bar:
               // the list header's select-all, refresh and folder ⋮.
               menuItems={isScheduledView ? undefined : (close) => (

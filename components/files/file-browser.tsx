@@ -1370,6 +1370,7 @@ export function FileBrowser({
     onCopy: () => onCopy(selectedList.map((r) => r.name)),
     onDelete: () => deleteNames(selectedList.map((r) => r.name)),
     onClear: onClearSelection,
+    onSelectAll: allSelected ? undefined : selectAllVisible,
     pluginFiles: selectedViews,
     pluginMimeType: singleSelected ? (singleSelected.isDirectory ? "" : singleSelected.contentType) : undefined,
   } : null;
@@ -1383,6 +1384,7 @@ export function FileBrowser({
         <EdgeDrawer
           open={narrowSidebarOpen}
           onClose={closeNarrowSidebar}
+          onSwipeOpen={() => setNarrowSidebarOpen(true)}
           contained={isEmbedded || mvShell}
           data-testid="files-sidebar-drawer"
           data-pane="sidebar"
@@ -1534,7 +1536,8 @@ export function FileBrowser({
         {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
       />
 
-      <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={closeMenu}>
+      <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={closeMenu}
+        sheet={menuData?.kind === "item" ? { title: menuData.resource.name } : undefined}>
         {menuData?.kind === "item" && renderItemMenu(menuData.resource)}
         {menuData?.kind === "new" && newItems}
         {menuData?.kind === "empty" && (

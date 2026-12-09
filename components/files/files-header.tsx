@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import {
   Menu, ChevronRight, Search, X, ArrowUpDown, LayoutGrid, LayoutList,
@@ -49,6 +51,8 @@ interface SelectionActions {
   onCopy: () => void;
   onDelete: () => void;
   onClear: () => void;
+  /** kitomail: ticks every item shown; undefined once all are. */
+  onSelectAll?: () => void;
   /** The selection as plugins see it (file-actions). */
   pluginFiles: FileResourceView[];
   /** The one selected item's type, so plugins can offer type-specific actions; undefined for several. */
@@ -129,6 +133,10 @@ export function FilesHeader({
   const [dropCrumb, setDropCrumb] = useState<string | null>(null);
   // A phone's row has no room for the path next to every tool: sort, view and details go in the ⋮.
   const narrow = useMediaQuery("(max-width: 30rem)") && compact;
+  const phoneSelection = useKitoPhone();
+  const selectionMoreMenu = useContextMenu<null>();
+  const barMoreRef = useRef<HTMLSpanElement>(null);
+  const tTopBar = useTranslations("top_bar");
   const toolsRef = useRef<HTMLDivElement>(null);
 
   const headerClass = "flex items-center gap-1 px-3 h-14 box-content border-b border-border min-w-0 flex-shrink-0";
@@ -206,6 +214,49 @@ export function FilesHeader({
       <Menu />
     </ToolbarButton>
   );
+
+  // kitomail: on a phone the selection looks as in Mail - the header holds
+  // the X, the count and Select all; the actions float at the bottom, the
+  // rest of them under ⋯ in a sheet.
+  if (selection && phoneSelection && !selection.trash) {
+    return (
+      <>
+        <div role="toolbar" aria-label={t("selection_actions")} className={headerClass} data-kito-select-head="" data-kito-files-head="">
+          <IconButton label={t("clear_selection")} onClick={selection.onClear}>
+            <X />
+          </IconButton>
+          <span className="flex-1 min-w-0 truncate text-lg font-semibold" aria-live="polite">
+            {t("selected_count", { count: selection.count })}
+          </span>
+          {selection.onSelectAll && (
+            <button type="button" onClick={selection.onSelectAll} data-kito-select-all="" className="shrink-0 px-3 h-11 text-sm font-medium text-[#534474] dark:text-[#E3DDF3]">
+              {t("select_all")}
+            </button>
+          )}
+        </div>
+        {typeof document !== "undefined" && createPortal(
+          <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+            <div data-kito-select-bar-inner="" className="pointer-events-auto flex items-center gap-1 px-2 py-1.5 rounded-full border border-border bg-background shadow-lg">
+              {selection.canShare && <ToolButton icon={Share2} label={tMenu("files_share_button")} onClick={selection.onShare} compact />}
+              {selection.onMoveTo && <ToolButton icon={FolderInput} label={t("move_to")} onClick={selection.onMoveTo} compact />}
+              {selection.fileCount > 0 && <ToolButton icon={Download} label={t("download")} onClick={selection.onDownload} compact />}
+              <ToolButton icon={Trash2} label={t("delete")} onClick={selection.onDelete} compact destructive />
+              <ToolButton icon={MoreHorizontal} label={tTopBar("more")} onClick={() => { if (barMoreRef.current) selectionMoreMenu.openContextMenuFrom(barMoreRef.current, null, "end"); }} compact />
+              <span ref={barMoreRef} aria-hidden="true" />
+            </div>
+          </div>,
+          document.body,
+        )}
+        <ContextMenu ref={selectionMoreMenu.menuRef} isOpen={selectionMoreMenu.contextMenu.isOpen} position={selectionMoreMenu.contextMenu.position} onClose={selectionMoreMenu.closeContextMenu} label={tTopBar("more")} sheet>
+          {selection.canOpen && <ContextMenuItem icon={FolderOpen} label={t("open")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onOpen(); }} />}
+          {selection.canRename && <ContextMenuItem icon={Pencil} label={t("rename")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onRename(); }} />}
+          <ContextMenuItem icon={Copy} label={t("copy")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onCopy(); }} />
+          <ContextMenuItem icon={Scissors} label={t("cut")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onCut(); }} />
+          <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { selectionMoreMenu.closeContextMenu(); onToggleDetails(); }} />
+        </ContextMenu>
+      </>
+    );
+  }
 
   if (selection) {
     return (
@@ -309,14 +360,14 @@ export function FilesHeader({
 
   if (compact && searchOpen && !toolsHidden) {
     return (
-      <div className={headerClass}>
+      <div className={headerClass} data-kito-files-head="">
         {searchField}
       </div>
     );
   }
 
   return (
-    <div role="toolbar" aria-label={t("toolbar")} className={headerClass}>
+    <div role="toolbar" aria-label={t("toolbar")} className={headerClass} data-kito-files-head="">
       {treeButton}
 
       <nav aria-label={t("breadcrumbs")} className="flex-1 min-w-0">

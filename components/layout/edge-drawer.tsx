@@ -38,6 +38,8 @@ interface EdgeDrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children
   contained?: boolean;
   /** Where the focus goes back to when the opener is gone by then. */
   returnFocus?: () => HTMLElement | null | undefined;
+  /** kitomail: a swipe towards the end edge opens it on a phone (use-edge-drawer). */
+  onSwipeOpen?: () => void;
   children: ReactNode;
 }
 
@@ -49,8 +51,8 @@ interface EdgeDrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "children
  * app/globals.css says for [data-window-drawer]. Keyboard and focus: useEdgeDrawer.
  * Closed, it is off-screen and out of reach: no clicks, no Tab stops.
  */
-export function EdgeDrawer({ open, onClose, contained, returnFocus, className, children, ...rest }: EdgeDrawerProps) {
-  const ref = useEdgeDrawer({ open, onClose, returnFocus });
+export function EdgeDrawer({ open, onClose, contained, returnFocus, onSwipeOpen, className, children, ...rest }: EdgeDrawerProps) {
+  const ref = useEdgeDrawer({ open, onClose, returnFocus, onSwipeOpen });
   return (
     <>
       {open && <DrawerScrim onClose={onClose} contained={contained} />}

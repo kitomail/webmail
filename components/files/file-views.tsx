@@ -168,7 +168,9 @@ export function FileListView({
   const selecting = selected.size > 0;
   return (
     <div role="grid" aria-label={t("file_list")} aria-multiselectable className="text-sm">
-      <div
+      {/* kitomail: no column row on a touch phone - a long press selects,
+          "Sort by" is in the header's menu. */}
+      {!touch && <div
         role="row"
         className={cn(LIST_COLUMNS, "sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border px-4 h-9 text-xs font-medium text-muted-foreground")}
       >
@@ -185,7 +187,7 @@ export function FileListView({
         <SortHeader label={dateLabel ?? t("modified")} column="modified" sortKey={sortKey} sortDir={sortDir} onSort={onSort} className="hidden md:block" />
         <SortHeader label={t("size")} column="size" sortKey={sortKey} sortDir={sortDir} onSort={onSort} className="hidden sm:block text-end" />
         <div role="columnheader" className="w-[4.75rem]"><span className="sr-only">{t("context_menu")}</span></div>
-      </div>
+      </div>}
       {resources.map((resource) => (
         <FileListRow
           key={resource.id}
@@ -299,16 +301,19 @@ function FileListRow({ resource, isSelected, isFocused, isTabStop, isDropTarget,
         {!touch && handlers.canShare(resource) && (
           <RowAction icon={Share2} label={tMenu("files_share_button")} onClick={() => handlers.onShare(resource)} />
         )}
-        <IconButton
-          data-item-action
-          label={t("more_actions", { name: resource.name })}
-          title={t("context_menu")}
-          onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
-          onDoubleClick={(e) => e.stopPropagation()}
-          className="text-muted-foreground hover:text-foreground"
-        >
-          <MoreVertical />
-        </IconButton>
+        {/* kitomail: no ⋮ on a touch phone; a long press selects, the bar acts. */}
+        {!touch && (
+          <IconButton
+            data-item-action
+            label={t("more_actions", { name: resource.name })}
+            title={t("context_menu")}
+            onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
+            onDoubleClick={(e) => e.stopPropagation()}
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <MoreVertical />
+          </IconButton>
+        )}
       </div>
     </div>
   );
@@ -429,15 +434,18 @@ function FolderTile({ resource, isSelected, isFocused, isTabStop, isDropTarget, 
       </span>
       {isStarred && <Star className="w-3.5 h-3.5 shrink-0 text-amber-400 fill-amber-400" aria-label={t("favorites")} />}
       <ShareBadge resource={resource} t={t} />
-      <IconButton
-        data-item-action
-        label={t("more_actions", { name: resource.name })}
-        onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
-        onDoubleClick={(e) => e.stopPropagation()}
-        className={cn("text-muted-foreground hover:text-foreground", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
-      >
-        <MoreVertical />
-      </IconButton>
+      {/* kitomail: no ⋮ on a touch phone; a long press selects, the bar acts. */}
+      {!touch && (
+        <IconButton
+          data-item-action
+          label={t("more_actions", { name: resource.name })}
+          onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
+          onDoubleClick={(e) => e.stopPropagation()}
+          className={cn("text-muted-foreground hover:text-foreground", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
+        >
+          <MoreVertical />
+        </IconButton>
+      )}
     </div>
   );
 }
@@ -492,15 +500,18 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
             <FilesSyncBadge nodeId={resource.id} className="w-3 h-3" />
           </div>
         </div>
-        <IconButton
-          data-item-action
-          label={t("more_actions", { name: resource.name })}
-          onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
-          onDoubleClick={(e) => e.stopPropagation()}
-          className={cn("text-muted-foreground hover:text-foreground shrink-0", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
-        >
-          <MoreVertical />
-        </IconButton>
+        {/* kitomail: no ⋮ on a touch phone; a long press selects, the bar acts. */}
+        {!touch && (
+          <IconButton
+            data-item-action
+            label={t("more_actions", { name: resource.name })}
+            onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
+            onDoubleClick={(e) => e.stopPropagation()}
+            className={cn("text-muted-foreground hover:text-foreground shrink-0", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
+          >
+            <MoreVertical />
+          </IconButton>
+        )}
       </div>
     </div>
   );

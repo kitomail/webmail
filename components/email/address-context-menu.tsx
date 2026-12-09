@@ -68,7 +68,7 @@ export function AddressContextMenu({ address, isOpen, position, onClose, menuRef
   };
 
   return (
-    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} label={name || email}>
+    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} label={name || email} sheet>
       <ContextMenuItem icon={Copy} label={t("desktopUi.context.copy_address")} onClick={run(() => void copy())} testId="address-menu-copy" />
       <ContextMenuItem icon={Send} label={t("email_composer.new_message")} onClick={run(write)} testId="address-menu-write" />
       {contact ? (

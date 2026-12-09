@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Check, ChevronRight, X } from "@/components/icons";
 import { placeMenu, placeSubmenu, windowTopEdge } from "@/lib/menu-placement";
@@ -70,9 +71,11 @@ interface ContextMenuProps {
   zIndex?: number;
   /**
    * kitomail: on a phone the menu is a sheet from the bottom with this
+   * title (else the menu's label, else none) and an X (closeLabel defaults
+   * to "Close"). `true` for the label and the default X.
    * title and an X (Move and Tag). Elsewhere it stays a menu.
    */
-  sheet?: { title: string; closeLabel: string };
+  sheet?: boolean | { title?: string; closeLabel?: string };
 }
 
 /** kitomail: how long the sheet takes to slide down before it is gone. */
@@ -356,6 +359,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     const ownerDoc: Document = surface?.doc ?? (typeof document === "undefined" ? (undefined as unknown as Document) : document);
     const [adjustedPosition, setAdjustedPosition] = useState<(Position & { maxHeight?: number }) | null>(null);
     // kitomail: a sheet on a phone. Read when it opens; a sheet needs no placing.
+    const tCommonSheet = useTranslations("common");
     const asSheet = !!sheet && isOpen && typeof ownerWin !== "undefined" && !!ownerWin.matchMedia?.(PHONE_QUERY).matches;
     const [sheetClosing, setSheetClosing] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -639,6 +643,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     const renderPosition = adjustedPosition ?? position;
 
     if (asSheet && sheet) {
+      const sheetTitle = (typeof sheet === "object" ? sheet.title : undefined) ?? label ?? "";
+      const sheetClose = (typeof sheet === "object" ? sheet.closeLabel : undefined) ?? tCommonSheet("close");
       return createPortal(
         <MenuLevelContext.Provider value={level}>
           <div
@@ -654,7 +660,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             className={cn("fixed inset-x-0 bottom-0 flex flex-col outline-none", aboveDialog ? "z-[70]" : "z-50")}
             style={{ zIndex }}
             role="menu"
-            aria-label={label ?? sheet.title}
+            aria-label={label ?? (sheetTitle || undefined)}
             aria-orientation="vertical"
             tabIndex={-1}
             data-kito-sheet=""
@@ -664,8 +670,8 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             }}
           >
             <div data-kito-sheet-head="">
-              <span data-kito-sheet-title="">{sheet.title}</span>
-              <button type="button" onClick={closeSheet} aria-label={sheet.closeLabel} data-kito-sheet-close="">
+              <span data-kito-sheet-title="">{sheetTitle}</span>
+              <button type="button" onClick={closeSheet} aria-label={sheetClose} data-kito-sheet-close="">
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>

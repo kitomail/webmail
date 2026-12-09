@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useTranslations } from "next-intl";
 import { MoreVertical, Terminal, Bell } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
@@ -46,6 +47,9 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
   const close = menu.closeContextMenu;
 
   const appItems = menuItems?.(close);
+  // kitomail: the command palette is a keyboard tool; on a phone it only
+  // takes room in this menu.
+  const phone = useKitoPhone();
 
   return (
     <div className="relative">
@@ -83,11 +87,13 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
             badge={unread > 0 ? formatBadgeCount(unread) : undefined}
             onClick={() => { close(); setShowNotifications(true); }}
           />
-          <ContextMenuItem
-            icon={Terminal}
-            label={tPalette("title")}
-            onClick={() => { close(); openCommandPalette(); }}
-          />
+          {!phone && (
+            <ContextMenuItem
+              icon={Terminal}
+              label={tPalette("title")}
+              onClick={() => { close(); openCommandPalette(); }}
+            />
+          )}
           <PluginActions surface="top-bar-actions" context={TOP_BAR_CONTEXT} variant="menu" onRan={close} />
       </ContextMenu>
       {showNotifications && <NotificationSheet onClose={() => setShowNotifications(false)} />}

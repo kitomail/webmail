@@ -255,7 +255,7 @@ export function MailboxContextMenu({
 
   if (target.kind === "folders-section") {
     return (
-      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
+      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} sheet>
         {offlineHeader}
         {!target.accountId && (
           <>
@@ -290,7 +290,7 @@ export function MailboxContextMenu({
     // Only Trash: the item, its dialog and its toasts all talk about Trash.
     const canEmpty = target.role === "trash";
     return (
-      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
+      <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} sheet={{ title: target.label }}>
         <ContextMenuHeader>{target.label}</ContextMenuHeader>
         {canEmpty && (
           <ContextMenuItem
@@ -344,7 +344,7 @@ export function MailboxContextMenu({
       : getMailboxPath(mailbox, mailboxes);
 
   return (
-    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
+    <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} sheet={{ title: mailbox.name }}>
       <ContextMenuHeader>
         <span title={fullPath}>{renderShortenedPath(fullPath)}</span>
       </ContextMenuHeader>

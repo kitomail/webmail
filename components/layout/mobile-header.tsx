@@ -39,6 +39,18 @@ interface MobileHeaderProps {
   allInboxesSelected?: boolean;
   /** The app's entries at the top of the ⋮ menu; `close` shuts the menu. */
   menuItems?: (close: () => void) => ReactNode;
+  /**
+   * kitomail: rows are ticked. The bar becomes the selection's header - an X
+   * that clears it, how many are ticked, and Select all - while the actions
+   * float at the bottom.
+   */
+  selection?: {
+    label: string;
+    clearLabel: string;
+    selectAllLabel: string;
+    onClear: () => void;
+    onSelectAll?: () => void;
+  };
 }
 
 export function MobileHeader({
@@ -56,6 +68,7 @@ export function MobileHeader({
   onSelectAllInboxes,
   allInboxesSelected = false,
   menuItems,
+  selection,
 }: MobileHeaderProps) {
   const t = useTranslations('sidebar');
   const { toggleSidebar, goBack, sidebarOpen } = useUIStore(useShallow((state) => ({ toggleSidebar: state.toggleSidebar, goBack: state.goBack, sidebarOpen: state.sidebarOpen })));
@@ -66,6 +79,38 @@ export function MobileHeader({
   // desktop-sized. Outside of Pro this still returns the viewport value.
   const isPaneDesktop = useIsDesktop();
   if (isPaneDesktop) return null;
+
+  if (selection) {
+    return (
+      <header
+        data-mobile-mail-header=""
+        data-plugin-list-avoid=""
+        data-kito-select-head=""
+        className={cn(
+          "flex items-center justify-between gap-2 h-14 shrink-0",
+          mountainView
+            ? "mx-2 mt-2 mb-1 rounded-full border-0 bg-muted px-2 shadow-sm"
+            : "border-b border-border bg-background px-4",
+          className
+        )}
+      >
+        <IconButton onClick={selection.onClear} label={selection.clearLabel} className="h-11 w-11 flex-shrink-0">
+          <X className="h-5 w-5" />
+        </IconButton>
+        <div className="flex-1 min-w-0 font-semibold text-lg truncate" aria-live="polite">{selection.label}</div>
+        {selection.onSelectAll && (
+          <button
+            type="button"
+            onClick={selection.onSelectAll}
+            data-kito-select-all=""
+            className="flex-shrink-0 px-3 h-11 text-sm font-medium text-[#534474] dark:text-[#E3DDF3]"
+          >
+            {selection.selectAllLabel}
+          </button>
+        )}
+      </header>
+    );
+  }
 
   const handleLeftAction = () => {
     if (showBack && onBack) {

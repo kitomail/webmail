@@ -73,7 +73,7 @@ export function ConversationMessageMenu({ email, blobSource, onPrint, className,
       >
         <MoreVertical className={cn("w-5 h-5", iconClassName)} />
       </button>
-      <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu}>
+      <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu} label={t("more_actions")} sheet>
         {onPrint && (
           <ContextMenuItem
             icon={Printer}

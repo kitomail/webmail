@@ -232,6 +232,7 @@ export function TagPicker({
       {mayCreate && <div className="h-px bg-border my-1" />}
       {!mayCreate ? null : creating ? (
         <div className={cn(touch ? "px-3 pb-2" : "px-2 pb-1")}>
+          <div className="flex items-center gap-2">
           <input
             type="text"
             autoFocus
@@ -246,10 +247,26 @@ export function TagPicker({
             aria-busy={saving || undefined}
             readOnly={saving}
             className={cn(
-              "w-full px-2 py-1 text-sm bg-background border rounded-md focus:outline-hidden",
+              "w-full min-w-0 px-2 py-1 text-sm bg-background border rounded-md focus:outline-hidden",
               newError ? "border-destructive" : "border-border",
             )}
           />
+          {/* kitomail: Enter alone was easy to miss on a phone's keyboard. */}
+          <button
+            type="button"
+            onClick={() => void createTag()}
+            disabled={!newName.trim() || !!newError || saving}
+            aria-label={t("new_tag")}
+            title={t("new_tag")}
+            data-kito-tag-create=""
+            className={cn(
+              "flex-shrink-0 inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50",
+              touch ? "w-10 h-10" : "w-8 h-8",
+            )}
+          >
+            <Check className={checkClass} />
+          </button>
+          </div>
           {newError && <p role="alert" className="mt-1 text-xs text-destructive">{newError}</p>}
         </div>
       ) : (

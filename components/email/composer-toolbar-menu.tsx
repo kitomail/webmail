@@ -60,7 +60,7 @@ export function ComposerToolbarMenu({ icon: Icon, label, activeCount = 0, testId
         )}
         <ChevronDown className={cn(bar.chevron, "w-3.5 h-3.5 text-muted-foreground")} />
       </Button>
-      <ContextMenu ref={menu.menuRef} isOpen={open} position={menu.contextMenu.position} onClose={close}>
+      <ContextMenu ref={menu.menuRef} isOpen={open} position={menu.contextMenu.position} onClose={close} label={label} sheet>
         <div className="min-w-56">{children(close)}</div>
       </ContextMenu>
     </div>
