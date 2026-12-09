@@ -27,10 +27,17 @@ Changes against upstream 1.22.1:
 - Mail import: a 429 without the upload quota (the server's request rate
   limit) pauses 20 seconds instead of until the hour ends; the note before
   an import no longer names fixed limits.
+- Mail list keeps its scroll position when a message is opened and closed (per folder/search).
+- Image proxy also works in "No third-party traffic" mode.
+- Reply goes to the newest message of a conversation.
+- Reading view: newsletter card, subject shown in the toolbar when scrolled.
+- Swipe: short swipe opens, long swipe runs the action; acts on the whole conversation. New-mail sound plays via Web Audio; the phone shows a short notice with undo after mail actions.
+- Phone: the sidebar opens as a drawer by swiping from the edge (`components/layout/kito-drawer-head.tsx`, `hooks/use-edge-drawer.ts`).
+- Phone: redesign following the kitomail Style Guide – menus and forms as bottom sheets with sub-pages, the keyboard opens only when you tap into a field, Android long-press only selects, the active Settings tab is a pill, and settings opened from a menu return to where you were (`lib/kito-return.ts`).
 - `kitomail/kitomail.css`: visual adjustments, injected by the reverse proxy
   (not part of the image).
 
 Build:
-  docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD) -t kitomail/bulwark:1.22.1-du11 .
+  docker build --build-arg GIT_COMMIT=$(git rev-parse --short HEAD) -t kitomail/bulwark:1.22.1-du15h .
 
 Original Bulwark README: [README.bulwark.md](README.bulwark.md)
