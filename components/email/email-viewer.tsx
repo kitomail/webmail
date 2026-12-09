@@ -85,6 +85,8 @@ import { ViewSourceDialog } from "./view-source-dialog";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
 import { useNewFolderForMove } from "./kito-new-folder";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { createPortal } from "react-dom";
 import { SaveToFilesDialog, type SaveableAttachment } from "./save-to-files-dialog";
 import { RenameAttachmentDialog } from "./rename-attachment-dialog";
 import { usePolicyStore } from "@/stores/policy-store";
@@ -1369,6 +1371,28 @@ interface ReaderMorePanelBodyProps {
   pluginContext: Record<string, unknown>;
   /** The message the plugin entries are about (useMessageActionTarget). */
   pluginTarget: MessageActionTarget;
+  /** kitomail: the phone's sheet shows the list as cards (KITO_READER_CARDS). */
+  cards?: boolean;
+  /** kitomail: how many messages the open conversation has (link to the conversation from 2 on). */
+  conversationSize?: number;
+}
+
+/**
+ * kitomail: the phone's ⋯ sheet in four cards - answer; file and mark; act on it;
+ * link, save and source. What the floating bar shows is already left out (omit).
+ * A key not named here (a host's or plugin's entry) goes into the last card.
+ */
+const KITO_READER_CARDS: string[][] = [
+  ['edit_draft', 'reschedule', 'cancel_and_edit', 'cancel_send', 'edit_as_new', 'reply', 'reply_all', 'forward', 'forward_as_attachment'],
+  ['restore', 'archive', 'delete', 'delete_conversation', 'read', 'move', 'remove_from_folder', 'tag', 'star', 'pin', 'copy_to_account', 'spam', 'report_phishing'],
+  ['create_event', 'rules', 'find_from_sender'],
+  ['copy_message_link', 'copy_conversation_link', 'open_window', 'export', 'print', 'view_source'],
+];
+
+function kitoReaderCardOf(key: string): number {
+  if (key.startsWith('extra:')) return 2;
+  const at = KITO_READER_CARDS.findIndex((card) => card.includes(key));
+  return at >= 0 ? at : KITO_READER_CARDS.length - 1;
 }
 
 /**
@@ -1390,10 +1414,13 @@ function ReaderMorePanelBody({
   rulesTarget,
   pluginContext,
   pluginTarget,
+  cards = false,
+  conversationSize,
 }: ReaderMorePanelBodyProps) {
   const { email } = options;
   const locale = useLocale();
   const { tagColor } = useKeywordFormat(tagScope);
+  const newFolderForMove = useNewFolderForMove();
   const { ownTarget, copyTargets, copyToAccount } = useCopyToAccount(email, true);
   // A copy into the message's own login: the folders Move offers (#1888).
   const ownCopy = ownTarget && !moveMenuIsEmpty(moveModel) ? ownTarget : null;
@@ -1409,6 +1436,9 @@ function ReaderMorePanelBody({
         variant="panel"
         model={moveModel}
         onPick={(mailboxId) => { onMoveToMailbox(mailboxId); close(); }}
+        onNewFolder={newFolderForMove && !moveModel.heading
+          ? () => { close(); newFolderForMove(onMoveToMailbox); }
+          : undefined}
       />
     ) : null;
   }
@@ -1454,10 +1484,61 @@ function ReaderMorePanelBody({
     return rulesTarget ? <RulesPanel email={email} target={rulesTarget} variant="mobile" onDone={close} /> : null;
   }
 
+  if (cards) {
+    const grouped: Array<typeof entries> = KITO_READER_CARDS.map(() => []);
+    for (const entry of entries) {
+      if (entry.kind === 'separator') continue;
+      if (entry.key === 'copy_conversation_link' && (conversationSize ?? 0) < 2) continue;
+      const at = kitoReaderCardOf(entry.key);
+      grouped[at].push(entry);
+    }
+    // Inside a card the approved order, not the list's.
+    grouped.forEach((card, at) => {
+      const order = KITO_READER_CARDS[at];
+      card.sort((a, b) => {
+        const ia = a.kind === 'separator' ? 99 : order.indexOf(a.key);
+        const ib = b.kind === 'separator' ? 99 : order.indexOf(b.key);
+        return (ia < 0 ? 98 : ia) - (ib < 0 ? 98 : ib);
+      });
+    });
+    return (
+      <>
+        {grouped.filter((card) => card.length > 0).map((card, at) => (
+          <div key={`card-${at}`} data-kito-sheet-card="">
+            {card.map((entry) => renderPanelEntry(entry))}
+          </div>
+        ))}
+        <div data-kito-sheet-card="" data-kito-plugin-card="">
+          <PluginPanelEntries
+            surface="reader-actions"
+            context={pluginContext}
+            target={pluginTarget}
+            mailboxRole={options.currentMailboxRole ?? null}
+            onRan={close}
+          />
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       {entries.map((entry, index) => {
         if (entry.kind === 'separator') return <div key={`sep-${index}`} className="h-px bg-border my-1" role="separator" />;
+        return renderPanelEntry(entry);
+      })}
+      <PluginPanelEntries
+        surface="reader-actions"
+        context={pluginContext}
+        target={pluginTarget}
+        mailboxRole={options.currentMailboxRole ?? null}
+        onRan={close}
+      />
+    </>
+  );
+
+  function renderPanelEntry(entry: (typeof entries)[number]) {
+        if (entry.kind === 'separator') return null;
         const Icon = entry.icon;
         if (entry.kind === 'submenu') {
           return (
@@ -1500,16 +1581,7 @@ function ReaderMorePanelBody({
             {entry.label}
           </button>
         );
-      })}
-      <PluginPanelEntries
-        surface="reader-actions"
-        context={pluginContext}
-        target={pluginTarget}
-        mailboxRole={options.currentMailboxRole ?? null}
-        onRan={close}
-      />
-    </>
-  );
+  }
 }
 
 export function EmailViewer({
@@ -2379,6 +2451,14 @@ export function EmailViewer({
   const canMoveAnywhere = !moveMenuIsEmpty(moveModel);
   const chooseMoveFolder = useChooseMoveFolder();
   const newFolderForMove = useNewFolderForMove();
+  // kitomail: on a phone the ⋯ panel is a sheet in cards, like every other menu.
+  const kitoPhoneSheet = useKitoPhone();
+  const tSidebarNav = useTranslations('sidebar');
+  const readerSheetTitle = moreMenuSub === 'move' ? t('move_to')
+    : moreMenuSub === 'tag' ? t('tag')
+    : moreMenuSub === 'rules' ? tContextMenu('rules.title')
+    : moreMenuSub === 'copy_to_account' ? tContextMenu('copy_to')
+    : t('more_actions');
 
   // Where this device saw it come from, else a guess by what the message is.
   const restoreTarget = isInTrashFolder && email
@@ -5528,7 +5608,77 @@ export function EmailViewer({
         so neither viewport-fixed positioning nor the viewport-based
         `sm:hidden` guard can be trusted (they used to leave the More button
         opening an invisible panel in a split pane). */}
-    {!isScheduled && isMobile && moreMenuOpen && (
+    {!isScheduled && kitoPhoneSheet && moreMenuOpen && typeof document !== 'undefined' && createPortal(
+      <>
+        <div aria-hidden="true" data-kito-sheet-backdrop="" className="fixed inset-0 z-50" onClick={closeMoreMenu} />
+        <div
+          ref={mobileMoreRef}
+          onKeyDown={handleMobileMoreKeyDown}
+          id={moreMenuId}
+          role="menu"
+          aria-label={readerSheetTitle}
+          tabIndex={-1}
+          data-kito-sheet=""
+          data-kito-reader-sheet=""
+          className="fixed inset-x-0 bottom-0 z-50 flex flex-col outline-none"
+        >
+          <div data-kito-sheet-head="">
+            {moreMenuSub && (
+              <button type="button" ref={mobileSubBackRef} onClick={leaveMoreMenuSub} aria-label={tSidebarNav('mobile.go_back')} data-kito-sheet-back="">
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+            )}
+            <span data-kito-sheet-title="">{readerSheetTitle}</span>
+            <button type="button" onClick={closeMoreMenu} aria-label={tCommon('close')} data-kito-sheet-close="" data-testid="more-panel-close">
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div ref={mobileSubListRef} className="flex-1 min-h-0 overflow-y-auto" data-menu-scroll="" data-kito-sheet-body="" data-kito-sheet-cards={moreMenuSub ? undefined : ""}>
+            {moreMenuSub ? (
+              <div>
+                <ReaderMorePanelBody
+                  options={readerActionOptions}
+                  sub={moreMenuSub}
+                  openSub={setMoreMenuSub}
+                  close={closeMoreMenu}
+                  entryRefs={moreEntryRefs}
+                  moveModel={moveModel}
+                  onMoveToMailbox={onMoveToMailbox}
+                  currentTagIds={currentTagIds}
+                  sortedTagIds={sortedTagIds}
+                  tagScope={tagScope}
+                  onToggleTag={(tagId) => onSetTag?.(email.id, tagId)}
+                  rulesTarget={rulesAvailability === 'available' ? rulesTarget ?? null : null}
+                  pluginContext={readerActionContext}
+                  pluginTarget={readerActionTarget}
+                />
+              </div>
+            ) : (
+              <ReaderMorePanelBody
+                cards
+                conversationSize={mvConversation?.length}
+                options={readerActionOptions}
+                sub={null}
+                openSub={setMoreMenuSub}
+                close={closeMoreMenu}
+                entryRefs={moreEntryRefs}
+                moveModel={moveModel}
+                onMoveToMailbox={onMoveToMailbox}
+                currentTagIds={currentTagIds}
+                sortedTagIds={sortedTagIds}
+                tagScope={tagScope}
+                onToggleTag={(tagId) => onSetTag?.(email.id, tagId)}
+                rulesTarget={rulesAvailability === 'available' ? rulesTarget ?? null : null}
+                pluginContext={readerActionContext}
+                pluginTarget={readerActionTarget}
+              />
+            )}
+          </div>
+        </div>
+      </>,
+      document.body,
+    )}
+    {!isScheduled && isMobile && !kitoPhoneSheet && moreMenuOpen && (
       <div
         className={cn(
           "bg-black/50 z-[60]",
@@ -5537,7 +5687,7 @@ export function EmailViewer({
         onClick={() => setMoreMenuOpen(false)}
       />
     )}
-    {!isScheduled && isMobile && (
+    {!isScheduled && isMobile && !kitoPhoneSheet && (
       <div
         ref={mobileMoreRef}
         onKeyDown={handleMobileMoreKeyDown}

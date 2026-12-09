@@ -1658,7 +1658,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                 </div>
               )}
               {isMobile && (
-                <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
+                <div className="flex items-center gap-2 px-3 py-2 border-b border-border" data-kito-contact-backbar="">
                   <Button
                     variant="ghost"
                     size="sm"

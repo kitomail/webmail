@@ -30,6 +30,7 @@ import {
   Users,
   SlidersHorizontal,
   LayoutTemplate,
+  MoreHorizontal,
   Upload,
   FolderOpen,
   Type,
@@ -77,7 +78,8 @@ import { QuickSaveTemplateDialog } from "@/components/templates/quick-save-templ
 import { debug } from "@/lib/debug";
 import { toast } from "@/stores/toast-store";
 import { useContextMenu, isContextMenuKey } from "@/hooks/use-context-menu";
-import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
+import { ContextMenu, ContextMenuItem, ContextMenuSeparator, ContextMenuSubMenu } from "@/components/ui/context-menu";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { formatShortcutCombo } from "@/lib/shortcut-keys";
 import { sanitizeSignatureHtml, sanitizeSignatureHtmlForDisplay, sanitizeEmailHtml, escapeHtml, sanitizePluginBodyHtml } from "@/lib/email-sanitization";
 import { buildReplySubject, buildForwardSubject } from "@/lib/subject-prefix";
@@ -3375,6 +3377,8 @@ export function EmailComposer({
   // With nothing but "Schedule send" in Send's menu, the arrow opens the
   // schedule dialog itself: a menu with one item was one click too many.
   const sendArrowSchedules = !hasSendMenuActions && !!composerClient?.hasDelayedSend();
+  // kitomail: on a phone Templates and Options sit in one "More actions" sheet.
+  const kitoPhoneComposer = useKitoPhone();
   const handleSendArrow = (e: React.MouseEvent<HTMLElement>) => {
     if (sendArrowSchedules) openScheduleDialog();
     else toggleSendMenu(e);
@@ -6018,7 +6022,7 @@ export function EmailComposer({
         ref={composerMainRef}
         className={cn("flex-1 min-h-0 flex flex-col", !pinFields && "overflow-y-auto")}
       >
-      <div ref={composerFieldsRef} className={cn("shrink-0 space-y-0 border-b", dockCompact && "@container/dock-fields")}>
+      <div ref={composerFieldsRef} className={cn("shrink-0 space-y-0 border-b", dockCompact && "@container/dock-fields")} data-kito-compose-fields="">
           {/* From field */}
           <div className={cn("flex items-center gap-2 px-4 py-2.5 border-b border-border/50", dockCompact && "py-1", dockCompact && !dockFromShown && "hidden")} data-composer-from="">
             <span className="text-sm text-muted-foreground min-w-12 md:min-w-16 shrink-0 whitespace-nowrap">{t('from')}:</span>
@@ -6826,9 +6830,8 @@ export function EmailComposer({
                 <Type className="w-4 h-4" />
               </Button>
             )}
-            {templatesEnabled && (
-              <ComposerToolbarMenu icon={LayoutTemplate} label={t('templates_menu')} testId="composer-templates-menu">
-                {(close) => <>
+            {(() => {
+              const templatesItems = (close: () => void) => <>
                   <ComposerToolbarMenuItem icon={FileText} onSelect={() => { close(); setShowTemplatePicker(true); }}>
                     {t('insert_template')}
                   </ComposerToolbarMenuItem>
@@ -6837,21 +6840,8 @@ export function EmailComposer({
                       {t('save_as_template')}
                     </ComposerToolbarMenuItem>
                   )}
-                </>}
-              </ComposerToolbarMenu>
-            )}
-            {fileTargets && fileTargets.length > 0 && (
-              <ComposerFileInMenu folders={fileTargets} value={fileInMailboxId} onChange={setFileInMailboxId} />
-            )}
-            {/* Sign/encrypt controls are contributed by crypto plugins via the
-                composer-toolbar slot (rendered below). */}
-            <ComposerToolbarMenu
-              icon={SlidersHorizontal}
-              label={t('options')}
-              activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
-              testId="composer-options-menu"
-            >
-              {(close) => <>
+                </>;
+              const optionsItems = (close: () => void) => <>
                 <ComposerToolbarMenuCheckItem
                   checked={plainTextMode}
                   onToggle={togglePlainTextMode}
@@ -6937,8 +6927,59 @@ export function EmailComposer({
                 )}
                 <ComposerPluginMenuItems surface="composer-options-menu" context={composerActionContext} onSelect={close} separator />
                 <ComposerPluginMenuItems surface="composer-toolbar-actions" context={composerActionContext} onSelect={close} separator onlyWhenNarrow />
-              </>}
-            </ComposerToolbarMenu>
+              </>;
+              // kitomail: on a phone Templates and Options are pages of one "More actions" sheet.
+              if (kitoPhoneComposer) {
+                return (
+                  <>
+            {fileTargets && fileTargets.length > 0 && (
+                <ComposerFileInMenu folders={fileTargets} value={fileInMailboxId} onChange={setFileInMailboxId} />
+              )}
+              {/* Sign/encrypt controls are contributed by crypto plugins via the
+                  composer-toolbar slot (rendered below). */}
+                    <ComposerToolbarMenu
+                      icon={MoreHorizontal}
+                      label={tViewer('more_actions')}
+                      activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
+                      testId="composer-more-menu"
+                    >
+                      {(close) => <>
+                        {templatesEnabled && (
+                          <ContextMenuSubMenu icon={LayoutTemplate} label={t('templates_menu')} testId="composer-templates-menu">
+                            {templatesItems(close)}
+                          </ContextMenuSubMenu>
+                        )}
+                        <ContextMenuSubMenu icon={SlidersHorizontal} label={t('options')} testId="composer-options-menu">
+                          {optionsItems(close)}
+                        </ContextMenuSubMenu>
+                      </>}
+                    </ComposerToolbarMenu>
+                  </>
+                );
+              }
+              return (
+                <>
+                  {templatesEnabled && (
+                    <ComposerToolbarMenu icon={LayoutTemplate} label={t('templates_menu')} testId="composer-templates-menu">
+                      {templatesItems}
+                    </ComposerToolbarMenu>
+                  )}
+            {fileTargets && fileTargets.length > 0 && (
+                <ComposerFileInMenu folders={fileTargets} value={fileInMailboxId} onChange={setFileInMailboxId} />
+              )}
+              {/* Sign/encrypt controls are contributed by crypto plugins via the
+                  composer-toolbar slot (rendered below). */}
+            <ComposerToolbarMenu
+                    icon={SlidersHorizontal}
+                    label={t('options')}
+                    activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
+                    testId="composer-options-menu"
+                  >
+                    {optionsItems}
+                  </ComposerToolbarMenu>
+                </>
+              );
+            })()}
             <ComposerToolbarMenu
               icon={Tag}
               label={t('tags')}

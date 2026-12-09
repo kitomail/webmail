@@ -241,17 +241,19 @@ function compact<T extends object>(obj: T): T {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
 }
 
-function FormSection({ icon: Icon, title, children, collapsible, defaultOpen = true }: {
+function FormSection({ icon: Icon, title, children, collapsible, defaultOpen = true, kitoKey }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   children: React.ReactNode;
   collapsible?: boolean;
   defaultOpen?: boolean;
+  /** kitomail: names the section for the phone's sheet (the address book goes last there). */
+  kitoKey?: string;
 }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <section className="py-5">
+    <section className="py-5" data-kito-section={kitoKey}>
       <button
         type="button"
         className={cn(
@@ -882,7 +884,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
   return (
     // The app checks the fields itself and says what is wrong inline; the
     // browser's own bubble covered that message.
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col h-full bg-background">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col h-full bg-background" data-kito-form-sheet="" data-kito-contact-sheet="">
       <div ref={setHeader} data-window-top-row="" className="flex items-center gap-2 px-6 py-4 border-b border-border flex-shrink-0">
         {closeFirst && close}
         <h2 className="min-w-0 flex-1 text-lg font-semibold">
@@ -900,7 +902,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
             </div>
           )}
 
-          <div className="flex items-center gap-4 pb-4">
+          <div className="flex items-center gap-4 pb-4" data-kito-photo="">
             <button
               type="button"
               onClick={() => photoInputRef.current?.click()}
@@ -951,10 +953,10 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
             </div>
           </div>
 
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border/60" data-kito-sections="">
 
           {addressBooks && addressBooks.length > 1 && (
-            <FormSection icon={Book} title={t("section_address_book")}>
+            <FormSection icon={Book} title={t("section_address_book")} kitoKey="address-book">
               <select
                 aria-label={t("section_address_book")}
                 value={selectedBookId}

@@ -1616,7 +1616,7 @@ export function EventModal({
   );
 
   return (
-    <div ref={modalRef} role="dialog" aria-modal={isModal || undefined} aria-label={isEdit ? t("events.edit") : t("events.create")} data-tour="event-modal" className={isMobile ? mobileRootClass : "flex flex-col h-full bg-background"}>
+    <div ref={modalRef} role="dialog" aria-modal={isModal || undefined} aria-label={isEdit ? t("events.edit") : t("events.create")} data-tour="event-modal" data-kito-form-sheet={isMobile && !isPaneScoped ? "" : undefined} className={isMobile ? mobileRootClass : "flex flex-col h-full bg-background"}>
       <div ref={setHeader} data-window-top-row="" className="flex items-center gap-2 px-6 py-4 border-b border-border flex-shrink-0">
         {closeFirst && editClose}
         <h2 className="min-w-0 flex-1 text-lg font-semibold">
@@ -1628,6 +1628,7 @@ export function EventModal({
 
       <div className="flex-1 overflow-y-auto">
         <div className="px-6 py-4 space-y-4">
+          <div data-kito-form-card="" className="space-y-4">
           <div>
             <label htmlFor={labelFor("title")} className="text-sm font-medium mb-1 block">{t("form.title")}</label>
             <Input
@@ -1803,6 +1804,8 @@ export function EventModal({
             )}
           </div>
 
+          </div>
+          <div data-kito-form-card="" className="space-y-4">
           {selectableCalendars.length > 1 && (
             <div>
               <label htmlFor={labelFor("calendar_select")} className="text-sm font-medium mb-1 block">{t("form.calendar_select")}</label>
@@ -1896,6 +1899,8 @@ export function EventModal({
             </div>
           </div>
 
+          </div>
+          <div data-kito-form-card="" className="space-y-4">
           <div>
             <label htmlFor={labelFor("location")} className="text-sm font-medium mb-1 block">{t("form.location")}</label>
             <Input
@@ -2023,6 +2028,8 @@ export function EventModal({
               </p>
             )}
           </div>
+          </div>
+          <div data-kito-form-card="" className="space-y-4">
 
           {/* Only the organizer's messages: the editor never changes the
               user's own answer, which the answer buttons send. */}
@@ -2111,6 +2118,7 @@ export function EventModal({
           )}
 
           <PluginSlot name="calendar-event-form" className="w-full" extraProps={eventFormProps} />
+          </div>
         </div>
       </div>
 
