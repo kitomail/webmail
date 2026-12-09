@@ -610,9 +610,13 @@ export function NavigationRail({
           )}
           aria-current={isSettingsActive ? "page" : undefined}
         >
-          <div className="relative">
+          {/* kitomail: in Mountain View the active tab is a pill, as for the other tabs. */}
+          <div className={cn(
+            "relative",
+            mountainView && isSettingsActive && "min-w-14 rounded-full bg-primary/15 px-4 py-[3px]"
+          )}>
             <Settings className="w-5 h-5" />
-            {isSettingsActive && (
+            {isSettingsActive && !mountainView && (
               <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-primary" />
             )}
           </div>
