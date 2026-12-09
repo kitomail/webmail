@@ -1028,3 +1028,1247 @@ html:has(nav[data-mobile-navigation]) form:has(> fieldset.flex-1.overflow-y-auto
 @media (max-width:767px){
   [data-reader-subject] h2{font-size:20px!important;line-height:28px!important}
 }
+
+/* === kitomail: Hinweis "Bilder blockiert" – Variante 1: ganze Flaeche Hell-Lila ohne eigene Form, Symbol, Textknoepfe; Karte (erste Mail) und Leiste (Unterhaltung) gleich (ersetzt .bak132/.bak133) (.bak134) === */
+[data-reader-notices]:has([data-testid="external-content-notice"]){background:#E3DDF3!important;border-bottom-color:#E3DDF3!important}
+[data-testid="external-content-notice"]{background:#E3DDF3!important;border-radius:0!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;justify-content:flex-start!important}
+[data-testid="external-content-notice"].items-start{background:transparent!important;padding:6px 0!important}
+[data-testid="external-content-notice"].px-4.py-2{padding:10px 16px!important}
+[data-testid="external-content-notice"]::before{content:"";flex:none;width:18px;height:18px;background:#534474;-webkit-mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M15 8h.01"/%3E%3Cpath d="M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153"/%3E%3Cpath d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/%3E%3Cpath d="M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3"/%3E%3Cpath d="M3 3l18 18"/%3E%3C/svg%3E') center/contain no-repeat;mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M15 8h.01"/%3E%3Cpath d="M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153"/%3E%3Cpath d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"/%3E%3Cpath d="M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3"/%3E%3Cpath d="M3 3l18 18"/%3E%3C/svg%3E') center/contain no-repeat}
+[data-testid="external-content-notice"].items-start > div:first-child{display:none!important}
+[data-testid="external-content-notice"].items-start > div:last-child{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:12px}
+[data-testid="external-content-notice"].items-start > div:last-child > *{margin-top:0!important}
+[data-testid="external-content-notice"].items-start > div:last-child > div:first-child{flex:1 1 200px;display:flex;align-items:center}
+[data-testid="external-content-notice"].items-start > div:last-child > div:first-child > div:first-child:not(:last-child){display:none!important}
+[data-testid="external-content-notice"].items-start > div:last-child > div:first-child > div:last-child,
+[data-testid="external-content-notice"].px-4.py-2 > span{flex:1 1 200px;font-size:.875rem!important;line-height:20px!important;font-weight:400!important;color:#3B2F57!important}
+[data-testid="external-content-notice"] > div:last-child > div:nth-child(2),
+[data-testid="external-content-notice"].px-4.py-2 > div{gap:18px!important;padding-top:0!important;flex-wrap:wrap}
+[data-testid="external-content-notice"] button{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0!important;height:auto!important;min-height:0!important;font-size:.875rem!important;line-height:20px!important;color:#534474!important;font-weight:400}
+[data-testid="external-content-notice"] button:first-child{font-weight:600}
+[data-testid="external-content-notice"] button svg{display:none!important}
+[data-testid="external-content-notice"] button:hover{text-decoration:underline;text-underline-offset:3px}
+html.dark [data-reader-notices]:has([data-testid="external-content-notice"]),
+html.dark [data-testid="external-content-notice"].px-4.py-2{background:#3B2F57!important;border-bottom-color:#3B2F57!important}
+html.dark [data-testid="external-content-notice"]::before{background:#E3DDF3}
+html.dark [data-testid="external-content-notice"].items-start > div:last-child > div:first-child > div:last-child,
+html.dark [data-testid="external-content-notice"].px-4.py-2 > span,
+html.dark [data-testid="external-content-notice"] button{color:#E3DDF3!important}
+
+/* === kitomail: Desktop – Betreff in der Leseansicht 17 px / Zeile 23 px, Staerke 500 statt 22 px / 28 px normal (.bak135) === */
+@media (min-width:768px){
+  [data-reader-subject] h2{font-size:17px!important;line-height:23px!important;font-weight:500!important}
+}
+
+/* === kitomail: Mobil – Symbol im Hinweis "Bilder blockiert" buendig mit der ersten Textzeile statt mittig (.bak136) === */
+@media (max-width:767px){
+  [data-testid="external-content-notice"]::before{align-self:flex-start!important;margin-top:1px!important}
+}
+
+/* === kitomail: Mobil – Absenderkopf in der Leseansicht (Variante A): Name einzeilig ueber volle Breite, darunter Datum · Abmelden, dann Empfaengerzeile einzeilig; rechts nur "Antworten" (.bak137) === */
+@media (max-width:767px){
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]){position:relative!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding-inline-start:52px!important;column-gap:6px!important;row-gap:2px!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > button:first-child{position:absolute!important;inset-inline-start:0;top:0}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-1.min-w-0,
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-1.min-w-0 > div:first-child{display:contents!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-1.min-w-0 > div:first-child > *{order:4}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-1.min-w-0 > div:first-child > button:first-child{order:1!important;flex:0 0 calc(100% - 46px)!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:start!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > [data-mv-mobile-sender-actions]{order:2!important;flex:0 0 40px!important;margin-inline-end:0!important;justify-content:flex-end}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > [data-mv-mobile-sender-actions] > button:nth-child(2){display:none!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-shrink-0.text-end{order:3!important;flex:none!important;margin-inline-start:0!important;text-align:start!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) [data-message-recipients]{order:5!important;flex:0 0 100%!important;flex-wrap:nowrap!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important;margin-top:0!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) [data-message-recipients] > span:nth-child(2){display:block!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) [data-message-recipients] > [data-message-details-toggle]{flex:none!important}
+}
+
+/* === kitomail: Mobil – Absenderkopf: "Antworten" fest oben rechts statt im Fluss, Name mit Platz dafuer (Korrektur zu .bak137) (.bak138) === */
+@media (max-width:767px){
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > div.flex-1.min-w-0 > div:first-child > button:first-child{flex:0 0 100%!important;padding-inline-end:44px!important;box-sizing:border-box!important}
+  div.flex.items-start:has(> [data-mv-mobile-sender-actions]) > [data-mv-mobile-sender-actions]{position:absolute!important;top:-8px!important;inset-inline-end:-8px!important;flex:none!important;margin:0!important}
+}
+
+/* === kitomail: Mobil – Kopf aufgeklappter Folgenachrichten in Unterhaltungen wie Variante A: Name einzeilig, Datum darunter, Empfaenger einzeilig, oben rechts nur "Antworten" (.bak139) === */
+@media (max-width:767px){
+  [data-mv-conversation-header]{position:relative!important}
+  [data-mv-conversation-header] > [data-mv-conversation-actions]{position:absolute!important;top:4px!important;inset-inline-end:8px!important;margin:0!important}
+  [data-mv-conversation-header] > [data-mv-conversation-actions] > *:not(:first-child){display:none!important}
+  [data-mv-conversation-header] > span.flex-1{padding-inline-end:40px!important}
+  [data-mv-conversation-header] > span.flex-1 > span:first-child{flex-wrap:wrap!important;row-gap:2px!important;column-gap:6px!important}
+  [data-mv-conversation-header] > span.flex-1 > span:first-child > [data-sender-line]{flex:0 0 100%!important;min-width:0!important;display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  [data-mv-conversation-header] [data-message-recipients]{flex-wrap:nowrap!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important}
+  [data-mv-conversation-header] [data-message-recipients] > span:nth-child(2){display:block!important;flex:0 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  [data-mv-conversation-header] [data-message-recipients] > [data-message-details-toggle]{flex:none!important}
+}
+
+/* === kitomail: Leseansicht – alle Hinweise als einheitliche Karten (wie Newsletter Variante A): Absenderpruefung, Phishing, geplanter Versand, Bilder blockiert, Lesebestaetigung, Kalendereinladung, strukturierte Karten, Hinweis in Unterhaltungen; hell und dunkel; Kreise weg, Pills statt Rahmen-Buttons; ersetzt das Band aus .bak134/.bak136 (.bak140) === */
+:root{--kc-bg:#FFFFFF;--kc-bd:#E3E2E6;--kc-fg:#1A191E;--kc-mut:#5B5A60;--kc-ic:#534474;--kc-pill:#EAE9EE;--kc-lbg:#E3DDF3;--kc-lfg:#3B2F57;--kc-wbg:rgba(234,179,8,.10);--kc-wbd:rgba(234,179,8,.35);--kc-wic:#ca8a04;--kc-dbg:rgba(220,38,38,.08);--kc-dbd:rgba(220,38,38,.30);--kc-dfg:#dc2626}
+html.dark{--kc-bg:#141317;--kc-bd:#2E2D32;--kc-fg:#FAFAFD;--kc-mut:#AEACB3;--kc-ic:#8467D6;--kc-pill:#26252A;--kc-lbg:#3B2F57;--kc-lfg:#E3DDF3;--kc-wbg:rgba(202,138,4,.12);--kc-wbd:rgba(202,138,4,.40);--kc-wic:#ca8a04;--kc-dbg:rgba(239,68,68,.12);--kc-dbd:rgba(239,68,68,.40);--kc-dfg:#ef4444}
+
+/* Bereiche: kein grauer/lila Streifen mehr, Karten liegen mit Abstand darin */
+[data-reader-notices],[data-reader-security-warnings],[data-reader-notices]:has([data-testid="external-content-notice"]),
+html.dark [data-reader-notices]:has([data-testid="external-content-notice"]){background:transparent!important;border-bottom:0!important}
+[data-reader-notices] > div.px-6,[data-reader-security-warnings] > div.px-6{padding:0 24px 8px!important}
+[data-reader-notices] > div.px-6 > div.flex-col{gap:8px!important}
+[data-reader-notices] > div.px-6 > div.flex-col > div.py-1:not([data-testid]){padding:0!important}
+[data-testid="structured-mail-cards"]{gap:8px!important}
+div.border-b.bg-primary\/10:has(> div.px-4.py-2\.5){background:transparent!important;border-bottom:0!important;padding:0 24px 8px!important}
+[data-testid="phishing-mark-banner"]{margin:0 24px 8px!important}
+@media (max-width:767px){
+  [data-reader-notices] > div.px-6,[data-reader-security-warnings] > div.px-6,div.border-b.bg-primary\/10:has(> div.px-4.py-2\.5){padding:0 12px 8px!important}
+  [data-testid="phishing-mark-banner"]{margin:0 12px 8px!important}
+}
+
+/* Karte: gleiche Form fuer alle */
+[data-testid="sender-check-warning"],
+[data-testid="phishing-mark-banner"],
+[data-reader-notices] [data-testid="external-content-notice"].items-start,
+[data-testid="external-content-notice"].px-4.py-2,
+[data-reader-notices] div.py-1 > div.flex.gap-3:not([data-testid]),
+[data-testid="structured-mail-card"],
+div.border-b.bg-primary\/10 > div.px-4.py-2\.5{background:var(--kc-bg)!important;border:.5px solid var(--kc-bd)!important;border-radius:14px!important;padding:10px 12px!important;gap:10px!important;color:var(--kc-fg);box-shadow:none!important;animation:kc-in .2s ease-out}
+@keyframes kc-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  [data-testid="sender-check-warning"],[data-testid="phishing-mark-banner"],[data-testid="external-content-notice"],[data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"],div.border-b.bg-primary\/10 > div.px-4.py-2\.5{animation:none!important}
+}
+
+/* Symbol ohne Kreis, 20 px, Markenfarbe */
+:is([data-testid="sender-check-warning"],[data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) > div.w-10.h-10.rounded-full{width:20px!important;height:20px!important;background:transparent!important;box-shadow:none!important;color:var(--kc-ic)!important;margin-top:1px}
+:is([data-testid="sender-check-warning"],[data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) > div.w-10.h-10.rounded-full svg,
+[data-testid="phishing-mark-banner"] > svg,
+div.border-b.bg-primary\/10 > div.px-4.py-2\.5 svg{width:20px!important;height:20px!important;margin-top:0!important}
+[data-testid="structured-mail-card"] > div.bg-destructive\/15{color:var(--kc-dfg)!important}
+[data-reader-notices] div.text-\[0\.6875rem\]{color:var(--kc-mut)!important}
+
+/* Warnung (Absender nicht bestaetigt) und Gefahr (Pruefung fehlgeschlagen, Phishing) in Bulwark-Farben */
+[data-testid="sender-check-warning"]{background:var(--kc-wbg)!important;border-color:var(--kc-wbd)!important}
+[data-testid="sender-check-warning"] > div.w-10{color:var(--kc-wic)!important}
+[data-testid="sender-check-warning"]:has(> div.bg-destructive\/15){background:var(--kc-dbg)!important;border-color:var(--kc-dbd)!important}
+[data-testid="sender-check-warning"] > div.bg-destructive\/15{color:var(--kc-dfg)!important}
+[data-testid="sender-check-warning"] div.text-\[0\.6875rem\]{font-size:.875rem!important;font-weight:600!important;color:var(--kc-fg)!important}
+[data-testid="sender-check-warning"] div.text-sm.font-medium{font-weight:400!important;margin-top:2px}
+[data-testid="phishing-mark-banner"]{background:var(--kc-dbg)!important;border-color:var(--kc-dbd)!important;color:var(--kc-dfg)!important;align-items:center!important}
+
+/* Geplant zum Senden: neutrale Karte */
+div.border-b.bg-primary\/10 > div.px-4.py-2\.5 > div.text-primary{color:var(--kc-fg)!important;gap:10px!important}
+div.border-b.bg-primary\/10 > div.px-4.py-2\.5 > div.text-primary svg{color:var(--kc-ic)!important}
+
+/* Lesebestaetigung: feste englische Ueberschrift "Read receipt" ausblenden; Desktop: Buttons rechts in derselben Zeile */
+[data-reader-notices] div.py-1 > div.flex.gap-3.py-1 div.text-\[0\.6875rem\]{display:none!important}
+@media (min-width:768px){
+  [data-reader-notices] div.py-1 > div.flex.gap-3.py-1 > div.flex-1{display:flex!important;align-items:center;flex-wrap:wrap;gap:6px 12px}
+  [data-reader-notices] div.py-1 > div.flex.gap-3.py-1 > div.flex-1 > *{margin-top:0!important;padding-top:0!important}
+  [data-reader-notices] div.py-1 > div.flex.gap-3.py-1 > div.flex-1 > div:first-child{flex:1 1 200px}
+}
+
+/* Buttons in Karten als Pills (ohne Symbol, Ladekreisel bleibt) */
+:is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) :is(button,a).rounded-md.border:not(#kito){border:0!important;border-radius:9999px!important;background:var(--kc-pill)!important;color:var(--kc-fg)!important;padding:5px 12px!important;min-height:32px!important;font-size:.8125rem!important;font-weight:500!important;gap:6px!important}
+:is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) :is(button,a).rounded-md.border:not(#kito):hover{background:var(--kc-bd)!important}
+:is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) :is(button,a).rounded-md.border svg:not(.animate-spin){display:none!important}
+
+/* Bilder blockiert: lila Karte statt Band; Handy: Buttons in eigener Zeile ueber die ganze Kartenbreite; Desktop: rechts daneben */
+[data-reader-notices] [data-testid="external-content-notice"].items-start,
+[data-testid="external-content-notice"].px-4.py-2{background:var(--kc-lbg)!important;border-color:var(--kc-lbg)!important;align-items:center!important;flex-wrap:wrap!important;column-gap:10px!important;row-gap:9px!important}
+html.dark [data-testid="external-content-notice"].px-4.py-2{background:var(--kc-lbg)!important;border-color:var(--kc-lbg)!important}
+[data-testid="external-content-notice"].px-4.py-2{margin:8px 12px!important}
+[data-reader-notices] [data-testid="external-content-notice"].items-start > div:last-child{display:contents!important}
+[data-testid="external-content-notice"]::before{width:20px!important;height:20px!important}
+[data-testid="external-content-notice"] > div:last-child > div:nth-child(2),
+[data-testid="external-content-notice"].px-4.py-2 > div{gap:6px!important;flex:none!important}
+[data-testid="external-content-notice"] button:not(#kito){background:#534474!important;color:#FFFFFF!important;border:0!important;border-radius:9999px!important;padding:5px 12px!important;height:auto!important;min-height:32px!important;font-size:.8125rem!important;line-height:18px!important;font-weight:500!important;text-decoration:none!important;white-space:nowrap}
+[data-testid="external-content-notice"] button:not(#kito) + button:not(#kito){background:#FFFFFF!important;color:#534474!important}
+html.dark [data-testid="external-content-notice"] button:not(#kito){background:#E3DDF3!important;color:#3B2F57!important}
+html.dark [data-testid="external-content-notice"] button:not(#kito) + button:not(#kito){background:#534474!important;color:#FFFFFF!important}
+[data-testid="external-content-notice"] button:not(#kito):hover{opacity:.88}
+@media (max-width:767px){
+  [data-testid="external-content-notice"] > div:last-child > div:nth-child(2),
+  [data-testid="external-content-notice"].px-4.py-2 > div{flex:0 0 100%!important}
+  [data-testid="external-content-notice"] button:not(#kito),
+  :is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]) :is(button,a).rounded-md.border:not(#kito){font-size:12px!important;line-height:16px!important;padding:6px 11px!important;min-height:30px!important}
+}
+
+/* === kitomail: Hinweiskarten mittig zwischen Kopf-Linie und Mailtext – oben und unten je 8 px statt buendig oben (Korrektur zu .bak140) (.bak141) === */
+[data-reader-notices] > div.px-6,[data-reader-security-warnings] > div.px-6,div.border-b.bg-primary\/10:has(> div.px-4.py-2\.5){padding:8px 24px!important}
+[data-testid="phishing-mark-banner"]{margin:8px 24px!important}
+@media (max-width:767px){
+  [data-reader-notices] > div.px-6,[data-reader-security-warnings] > div.px-6,div.border-b.bg-primary\/10:has(> div.px-4.py-2\.5){padding:8px 12px!important}
+  [data-testid="phishing-mark-banner"]{margin:8px 12px!important}
+}
+
+/* === kitomail: Textmails – lange Links und Woerter umbrechen statt die Ansicht seitlich zu verbreitern (Bulwark-Fehler in der Unterhaltungsansicht: dort fehlt der Umbruch) (.bak142) === */
+[data-plugin-source="email-body"]:not(iframe){overflow-wrap:anywhere!important;word-break:normal!important;min-width:0!important}
+
+/* === kitomail: Handy-Leseansicht nach du12 (freigegebene Visuals 01.12.2026) – obere Leiste durchscheinend ueber dem Inhalt, Betreff gleitet beim Scrollen hinein; Aktionen als schwebende Glas-Leiste unten; Antworten-Gruppe unter der Mail entfaellt (Antworten im Kopf und im Menue, ersetzt .bak89); Menue "Weitere Aktionen" als Glas ueber der Leiste mit Antworten/Allen antworten/Weiterleiten oben; Karte "Bilder blockiert" klappt weich zu (.bak143) === */
+@media (max-width:767px){
+  /* Obere Leiste liegt ueber dem Inhalt, der darunter durchlaeuft */
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]){position:relative}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]{position:absolute!important;top:0;left:0;right:0;z-index:20!important;background:transparent!important;border-bottom:0!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.40);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);transition:box-shadow .25s}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:rgba(38,37,42,.40)}
+  html[data-interface-layout="mountain-view"] [data-subject-out] [data-viewer-top-toolbar="column"]::before{box-shadow:0 .5px 0 #E3E2E6}
+  html.dark[data-interface-layout="mountain-view"] [data-subject-out] [data-viewer-top-toolbar="column"]::before{box-shadow:0 .5px 0 #2E2D32}
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]{padding-top:3.5rem!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+
+  /* Betreff in der Leiste: erscheint, sobald der grosse Betreff unter der Leiste verschwunden ist */
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-start]{flex:1 1 auto;min-width:0}
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-title]{padding-inline:6px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none}
+  html[data-interface-layout="mountain-view"] [data-subject-out] [data-reader-toolbar-title]{opacity:1;transform:none}
+
+  /* Aktionen als schwebende Glas-Leiste unten in der Mitte */
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end]{position:fixed!important;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;gap:6px!important;padding:6px 12px;border-radius:9999px;background:rgba(249,248,252,.60);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border:.5px solid rgba(227,226,230,.9);box-shadow:0 8px 20px -6px rgb(0 0 0/.22),0 2px 6px -2px rgb(0 0 0/.12)}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end]{background:rgba(20,19,23,.60);border-color:#2E2D32}
+
+  /* Antworten-Gruppe unter der Mail entfaellt; Antworten im Kopf jeder Nachricht (ersetzt .bak89) */
+  [data-mv-reply-row]{display:none!important}
+  [data-mv-mobile-sender-actions]{display:flex!important}
+
+  /* Menue "Weitere Aktionen": Glas ueber der Leiste statt Seitenleiste */
+  [data-tour="email-viewer"] div.fixed.inset-0.bg-black\/50{background:transparent!important}
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72{top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;inset-inline-end:12px!important;width:min(288px,calc(100vw - 24px))!important;height:auto!important;max-height:min(70vh,560px);overflow-y:auto;border-radius:24px!important;border:.5px solid rgba(255,255,255,.7)!important;background:rgba(249,248,252,.74)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);box-shadow:0 12px 40px rgba(10,10,12,.18)!important;transform-origin:bottom right;transform:none!important;opacity:1;transition:transform .22s cubic-bezier(.2,.9,.3,1.2),opacity .18s!important}
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72[inert]{transform:scale(.6)!important;opacity:0;pointer-events:none}
+  html.dark [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72{background:rgba(38,37,42,.72)!important;border-color:#2E2D32!important}
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72 > div:first-child{padding-top:12px!important;border-bottom-color:transparent!important}
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72 :is(button,div)[role="menuitem"]:hover{background:transparent}
+  /* Antworten, Allen antworten, Weiterleiten oben nebeneinander */
+  [data-tour="email-viewer"] :has(> [data-testid="panel-reply"]){display:flex!important;flex-wrap:wrap!important}
+  [data-tour="email-viewer"] :has(> [data-testid="panel-reply"]) > *{flex:0 0 100%}
+  [data-tour="email-viewer"] :has(> [data-testid="panel-reply"]) > :is([data-testid="panel-reply"],[data-testid="panel-reply_all"],[data-testid="panel-forward"]){flex:1 1 0!important;flex-direction:column!important;justify-content:center;gap:4px!important;padding:10px 4px!important;font-size:.8125rem!important;font-weight:500;text-align:center}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-title],
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72{transition:none!important}
+}
+
+/* Karte "Bilder blockiert" klappt weich zu, bevor die Bilder laden (alle Geraete) */
+[data-testid="external-content-notice"]{max-height:400px;transition:opacity .22s ease,transform .22s ease,max-height .26s ease,margin .26s ease,padding .26s ease}
+[data-testid="external-content-notice"][data-closing]{opacity:0!important;transform:scale(.98);max-height:0!important;padding-top:0!important;padding-bottom:0!important;margin-top:0!important;margin-bottom:0!important;overflow:hidden!important;border-width:0!important}
+@media (prefers-reduced-motion:reduce){
+  [data-testid="external-content-notice"]{transition:none!important}
+}
+
+/* === kitomail: Handy-Leseansicht – Glas der oberen Leiste reicht bis an den oberen Rand (unter die Statusleiste), Inhalt laeuft darunter durch wie in der Mailliste; Betreff in der Leiste nimmt den Aktionen unten keinen Platz mehr weg (Korrektur zu .bak143) (.bak144) === */
+@media (max-width:767px){
+  section[data-pane="reader"]:has([data-viewer-top-toolbar="column"]){padding-top:0!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]{padding-top:var(--app-top-inset,0px)!important}
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]{padding-top:calc(3.5rem + var(--app-top-inset,0px))!important}
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-title]{width:0;flex:1 1 0!important}
+}
+
+/* === kitomail: Handy-Leseansicht – Betreff liegt frei ueber der Leiste neben den drei Pfeilen; der linke Teil ist nur so breit wie die Pfeile, damit Bulwark fuer die Aktionen unten genug Platz misst (Korrektur zu .bak143/.bak144) (.bak145) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-start]{flex:0 0 auto!important}
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-title]{position:absolute!important;top:var(--app-top-inset,0px);bottom:0;inset-inline-start:7.3rem;inset-inline-end:12px;width:auto!important;display:flex!important;align-items:center;padding-inline:0!important}
+}
+
+/* === kitomail: Handy-Leseansicht – Glas der oberen Leiste wie in der Mailliste: Verlauf oben 90 % → 40 %, unten weich ausgeblendet statt Linie; dunkel #0A0A0C 95 % → 40 % (Werte aus .bak121/.bak122; ersetzt Flaeche und Linie aus .bak143) (.bak146) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{bottom:auto!important;height:calc(100% + 16px);pointer-events:none;background:linear-gradient(to bottom,rgba(255,255,255,.90) 0%,rgba(255,255,255,.40) 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);box-shadow:none!important}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(10,10,12,.95) 0%,rgba(10,10,12,.40) 100%)!important}
+}
+
+/* === kitomail: Handy-Leseansicht – obere Leiste Variante A1: Verlauf oben 100 % → 70 % (bei 35 %) → 40 %, unten 16 px weich ausgeblendet; dunkel gleich mit #0A0A0C (ersetzt Verlauf aus .bak146) (.bak147) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(255,255,255,1) 0%,rgba(255,255,255,.70) 35%,rgba(255,255,255,.40) 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - 16px),transparent)!important}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(10,10,12,1) 0%,rgba(10,10,12,.70) 35%,rgba(10,10,12,.40) 100%)!important}
+}
+
+/* === kitomail: Handy-Leseansicht – obere Leiste 4 rem statt 3,5 rem hoch; Verlauf 5 % deckender (100 % → 75 % → 45 %); unten nur 8 px weich ausgeblendet (Korrektur zu .bak147) (.bak148) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] > div.h-14{height:4rem!important}
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]{padding-top:calc(4rem + var(--app-top-inset,0px))!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{height:calc(100% + 8px)!important;background:linear-gradient(to bottom,rgba(255,255,255,1) 0%,rgba(255,255,255,.75) 35%,rgba(255,255,255,.45) 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 8px),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - 8px),transparent)!important}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(10,10,12,1) 0%,rgba(10,10,12,.75) 35%,rgba(10,10,12,.45) 100%)!important}
+}
+
+/* === kitomail: Handy-Leseansicht – obere Leiste 4,5 rem hoch; Weiss oben staerker (100 % → 85 % bei 40 % → 45 %); Glas zum unteren Rand schwaecher (ab Mitte auf etwa die Haelfte, dann weich aus), damit unten weniger Unschaerfe (Korrektur zu .bak148) (.bak149) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] > div.h-14{height:4.5rem!important}
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]{padding-top:calc(4.5rem + var(--app-top-inset,0px))!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(255,255,255,1) 0%,rgba(255,255,255,.85) 40%,rgba(255,255,255,.45) 100%)!important;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.5) calc(100% - 8px),transparent 100%)!important;mask-image:linear-gradient(to bottom,#000 0%,#000 50%,rgba(0,0,0,.5) calc(100% - 8px),transparent 100%)!important}
+  html.dark[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"]::before{background:linear-gradient(to bottom,rgba(10,10,12,1) 0%,rgba(10,10,12,.85) 40%,rgba(10,10,12,.45) 100%)!important}
+}
+
+/* === kitomail: Handy-Leseansicht – obere Leiste wieder 3,5 rem hoch (nach oben geht nicht weiter: dort beginnt der iOS-Bereich); Verlauf und Unschaerfe aus .bak149 bleiben (.bak150) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] > div.h-14{height:3.5rem!important}
+  html[data-interface-layout="mountain-view"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]{padding-top:calc(3.5rem + var(--app-top-inset,0px))!important}
+}
+
+/* === kitomail: Handy-Leseansicht – Spam nicht in der schwebenden Leiste (Schutz vor versehentlichem Tippen); bleibt im Menue "Weitere Aktionen" (.bak151) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] [data-overflow-priority="7"]{display:none!important}
+}
+
+/* === kitomail: Handy-Leseansicht – schwebende Leiste wie Proton: Ungelesen, Loeschen, Verschieben, Tag, Weitere; Archivieren nur im Menue (Kein Spam / Wiederherstellen bleiben in Spam und Papierkorb); keine Trennstriche (.bak152) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > *{order:8}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="4"]:not([data-testid]){display:none!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > div.w-px{display:none!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="6"]{display:flex!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="8"]{order:1}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-testid="reader-delete"]{order:2}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="5"]{order:3}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="6"]{order:4}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > div:not([data-overflow-item]):has(> button[aria-haspopup="menu"]){order:9}
+}
+
+/* === kitomail: Handy-Leseansicht – Menue "Weitere Aktionen" durchsichtiger: 60 % wie die schwebende Leiste (statt 74 % / dunkel 72 %), Unschaerfe 26 px bleibt; Trennstrich in der Leiste vor "Tag" entfernt (.bak153) === */
+@media (max-width:767px){
+  [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72{background:rgba(249,248,252,.60)!important}
+  html.dark [data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72{background:rgba(38,37,42,.60)!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] div.w-px{display:none!important}
+}
+
+/* === kitomail: Handy – Hinweise unten (z. B. "In den Papierkorb verschoben") kommen kurz von unten herein und gehen nach unten weg, ohne Ablauf-Linie; Dauer 4 s kommt mit du13 (.bak154) === */
+@media (max-width:767px){
+  @keyframes kito-toast-up{from{transform:translateY(calc(100% + 24px));opacity:0}to{transform:none;opacity:1}}
+  @keyframes kito-toast-down{from{transform:none;opacity:1}to{transform:translateY(calc(100% + 24px));opacity:0}}
+  .toast-item.toast-enter{animation:kito-toast-up .22s cubic-bezier(.2,.9,.3,1) forwards!important}
+  .toast-item.toast-exit{animation:kito-toast-down .18s ease-in forwards!important}
+  .toast-item > div.absolute.bottom-0.left-0.right-0{display:none!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  .toast-item.toast-enter,.toast-item.toast-exit{animation-duration:1ms!important}
+}
+
+/* === kitomail: alle Menues in derselben Transparenz wie das Menue "Weitere Aktionen" (hell #F9F8FC 60 %, dunkel #26252A 60 %, 26 px Unschaerfe); Rueckfragen (z. B. "Diese E-Mails loeschen?") am Handy kompakt und ebenfalls Glas (.bak155) === */
+[role="menu"]:not([data-mv-account-popover]),
+[role="listbox"]{background:rgba(249,248,252,.60)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border-color:rgba(255,255,255,.7)!important}
+html.dark [role="menu"]:not([data-mv-account-popover]),
+html.dark [role="listbox"]{background:rgba(38,37,42,.60)!important;border-color:#2E2D32!important}
+@media (max-width:767px){
+  /* Menues am Handy schmaler */
+  [role="menu"]:not([data-mv-account-popover]):not(.fixed.inset-y-0.w-72){max-width:min(280px,calc(100vw - 24px))!important}
+  /* Rueckfrage: kompakt, Glas, Knoepfe als Pillen nebeneinander */
+  div.fixed.inset-0:has(> [role="alertdialog"]){background:rgba(10,10,12,.25)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  [role="alertdialog"][aria-modal="true"]{max-width:300px!important;border-radius:24px!important;background:rgba(249,248,252,.60)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);border:.5px solid rgba(255,255,255,.7)!important;box-shadow:0 12px 40px rgba(10,10,12,.18)!important}
+  html.dark [role="alertdialog"][aria-modal="true"]{background:rgba(38,37,42,.60)!important;border-color:#2E2D32!important}
+  [role="alertdialog"] div.p-6{padding:18px 18px 6px!important}
+  [role="alertdialog"] div.p-6 > div.flex.items-start{gap:12px!important}
+  [role="alertdialog"] div.w-10.h-10.rounded-full{width:32px!important;height:32px!important}
+  [role="alertdialog"] div.w-10.h-10.rounded-full svg{width:18px!important;height:18px!important}
+  [role="alertdialog"] h2{font-size:1rem!important;line-height:1.35!important}
+  [role="alertdialog"] h2 + p{margin-top:4px!important;font-size:.875rem!important}
+  [role="alertdialog"] div.flex.flex-wrap.items-center.justify-end{padding:10px 18px 18px!important;gap:8px!important;flex-wrap:nowrap!important}
+  [role="alertdialog"] div.flex.flex-wrap.items-center.justify-end > button{flex:1 1 0!important;min-height:40px!important;border-radius:9999px!important}
+}
+
+/* === kitomail: Handy – Rueckfragen: Hintergrund staerker verschwommen (10 px statt 2 px); Fenster "ploppt" auf wie das Menue "Weitere Aktionen" (aus 60 % mit leichtem Federn) (.bak156) === */
+@media (max-width:767px){
+  @keyframes kito-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  div.fixed.inset-0:has(> [role="alertdialog"]){-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+  [role="alertdialog"][aria-modal="true"]{animation:kito-pop .22s cubic-bezier(.2,.9,.3,1.2) both!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  [role="alertdialog"][aria-modal="true"]{animation:none!important}
+}
+
+/* === kitomail: Handy-Leseansicht – schwebende Leiste Variante A: Symbole etwa 15 % groesser, Leiste etwas hoeher gepolstert und 8 px tiefer (8 px statt 16 px ueber dem Home-Bereich) (.bak157) === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end]{bottom:calc(8px + env(safe-area-inset-bottom))!important;padding:8px 14px!important;gap:8px!important}
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] svg{width:1.15rem!important;height:1.15rem!important}
+}
+
+/* .bak158 Kalender Monatsansicht Handy: heute als Kreis, Monatskürzel darüber */
+@media (max-width:767px){
+  div:has(> [data-day-button]){flex-direction:column!important;justify-content:flex-end!important;gap:2px!important;min-height:calc(1.75rem + .625rem + 2px)}
+  div:has(> [data-day-button]) > span:first-child{line-height:1!important}
+  [data-day-button]{flex-shrink:0!important}
+}
+
+/* .bak159 Kalender Monatsansicht Handy: Tageszahlen 2 pt größer */
+@media (max-width:767px){
+  [data-day-button]{font-size:calc(.75rem + 2pt)!important}
+}
+
+/* .bak159 Kalender Monatsansicht Handy: Tageszahlen 2 pt größer */
+@media (max-width:767px){
+  [data-day-button]{font-size:calc(.75rem + 2pt)!important}
+}
+
+/* === kitomail du14 (.bak161): Logo im Seitenmenue am Handy (nur dort, aus kitomail-assets) === */
+@media (max-width:767px){
+  span[data-kito-drawer-logo]{display:block;width:78px;height:21px;margin:0 0 6px;font-size:0!important;color:transparent!important;background:url(/kitomail-assets/kitomail-logo-drawer.svg) no-repeat left center/contain}
+}
+
+/* === kitomail du14 (.bak160): Seitenmenue am Handy als Rauchglas (Kopf mit Logo, Anmeldeadresse und X steht, Ordner laufen darunter durch, Fuss mit Version) und Verschieben/Tag als Blatt von unten === */
+@media (max-width:767px){
+  /* Seitenmenue: Rauchglas #1A191E, Ecke oben rechts 24 px, Lichtkante */
+  div:has(> [data-kito-drawer]){background:transparent!important;border-radius:0 24px 0 0!important;overflow:hidden!important;box-shadow:8px 0 24px rgba(10,10,12,.35)!important}
+  html [data-kito-drawer]{position:relative!important;overflow:hidden!important;border-radius:0 24px 0 0!important;color:#FAFAFD!important;
+    --color-foreground:#FAFAFD;--color-muted-foreground:#AEACB3;--color-muted:rgba(250,250,253,.08);--color-border:rgba(250,250,253,.10);
+    background:linear-gradient(160deg,rgba(26,25,30,.80) 0%,rgba(26,25,30,.90) 55%,rgba(26,25,30,.94) 100%)!important;
+    -webkit-backdrop-filter:blur(30px) saturate(1.1);backdrop-filter:blur(30px) saturate(1.1);
+    border:0!important;border-right:1px solid rgba(10,10,12,.75)!important;border-top:1px solid rgba(10,10,12,.75)!important;
+    box-shadow:inset -1.5px 0 0 rgba(250,250,253,.32),inset 0 1.5px 0 rgba(250,250,253,.22)!important}
+  [data-kito-drawer]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(115deg,rgba(250,250,253,.07) 0%,rgba(250,250,253,0) 40%)}
+
+  /* Kopf: Logo 78 px, Anmeldeadresse, X; Verlauf nach unten */
+  [data-kito-drawer-head]{position:absolute;top:0;left:0;right:0;z-index:2;padding:16px 56px 22px 16px;background:linear-gradient(to bottom,#1A191E 0%,rgba(26,25,30,.92) 55%,rgba(26,25,30,0) 100%)}
+  [data-kito-drawer-head]::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    -webkit-mask:linear-gradient(#000 0,#000 50%,rgba(0,0,0,.5) calc(100% - 8px),transparent);mask:linear-gradient(#000 0,#000 50%,rgba(0,0,0,.5) calc(100% - 8px),transparent)}
+  img[data-kito-drawer-logo]{display:block;width:78px;height:auto;margin:0 0 6px}
+  [data-kito-drawer-login]{font-size:.75rem;color:#AEACB3}
+  [data-kito-drawer-close]{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(250,250,253,.10);color:#E3E2E6;border:0}
+
+  /* Ordner laufen unter Kopf und Fuss durch */
+  [data-kito-drawer-head] ~ [data-folder-nav]{padding-top:84px!important;padding-bottom:56px!important;scrollbar-width:none}
+  [data-kito-drawer-head] ~ [data-folder-nav]::-webkit-scrollbar{display:none}
+  [data-kito-drawer-head] + :not([data-folder-nav]){margin-top:84px}
+  [data-kito-drawer-head] + :not([data-folder-nav]) ~ [data-folder-nav]{padding-top:0!important}
+
+  /* Fuss: Version als Link zu About */
+  [data-kito-drawer-foot]{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:22px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(to top,#1A191E 0%,rgba(26,25,30,.92) 55%,rgba(26,25,30,0) 100%)}
+  [data-kito-drawer-version]{font-size:.6875rem;color:#AEACB3;background:none;border:0;padding:0}
+
+  /* Zeilen: Auswahl Lila 35 %, Symbole #AEACB3 */
+  html [data-kito-drawer] [data-mv-nav-row]{background:transparent!important;color:#FAFAFD!important;border-radius:0!important}
+  html [data-kito-drawer] [data-mv-nav-row][data-selected="true"]{background:rgba(132,103,214,.35)!important}
+  html [data-kito-drawer] [data-mv-nav-row] svg{color:#AEACB3!important}
+  html [data-kito-drawer] [data-mv-nav-row][data-selected="true"] svg{color:#E3DDF3!important}
+
+  /* Verschieben / Tag: Blatt von unten mit Titel und X */
+  [data-kito-sheet-backdrop]{background:rgba(10,10,12,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:kito-sheet-fade .22s ease}
+  [data-kito-sheet-backdrop][data-closing]{opacity:0;transition:opacity .22s ease}
+  html [role="menu"][data-kito-sheet]{top:56px;max-width:none!important;width:auto!important;border-radius:24px 24px 0 0!important;border:0!important;
+    box-shadow:0 -8px 30px rgba(10,10,12,.15)!important;padding-bottom:env(safe-area-inset-bottom);animation:kito-sheet-up .28s cubic-bezier(.2,.8,.2,1)}
+  html [role="menu"][data-kito-sheet][data-closing]{transform:translateY(100%);transition:transform .22s ease-in}
+  [data-kito-sheet-head]{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 10px}
+  [data-kito-sheet-title]{font-weight:700;font-size:1.0625rem}
+  [data-kito-sheet-close]{width:30px;height:30px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(10,10,12,.06);border:0}
+  html.dark [data-kito-sheet-close]{background:rgba(250,250,253,.10)}
+  [data-kito-sheet-body]{padding:0 12px 16px}
+  [data-kito-sheet-body] > div{width:auto!important;max-width:none!important;background:rgba(255,255,255,.80);border-radius:16px;overflow:hidden}
+  html.dark [data-kito-sheet-body] > div{background:rgba(20,19,23,.80)}
+  [data-kito-sheet-body] .sticky.bg-background{background:transparent!important}
+}
+@keyframes kito-sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes kito-sheet-fade{from{opacity:0}to{opacity:1}}
+
+/* .bak163 Seitenmenue Handy: Schatten nur bei offenem Menue (geschlossen ragte er in die Liste) */
+@media (max-width:767px){
+  div[inert]:has(> [data-kito-drawer]){box-shadow:none!important}
+}
+
+/* .bak162 Seitenmenue Handy: kein Hover/Aufblitzen beim Scrollen */
+@media (max-width:767px){
+  html [data-kito-drawer] [data-mv-nav-row]:not([data-selected="true"]):hover,
+  html [data-kito-drawer] [data-mv-nav-row]:not([data-selected="true"]):active{background:transparent!important}
+  html [data-kito-drawer] [data-mv-nav-row]:not([data-selected="true"]):hover *{color:inherit!important}
+  html [data-kito-drawer] *{-webkit-tap-highlight-color:transparent}
+}
+
+/* .bak164 Blatt Verschieben/Tag am Handy: volle Breite (Menue-Begrenzung 280 px aus .bak155 gilt nicht fuer das Blatt) */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet][data-kito-sheet][data-kito-sheet][data-kito-sheet]{left:0!important;right:0!important;width:auto!important;max-width:none!important}
+}
+
+/* .bak166 Handy: Avatar oben rechts ueberall wie in der Mail-Uebersicht (rechts 25,4 px, oben 12,4 px) */
+@media (max-width:767px){
+  html:has([data-tour="calendar-view"]) [data-phone-header-actions]{margin-inline-end:16px!important;position:relative;top:.6px}
+  html:has([data-testid="files-sidebar-drawer"]) [data-phone-header-actions]{margin-inline-end:11.2px!important;position:relative;top:3px}
+  html:has([data-tour="settings-tabs"]) [data-phone-header-actions]{margin-inline-end:6.5px!important;position:relative;top:3.5px}
+}
+
+/* .bak167 Web-App (Home-Bildschirm): Avatar in Kalender, Dateien, Einstellungen 4 px hoeher, gleich hoch wie in Mail */
+@media (max-width:767px) and (display-mode:standalone){
+  html:has([data-tour="calendar-view"]) [data-phone-header-actions]{top:-3.4px}
+  html:has([data-testid="files-sidebar-drawer"]) [data-phone-header-actions]{top:-1px}
+  html:has([data-tour="settings-tabs"]) [data-phone-header-actions]{top:-.5px}
+}
+
+/* .bak168 Kalender auf schmalen iPhones (< 400 px): ⋮ und Avatar in die Titelzeile, Navigation darunter */
+@media (max-width:399.98px){
+  html:has([data-tour="calendar-view"]) [data-window-top-row] > .flex-wrap > span{flex:0 0 calc(100% - 6.5rem - 20px)!important}
+  html:has([data-tour="calendar-view"]) [data-window-top-row] > .flex-wrap > [data-phone-header-actions]{order:-9998!important;margin-inline-start:auto!important}
+}
+
+/* .bak169 Seitenmenue Handy: Version tiefer, laengerer Uebergang zu den Ordnern */
+@media (max-width:767px){
+  [data-kito-drawer-foot]{padding:44px 16px max(8px,calc(env(safe-area-inset-bottom) - 12px))!important;background:linear-gradient(to top,#1A191E 0%,#1A191E 40%,rgba(26,25,30,.9) 65%,rgba(26,25,30,0) 100%)!important}
+  [data-kito-drawer-head] ~ [data-folder-nav]{padding-bottom:84px!important}
+}
+
+/* .bak170 Seitenmenue Handy: Version unten mit demselben Randabstand wie das Logo oben (16 px) */
+@media (max-width:767px){
+  [data-kito-drawer-foot]{padding-bottom:16px!important}
+}
+
+/* .bak171 Seitenmenue Handy: Version 5 px weiter vom unteren Rand (21 px, optischer Ausgleich) */
+@media (max-width:767px){
+  [data-kito-drawer-foot]{padding-bottom:21px!important}
+}
+
+/* .bak172 Seitenmenue Handy: Proportionen wie Entwurf (kein Zusatzabstand ueber den Ordnern, Trennlinie unter der Adresse) */
+@media (max-width:767px){
+  html [data-kito-drawer] [data-folder-nav]{margin-top:0!important;padding-top:76px!important}
+  [data-kito-drawer-head]{padding-bottom:12px!important;border-bottom:.5px solid rgba(250,250,253,.10);background:linear-gradient(to bottom,#1A191E 0%,rgba(26,25,30,.96) 100%)!important}
+  [data-kito-drawer-head]::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;pointer-events:none;background:linear-gradient(to bottom,rgba(26,25,30,.85),rgba(26,25,30,0))}
+}
+
+/* .bak175 (ersetzt .bak174) Leseansicht: Details-Pfeil fett; "Bilder blockiert" ruhig wie Proton: weisses Kaertchen, Text klein max. 2 Zeilen, nur "Bilder laden" rechts, Vertrauen ausgeblendet */
+[data-message-details-toggle] svg{stroke-width:2.75!important}
+html [data-testid="external-content-notice"]:not(#kito){background:var(--kc-bg)!important;border:.5px solid var(--kc-bd)!important;border-radius:16px!important;box-shadow:0 1px 4px rgba(10,10,12,.06)!important;flex-wrap:nowrap!important;align-items:center!important;column-gap:12px!important;padding:8px 8px 8px 12px!important}
+html.dark [data-testid="external-content-notice"]:not(#kito){box-shadow:none!important}
+html [data-testid="external-content-notice"]:not(#kito)::before{background-color:var(--kc-mut)!important;color:var(--kc-mut)!important;flex:none!important}
+html [data-testid="external-content-notice"]:not(#kito) > div.flex-1 > div:first-child{flex:1 1 0%!important;min-width:0!important;width:auto!important}
+html [data-testid="external-content-notice"]:not(#kito) > div.flex-1 > div:first-child > div.text-sm{font-size:.8125rem!important;line-height:1.35!important;font-weight:400!important;color:var(--kc-mut)!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+html [data-testid="external-content-notice"]:not(#kito) > div.flex-1 > div.flex-wrap{flex:0 0 auto!important;flex-wrap:nowrap!important;width:auto!important;padding-top:0!important;margin:0!important}
+html [data-testid="external-content-notice"] button:not(#kito):not(#kito2){background:#F9F8FC!important;color:#1A191E!important;border:.5px solid #EAE9EE!important;padding:8px 14px!important;min-height:36px!important}
+html.dark [data-testid="external-content-notice"] button:not(#kito):not(#kito2){background:#26252A!important;color:#FAFAFD!important;border-color:#2E2D32!important}
+html [data-testid="external-content-notice"] button:not(#kito) + button:not(#kito){display:none!important}
+
+/* .bak176 "Bilder blockiert" in Unterhaltungen (zweite und weitere Mail): Text nimmt den Platz, Knopfgruppe nur so breit wie "Bilder laden" (ragte ueber den Rand) */
+html [data-testid="external-content-notice"].px-4.py-2:not(#kito){max-width:calc(100% - 24px)!important;box-sizing:border-box!important}
+html [data-testid="external-content-notice"].px-4.py-2:not(#kito) > span{flex:1 1 0%!important;min-width:0!important;font-size:.8125rem!important;line-height:1.35!important;color:var(--kc-mut)!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+html [data-testid="external-content-notice"].px-4.py-2:not(#kito) > div{flex:0 0 auto!important;width:auto!important;min-width:0!important;flex-wrap:nowrap!important}
+
+/* .bak177 Newsletter und "Bilder blockiert" im Stil der Anhang-Karte (Handy und Desktop): Kaertchen und Kachel mit den Massen/Farben der Anhang-Karte, Symbol in der Kachel, helle Pille rechts */
+html :is([data-testid="unsubscribe-card"],[data-testid="external-content-notice"]):not(#kito):not(#kito2){background:var(--color-card)!important;border:1px solid var(--color-border)!important;border-radius:var(--radius-lg)!important;box-shadow:none!important;min-height:3.5rem!important;box-sizing:border-box!important;padding:.375rem .5rem!important;gap:.625rem!important;column-gap:.625rem!important;align-items:center!important;flex-wrap:nowrap!important}
+/* Newsletter: Kachel mit Symbol 28 px */
+html [data-testid="unsubscribe-card"] > div:first-child{width:2.5rem!important;height:2.5rem!important;border-radius:var(--radius-md)!important;background:var(--color-muted)!important;color:#534474!important;box-shadow:none!important;flex:none!important}
+html.dark [data-testid="unsubscribe-card"] > div:first-child{color:#E3DDF3!important}
+html [data-testid="unsubscribe-card"] > div:first-child svg{width:28px!important;height:28px!important}
+html [data-testid="unsubscribe-card"] button:not(#kito):not(#kito2){background:#F9F8FC!important;color:#1A191E!important;border:.5px solid #EAE9EE!important;border-radius:9999px!important;padding:8px 14px!important;min-height:36px!important}
+html.dark [data-testid="unsubscribe-card"] button:not(#kito):not(#kito2){background:#26252A!important;color:#FAFAFD!important;border-color:#2E2D32!important}
+/* Bilder blockiert: Symbol als Kachel (beide Varianten, auch in Unterhaltungen) */
+html [data-testid="external-content-notice"]:not(#kito)::before{content:""!important;display:block!important;width:2.5rem!important;height:2.5rem!important;flex:none!important;align-self:center!important;margin:0!important;border-radius:var(--radius-md)!important;-webkit-mask:none!important;mask:none!important;background:var(--color-muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23534474' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 8h.01'/%3E%3Cpath d='M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153'/%3E%3Cpath d='M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5'/%3E%3Cpath d='M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center/20px 20px no-repeat!important}
+html.dark [data-testid="external-content-notice"]:not(#kito)::before{background:var(--color-muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E3DDF3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 8h.01'/%3E%3Cpath d='M7 3h11a3 3 0 0 1 3 3v11m-.856 3.099a2.991 2.991 0 0 1 -2.144 .901h-12a3 3 0 0 1 -3 -3v-12c0 -.845 .349 -1.608 .91 -2.153'/%3E%3Cpath d='M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5'/%3E%3Cpath d='M16.33 12.338c.574 -.054 1.155 .166 1.67 .662l3 3'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center/20px 20px no-repeat!important}
+
+/* .bak178 Newsletter: Kachel und 28-px-Symbol gegen die aeltere 20-px-Regel aus .bak140; Text wie beim Bilder-Hinweis */
+html [data-testid="unsubscribe-card"]:not(#kito) > div:first-child:not(#kito){width:2.5rem!important;height:2.5rem!important;border-radius:var(--radius-md)!important;background:var(--color-muted)!important;color:#534474!important;box-shadow:none!important;flex:none!important;margin:0!important}
+html.dark [data-testid="unsubscribe-card"]:not(#kito) > div:first-child:not(#kito){color:#E3DDF3!important}
+html [data-testid="unsubscribe-card"]:not(#kito) > div:first-child:not(#kito) svg{width:28px!important;height:28px!important}
+html [data-testid="unsubscribe-card"]:not(#kito) > div.flex-1:not(#kito){font-size:.8125rem!important;line-height:1.35!important;font-weight:400!important;color:var(--kc-mut)!important}
+
+/* .bak179 Desktop: Bestaetigungsfenster "Abmelden" liegt ueber dem Mailtext statt dahinter */
+[data-reader-notices],
+div.isolate:has([data-testid="unsubscribe-card"]){position:relative!important;z-index:30!important;overflow:visible!important}
+
+/* .bak165 Untermenues (z. B. Tag, Verschieben nach im Kontextmenue): dichteres Glas, da sie auf einem Glasmenue liegen */
+html [role="menu"][data-submenu-panel]{background:rgba(249,248,252,.92)!important}
+html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!important}
+
+/* .bak180 Desktop: Menues und Auswahllisten dichter (90 %), da gross und oft ueber Bildern; Handy bleibt 60 % */
+@media (min-width:768px){
+  html [role="menu"]:not([data-mv-account-popover]),
+  html [role="listbox"]{background:rgba(249,248,252,.90)!important}
+  html.dark [role="menu"]:not([data-mv-account-popover]),
+  html.dark [role="listbox"]{background:rgba(38,37,42,.90)!important}
+}
+
+/* .bak182 (ersetzt .bak181) Desktop (nur Maus/Trackpad): Menues, Untermenues, Auswahllisten und Dialoge einheitlich: 20 px Rundung, hell #FFFFFF 95 % / dunkel #26252A 95 %, ein Schatten; Eintraege 14 px, Symbole 18 px, Zeilen 36 px, Hervorhebung 12 px. Konto-Menue bleibt wie Bulwark. Handy unveraendert. */
+@media (min-width:768px) and (hover:hover) and (pointer:fine){
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]):not(#k){border-radius:20px!important;padding:6px!important;background:rgba(255,255,255,.95)!important;border:.5px solid rgba(10,10,12,.08)!important;box-shadow:0 1px 2px rgba(10,10,12,.06),0 10px 28px rgba(10,10,12,.14)!important;-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
+  html.dark :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]):not(#k){background:rgba(38,37,42,.95)!important;border-color:#2E2D32!important;box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.5)!important}
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]) [data-menu-scroll]{padding:0!important}
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]) :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]):not(#k){min-height:36px!important;padding-inline:10px!important;border-radius:12px!important;font-size:.875rem!important;gap:10px!important}
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]) :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]) > svg{width:18px!important;height:18px!important;flex:none}
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]) kbd{font-size:.75rem!important}
+  html :is([role="menu"]:not([data-mv-account-popover]),[role="listbox"]) [role="separator"]{margin:5px 8px!important}
+  html [role="listbox"] input{border-radius:12px!important;font-size:.875rem!important}
+  html :is([role="dialog"],[role="alertdialog"])[class*="rounded-"]:not([class*="rounded-none"]):not(#k){border-radius:20px!important;border:.5px solid rgba(10,10,12,.08)!important;box-shadow:0 1px 2px rgba(10,10,12,.06),0 10px 28px rgba(10,10,12,.14)!important}
+  html.dark :is([role="dialog"],[role="alertdialog"])[class*="rounded-"]:not([class*="rounded-none"]):not(#k){border-color:#2E2D32!important;box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.5)!important}
+}
+
+/* .bak183 – Mobile vereinheitlicht: Leisten 40 %, Overlays 85 %, Rand 0,5 px, Rundungen 12/16/20/24/Pille, Sekundär-Pille A */
+@media (max-width:767px){
+  html{--kb-bar:rgba(249,248,252,.4);--kb-ov:rgba(249,248,252,.85);--kb-line:#E3E2E6;--kb-card:#FFFFFF;--kb-fg:#1A191E;
+    --kb-sh:0 8px 20px -6px rgba(10,10,12,.18),0 2px 6px -2px rgba(10,10,12,.10);--kb-shl:0 12px 40px rgba(10,10,12,.18)}
+  html.dark{--kb-bar:rgba(20,19,23,.4);--kb-ov:rgba(38,37,42,.85);--kb-line:#2E2D32;--kb-card:#141317;--kb-fg:#FAFAFD}
+
+  /* Schwebende Leisten: Kopfleiste Mail + Kontakte, Knopfgruppe Leseansicht, Antworten-Leiste */
+  html body :is(header[data-mobile-mail-header].rounded-full,[data-tour="contacts-list"] > div.flex-col > div.border-b:first-child,[data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-mv-reply-row]):not(#k1):not(#k2):not(#k3){
+    border-radius:9999px!important;background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-sh)!important}
+  html body [data-mv-reply-row]:not(#k1):not(#k2):not(#k3) > button:first-child{border-radius:9999px 0 0 9999px!important}
+  html body [data-mv-reply-row]:not(#k1):not(#k2):not(#k3) > button:last-child{border-radius:0 9999px 9999px 0!important}
+  html body [data-mv-reply-row]:not(#k1):not(#k2):not(#k3) > button:only-child{border-radius:9999px!important}
+
+  /* Flache Leisten unten: Navigation, Composer-Leiste */
+  html body :is(nav[data-mobile-navigation],form:has(> fieldset.flex-1.overflow-y-auto) > div.border-t.flex-shrink-0:last-child):not(#k1):not(#k2):not(#k3){
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important}
+
+  /* Kontextmenüs und Untermenüs: 20 px wie Desktop */
+  html body [role="menu"]:not([data-mv-account-popover]):not([data-kito-sheet]):not(.fixed.inset-y-0):not(#k1):not(#k2):not(#k3){
+    border-radius:20px!important;background:var(--kb-ov)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-shl)!important}
+
+  /* Blätter (Move to, Tag): 24 oben, Karte deckend 16 px */
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3){
+    border-radius:24px 24px 0 0!important;background:var(--kb-ov)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important;
+    border:.5px solid var(--kb-line)!important;border-bottom:0!important}
+  html body [data-kito-sheet-body]:not(#k1):not(#k2):not(#k3) > div{border-radius:16px!important;background:var(--kb-card)!important;border:.5px solid var(--kb-line)!important}
+
+  /* Seitenmenü Leseansicht und Rückfragen: 24 px */
+  html body :is([data-tour="email-viewer"] [role="menu"].fixed.inset-y-0.w-72,[role="alertdialog"][aria-modal="true"]):not(#k1):not(#k2):not(#k3){
+    border-radius:24px!important;background:var(--kb-ov)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-shl)!important}
+
+  /* Karten: 16 px, 0,5 px Rand */
+  html body :is([data-testid="unsubscribe-card"],[data-testid="external-content-notice"],[data-testid="attachment"]):not(#k1):not(#k2):not(#k3){
+    border-radius:16px!important;border:.5px solid var(--kb-line)!important;box-shadow:none!important}
+  html body [data-testid="sender-check-warning"]:not(#k1):not(#k2):not(#k3){border-radius:16px!important;border:.5px solid var(--kc-wbd)!important}
+  html body :is([data-testid="sender-check-warning"]:has(> div.bg-destructive\/15),[data-testid="phishing-mark-banner"]):not(#k1):not(#k2):not(#k3){border-radius:16px!important;border:.5px solid var(--kc-dbd)!important}
+  html body [data-testid="unsubscribe-card"]:not(#k1):not(#k2):not(#k3) > div:first-child,
+  html body [data-testid="external-content-notice"]:not(#k1):not(#k2):not(#k3)::before{border-radius:12px!important}
+
+  /* Sekundär-Pille A: ohne Füllung, 0,5 px Rand */
+  html body :is([data-testid="unsubscribe-card"],[data-testid="external-content-notice"]):not(#k1):not(#k2):not(#k3) button,
+  html body :is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]):not(#k1):not(#k2):not(#k3) :is(button,a).rounded-md.border,
+  html body [role="alertdialog"]:not(#k1):not(#k2):not(#k3) button.border-input{
+    border-radius:9999px!important;background:transparent!important;border:.5px solid var(--kb-line)!important;color:var(--kb-fg)!important;box-shadow:none!important}
+}
+
+/* .bak184 – Kalender mobil: Datumsfelder im Termin-Formular nicht breiter als der Bildschirm, kein seitliches Scrollen */
+@media (max-width:767px){
+  html body [data-tour="event-modal"]:not(#k1):not(#k2) input:is([type="date"],[type="time"]){
+    min-width:0!important;max-width:100%!important;display:block!important;-webkit-appearance:none!important;appearance:none!important}
+  html body [data-tour="event-modal"]:not(#k1):not(#k2) input:is([type="date"],[type="time"])::-webkit-date-and-time-value{text-align:start!important}
+  html body [data-tour="event-modal"]:not(#k1):not(#k2) .flex-1.overflow-y-auto{overflow-x:hidden!important}
+}
+
+/* .bak185 – Mobile: Sekundär-Pille gefüllt (hell #FFFFFF, dunkel #26252A, 0,5 px Rand, leichter Schatten) */
+@media (max-width:767px){
+  html{--kb-sec:#FFFFFF;--kb-sec-sh:0 1px 2px rgba(10,10,12,.06)}
+  html.dark{--kb-sec:#26252A;--kb-sec-sh:0 1px 2px rgba(10,10,12,.3)}
+  html body :is([data-testid="unsubscribe-card"],[data-testid="external-content-notice"]):not(#k1):not(#k2):not(#k3) button,
+  html body :is([data-reader-notices] div.py-1 > div.flex.gap-3,[data-testid="structured-mail-card"]):not(#k1):not(#k2):not(#k3) :is(button,a).rounded-md.border,
+  html body [role="alertdialog"]:not(#k1):not(#k2):not(#k3) button.border-input{
+    background:var(--kb-sec)!important;box-shadow:var(--kb-sec-sh)!important}
+}
+
+/* .bak186 – du15 Teil A: Fenster als Blatt, Auswahl-Leiste schwebend, Dateien-Kopfleiste als Pille, Composer-Leiste, Titel der Leseansicht ohne festen Abstand */
+@media (max-width:767px){
+  html body [data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3){
+    background:var(--kb-ov)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important;
+    border:.5px solid var(--kb-line)!important;border-bottom:0!important;box-shadow:0 -8px 30px rgba(10,10,12,.15)!important}
+  html body [data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sheet-foot] button{border-radius:9999px!important}
+  html body [data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sheet-foot] button.border-input{
+    background:var(--kb-sec)!important;border:.5px solid var(--kb-line)!important;color:var(--kb-fg)!important;box-shadow:var(--kb-sec-sh)!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) > div{
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-sh)!important;border-radius:9999px!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) [data-kito-select-bar-inner]{background:transparent!important;border:0!important;box-shadow:none!important}
+  body:has([data-kito-select-bar]) nav[data-mobile-navigation],
+  body:has([data-kito-select-bar]) button.absolute.bottom-4.end-4.shadow-lg{display:none!important}
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3){
+    margin:8px 8px 4px!important;height:44px!important;box-sizing:border-box!important;border-radius:9999px!important;padding-inline:6px 8px!important;
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-sh)!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3){
+    margin:0 auto 8px!important;width:max-content!important;max-width:calc(100% - 16px)!important;border-radius:9999px!important;padding:6px 14px!important;
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-sh)!important}
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-start]{flex:1 1 auto!important;min-width:0!important}
+  html[data-interface-layout="mountain-view"] [data-reader-toolbar-title]{position:static!important;inset:auto!important;width:auto!important;padding-inline:4px 0!important}
+}
+
+/* .bak187 – Composer Handy: kein Titel neben den Knöpfen, Schedule send als Sekundär-Pille, untere Leiste einzeilig */
+@media (max-width:767px){
+  html body [data-composer-header]:not(#k1):not(#k2) h3{display:none!important}
+  html body [data-kito-compose-send]:not(#k1):not(#k2):not(#k3) > button{border-radius:9999px!important}
+  html body [data-kito-compose-send]:not(#k1):not(#k2):not(#k3) > button[data-kito-schedule-send]{
+    background:var(--kb-sec)!important;border:.5px solid var(--kb-line)!important;color:var(--kb-fg)!important;box-shadow:var(--kb-sec-sh)!important}
+  html body [data-kito-compose-send]:not(#k1):not(#k2):not(#k3) > button[data-kito-schedule-send]:disabled{opacity:.5!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3){justify-content:center!important;gap:4px!important;flex-wrap:nowrap!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) > div{flex:0 0 auto!important;flex-wrap:nowrap!important;min-width:auto!important;gap:4px!important}
+}
+
+/* .bak188 – Composer Handy: untere Leiste als volle Pille mit 8 px Rand, Symbole gleichmäßig verteilt */
+@media (max-width:767px){
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3){
+    width:auto!important;max-width:none!important;height:auto!important;margin:0 8px calc(8px + env(safe-area-inset-bottom))!important;
+    padding:4px 10px!important;align-items:center!important;justify-content:space-between!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) > div:first-child{
+    flex:1 1 auto!important;justify-content:space-around!important}
+}
+
+/* .bak189 – Composer Handy: untere Leiste kompakt und mittig wie die anderen schwebenden Leisten */
+@media (max-width:767px){
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3){
+    width:fit-content!important;margin:0 auto calc(8px + env(safe-area-inset-bottom))!important;padding:4px 10px!important;
+    justify-content:center!important;gap:8px!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) > div,
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) > div:first-child{
+    flex:0 0 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px!important}
+}
+
+/* .bak191 – Composer Handy: untere Leiste wie die Leiste der Leseansicht (Innenabstand 8/14 px, 8 px Abstand, Knöpfe 34 px, Symbole 1,15 rem) */
+@media (max-width:767px){
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3){padding:8px 14px!important;gap:8px!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) > div{gap:8px!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) button{
+    width:auto!important;min-width:2.125rem!important;height:2.125rem!important;padding:0 8px!important}
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3) svg{width:1.15rem!important;height:1.15rem!important}
+}
+
+/* .bak192 – Composer Handy: Leiste wirklich kein Container (Kurzform und Einzeleigenschaft), damit die Pille die Symbole umschließt */
+@media (max-width:767px){
+  html body [data-composer-footer]:not([data-mv-compose-footer]):not(#k1):not(#k2):not(#k3):not(#k4){
+    container:none!important;container-type:normal!important;width:max-content!important}
+}
+
+/* .bak193 – Leseansicht Handy: linke Knopfgruppe wächst nicht (sonst schiebt Bulwarks Messung Ungelesen und Verschieben ins Menü), darf aber schrumpfen, Betreff wird abgeschnitten */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-start]:not(#k1){flex:0 1 auto!important;min-width:0!important}
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-title]:not(#k1){min-width:0!important}
+}
+
+/* .bak194 – Leseansicht Handy: zurück zum Aufbau aus .bak145 (Betreff frei über der Leiste ab 7,3 rem), hebt .bak186/.bak193 für den Titel auf; die saubere Lösung kommt mit du15 Teil B */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-start]:not(#k1):not(#k2){flex:0 0 auto!important;min-width:auto!important}
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-title]:not(#k1):not(#k2){
+    position:absolute!important;top:var(--app-top-inset,0px)!important;bottom:0!important;inset-inline-start:7.3rem!important;inset-inline-end:12px!important;
+    width:auto!important;display:flex!important;align-items:center!important;padding-inline:0!important}
+}
+
+/* .bak195 – Blätter Handy: innere Rahmen mit fester Menübreite (w-56, max 18 rem) auf volle Breite, damit Trennlinien und Zeilen ganz durchgehen */
+@media (max-width:767px){
+  html body [data-kito-sheet-body]:not(#k1):not(#k2) :is([class*="w-56"],[class*="w-64"],[class*="max-w-[18rem]"]){width:100%!important;min-width:0!important;max-width:none!important}
+}
+
+/* .bak196 – Auswahl-Leiste Handy (Mail, Dateien): Maße wie die Leiste der Leseansicht (Innenabstand 8/14 px, 8 px Abstand, Knöpfe 34 px, Symbole 1,15 rem) */
+@media (max-width:767px){
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3){padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) [data-kito-select-bar-inner]{padding:8px 14px!important;gap:8px!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) [data-kito-select-bar-inner] > div{gap:8px!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) button{width:auto!important;min-width:2.125rem!important;height:2.125rem!important;padding:0 8px!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) svg{width:1.15rem!important;height:1.15rem!important}
+}
+
+/* .bak197 – Auswahl-Leiste: ⋮ vorletzt, Papierkorb zuletzt; Auswahl-Titel 1 pt kleiner; Blätter: ganzer Inhalt eine Karte, Titel höchstens 2 Zeilen */
+@media (max-width:767px){
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) button:has(> svg:is(.tabler-icon-dots,.tabler-icon-dots-vertical)){order:19!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3) button:has(> svg.tabler-icon-trash){order:20!important}
+  html body [data-kito-select-head]:not(#k1):not(#k2) > :is(div,span).text-lg{font-size:calc(1.125rem - 1pt)!important}
+
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sheet-body]{
+    flex:0 1 auto!important;padding:0!important;margin:0 12px calc(16px + env(safe-area-inset-bottom))!important;
+    border-radius:16px!important;background:var(--kb-card)!important;border:.5px solid var(--kb-line)!important}
+  html body [data-kito-sheet-body]:not(#k1):not(#k2):not(#k3):not(#k4) > div{background:transparent!important;border:0!important;border-radius:0!important;margin:0!important}
+  html body [data-kito-sheet-head]:not(#k1):not(#k2){gap:12px!important}
+  html body [data-kito-sheet-title]:not(#k1):not(#k2){
+    display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;overflow-wrap:anywhere;min-width:0;flex:1 1 auto}
+}
+
+/* .bak198 – Auswahl-Leiste: Papierkorb direkt nach Tag, ⋮ ganz am Ende */
+@media (max-width:767px){
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3):not(#k4) button:has(> svg.tabler-icon-trash){order:19!important}
+  html body [data-kito-select-bar]:not(#k1):not(#k2):not(#k3):not(#k4) button:has(> svg:is(.tabler-icon-dots,.tabler-icon-dots-vertical)){order:20!important}
+}
+
+/* .bak199 – Blätter Handy: alle gleich hoch wie „Move to“ (oberer Rand 56 px unter dem Fensterrand), auch Fenster-Blätter mit wenig Inhalt */
+@media (max-width:767px){
+  html body [data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3){height:calc(100dvh - 56px)!important;max-height:calc(100dvh - 56px)!important}
+}
+
+/* .bak200 – Dateien Handy: Kopfleiste scharf – Glas-Pille als ::before hinter der Leiste statt auf ihr (wie Leseansicht), 16 px Rand wie Mail/Kontakte; ersetzt den Pillen-Teil von .bak186 */
+@media (max-width:767px){
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4){
+    position:relative!important;isolation:isolate!important;margin:0!important;height:3.5rem!important;box-sizing:border-box!important;
+    padding-inline:28px 24px!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border:0!important;box-shadow:none!important;border-radius:0!important}
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4)::before{
+    content:""!important;position:absolute!important;inset:8px 16px 4px!important;z-index:-1!important;border-radius:9999px!important;pointer-events:none!important;
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px) saturate(1.2)!important;backdrop-filter:blur(12px) saturate(1.2)!important;
+    border:.5px solid var(--kb-line)!important;box-shadow:var(--kb-sh)!important}
+}
+
+/* .bak201 – Dateien Handy: Kopfleiste wie Kontakte gemessen – Pille 14 px von oben, 16/17 px seitlich, 64 px hoch */
+@media (max-width:767px){
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){height:82px!important;padding-top:14px!important;padding-bottom:4px!important;padding-inline:30px 31px!important}
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5)::before{inset:14px 17px 4px 16px!important}
+}
+
+/* .bak202 – Dateien Handy: Initialen wie in Kontakte (rechts 26,8 px, oben 20 px) – korrigiert .bak166 für die neue Kopfleiste */
+@media (max-width:767px){
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3) [data-phone-header-actions]{margin-inline-end:-4.2px!important;top:0!important}
+}
+
+/* .bak203 – Kalender Handy: Initialen 1,4 px weiter nach links, wie in Kontakte (rechts 26,8 px) */
+@media (max-width:767px){
+  html body:has([data-tour="calendar-view"]) [data-phone-header-actions]:not(#k1):not(#k2):not(#k3){margin-inline-end:17.4px!important}
+}
+
+/* .bak204 – Einstellungen Handy: Initialen 1,4 px weiter nach links, wie in Kontakte (rechts 26,8 px) */
+@media (max-width:767px){
+  html body:has([data-tour="settings-tabs"]) [data-phone-header-actions]:not(#k1):not(#k2):not(#k3){margin-inline-end:7.9px!important}
+}
+
+/* .bak205 – Handy: Mail als Maßstab (Pille 16/16 px, Initialen rechts 25,8 px, oben 20 px) – Kontakte-Pille symmetrisch, Dateien/Kalender/Einstellungen je 1 px zurück */
+@media (max-width:767px){
+  html body [data-tour="contacts-list"] > div.flex-col > div.border-b:first-child:not(#k1):not(#k2):not(#k3):not(#k4){margin-inline:16px!important}
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6)::before{inset:14px 16px 4px 16px!important}
+  html body [data-kito-files-head]:not(#k1):not(#k2):not(#k3):not(#k4) [data-phone-header-actions]{margin-inline-end:-5.2px!important}
+  html body:has([data-tour="calendar-view"]) [data-phone-header-actions]:not(#k1):not(#k2):not(#k3):not(#k4){margin-inline-end:16.4px!important}
+  html body:has([data-tour="settings-tabs"]) [data-phone-header-actions]:not(#k1):not(#k2):not(#k3):not(#k4){margin-inline-end:6.9px!important}
+}
+
+/* .bak206 – Kontakte Handy: Außenabstand aus .bak205 zurück, nur rechts 1 px ausgleichen (Pille 16/16 px wie Mail) */
+@media (max-width:767px){
+  html body [data-tour="contacts-list"] > div.flex-col > div.border-b:first-child:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){margin-inline:0 -1px!important}
+}
+
+/* .bak207 – du15 B1: Blatt-Unterseiten (‹ zurück), Betreff der Leseansicht wieder im Fluss (ersetzt .bak145/.bak194 für den Titel) */
+@media (max-width:767px){
+  html body [data-kito-sheet-page][hidden]:not(#k1){display:none!important}
+  html body [data-kito-sheet-head]:not(#k1):not(#k2) [data-kito-sheet-back]{
+    flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    width:32px!important;height:32px!important;margin-inline-start:-8px!important;padding:0!important;border:0!important;background:transparent!important;
+    color:#534474!important}
+  html.dark body [data-kito-sheet-head]:not(#k1):not(#k2) [data-kito-sheet-back]{color:#E3DDF3!important}
+
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-start]:not(#k1):not(#k2):not(#k3){flex:1 1 auto!important;min-width:0!important}
+  html[data-interface-layout="mountain-view"] body [data-reader-toolbar-title]:not(#k1):not(#k2):not(#k3){
+    position:static!important;inset:auto!important;top:auto!important;bottom:auto!important;width:auto!important;min-width:0!important;
+    display:block!important;padding-inline:4px 0!important}
+}
+
+/* .bak209 – Handy quer: Abstand zur Dynamic Island (Safe Area links/rechts), nur Touch-Geräte mit geringer Höhe */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html[data-interface-layout="mountain-view"] body div[class*="h-dvh"][class*="bg-[var(--mv-canvas)]"]:not(#k1):not(#k2){
+    padding-left:env(safe-area-inset-left)!important;padding-right:env(safe-area-inset-right)!important;box-sizing:border-box!important}
+}
+
+/* .bak211 – Handy quer: Abstand zur Insel je Seite 15 px kleiner als die Safe Area (ersetzt .bak210) */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html[data-interface-layout="mountain-view"] body div[class*="h-dvh"][class*="bg-[var(--mv-canvas)]"]:not(#k1):not(#k2):not(#k3):not(#k4){
+    padding-left:calc(env(safe-area-inset-left) - 15px)!important;padding-right:calc(env(safe-area-inset-right) - 15px)!important}
+}
+
+/* .bak208 – du15 B1: Unterseiten im Blatt ohne eigene Menü-Karte (volle Breite, kein Schatten, kein eigener Hintergrund) */
+@media (max-width:767px){
+  html body [data-kito-sheet-body] [data-kito-sheet-pages]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > [role="menu"][data-kito-sheet-page]{
+    width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;padding:0!important;
+    background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important}
+  html body [data-kito-sheet-body] [data-kito-sheet-pages]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > [data-kito-sheet-page] > div{
+    width:auto!important;max-width:none!important}
+}
+
+/* .bak212 – du15 B2: Blätter in Karten (⋯ der Leseansicht, Termin erstellen, Neuer Kontakt) – nur Handy */
+@media (max-width:767px){
+  /* ⋯ der Leseansicht: der Blattkörper ist keine Karte, jede Gruppe ist eine */
+  html body [role="menu"][data-kito-sheet] [data-kito-sheet-body][data-kito-sheet-cards]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){
+    display:flex!important;flex-direction:column!important;gap:12px!important;
+    background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+  html body [data-kito-sheet-body]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > [data-kito-sheet-card]{
+    background:var(--kb-card)!important;border-radius:16px!important;overflow:hidden!important;padding:0!important}
+  html body [data-kito-sheet-body]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > [data-kito-sheet-card]:empty{display:none!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2) [data-kito-sheet-card] > button[role="menuitem"]{
+    min-height:48px!important;padding-inline:16px!important;gap:12px!important;background:transparent!important}
+
+  /* Termin erstellen und Neuer Kontakt als Blatt */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3){
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:56px!important;
+    height:auto!important;max-height:none!important;z-index:60!important;
+    border-radius:24px 24px 0 0!important;overflow:hidden!important;
+    background:var(--kb-ov)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+    box-shadow:var(--kb-shl)!important;padding-top:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) > [data-window-top-row]{
+    border-bottom:0!important;background:transparent!important;padding:18px 16px 10px 20px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) > [data-toast-avoid="bottom"]{
+    border-top:0!important;background:transparent!important}
+
+  /* Termin: vier Karten */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) .px-6.py-4.space-y-4{padding:4px 16px 16px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card]{
+    background:var(--kb-card)!important;border-radius:16px!important;padding:14px 14px!important}
+
+  /* Neuer Kontakt: Foto oben mittig, jede Rubrik eine Karte, Adressbuch zuletzt, „+ …“ in Markenfarbe */
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-photo]{
+    flex-direction:column!important;text-align:center!important;gap:8px!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) .\@container.px-6{padding:4px 16px 16px!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sections]{
+    display:flex!important;flex-direction:column!important;gap:12px!important;border:0!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sections] > section{
+    background:var(--kb-card)!important;border-radius:16px!important;padding:14px!important;border:0!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sections] > [data-kito-section="address-book"]{order:99!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sections] > section button:has(> svg.lucide-plus){color:#534474!important}
+  html.dark body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-sections] > section button:has(> svg.lucide-plus){color:#E3DDF3!important}
+  html body [data-contacts-side-panel-column]:has([data-kito-contact-sheet]) [data-kito-contact-backbar]:not(#k1){display:none!important}
+}
+
+/* .bak213 – du15 B2: Composer auf dem Handy – Felder (Von, An, Betreff) in einer Karte */
+@media (max-width:767px){
+  html body [data-tour="composer"]:not([data-mv-compose-inline-bar]):not(#k1):not(#k2) [data-kito-compose-fields]{
+    margin:8px 12px!important;border:0!important;border-radius:16px!important;overflow:hidden!important;
+    background:var(--kb-card)!important}
+  html body [data-tour="composer"]:not(#k1):not(#k2) [data-kito-compose-fields] > div{background:transparent!important;border-color:var(--kb-line)!important}
+}
+
+/* .bak214 – Nachbesserung B2: Kontakt-Blatt wieder im Fluss (Tastatur-Fußleiste wie vorher), Termin-Blatt mit abgedunkeltem Hintergrund und rundem ✕ */
+@media (max-width:767px){
+  /* Neuer Kontakt: nicht mehr fixiert, Karten bleiben */
+  html body [data-kito-contact-sheet][data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4){
+    position:relative!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;
+    height:100%!important;z-index:auto!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* Termin: Hintergrund hinter dem Blatt abdunkeln wie bei den anderen Blättern */
+  html body [data-kito-form-sheet]:not([data-kito-contact-sheet]):not(#k1):not(#k2):not(#k3):not(#k4){
+    box-shadow:0 0 0 100vmax rgba(10,10,12,.25),var(--kb-shl)!important}
+  /* ✕ rund wie bei den Menü-Blättern */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) > [data-window-top-row] > button:last-child{
+    width:36px!important;height:36px!important;min-width:36px!important;border-radius:9999px!important;
+    background:var(--kb-line)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+}
+
+/* .bak215 – du15 C: Fußleisten über der Tastatur (Kontakt, Termin, Dialog-Blätter), Einstellungen mit Suche in der Pille und Gruppen als Karten – nur Handy */
+@media (max-width:767px){
+  /* Tastatur offen: Fußleiste direkt über der Tastatur samt ⌃ ⌄ ✓-Leiste */
+  html[data-kito-kb] body :is([data-kito-form-foot],[data-kito-sheet-foot]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){
+    position:fixed!important;left:0!important;right:0!important;bottom:auto!important;
+    top:var(--kito-vv-bottom)!important;transform:translateY(-100%)!important;z-index:80!important;margin:0!important;
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+    border-top:0.5px solid var(--kb-line)!important;padding:10px 16px!important}
+
+  /* Einstellungen: Suche in der Pille, ohne eigenen Rahmen und ohne Icon-Hintergrund */
+  html body [data-kito-settings-head]:not(#k1):not(#k2) [data-kito-pill-search] input{
+    height:40px!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:16px!important}
+  html body [data-kito-settings-head]:not(#k1):not(#k2) button{background:transparent!important}
+
+  /* Einstellungen: jede Gruppe eine Karte, Überschrift darüber */
+  html body [data-kito-settings-group]:not(#k1):not(#k2) [data-kito-settings-sep]{display:none!important}
+  html body [data-kito-settings-group]:not(#k1):not(#k2){margin:0 12px 14px!important}
+  html body [data-kito-settings-group]:not(#k1):not(#k2) > div:first-child:not([data-kito-settings-card]),
+  html body [data-kito-settings-group]:not(#k1):not(#k2) > [data-kito-settings-sep] + div:not([data-kito-settings-card]){padding:8px 8px 6px!important}
+  html body [data-kito-settings-group]:not(#k1):not(#k2) [data-kito-settings-card]{
+    background:var(--kb-card)!important;border-radius:16px!important;overflow:hidden!important}
+  html body [data-kito-settings-group]:not(#k1):not(#k2) [data-kito-settings-card] > div + div > button:first-child{border-top:0.5px solid var(--kb-line)!important}
+}
+
+/* .bak216 – Cancel/Save-Balken der Formulare wie alle schwebenden Leisten: 40 % #F9F8FC / #141317, Blur 12, 0,5 px Rand (ersetzt die 60 % aus .bak127) */
+@media (max-width:767px){
+  html body [data-kito-form-foot]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){
+    background:var(--kb-bar)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+    border-top:0.5px solid var(--kb-line)!important}
+}
+
+/* .bak217 – Einstellungen Handy: Hintergrund wie Mail-Übersicht, Zeilen in der Karte ohne eigene Rundung, Trennlinie ab Text */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] body div:has(> [data-kito-settings-head]):not(#k1):not(#k2){background:var(--mv-canvas)!important}
+  html body [data-kito-settings-card]:not(#k1):not(#k2):not(#k3) button{border-radius:0!important}
+  html body [data-kito-settings-card]:not(#k1):not(#k2):not(#k3) > div + div > button:first-child{border-top:0!important;box-shadow:inset 52px 0.5px 0 -52px var(--kb-card),inset 0 0.5px 0 0 var(--kb-line)!important}
+}
+
+/* .bak218 – Neuer Kontakt wieder als Blatt; Cancel/Save ohne Tastatur ganz unten im Blatt (ersetzt den Kontakt-Teil von .bak214) */
+@media (max-width:767px){
+  html body [data-kito-contact-sheet][data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:56px!important;
+    height:auto!important;z-index:60!important;
+    box-shadow:0 0 0 100vmax rgba(10,10,12,.25),var(--kb-shl)!important;
+    -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+  html:not([data-kito-kb]) body [data-kito-form-sheet] [data-kito-form-foot]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){
+    position:absolute!important;left:0!important;right:0!important;top:auto!important;transform:none!important;
+    bottom:0!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
+
+/* .bak219 – Kontakt-Blatt: Kopfzeile wie beim Termin (fest oben im Blatt, keine schwebende Glasleiste, kein Abstandhalter) */
+@media (max-width:767px){
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > [data-window-top-row]{
+    position:relative!important;top:auto!important;left:auto!important;right:auto!important;margin:0!important;
+    background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    box-shadow:none!important;border:0!important;padding:18px 16px 10px 20px!important;z-index:2!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > fieldset{
+    margin-top:0!important;padding-top:0!important}
+  html body [data-kito-contact-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) > fieldset::before{content:none!important;display:none!important}
+}
+
+/* .bak221 – Termin-Blatt: Felder als Zeilen (Beschriftung links, Wert rechts, Trennlinie), wie freigegeben */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card]{padding:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > *{
+    margin:0!important;padding:6px 14px!important;min-height:48px;display:flex!important;align-items:center!important;
+    justify-content:space-between!important;gap:12px!important;border-top:.5px solid var(--kb-line)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > *:first-child{border-top:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] label.mb-1,
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] .text-sm.font-medium.mb-1{
+    margin:0!important;flex:none!important;font-size:16px!important;font-weight:400!important;color:var(--kb-fg)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] :is(input:not([type="checkbox"]),select){
+    border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:36px!important;
+    width:auto!important;flex:1 1 auto!important;min-width:0!important;text-align:right!important;text-align-last:right;font-size:16px!important}
+  /* Title: nur Platzhalter, linksbündig */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card]:first-child > div:first-child > label{display:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card]:first-child > div:first-child input{text-align:left!important}
+  /* All-day: Beschriftung links, Haken rechts */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> input[type="checkbox"]){flex-direction:row-reverse!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> input[type="checkbox"]) > label{font-size:16px!important}
+  /* Datum und Uhrzeit je eine Zeile */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:has(input[type="date"]){
+    display:grid!important;grid-template-columns:1fr auto!important;gap:0!important;padding:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:has(input[type="date"]) > div{
+    display:flex!important;align-items:center!important;gap:12px!important;padding:6px 14px!important;min-height:48px}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:has(input[type="date"]) > div:not(:has(input[type="date"])){padding-left:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:has(input[type="date"]) > div:not(:has(input[type="date"])) > label{display:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid > div:has(input[type="date"]) ~ div:has(input[type="date"]),
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid > div:has(input[type="date"]) ~ div:has(input[type="date"]) + div{border-top:.5px solid var(--kb-line)!important}
+  /* Show as, Visibility, Status: untereinander als Zeilen */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:not(:has(input[type="date"])){display:block!important;padding:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:not(:has(input[type="date"])) > div{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:6px 14px!important;min-height:48px;border-top:.5px solid var(--kb-line)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:not(:has(input[type="date"])) > div:first-child{border-top:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid:not(:has(input[type="date"])) > p{padding:0 14px 8px!important;margin:0!important}
+  /* Location und Meeting link: nur Platzhalter */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> input[id$="location"]) > label{display:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> input[id$="location"]) input{text-align:left!important}
+}
+
+/* .bak222 – Termin-Blatt: Cancel/Save ohne Tastatur wieder fest unten (nicht schwebend), damit die Liste bis zum Ende scrollt */
+@media (max-width:767px){
+  html:not([data-kito-kb]) body [data-kito-form-sheet]:not([data-kito-contact-sheet]) [data-kito-form-foot]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){
+    position:relative!important;bottom:auto!important;top:auto!important;left:auto!important;right:auto!important;transform:none!important}
+}
+
+/* .bak223 – Termin-Zeilen nachgebessert: Title/Location links, Datum einzeilig rechts, Color als Block */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card]:first-child > div:first-child input,
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> input[id$="location"]) input{
+    text-align:left!important;text-align-last:left!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div.grid > div:has(input[type="date"]) input[type="date"]{
+    flex:1 1 auto!important;width:100%!important;min-width:0!important;-webkit-appearance:none!important;appearance:none!important;
+    white-space:nowrap!important;display:block!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] input[type="date"]::-webkit-date-and-time-value{text-align:right!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> [role="group"]){
+    display:block!important;padding:10px 14px 12px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3) [data-kito-form-card] > div:has(> [role="group"]) > span{
+    display:block!important;margin:0 0 8px!important;font-size:16px!important;font-weight:400!important;color:var(--kb-fg)!important}
+}
+
+/* .bak224 – Termin: Datum + Uhrzeit sauber in einer Zeile (Uhrzeit feste Breite, Datum füllt, gleiche Höhe) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] > div.grid:has(input[type="date"]){
+    grid-template-columns:minmax(0,1fr) auto!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] > div.grid:has(input[type="date"]) > div:not(:has(input[type="date"])){
+    flex:none!important;width:auto!important;padding-right:14px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] > div.grid:has(input[type="date"]) > div:not(:has(input[type="date"])) input{
+    flex:none!important;width:64px!important;min-width:64px!important;text-align:right!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] > div.grid > div:has(input[type="date"]){min-width:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] > div.grid > div:has(input[type="date"]) > label{flex:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4) [data-kito-form-card] input[type="date"]{
+    height:36px!important;line-height:36px!important;padding:0!important;margin:0!important;align-self:center!important}
+}
+
+/* .bak227 – Alle Blätter wie freigegeben: Hintergrund #EAE9EE deckend, keine Transparenz, kein Blur (dunkel #0A0A0C) */
+@media (max-width:767px){
+  html body :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet],[data-kito-form-sheet]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){
+    background:#EAE9EE!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.dark body :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet],[data-kito-form-sheet]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){
+    background:#0A0A0C!important}
+}
+
+/* .bak228 – TEST: Termin-Zeilen 17 px (wie iOS-Menü); alle Blatt-Titel wie „Create event“ (text-lg, 600) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) [data-kito-form-card] :is(label,span,button,input:not([type="checkbox"]),select,textarea,a){
+    font-size:17px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) [data-kito-form-card] :is(p,.text-xs){font-size:.75rem!important}
+  html body :is([data-kito-sheet-title],[data-kito-form-sheet] > [data-window-top-row] h2,[data-kito-dialog-sheet] h2):not(#k1):not(#k2):not(#k3):not(#k4){
+    font-size:1.125rem!important;font-weight:600!important;line-height:1.3!important}
+}
+
+/* .bak230 – Termin-Zeilen in Bulwark „normal“ (text-sm, relativ zur Nutzer-Schriftgröße) statt 17-px-Test; Hinweise „klein“ */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-form-card] :is(label,span,button,input:not([type="checkbox"]),select,textarea,a){
+    font-size:.875rem!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-form-card] :is(p,.text-xs){font-size:.75rem!important}
+}
+
+/* .bak231 – Schriftgrößen über Bulwarks eigene Variablen (skalieren mit der Nutzer-Einstellung): Zeilen --text-sm, Hinweise --text-xs, Blatt-Titel --text-lg */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7) [data-kito-form-card] :is(label,span,button,input:not([type="checkbox"]),select,textarea,a){
+    font-size:var(--text-sm,.875rem)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7) [data-kito-form-card] :is(p,.text-xs){font-size:var(--text-xs,.75rem)!important}
+  html body :is([data-kito-sheet-title],[data-kito-form-sheet] > [data-window-top-row] h2,[data-kito-dialog-sheet] h2):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){
+    font-size:var(--text-lg,1.125rem)!important}
+}
+
+/* .bak233 – Zeilen in Termin- und Kontakt-Blatt 19 px bei Pauls Einstellung (relativ: --text-sm × 1.0456, wächst mit) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) :is([data-kito-form-card],[data-kito-sections]) :is(label,span,button,input:not([type="checkbox"]),select,textarea,a,h3){
+    font-size:calc(var(--text-sm,.875rem) * 1.0456)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) :is([data-kito-form-card],[data-kito-sections]) :is(p,.text-xs){
+    font-size:var(--text-xs,.75rem)!important}
+}
+
+/* .bak234 – Termin: Reminders und Description untereinander wie Apple Kalender (jede Erinnerung eine Zeile, Aktionen als Zeilen, Description volle Breite) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:is(:has(> div > div.space-y-2 select),:has(> div > ul),:has(> div > p + div.mt-2)){
+    display:block!important;padding:0!important;min-height:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:is(:has(> div > div.space-y-2 select),:has(> div > ul),:has(> div > p + div.mt-2)) > label{
+    display:flex!important;align-items:center!important;min-height:48px!important;padding:0 14px!important;margin:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:is(:has(> div > div.space-y-2 select),:has(> div > ul),:has(> div > p + div.mt-2)) > div{
+    display:block!important;padding:0!important;margin:0!important}
+  /* Hinweis „Calendar defaults“ direkt unter „Reminders“ */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(> div > ul) > div > p{
+    margin:-10px 0 0!important;padding:0 14px 8px!important}
+  /* jede Erinnerung eine Zeile */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(> div > ul) ul > li,
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.space-y-2 > div.flex{
+    display:flex!important;align-items:center!important;gap:8px!important;min-height:48px!important;padding:0 14px!important;margin:0!important;
+    border-top:.5px solid var(--kb-line)!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.space-y-2 > div.flex > input{
+    flex:none!important;width:3.2em!important;text-align:left!important;text-align-last:left!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.space-y-2 > div.flex > select:first-of-type{
+    flex:1 1 auto!important;text-align:left!important;text-align-last:left!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.space-y-2 > div.flex > select:last-of-type{
+    flex:none!important;width:auto!important;text-align:right!important;color:#5B5A60!important}
+  /* Aktionen (Customize, + Add reminder, Use calendar defaults) je eine Zeile */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(> div > ul) > div > button,
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.mt-2 > button{
+    display:flex!important;width:100%!important;align-items:center!important;justify-content:flex-start!important;min-height:48px!important;
+    padding:0 14px!important;margin:0!important;border-top:.5px solid var(--kb-line)!important;text-decoration:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] div.mt-2{display:block!important;margin:0!important}
+  /* Description: volle Breite, ohne Beschriftung, ohne Rahmen */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(textarea){
+    display:block!important;padding:12px 14px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(textarea) > label{display:none!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-form-card] > div:has(textarea) textarea{
+    width:100%!important;min-height:96px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;
+    text-align:left!important;text-align-last:left!important}
+}
+
+/* .bak235 – Termin Reminders nach Vorschlag: Standard mit Wert rechts in der Kopfzeile, „No reminders“ rechts, Zahl dicht vor Einheit (gehört zu Patch du15e) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;padding:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > label{grid-column:1!important;grid-row:1!important;min-height:0!important;padding:12px 14px 0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > div{display:contents!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > div > p{grid-column:1!important;grid-row:2!important;margin:0!important;padding:0 14px 10px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > div > ul{grid-column:2!important;grid-row:1 / span 2!important;align-self:center!important;padding:0 14px!important;margin:0!important;text-align:right!important;color:#5B5A60!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > div > ul > li{display:block!important;min-height:0!important;padding:0!important;border:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > ul) > div > button{grid-column:1 / -1!important;grid-row:3!important}
+  /* eigene Liste leer: „No reminders“ rechts neben „Reminders“ */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > p + div.mt-2){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;padding:0!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > p + div.mt-2) > label{grid-column:1!important;grid-row:1!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > p + div.mt-2) > div{display:contents!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > p + div.mt-2) > div > p{grid-column:2!important;grid-row:1!important;align-self:center!important;margin:0!important;padding:0 14px!important;color:#5B5A60!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div:has(> div > p + div.mt-2) > div > div.mt-2{grid-column:1 / -1!important;grid-row:2!important}
+  /* Zahl dicht vor der Einheit */
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] div.space-y-2 > div.flex{gap:6px!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] div.space-y-2 > div.flex > input{width:2.4em!important}
+}
+
+/* .bak236 – Blätter bleiben stehen: kein Scroll-Chaining an die Seite (iOS schiebt sonst bei offener Tastatur das ganze Blatt mit), Seite dahinter gesperrt */
+@media (max-width:767px){
+  html:has(:is([data-kito-form-sheet],[data-kito-dialog-sheet],[role="menu"][data-kito-sheet])),
+  html:has(:is([data-kito-form-sheet],[data-kito-dialog-sheet],[role="menu"][data-kito-sheet])) body{
+    overflow:hidden!important;overscroll-behavior:none!important}
+  html body :is([data-kito-form-sheet],[data-kito-dialog-sheet],[role="menu"][data-kito-sheet]) :is(.overflow-y-auto,[data-kito-sheet-body],fieldset){
+    overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+  html body :is([data-kito-form-sheet],[data-kito-dialog-sheet],[role="menu"][data-kito-sheet]){overscroll-behavior:contain!important}
+}
+
+/* .bak237 – Tastatur offen: Blatt endet über der Tastatur (Höhe aus dem sichtbaren Bereich), Cancel/Save unten im Blatt, Inhalt bis zum Ende scrollbar */
+@media (max-width:767px){
+  html[data-kito-kb] body :is([data-kito-form-sheet],[data-kito-dialog-sheet]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){
+    top:calc(var(--kito-vv-top,0px) + 56px)!important;bottom:auto!important;height:calc(var(--kito-vv-h,100dvh) - 56px)!important;max-height:none!important}
+  html[data-kito-kb] body :is([data-kito-form-sheet] [data-kito-form-foot],[data-kito-dialog-sheet] [data-kito-sheet-foot]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){
+    position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;transform:none!important;flex-shrink:0!important}
+}
+
+/* .bak238 – ⋯-Blatt der Leseansicht: Karten ohne Innenabstand, jede Zeile 52 px, mittig, gleiche Abstände (alte Seitenmenü-Abstände aufgehoben) */
+@media (max-width:767px){
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-card]{
+    padding:0!important;margin:0!important;display:block!important;height:auto!important;min-height:0!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-card] > *{
+    display:flex!important;align-items:center!important;gap:14px!important;width:100%!important;box-sizing:border-box!important;
+    height:52px!important;min-height:52px!important;margin:0!important;padding:0 16px!important;line-height:1.2!important;
+    border:0!important;border-radius:0!important;background:transparent!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-card] > * > svg:first-child{
+    width:20px!important;height:20px!important;flex:none!important;margin:0!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-card] > * > span{flex:1 1 auto!important;margin:0!important}
+}
+
+/* .bak239 – ⋯-Blatt: Karten nicht stauchen (sonst wird die letzte Karte abgeschnitten statt zu scrollen) */
+@media (max-width:767px){
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-card]{flex:0 0 auto!important;overflow:hidden!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6) [data-kito-sheet-body]{overflow-y:auto!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}
+}
+
+/* .bak240 – Menü-Blätter im freigegebenen Stil: Scrollfläche volle Blattbreite (Balken am Rand), erste Karte direkt unter dem Titel, Trennlinien zwischen den Zeilen ab dem Text */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7) [data-kito-sheet-body]{
+    margin:0!important;width:100%!important;box-sizing:border-box!important;
+    padding:4px 16px calc(16px + env(safe-area-inset-bottom)) 16px!important}
+  /* Trennlinie zwischen Zeilen einer Karte, beginnt nach dem Symbol */
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7) :is([data-kito-sheet-card],[data-kito-sheet-body] > div) > :is(button,[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],a) + :is(button,[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],a){
+    background-image:linear-gradient(var(--kb-line),var(--kb-line))!important;background-repeat:no-repeat!important;
+    background-size:calc(100% - 50px) .5px!important;background-position:right top!important}
+}
+
+/* .bak241 – Menü-Blätter: Zeilen 19 px wie Termin-Vorlage (--text-sm × 1.0456); Scrollfläche mit Außenabstand unten, damit der Scrollbalken kürzer ist (ersetzt Padding aus .bak240) */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]{
+    padding:0 16px!important;margin:4px 0 calc(16px + env(safe-area-inset-bottom)) 0!important}
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[data-kito-sheet-card] > button){
+    font-size:calc(var(--text-sm,.875rem) * 1.0456)!important}
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) :is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[data-kito-sheet-card] > button) :is(span,div){
+    font-size:inherit!important}
+}
+
+/* .bak242 – Menü-Blätter: Scrollfläche oben 16 px und unten 40 px + Home-Balken eingerückt, damit der iOS-Scrollbalken kürzer ist */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-sheet-body]{
+    margin:16px 0 calc(40px + env(safe-area-inset-bottom)) 0!important;padding:0 16px!important}
+}
+
+/* .bak243 – Menü-Blätter: Bereich unter den Karten so hoch wie die Navigationsleiste (64 px + halber Home-Abstand); doppelter Home-Abstand des Blatts (.bak160) entfällt */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){padding-bottom:0!important}
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10) [data-kito-sheet-body]{
+    margin:16px 0 calc(64px + env(safe-area-inset-bottom) / 2) 0!important}
+}
+
+/* .bak244 – Unterseiten des ⋯-Blatts (Move to, Copy to, Tag, Rules …) wie Hauptblatt „More actions“: gleiche Kartenbreite/-rundung, Zeilen 52 px, Trennlinie ab Text, Schrift 19 px */
+@media (max-width:767px){
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10) [data-kito-sheet-body]{padding:0 22px!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10) [data-kito-sheet-body] > div{margin:0!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div{
+    background:var(--kb-card)!important;border-radius:16px!important;overflow:hidden!important;padding:0!important;border:0!important;box-shadow:none!important}
+  /* innere Rahmen/Rundungen der Bulwark-Panels aufheben */
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div *:not(svg):not(svg *){
+    border-radius:0!important;box-shadow:none!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div :is(div,ul,nav){padding-top:0!important;padding-bottom:0!important;border-width:0!important}
+  /* Zeilen */
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div :is(button,[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]){
+    display:flex!important;align-items:center!important;gap:14px!important;width:100%!important;box-sizing:border-box!important;
+    height:52px!important;min-height:52px!important;margin:0!important;padding:0 16px!important;background-color:transparent!important;
+    font-size:calc(var(--text-sm,.875rem) * 1.0456)!important;line-height:1.2!important;border:0!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div :is(button,[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"]) :is(span,div){font-size:inherit!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div :is(button,[role="menuitem"],[role="option"]) > svg:first-child{width:20px!important;height:20px!important;flex:none!important}
+  /* Trennlinie zwischen Zeilen, ab dem Text */
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div :is(button,[role="menuitem"],[role="option"]) ~ :is(button,[role="menuitem"],[role="option"]){
+    background-image:linear-gradient(var(--kb-line),var(--kb-line))!important;background-repeat:no-repeat!important;
+    background-size:calc(100% - 50px) .5px!important;background-position:right top!important}
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div [role="separator"],
+  html body [data-kito-reader-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) [data-kito-sheet-body]:not([data-kito-sheet-cards]) > div hr{height:.5px!important;margin:0 0 0 50px!important;background:var(--kb-line)!important;border:0!important}
+}
+
+/* .bak245 – Menü-Blätter: Inhaltsfenster mit Rundung oben/unten (16 px), 16 px vom Blattrand; Karten und Untermenü-Karte füllen das Fenster */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11) [data-kito-sheet-body]{
+    margin:16px 16px calc(64px + env(safe-area-inset-bottom) / 2) 16px!important;padding:0!important;
+    border-radius:16px!important;overflow-y:auto!important;clip-path:inset(0 round 16px)!important;-webkit-mask-image:-webkit-radial-gradient(white,black)}
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11) [data-kito-sheet-body] > div{
+    margin:0!important;width:100%!important;box-sizing:border-box!important}
+}
+
+/* .bak246 – Inhaltsfenster der Menü-Blätter: Breite aus den Abständen (nicht 100 % + Rand), damit es nicht rechts herausragt */
+@media (max-width:767px){
+  html body [role="menu"][data-kito-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12) [data-kito-sheet-body]{
+    width:auto!important;max-width:calc(100% - 32px)!important;box-sizing:border-box!important;align-self:stretch!important}
+}
+
+/* .bak247 – Termin: Meeting link und Participants bleiben in der Karte (Feld-Hülle darf schrumpfen, Text endet mit …) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div{overflow:hidden!important;max-width:100%!important;box-sizing:border-box!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div > :not(label):not(span):not(p){
+    flex:1 1 0!important;min-width:0!important;max-width:100%!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div :is(input:not([type="checkbox"]),select){
+    min-width:0!important;max-width:100%!important;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important}
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) [data-kito-form-card] > div > label{flex:none!important}
+}
+
+/* .bak248 – Termin: Meeting link und Participants linksbündig (Cursor direkt nach der Beschriftung statt hinter dem Platzhalter) */
+@media (max-width:767px){
+  html body [data-kito-form-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10) [data-kito-form-card] > div:is(:has(> label[for$="meeting_link"]),:has(> label[for$="participants"])) :is(input,textarea){
+    text-align:left!important;text-align-last:left!important}
+}
