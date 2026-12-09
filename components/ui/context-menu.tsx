@@ -17,7 +17,7 @@ import {
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
-import { Check, ChevronRight, X } from "@/components/icons";
+import { Check, ChevronLeft, ChevronRight, X } from "@/components/icons";
 import { placeMenu, placeSubmenu, windowTopEdge } from "@/lib/menu-placement";
 import { formatShortcutCombo } from "@/lib/shortcut-keys";
 import { InDialogContext, useDialogSurfaceContext } from "@/components/ui/dialog-surface";
@@ -310,6 +310,19 @@ interface MenuLevel {
 }
 
 const MenuLevelContext = createContext<MenuLevel | null>(null);
+
+/**
+ * kitomail: inside a phone sheet a submenu is a page of the same sheet, not
+ * a panel beside its entry. `stack` holds the open pages (ids, deepest
+ * last); a page renders itself into `host`.
+ */
+interface SheetNav {
+  stack: { id: string; label: string }[];
+  push: (id: string, label: string) => void;
+  pop: () => void;
+  host: HTMLElement | null;
+}
+const SheetNavContext = createContext<SheetNav | null>(null);
 const neverTouched = () => false;
 
 function useMenuLevel(recentTouch: () => boolean): MenuLevel {
@@ -360,7 +373,18 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
     const [adjustedPosition, setAdjustedPosition] = useState<(Position & { maxHeight?: number }) | null>(null);
     // kitomail: a sheet on a phone. Read when it opens; a sheet needs no placing.
     const tCommonSheet = useTranslations("common");
-    const asSheet = !!sheet && isOpen && typeof ownerWin !== "undefined" && !!ownerWin.matchMedia?.(PHONE_QUERY).matches;
+    const tSidebarSheet = useTranslations("sidebar");
+    // kitomail: on a phone every menu is a sheet (sheet={false} opts out).
+    const asSheet = sheet !== false && isOpen && typeof ownerWin !== "undefined" && !!ownerWin.matchMedia?.(PHONE_QUERY).matches;
+    const [sheetStack, setSheetStack] = useState<{ id: string; label: string }[]>([]);
+    const [sheetHost, setSheetHost] = useState<HTMLElement | null>(null);
+    useEffect(() => { if (!isOpen) setSheetStack((st) => (st.length ? [] : st)); }, [isOpen]);
+    const sheetNav = useMemo<SheetNav>(() => ({
+      stack: sheetStack,
+      push: (id, pageLabel) => setSheetStack((st) => (st.some((p) => p.id === id) ? st : [...st, { id, label: pageLabel }])),
+      pop: () => setSheetStack((st) => st.slice(0, -1)),
+      host: sheetHost,
+    }), [sheetStack, sheetHost]);
     const [sheetClosing, setSheetClosing] = useState(false);
     const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     useEffect(() => () => clearTimeout(closeTimer.current ?? undefined), []);
@@ -642,8 +666,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
 
     const renderPosition = adjustedPosition ?? position;
 
-    if (asSheet && sheet) {
-      const sheetTitle = (typeof sheet === "object" ? sheet.title : undefined) ?? label ?? "";
+    if (asSheet) {
+      const topPage = sheetStack[sheetStack.length - 1];
+      const sheetTitle = topPage?.label ?? (typeof sheet === "object" ? sheet.title : undefined) ?? label ?? "";
       const sheetClose = (typeof sheet === "object" ? sheet.closeLabel : undefined) ?? tCommonSheet("close");
       return createPortal(
         <MenuLevelContext.Provider value={level}>
@@ -670,13 +695,21 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             }}
           >
             <div data-kito-sheet-head="">
+              {topPage && (
+                <button type="button" onClick={sheetNav.pop} aria-label={tSidebarSheet("mobile.go_back")} data-kito-sheet-back="">
+                  <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                </button>
+              )}
               <span data-kito-sheet-title="">{sheetTitle}</span>
               <button type="button" onClick={closeSheet} aria-label={sheetClose} data-kito-sheet-close="">
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             <div className="flex-1 min-h-0 overflow-y-auto" data-menu-scroll="" data-kito-sheet-body="">
-              {children}
+              <SheetNavContext.Provider value={sheetNav}>
+                <div data-kito-sheet-page="" hidden={!!topPage}>{children}</div>
+                <div ref={setSheetHost} data-kito-sheet-pages="" />
+              </SheetNavContext.Provider>
             </div>
           </div>
         </MenuLevelContext.Provider>,
@@ -949,16 +982,19 @@ export function ContextMenuSubMenu({
   hint,
 }: ContextMenuSubMenuProps) {
   const parent = useContext(MenuLevelContext);
+  const sheetNav = useContext(SheetNavContext);
   const id = useId();
   // Outside a ContextMenu (a host's own panel) it keeps its own state.
   const [localOpen, setLocalOpen] = useState(false);
-  const isOpen = parent ? parent.openId === id : localOpen;
+  const isOpen = sheetNav ? sheetNav.stack.some((p) => p.id === id) : parent ? parent.openId === id : localOpen;
   const setOpen = useCallback(
     (open: boolean) => {
+      // kitomail: in a sheet the submenu opens as the sheet's next page.
+      if (sheetNav) { if (open) sheetNav.push(id, label); return; }
       if (parent) parent.request(open ? id : null);
       else setLocalOpen(open);
     },
-    [parent, id]
+    [sheetNav, parent, id, label]
   );
   const triggerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -1000,12 +1036,12 @@ export function ContextMenuSubMenu({
         // Settings > Accessibility can make submenus open on click or
         // Enter only. Not under the pointer that just opened the menu.
         if (e.currentTarget.closest("[data-pointer-unarmed]")) return;
-        if (!disabled && hoverOpens()) setOpen(true);
+        if (!sheetNav && !disabled && hoverOpens()) setOpen(true);
       }}
       onMouseMove={(e) => {
         // The browser sends mouseenter before the pointermove that arms the
         // menu: a pointer that jumped onto the entry opens it once it moves.
-        if (isOpen || disabled || !triggerRef.current?.contains(e.target as Node)) return;
+        if (sheetNav || isOpen || disabled || !triggerRef.current?.contains(e.target as Node)) return;
         if (e.currentTarget.closest("[data-pointer-unarmed]")) return;
         if (hoverOpens()) setOpen(true);
       }}
@@ -1045,7 +1081,21 @@ export function ContextMenuSubMenu({
         <ChevronRight className="w-4 h-4 text-muted-foreground" />
       </div>
 
-      {isOpen && !disabled && (
+      {sheetNav && isOpen && !disabled && sheetNav.host && createPortal(
+        <MenuLevelContext.Provider value={ownLevel}>
+          <div
+            data-kito-sheet-page=""
+            role="menu"
+            aria-label={label}
+            hidden={sheetNav.stack[sheetNav.stack.length - 1]?.id !== id}
+          >
+            {children}
+          </div>
+        </MenuLevelContext.Provider>,
+        sheetNav.host
+      )}
+
+      {!sheetNav && isOpen && !disabled && (
         <MenuLevelContext.Provider value={ownLevel}>
           <SubMenuPanel
             ref={panelRef}

@@ -77,3 +77,41 @@ describe('kitomail du15 sheets', () => {
     expect(onSelectAll).toHaveBeenCalled();
   });
 });
+
+describe('kitomail du15 B: menus as sheets with pages', () => {
+  let restore: () => void = () => {};
+  afterEach(() => { restore(); });
+
+  it('makes every menu a sheet on a phone, and a submenu a page with a back button', async () => {
+    restore = phone(true);
+    const { ContextMenuSubMenu } = await import('../context-menu');
+    render(
+      <ContextMenu isOpen position={{ x: 10, y: 10 }} onClose={() => {}} label="More">
+        <ContextMenuItem label="Print" onClick={() => {}} />
+        <ContextMenuSubMenu label="Copy to">
+          <ContextMenuItem label="Archive" onClick={() => {}} />
+        </ContextMenuSubMenu>
+      </ContextMenu>,
+    );
+    const sheet = document.querySelector('[data-kito-sheet]');
+    expect(sheet).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Copy to' }));
+    expect(screen.getByRole('menuitem', { name: 'Archive' })).toBeTruthy();
+    expect(document.querySelector('[data-kito-sheet-title]')?.textContent).toBe('Copy to');
+    const back = document.querySelector('[data-kito-sheet-back]') as HTMLElement;
+    expect(back).toBeTruthy();
+    fireEvent.click(back);
+    expect(document.querySelector('[data-kito-sheet-title]')?.textContent).toBe('More');
+    expect(document.querySelector('[data-kito-sheet-back]')).toBeNull();
+  });
+
+  it('keeps a menu a menu above the phone width', () => {
+    restore = phone(false);
+    render(
+      <ContextMenu isOpen position={{ x: 10, y: 10 }} onClose={() => {}} label="More">
+        <ContextMenuItem label="Print" onClick={() => {}} />
+      </ContextMenu>,
+    );
+    expect(document.querySelector('[data-kito-sheet]')).toBeNull();
+  });
+});

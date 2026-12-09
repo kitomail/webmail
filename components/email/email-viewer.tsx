@@ -2475,7 +2475,8 @@ export function EmailViewer({
       // kitomail: the phone's subject title takes whatever room the buttons
       // leave; it is no button and must not push them into the More menu.
       const toolbarTitle = el.querySelector<HTMLElement>('[data-reader-toolbar-title]');
-      if (toolbarTitle) toolbarTitle.style.display = 'none';
+      // !important: the stylesheet sets the title's display with !important too.
+      if (toolbarTitle) toolbarTitle.style.setProperty('display', 'none', 'important');
       const leftGroup = el.firstElementChild as HTMLElement;
       const rightGroup = el.lastElementChild as HTMLElement;
       const mainGap = parseFloat(getComputedStyle(el).gap) || 0;
@@ -2484,7 +2485,7 @@ export function EmailViewer({
       rightGroup.style.flexShrink = '0';
       // kitomail: a start group that grows for the phone's title would
       // measure as wide as the toolbar.
-      leftGroup.style.flexGrow = '0';
+      leftGroup.style.setProperty('flex-grow', '0', 'important');
       el.style.overflow = 'hidden';
       const containerWidth = el.clientWidth;
       const overflowNow = () => leftGroup.scrollWidth + rightGroup.scrollWidth + mainGap - (containerWidth + 1);
@@ -2542,9 +2543,9 @@ export function EmailViewer({
       // Restore layout
       leftGroup.style.flexShrink = '';
       rightGroup.style.flexShrink = '';
-      leftGroup.style.flexGrow = '';
+      leftGroup.style.removeProperty('flex-grow');
       el.style.overflow = '';
-      if (toolbarTitle) toolbarTitle.style.display = '';
+      if (toolbarTitle) toolbarTitle.style.removeProperty('display');
       const answers = measuredToolbarRef.current;
       if (answers.size >= 8) answers.delete(answers.keys().next().value!);
       answers.set(key, { hidden, compact });
