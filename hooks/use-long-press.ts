@@ -69,6 +69,29 @@ export function useLongPress(
     firedRef.current = false;
   }, [cancel]);
 
+  // kitomail: Android fires `contextmenu` during a long press as well. While a
+  // finger is down this takes the event over: the browser's and the app's menu
+  // stay shut, and the long press fires now if its timer hasn't yet (once only).
+  const takeOverContextMenu = useCallback(
+    (e: { preventDefault: () => void; stopPropagation: () => void }) => {
+      if (!enabled || !startPosRef.current) return false;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!firedRef.current) {
+        const pos = startPosRef.current;
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+          timerRef.current = null;
+        }
+        firedRef.current = true;
+        setIsPressed(false);
+        onLongPress({ clientX: pos.x, clientY: pos.y });
+      }
+      return true;
+    },
+    [enabled, onLongPress]
+  );
+
   // `handlers` holds only the touch handlers, safe to spread onto a DOM
   // element; spreading the whole result would put `isPressed` on it.
   const handlers = useMemo(
@@ -76,5 +99,5 @@ export function useLongPress(
     [onTouchStart, onTouchEnd, onTouchMove, onTouchCancel]
   );
 
-  return { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed, handlers };
+  return { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed, handlers, takeOverContextMenu };
 }

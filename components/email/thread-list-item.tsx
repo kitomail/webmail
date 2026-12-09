@@ -667,7 +667,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     const kitoPhone = useKitoPhone();
     // kitomail: on a phone a long press ticks the row and starts selecting
     // (the selection header and the floating bar take over); no menu.
-    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed } = useLongPress(
+    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed, takeOverContextMenu } = useLongPress(
       useCallback(() => {
         toggleEmailSelection(email);
         onTick?.();
@@ -731,6 +731,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && takeOverContextMenu(e)) return;
       onContextMenu?.(e, email);
     };
 
@@ -1352,7 +1354,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const kitoPhone = useKitoPhone();
     // kitomail: a long press ticks the conversation, as a single row's does.
     const threadLongPressRef = useRef<() => void>(() => {});
-    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed } = useLongPress(
+    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed, takeOverContextMenu: threadTakeOverContextMenu } = useLongPress(
       useCallback(() => threadLongPressRef.current(), []),
       isMobile
     );
@@ -1522,6 +1524,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && threadTakeOverContextMenu(e)) return;
       onContextMenu?.(e, latestEmail, thread.threadKey);
     };
 
