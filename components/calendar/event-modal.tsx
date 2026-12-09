@@ -1265,8 +1265,10 @@ export function EventModal({
   const titleRef = useRef<HTMLInputElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const initialFocusTarget = useCallback(
-    (): HTMLElement | null => (mode === "edit" ? titleRef.current : primaryRef.current),
-    [mode],
+    // kitomail: on the phone the sheet opens without the keyboard; the
+    // focus goes to its first control (the close button), not into a field.
+    (): HTMLElement | null => (isMobile ? null : mode === "edit" ? titleRef.current : primaryRef.current),
+    [mode, isMobile],
   );
   // Full screen on the phone, or expanded on a wide screen: a modal that
   // holds the focus.
