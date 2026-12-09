@@ -1470,7 +1470,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
       </fieldset>
 
       {/* Toasts sit above Save and Cancel, not on them. */}
-      <div ref={footerRef} className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border flex-shrink-0">
+      <div ref={footerRef} data-kito-form-foot="" className="flex items-center justify-end gap-2 px-6 py-4 border-t border-border flex-shrink-0">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
           {t("cancel")}
         </Button>

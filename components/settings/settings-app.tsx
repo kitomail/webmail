@@ -1073,16 +1073,40 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     return (
       <div className={cn("flex flex-col bg-background pt-[var(--app-top-inset)]", isEmbedded ? "h-full" : "h-dvh")}>
         <AppTopBannerSlot />
+        {/* kitomail: in Mountain View the phone's settings bar is the mail list's pill, with the search in it. */}
+        {mountainViewLayout ? (
+          <header data-mobile-mail-header="" data-kito-settings-head="" className="flex items-center justify-between gap-1 h-14 shrink-0 mx-2 mt-2 mb-1 rounded-full border-0 bg-muted px-2 shadow-sm">
+            <IconButton label={t('back_to_mail')} size="icon-lg" className="h-11 w-11 flex-shrink-0" onClick={() => router.push('/')}>
+              <ArrowLeft />
+            </IconButton>
+            <h1 className="sr-only">{t('title')}</h1>
+            <div className="flex-1 min-w-0" data-kito-pill-search="">
+              <ToolbarSearch
+                ref={searchFieldRef}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery('')}
+                clearLabel={t('search_clear')}
+                placeholder={t('search_placeholder')}
+                aria-label={t('search_placeholder')}
+                aria-keyshortcuts="/ Control+F"
+                autoComplete="off"
+              />
+            </div>
+            <PhoneHeaderActions />
+          </header>
+        ) : (
         <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-background shrink-0">
-          <IconButton label={t('back_to_mail')} size="icon-lg" onClick={() => router.push('/')}>
-            <ArrowLeft />
-          </IconButton>
-          <div className="flex items-center gap-2">
-            <SettingsIcon className="w-5 h-5 text-muted-foreground" />
-            <h1 className="font-semibold text-lg">{t('title')}</h1>
+            <IconButton label={t('back_to_mail')} size="icon-lg" onClick={() => router.push('/')}>
+              <ArrowLeft />
+            </IconButton>
+            <div className="flex items-center gap-2">
+              <SettingsIcon className="w-5 h-5 text-muted-foreground" />
+              <h1 className="font-semibold text-lg">{t('title')}</h1>
+            </div>
+            <PhoneHeaderActions />
           </div>
-          <PhoneHeaderActions />
-        </div>
+        )}
 
         <AppMain
           key="settings-page-list"
@@ -1093,19 +1117,21 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
           className="relative flex-1 overflow-y-auto"
           data-tour="settings-tabs"
         >
-          <div className="px-4 pt-3 pb-1">
-            <ToolbarSearch
-              ref={searchFieldRef}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onClear={() => setSearchQuery('')}
-              clearLabel={t('search_clear')}
-              placeholder={t('search_placeholder')}
-              aria-label={t('search_placeholder')}
-              aria-keyshortcuts="/ Control+F"
-              autoComplete="off"
-            />
-          </div>
+          {!mountainViewLayout && (
+            <div className="px-4 pt-3 pb-1">
+              <ToolbarSearch
+                ref={searchFieldRef}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery('')}
+                clearLabel={t('search_clear')}
+                placeholder={t('search_placeholder')}
+                aria-label={t('search_placeholder')}
+                aria-keyshortcuts="/ Control+F"
+                autoComplete="off"
+              />
+            </div>
+          )}
           <div className="py-2">
             {filteredGroupedTabs.length === 0 && (
               <div className="px-5 py-6 text-sm text-muted-foreground text-center">
@@ -1113,8 +1139,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
               </div>
             )}
             {filteredGroupedTabs.map((group, groupIndex) => (
-              <div key={group.group}>
-                {groupIndex > 0 && <div className="mx-5 my-2 border-t border-border" />}
+              <div key={group.group} data-kito-settings-group="">
+                {groupIndex > 0 && <div className="mx-5 my-2 border-t border-border" data-kito-settings-sep="" />}
                 {group.label && (
                   <div className="px-5 pt-3 pb-1.5">
                     <span className="text-xs font-semibold text-muted-foreground">
@@ -1122,6 +1148,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
                     </span>
                   </div>
                 )}
+                <div data-kito-settings-card="">
                 {group.items.map((tab) => {
                   const Icon = tab.icon;
                   const subs = subResultsForTab(tab.id);
@@ -1154,6 +1181,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
                     </div>
                   );
                 })}
+                </div>
               </div>
             ))}
           </div>

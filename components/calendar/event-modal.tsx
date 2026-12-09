@@ -2122,7 +2122,7 @@ export function EventModal({
         </div>
       </div>
 
-      <div data-toast-avoid="bottom" className="flex items-center gap-2 px-6 py-4 border-t border-border flex-shrink-0">
+      <div data-toast-avoid="bottom" data-kito-form-foot="" className="flex items-center gap-2 px-6 py-4 border-t border-border flex-shrink-0">
         {isEdit && onDelete && (
           <IconButton size="icon" label={t("events.delete")} onClick={() => onDelete(event!.id, hasParticipants || undefined)} className="text-destructive hover:text-destructive">
             <Trash2 className="w-4 h-4" />
