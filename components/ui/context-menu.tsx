@@ -668,7 +668,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
 
     if (asSheet) {
       const topPage = sheetStack[sheetStack.length - 1];
-      const sheetTitle = topPage?.label ?? (typeof sheet === "object" ? sheet.title : undefined) ?? label ?? "";
+      // kitomail: a menu without its own name takes the name of the button that opened it.
+      const triggerName = trigger?.getAttribute("aria-haspopup") ? (trigger.getAttribute("aria-label") ?? trigger.getAttribute("title") ?? undefined) : undefined;
+      const sheetTitle = topPage?.label ?? (typeof sheet === "object" ? sheet.title : undefined) ?? label ?? triggerName ?? "";
       const sheetClose = (typeof sheet === "object" ? sheet.closeLabel : undefined) ?? tCommonSheet("close");
       return createPortal(
         <MenuLevelContext.Provider value={level}>

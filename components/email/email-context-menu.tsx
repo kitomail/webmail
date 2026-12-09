@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useNewFolderForMove } from "./kito-new-folder";
 import { useLocale, useTranslations } from "next-intl";
 import { useEmailStore, removalFolder, canRemoveFromFolder } from "@/stores/email-store";
 import { archiveInboxTarget } from "@/lib/archive-inbox";
@@ -271,6 +272,7 @@ export function EmailContextMenu({
     () => (showBatchActions ? batchEmails ?? [] : [email]),
     [showBatchActions, batchEmails, email],
   );
+  const newFolderForMove = useNewFolderForMove();
   const moveModel = useMoveMenu(mailboxes, {
     currentMailboxId: selectedMailbox,
     ownerAccountId: resolveMoveOwnerAccountId(email, mailboxes, selectedMailbox),
@@ -298,6 +300,9 @@ export function EmailContextMenu({
       onPick={(mailboxId) => handleAction(() => onPick?.(mailboxId))}
       onChooseFolder={chooseMoveFolder && onPick
         ? () => handleAction(() => chooseMoveFolder({ emails: movedEmails, onMove: onPick }))
+        : undefined}
+      onNewFolder={newFolderForMove && onPick && !moveModel.heading
+        ? () => handleAction(() => newFolderForMove(onPick))
         : undefined}
     />
   );

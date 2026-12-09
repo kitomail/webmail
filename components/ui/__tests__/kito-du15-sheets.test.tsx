@@ -61,6 +61,21 @@ describe('kitomail du15 sheets', () => {
     expect(screen.getByText('Vertrag.pdf')).toBeTruthy();
   });
 
+  it('titles an unnamed menu sheet with the button that opened it', () => {
+    restore = phone(true);
+    const button = document.createElement('button');
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-label', 'New');
+    document.body.appendChild(button);
+    render(
+      <ContextMenu isOpen position={{ x: 10, y: 10, trigger: button }} onClose={() => {}}>
+        <ContextMenuItem label="Upload files" onClick={() => {}} />
+      </ContextMenu>,
+    );
+    expect(document.querySelector('[data-kito-sheet-title]')?.textContent).toBe('New');
+    button.remove();
+  });
+
   it('turns the phone bar into the selection header while rows are ticked', () => {
     const onClear = vi.fn();
     const onSelectAll = vi.fn();
