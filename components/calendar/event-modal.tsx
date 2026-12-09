@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { LinkifiedText } from "@/components/ui/linkified-text";
-import { X, Trash2, Users, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
+import { X, Plus, Trash2, Users, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { findMeetingLink, locationAction, mapsUrl, primaryLocationName } from "@/lib/event-links";
 import { descriptionAsText, isHtmlDescription, plainDescriptionFields } from "@/lib/calendar-description";
@@ -601,9 +601,11 @@ export function EventModal({
     return getCalendarDefaultAlerts(calendars.find((c) => c.id === calendarId), allDay);
   }, [refreshDefaults, event, calendars, calendarId, allDay]);
 
-  const customizeAlerts = useCallback(() => {
+  // kitomail: "+ Add reminder" in defaults mode keeps the calendar's defaults
+  // as ordinary rows and adds a new one (an event has defaults or its own list).
+  const addReminderFromDefaults = useCallback(() => {
     const { rows, preserved } = alertRowsOf(defaultAlerts);
-    setAlertRows(rows);
+    setAlertRows([...rows, newAlertRow(10, "minutes")]);
     setPreservedAlerts(preserved);
     setUseDefaultAlerts(false);
   }, [defaultAlerts]);
@@ -2056,10 +2058,12 @@ export function EventModal({
                 <AlertSummary alerts={defaultAlerts} />
                 <button
                   type="button"
-                  onClick={customizeAlerts}
+                  onClick={addReminderFromDefaults}
+                  data-kito-add-reminder=""
                   className="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
                 >
-                  {t("alerts.customize")}
+                  <Plus className="w-4 h-4" />
+                  {t("alerts.add")}
                 </button>
               </div>
             ) : (

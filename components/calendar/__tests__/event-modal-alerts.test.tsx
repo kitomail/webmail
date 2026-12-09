@@ -177,19 +177,21 @@ describe('EventModal calendar default alerts', () => {
     expect(screen.getByText('alerts.by_email(alerts.hours_before(1))')).toBeTruthy();
   });
 
-  it('copies the defaults into editable rows on Customize and saves them as custom alerts', async () => {
+  it('kitomail: copies the defaults into editable rows on Add reminder, adds a new row and saves them as custom alerts', async () => {
     const onSave = renderNew();
     fireEvent.change(screen.getByDisplayValue('Work'), { target: { value: 'cal-2' } });
 
-    fireEvent.click(screen.getByText('alerts.customize'));
-    expect((screen.getByLabelText('alerts.unit') as HTMLSelectElement).value).toBe('hours');
-    expect((screen.getByLabelText('alerts.action') as HTMLSelectElement).value).toBe('email');
-    fireEvent.change(screen.getByLabelText('alerts.amount'), { target: { value: '2' } });
+    fireEvent.click(screen.getByText('alerts.add'));
+    expect((screen.getAllByLabelText('alerts.unit')[0] as HTMLSelectElement).value).toBe('hours');
+    expect((screen.getAllByLabelText('alerts.action')[0] as HTMLSelectElement).value).toBe('email');
+    expect((screen.getAllByLabelText('alerts.unit')[1] as HTMLSelectElement).value).toBe('minutes');
+    fireEvent.change(screen.getAllByLabelText('alerts.amount')[0], { target: { value: '2' } });
 
     const data = await savedData(onSave);
     expect(data.useDefaultAlerts).toBe(false);
     expect(Object.values(data.alerts!)).toEqual([
       expect.objectContaining({ action: 'email', trigger: expect.objectContaining({ offset: '-PT2H' }) }),
+      expect.objectContaining({ trigger: expect.objectContaining({ offset: '-PT10M' }) }),
     ]);
   });
 
@@ -216,10 +218,10 @@ describe('EventModal calendar default alerts', () => {
     expect(data.alerts).toEqual({ w1: offset('-PT15M') });
   });
 
-  it('takes the current calendar defaults after Customize and Use calendar defaults', async () => {
+  it('takes the current calendar defaults after Add reminder and Use calendar defaults', async () => {
     const onSave = renderExisting(makeEvent({ useDefaultAlerts: true, alerts: { k1: offset('-PT30M') } }));
 
-    fireEvent.click(screen.getByText('alerts.customize'));
+    fireEvent.click(screen.getByText('alerts.add'));
     fireEvent.click(screen.getByText('alerts.use_defaults'));
     expect(screen.getByText('alerts.minutes_before(15)')).toBeTruthy();
 
