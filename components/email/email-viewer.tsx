@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, useId, type CSSProperties } from "react";
+import { peekKitoReturn, clearKitoReturn } from "@/lib/kito-return";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { Email, ContactCard, Identity, Mailbox } from "@/lib/jmap/types";
 import { attachmentDownloadFilename, attachmentsBundleFilename, DEFAULT_ATTACHMENT_TEMPLATE, renamedAttachmentFilename } from "@/lib/download-filename";
@@ -2153,6 +2154,14 @@ export function EmailViewer({
   // and slid out every time a message was opened on a phone.
   const [moreMenuSlideEnabled, setMoreMenuSlideEnabled] = useState(false);
   const [moreMenuSub, setMoreMenuSub] = useState<MoreMenuSub | null>(null);
+  // kitomail: back from settings (Rules › Manage rules): the ⋯ sheet opens again on the page it was on.
+  useEffect(() => {
+    const back = peekKitoReturn();
+    if (!back || !email || back.emailId !== email.id) return;
+    clearKitoReturn();
+    setMoreMenuOpen(true);
+    if (back.sub === 'rules') setMoreMenuSub('rules');
+  }, [email, setMoreMenuOpen]);
   // The toolbar's Move and Tag menus and, on a desktop, the ⋮ menu: the
   // ContextMenu, as every menu (R6). The phone keeps its More panel.
   const moveMenu = useContextMenu<null>();

@@ -1,6 +1,7 @@
 "use client";
 
 import { AppMain, SkipLink } from "@/components/layout/app-landmarks";
+import { peekKitoReturn } from '@/lib/kito-return';
 import { LEGACY_TAB_MAP, MOVED_SECTIONS } from "@/lib/settings-tabs";
 import { useState, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -1044,7 +1045,12 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
         <div className={cn("flex flex-col bg-background pt-[var(--app-top-inset)]", isEmbedded ? "h-full" : "h-dvh")}>
           <AppTopBannerSlot />
           <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-background shrink-0">
-            <IconButton label={t('back_to_settings')} size="icon-lg" onClick={() => window.history.back()}>
+            <IconButton label={t('back_to_settings')} size="icon-lg" onClick={() => {
+              // kitomail: opened from a phone sheet (Rules › Manage rules): back to that message.
+              const back = effectiveActiveTab === 'filters' ? peekKitoReturn() : null;
+              if (back) { router.push(back.path); return; }
+              window.history.back();
+            }}>
               <ArrowLeft />
             </IconButton>
             <h1 className="font-semibold text-lg truncate">{activeTabLabel}</h1>
