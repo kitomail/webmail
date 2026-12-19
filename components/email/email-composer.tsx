@@ -58,6 +58,7 @@ import {
 } from "@/components/icons";
 import { useRouter } from "@/i18n/navigation";
 import { TagPicker } from "./tag-picker";
+import { KitoCcBccToggle, kitoCcBccNext, kitoCcBccOpen, kitoFromLabel, kitoSharedFromAddresses } from "./kito-composer-head";
 import { KEYWORD_PREFIX, getEmailTagIds } from "@/lib/thread-utils";
 import { tagScopeOf } from "@/hooks/use-account-tags";
 import { ComposerPluginFormatButtons, useFormatToolbarActions } from "@/components/email/composer-toolbar-menu";
@@ -1405,11 +1406,16 @@ export function EmailComposer({
   // window on a computer: it keeps the main window's layout, not the phone's.
   const phoneLayout = !ownWindow;
   const kitoPhone = useKitoPhone();
+  // kitomail (19.12.2026, phone, variant B): From shows the address alone; the name only where
+  // two senders share the address (components/email/kito-composer-head.tsx).
+  const kitoFromShared = kitoSharedFromAddresses(identities);
   // Full screen: the composer over the whole window, as Gmail has it. The same
   // button or Escape puts it back. Not in a window of its own, which is all composer.
   const [maximized, setMaximized] = useState(false);
   const canMaximize = !ownWindow && !mvWindow;
   const dockCompact = docked && !maximized;
+  // kitomail (19.12.2026, phone, variant A): one chevron in the To row instead of Contacts, Cc and Bcc.
+  const kitoHeadChevron = kitoPhone && !dockCompact;
   // Reply and Reply all switched in place from a docked reply's kind menu:
   // only the recipients differ, and the text stays (inline-reply).
   const [replyKindSwitched, setReplyKindSwitched] = useState<'reply' | 'replyAll' | null>(null);
@@ -6205,7 +6211,7 @@ export function EmailComposer({
                   {composerFrom.unlisted && currentIdentity && (
                     <option value={currentIdentity.id} disabled dir="ltr" data-composer-from-unlisted="">
                       {currentIdentity.email
-                        ? (currentIdentity.name ? `${currentIdentity.name} <${toUnicodeEmail(currentIdentity.email)}>` : toUnicodeEmail(currentIdentity.email))
+                        ? kitoFromLabel(currentIdentity, toUnicodeEmail(currentIdentity.email), kitoPhone, kitoFromShared)
                         : toUnicodeEmail(useAccountStore.getState().getAccountById(identityLogin ?? '')?.email ?? identityLogin ?? '')}
                     </option>
                   )}
@@ -6220,7 +6226,7 @@ export function EmailComposer({
                               : identity.email);
                             return (
                               <option key={identity.id} value={identity.id} dir="ltr">
-                                {identity.name ? `${identity.name} <${displayEmail}>` : displayEmail}
+                                {kitoFromLabel(identity, displayEmail, kitoPhone, kitoFromShared)}
                               </option>
                             );
                           })}
@@ -6232,7 +6238,7 @@ export function EmailComposer({
                           : identity.email);
                         return (
                           <option key={identity.id} value={identity.id} dir="ltr">
-                            {identity.name ? `${identity.name} <${displayEmail}>` : displayEmail}
+                            {kitoFromLabel(identity, displayEmail, kitoPhone, kitoFromShared)}
                           </option>
                         );
                       })}
@@ -6395,7 +6401,17 @@ export function EmailComposer({
                   {t('from')}
                 </Button>
               )}
-              {(hasContacts || activeClient?.supportsPrincipals?.()) && (
+              {kitoHeadChevron && (
+                <KitoCcBccToggle
+                  open={kitoCcBccOpen(showCc, showBcc)}
+                  onToggle={() => {
+                    const next = kitoCcBccNext({ showCc, showBcc, ccCount: cc.length + (ccInput.trim() ? 1 : 0), bccCount: bcc.length + (bccInput.trim() ? 1 : 0) });
+                    setShowCc(next.showCc);
+                    setShowBcc(next.showBcc);
+                  }}
+                />
+              )}
+              {!kitoHeadChevron && (hasContacts || activeClient?.supportsPrincipals?.()) && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -6409,6 +6425,7 @@ export function EmailComposer({
                   <BookUser className="w-4 h-4" />
                 </Button>
               )}
+              {!kitoHeadChevron && (<>
               <Button
                 variant="ghost"
                 size="sm"
@@ -6459,6 +6476,7 @@ export function EmailComposer({
               >
                 Bcc
               </Button>
+              </>)}
             </div>
             {dockWindowCluster}
           </div>
