@@ -53,7 +53,8 @@ const ThreadConversationView = lazyComponent(
     <MailConversationSkeleton />
   </div>,
 );
-const FilePreviewModal = lazyComponent(() => import("@/components/files/file-preview-modal").then((m) => m.FilePreviewModal));
+// kitomail (r5z): attachments previewed like files in Files (components/files/kito-attachment-preview.tsx).
+const FilePreviewModal = lazyComponent(() => import("@/components/files/kito-attachment-preview").then((m) => m.KitoAttachmentPreview));
 const WopiEditor = lazyComponent(() => import("@/components/files/wopi-editor").then((m) => m.WopiEditor));
 const SidebarAppsModal = lazyComponent(() => import("@/components/layout/sidebar-apps-modal").then((m) => m.SidebarAppsModal));
 const ProtocolAccountPicker = lazyComponent(() => import("@/components/protocol/protocol-account-picker").then((m) => m.ProtocolAccountPicker));
@@ -123,6 +124,7 @@ import { archiveInboxTarget } from "@/lib/archive-inbox";
 import { confirmMailRemoval } from "@/lib/mail-removal-confirm";
 import { findNextUnreadIndex } from "@/lib/next-unread-email";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
+import { useKitoSearchScrollLock } from "@/hooks/use-kito-search-scroll-lock";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { usePromptDialog } from "@/hooks/use-prompt-dialog";
 import { useBrowserNavigation, type NavSnapshot } from "@/hooks/use-browser-navigation";
@@ -150,10 +152,11 @@ import { ContextMenuItem } from "@/components/ui/context-menu";
 import { PromptDialog } from "@/components/ui/prompt-dialog";
 import { DragDropProvider } from "@/contexts/drag-drop-context";
 import { jmapErrorType } from "@/lib/jmap/jmap-error";
-import { isFilterEmpty, isPluginMessageList, activeFilterCount, DEFAULT_SEARCH_FILTERS, type SavedSearch } from "@/lib/jmap/search-utils";
+import { isFilterEmpty, isPluginMessageList, activeFilterCount, DEFAULT_SEARCH_FILTERS, type SavedSearch, type SearchFilters } from "@/lib/jmap/search-utils";
 import { SearchBox, type ContactSearchField } from "@/components/search/search-box";
 import { FilterPanelHost } from "@/components/search/filter-panel-host";
 import { SearchFilterPanel, SELECT_CLASS } from "@/components/search/search-filter-panel";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import type { ContactSuggestion } from "@/lib/search-suggestions";
 import type { Attachment, SendEmailResult, UnifiedMailboxRole } from "@/lib/jmap/types";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
@@ -193,7 +196,7 @@ import { computeReplyThreadingHeaders } from "@/lib/email-threading";
 import { openMailImport } from "@/stores/mail-transfer-store";
 import { deliveryAddresses, resolveComposeAccountEmail } from "@/lib/reply-identity";
 import { useProMultiAccountIdentities } from "@/hooks/use-pro-multi-account-identities";
-import { Filter, X, Mail, MailOpen, PenSquare, CheckSquare, Square, AlertTriangle, ArrowLeft, RefreshCw, Reply, ReplyAll, Forward, Archive, Trash2, FolderInput, ShieldAlert, ShieldCheck, Folder, Upload, Star } from "@/components/icons";
+import { Filter, X, Mail, MailOpen, PenSquare, CheckSquare, Square, AlertTriangle, ArrowLeft, RefreshCw, Reply, ReplyAll, Forward, Archive, Trash2, MoveTo, ShieldAlert, ShieldCheck, Folder, Upload, Star } from "@/components/icons";
 import { useRegisterCommands } from "@/lib/command-registry";
 import { MoveToDialog, MoveToDialogHost, useMoveDialogStore } from "@/components/email/move-to-dialog";
 import { useDesktopWindowName } from "@/lib/desktop/window-name";
@@ -262,6 +265,14 @@ import { useSharedSentRecipients } from "@/hooks/use-shared-sent-recipients";
 import { quickReplyEnvelope, saveQuickReplyDraft } from "@/lib/outgoing/quick-reply-envelope";
 import { MailConversationSkeleton, MailSkeleton } from "@/components/boot-skeleton/mail-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
+
+// kitomail: the phone's search filter sheet pulls in the settings rows
+// (switches, select pages); it loads on first open, not with the mail list
+// (cold-start budget, lib/__tests__/boot-import-graph).
+const KitoSearchFilterSheet = dynamic(
+  () => import("@/components/search/kito-search-filter-sheet").then((m) => m.KitoSearchFilterSheet),
+  { ssr: false },
+);
 
 export interface MailAppProps {
   /**
@@ -380,6 +391,11 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   // Phones present search full-screen from the header field rather than
   // giving it a permanent second bar under the header.
   const [mobileSearchOpen, setMobileSearchOpen] = useQuietState(false);
+  // kitomail (Style Guide, Mail-Suche am Handy, 10.12.2026): the search in the head pill,
+  // its suggestions as a list under it, the filters as a sheet.
+  const kitoPhone = useKitoPhone();
+  const [kitoSuggestHost, setKitoSuggestHost] = useState<HTMLElement | null>(null);
+  const kitoFilterSnapshot = useRef<SearchFilters | null>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [composerMode, setComposerMode] = useState<'compose' | 'reply' | 'replyAll' | 'forward'>('compose');
   const [composerDraftText, setComposerDraftText] = useState("");
@@ -1148,7 +1164,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     );
   }, [isEmbedded, proInterfaceActive, fullscreenReading]);
 
-  useBrowserNavigation({
+  const browserNav = useBrowserNavigation({
     mailboxId: selectedMailbox,
     emailId: mvShell && cursorOnly ? null : (selectedEmail?.id ?? null),
     threadId: conversationThread?.threadId ?? null,
@@ -1161,6 +1177,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     enabled: isAuthenticated && mailboxes.length > 0,
     buildUrl: buildMailUrl,
   });
+  // kitomail (r4l): an entry made ahead (see handleEmailSelect); none where the hook is stubbed.
+  const pushNavAhead = (next: Partial<NavSnapshot>) => browserNav?.pushAhead(next);
 
   // A read or star change the server refused (a read-only shared folder)
   // leaves the message as it was; say so rather than fail silently.
@@ -1229,12 +1247,17 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   };
   // Delete on the ticked rows: the batch delete, asked first as the
   // settings say, with Undo. False when the user said no.
-  const deleteSelectedRows = async (opts: { beforeDelete?: () => void; reopen?: () => void } = {}): Promise<boolean> => {
+  const deleteSelectedRows = async (opts: { beforeDelete?: () => void; reopen?: () => void; swipe?: boolean } = {}): Promise<boolean> => {
     if (!client) return false;
     const count = useEmailStore.getState().selectedEmailKeys.size;
     const currentMailbox = viewedFolder(mailboxes, { selectedMailbox, isUnifiedView, unifiedRole });
     const permanent = bulkDeleteIsPermanent(currentMailbox);
-    if (shouldConfirmBulkDelete(currentMailbox)) {
+    // kitomail: a swiped conversation is one row: no "Delete these emails?",
+    // as for a single message (asked only where it is gone for good, and when
+    // the "confirm delete" setting asks for every delete).
+    if (opts.swipe && !permanent) {
+      if (!(await confirmMailRemoval('delete', 1, confirmDialog, tRemove))) return false;
+    } else if (shouldConfirmBulkDelete(currentMailbox)) {
       const confirmed = await confirmDialog({
         // One wording for a delete for good (mail-p3-5).
         title: permanent
@@ -1740,9 +1763,12 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   // Intercept browser refresh gestures (F5, Ctrl/Cmd+R, pull-to-refresh)
   // and refresh mail data via JMAP instead of reloading the page.
   const { indicator: refreshIndicator } = useRefreshGesture({
-    enabled: isAuthenticated && !!client,
+    // kitomail: no pull-to-refresh under the phone search page (10.12.2026).
+    enabled: isAuthenticated && !!client && !(isMobile && kitoPhone && mobileSearchOpen),
     onRefresh: handleManualRefresh,
   });
+  // kitomail: the page stays put under the phone search (the filter sheet scrolls on its own).
+  useKitoSearchScrollLock(isMobile && kitoPhone && mobileSearchOpen && !isAdvancedSearchOpen, kitoSuggestHost);
 
   useEffect(() => {
     if (!delayedSendSupported && isScheduledView) {
@@ -2360,7 +2386,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
       void import("@/components/email/email-viewer");
       void import("@/components/email/email-composer");
       void import("@/components/email/thread-conversation-view");
-      void import("@/components/files/file-preview-modal");
+      void import("@/components/files/kito-attachment-preview");
     };
     if (!hasRows) {
       const id = setTimeout(warm, 5000);
@@ -4372,12 +4398,58 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   // conversation's row in the list and Delete do, for the messages of it the
   // list holds (`members`), with the batch delete's question and Undo. Once
   // the user said yes, `leave` moves on as after Delete.
-  const handleDeleteConversation = async (members: Email[], leave: () => void, reopen?: () => void) => {
+  const handleDeleteConversation = async (members: Email[], leave: () => void, reopen?: () => void, swipe = false) => {
     if (!client || members.length < 2) return;
     const before = useEmailStore.getState().selectedEmailKeys;
     useEmailStore.setState({ selectedEmailKeys: new Set(members.map(emailKeyFor)) });
-    const done = await deleteSelectedRows({ beforeDelete: leave, reopen });
+    const done = await deleteSelectedRows({ beforeDelete: leave, reopen, swipe });
     if (!done) useEmailStore.setState({ selectedEmailKeys: before });
+  };
+
+  // kitomail: a folded conversation row holds only some of its messages
+  // (often just the newest). Its swipe covers every message of the
+  // conversation in the folder on screen: load the conversation and keep
+  // those in this folder. Sent copies and messages elsewhere stay where they
+  // are. In a view over several folders the row's own messages are taken.
+  const conversationInFolder = async (rowEmails: Email[]): Promise<Email[]> => {
+    const ref = rowEmails[0];
+    if (!client || !ref?.threadId || isUnifiedView || !selectedMailbox) return rowEmails;
+    const all = await useEmailStore.getState().fetchThreadEmails(client, threadKeyFor(ref));
+    const byId = new Map(rowEmails.map((e) => [e.id, e]));
+    for (const e of all) if (e.mailboxIds?.[selectedMailbox] && !byId.has(e.id)) byId.set(e.id, e);
+    return [...byId.values()];
+  };
+
+  // kitomail: Archive on a whole conversation (a conversation row's swipe):
+  // the batch archive over its messages, asked first as the settings say.
+  // In Archive, where Archive brings a message back to the Inbox, the newest
+  // message goes as before.
+  const handleArchiveConversation = async (members: Email[]) => {
+    if (!client || members.length === 0) return;
+    const latest = [...members].sort((a, b) => (a.receivedAt || '').localeCompare(b.receivedAt || '')).at(-1)!;
+    if (members.length < 2 || (!isUnifiedView && archiveInboxTarget(viewMailboxes, selectedMailbox))) {
+      await handleArchive(latest);
+      return;
+    }
+    if (!isArchiveActionEnabled()) return;
+    const before = useEmailStore.getState().selectedEmailKeys;
+    useEmailStore.setState({ selectedEmailKeys: new Set(members.map(emailKeyFor)) });
+    const count = members.length;
+    // One row, as for a single message.
+    if (!(await confirmMailRemoval('archive', 1, confirmDialog, tRemove))) {
+      useEmailStore.setState({ selectedEmailKeys: before });
+      return;
+    }
+    const rows = selectionRowCount(resolveSelectedEmails(useEmailStore.getState()), count, disableThreading);
+    const restore = restoreBatchesForSelection(client);
+    await runBatchEmailAction(() => batchArchive(client), {
+      success: batchToastTitle(t, 'archive', rows, disableThreading),
+      undo: undoMoveAction(client, restore, undo),
+      error: t('notifications.error_archiving'),
+      describeError: (error) => error instanceof ArchiveMailboxNotFoundError
+        ? t('email_viewer.archive_mailbox_not_found')
+        : undefined,
+    });
   };
 
   const handleArchive = async (emailToArchive: Email | null = selectedEmail) => {
@@ -6061,7 +6133,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     },
     { id: 'delete', label: t('context_menu.delete'), icon: Trash2, shortcut: '#', when: hasPaletteEmail, run: () => void handleDelete(paletteEmail) },
     {
-      id: 'move', label: t('context_menu.move_to_dialog'), icon: FolderInput, keywords: [t('context_menu.move_to')],
+      id: 'move', label: t('context_menu.move_to_dialog'), icon: MoveTo, keywords: [t('context_menu.move_to')],
       when: hasPaletteEmail, run: () => { if (paletteEmail) openMoveDialogFor(paletteEmail); },
     },
     {
@@ -6253,6 +6325,14 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     // list cursor shows no message, so it moves at once: otherwise a ticked
     // row showed the tick colour until the fetch came back (#1847).
     const rowEmail = (!readerConversationView || opts?.cursor) && listEmail && 'receivedAt' in listEmail ? listEmail as Email : null;
+    // kitomail (r4l): on the phone the back entry is made now, while the list
+    // is still on screen. iOS takes the picture for its back swipe when the
+    // entry is made; made once the message had arrived, it showed the reader's
+    // loading placeholder as "the list". The entry is synced when it arrives.
+    if (isMobile && !opts?.cursor) {
+      const target = (listEmail ?? email) as Pick<Email, 'id' | 'sourceClientAccountId' | 'sourceAccountId'>;
+      pushNavAhead({ emailId: target.id, emailKey: emailKeyFor(target) });
+    }
     if (rowEmail) {
       beginOpenEmail(rowEmail);
     } else {
@@ -6409,6 +6489,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     const openSeq = ++conversationOpenSeqRef.current;
 
     useEmailStore.getState().holdListRow(thread.threadKey);
+    // kitomail (r4l): the back entry before the conversation's placeholder (see handleEmailSelect).
+    if (isMobile) pushNavAhead({ threadId: thread.threadId });
     setConversationThread(thread);
     setConversationBlobSource(source);
     setConversationEmails([]);
@@ -6513,6 +6595,46 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
       ))}
     </select>
   );
+
+  // kitomail (Style Guide, Mail-Suche am Handy, 10.12.2026).
+  const kitoSearchActive = !!searchQuery || !isFilterEmpty(searchFilters);
+  const kitoFilterCount = activeFilterCount(searchFilters);
+  const openKitoFilters = () => {
+    kitoFilterSnapshot.current = { ...searchFilters };
+    if (!isAdvancedSearchOpen) toggleAdvancedSearch();
+  };
+  const kitoFilterButton = (
+    <button
+      type="button"
+      data-kito-search-filter=""
+      onClick={openKitoFilters}
+      disabled={isScheduledView}
+      aria-label={t("advanced_search.toggle_filters")}
+      className="relative flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full"
+    >
+      <Filter className="w-5 h-5" />
+      {kitoFilterCount > 0 && <span data-kito-filter-count="">{kitoFilterCount}</span>}
+    </button>
+  );
+  const kitoFolderGroups = [
+    {
+      options: [
+        { value: "", label: t("advanced_search.all_folders_except_spam_trash") },
+        { value: SEARCH_SCOPE_ALL_FOLDERS, label: t("advanced_search.all_folders") },
+        ...searchScopeFolders.own.map((mb) => ({
+          value: mb.id,
+          label: `${"\u00A0".repeat(mb.depth * 3)}${localizeMailboxName(mb.role, mb.name, (k) => t(`sidebar.mailboxes.${k}`))}`,
+        })),
+      ],
+    },
+    ...searchScopeFolders.shared.map((group) => ({
+      label: group.label,
+      options: group.mailboxes.map((mb) => ({
+        value: mb.id,
+        label: `${"\u00A0".repeat(mb.depth * 3)}${localizeMailboxName(mb.role, mb.name, (k) => t(`sidebar.mailboxes.${k}`))}`,
+      })),
+    })),
+  ];
 
   // The composer, rendered in the reading pane - or, under Mountain View on
   // desktop, in a window docked over the list (see MvComposeWindow).
@@ -6894,12 +7016,23 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
               onOpenSearch={isMobile ? () => setMobileSearchOpen(true) : undefined}
               // No "(press /)" on a phone: there is no key to press (R8).
               searchPlaceholder={searchQuery || t('sidebar.search_placeholder')}
-              searchActive={!!searchQuery}
+              searchActive={kitoPhone ? kitoSearchActive : !!searchQuery}
               onClearSearch={handleClearSearch}
+              // kitomail: the results keep the search in the pill - ← and ✕ go back to the folder.
+              searchBack={kitoPhone && kitoSearchActive ? { onBack: () => void handleClearSearch(), label: t('sidebar.mobile.go_back') } : undefined}
+              searchTrailing={kitoPhone && kitoSearchActive ? kitoFilterButton : undefined}
               onSelectAllInboxes={
                 allInboxesReachable ? () => handleMailboxSelect(UNIFIED_MAILBOX_IDS.inbox) : undefined
               }
               allInboxesSelected={allInboxesSelected}
+              // kitomail: ticked rows turn the bar into the selection's header.
+              selection={isMobile && !isScheduledView && selectedEmailKeys.size > 0 ? {
+                label: t('email_list.batch_actions.selected_messages', { count: selectedEmailKeys.size }),
+                clearLabel: t('email_list.batch_actions.clear_selection'),
+                selectAllLabel: t('email_list.batch_actions.select_all'),
+                onClear: clearSelection,
+                onSelectAll: activeEmails.length > 0 ? selectAllEmails : undefined,
+              } : undefined}
               // The list's own actions, which have no room in the phone bar:
               // the list header's select-all, refresh and folder ⋮.
               menuItems={isScheduledView ? undefined : (close) => (
@@ -6932,7 +7065,76 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                 tapping it presents this panel full-screen. Select-all and
                 refresh stay reachable there too, and long-press / pull-to-
                 refresh already cover them on the list itself. */}
-            {(!isMobile || mobileSearchOpen) && (
+            {/* kitomail: on the phone the search stays in the head pill; the list makes way
+                for the suggestions on the list's own background. */}
+            {isMobile && kitoPhone && mobileSearchOpen && (
+              <div data-kito-search-page="" className="fixed inset-0 z-50 flex flex-col overflow-hidden overscroll-none bg-background pt-[var(--app-top-inset)]">
+                <MobileHeader
+                  title={currentMailboxName}
+                  searchBack={{ onBack: () => setMobileSearchOpen(false), label: t('sidebar.mobile.go_back') }}
+                  searchField={
+                    <SearchBox
+                      value={searchQuery}
+                      onChange={setSearchQuery}
+                      autoFocus
+                      placeholder={t('sidebar.search_placeholder')}
+                      suggestionsHost={kitoSuggestHost}
+                      onSubmit={(query) => { handleSearch(query); setMobileSearchOpen(false); }}
+                      onClear={() => { void handleClearSearch(); }}
+                      onSelectContact={(contact, field) => {
+                        handleSelectContactSuggestion(contact, field);
+                        setMobileSearchOpen(false);
+                      }}
+                      disabled={isScheduledView}
+                      trailing={kitoFilterButton}
+                    />
+                  }
+                />
+                {/* Only the suggestions scroll; the pill stays where it is (10.12.2026). */}
+                <div ref={setKitoSuggestHost} data-kito-suggest-host="" className="flex-1 min-h-0 overflow-y-auto overscroll-contain" />
+              </div>
+            )}
+            {isMobile && kitoPhone && (
+              <KitoSearchFilterSheet
+                isOpen={isAdvancedSearchOpen}
+                filters={searchFilters}
+                onChange={(patch, mode) => {
+                  setSearchFilters(patch);
+                  if (mode === "debounced") handleAdvancedSearchDebounced();
+                  else void runAdvancedSearchNow();
+                }}
+                onClearAll={() => { clearSearchFilters(); void runAdvancedSearchNow(); }}
+                onDone={() => {
+                  if (advancedSearchDebounceRef.current) void runAdvancedSearchNow();
+                  kitoFilterSnapshot.current = null;
+                  toggleAdvancedSearch();
+                  setMobileSearchOpen(false);
+                }}
+                onCancel={() => {
+                  const before = kitoFilterSnapshot.current;
+                  kitoFilterSnapshot.current = null;
+                  if (before) { setSearchFilters(before); void runAdvancedSearchNow(); }
+                  toggleAdvancedSearch();
+                }}
+                folder={!isUnifiedView ? {
+                  value: searchMailboxId,
+                  groups: kitoFolderGroups,
+                  // The default scope, shortened in the row (10.12.2026); the picker keeps the full name.
+                  shownLabel: searchMailboxId === "" ? t("advanced_search.except_spam_trash_short") : undefined,
+                  onChange: (value) => {
+                    setSearchMailboxId(value);
+                    if (searchQuery.trim() || !isFilterEmpty(searchFilters)) handleAdvancedSearch();
+                  },
+                } : undefined}
+                save={!isUnifiedView ? {
+                  onSave: () => void saveSearch(),
+                  disabled: !canSaveSearch,
+                  help: savedSearchHelp,
+                  update: selectedSavedSearch ? () => void saveSearch(selectedSavedSearch) : undefined,
+                } : undefined}
+              />
+            )}
+            {(!isMobile || (mobileSearchOpen && !kitoPhone)) && (
             <div className={cn(
               "border-b border-border bg-background",
               isMobile && mobileSearchOpen && "fixed inset-0 z-50 overflow-y-auto pt-[var(--app-top-inset)]"
@@ -7088,7 +7290,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
             )}
 
             {(searchQuery || !isFilterEmpty(searchFilters)) && !activeIsLoading && !isScheduledView && (
-              <div className="px-4 py-1.5 text-xs text-muted-foreground border-b border-border bg-muted/20">
+              <div data-kito-result-count="" className="px-4 py-1.5 text-xs text-muted-foreground border-b border-border bg-muted/20">
                 <SearchResultCount emails={activeEmails} hasMore={activeHasMore} />
               </div>
             )}
@@ -7236,6 +7438,14 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                 onArchive={archiveActionEnabled ? async (email) => {
                   await handleArchive(email);
                 } : undefined}
+                onDeleteConversation={async (rowEmails) => {
+                  const emails = await conversationInFolder(rowEmails);
+                  if (emails.length < 2) { if (emails[0]) await handleDelete(emails[0]); return; }
+                  await handleDeleteConversation(emails, () => {}, undefined, true);
+                }}
+                onArchiveConversation={archiveActionEnabled ? async (rowEmails) => {
+                  await handleArchiveConversation(await conversationInFolder(rowEmails));
+                } : undefined}
                 onSetTag={(emailId, color, emailKey) => {
                   handleSetTag(emailId, color, emailKey);
                 }}
@@ -7261,7 +7471,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
             {/* Floating Compose Button: on phones, in a Pro pane, and on a
                 desktop unless Compose is set to the folder sidebar or the app
                 rail. Mountain View's desktop has it in its folder column. */}
-            {!mvShell && (isMobile || isEmbedded || composePlacement === 'floating') && (
+            {/* kitomail: no compose button over search results on the phone (10.12.2026). */}
+            {!mvShell && (isMobile || isEmbedded || composePlacement === 'floating') && !(isMobile && kitoPhone && (kitoSearchActive || mobileSearchOpen)) && (
               <FloatingComposeButton
                 kind={mvMobile ? 'mv-phone' : isMobile ? 'phone' : isEmbedded ? 'pane' : 'desktop'}
                 onCompose={() => {

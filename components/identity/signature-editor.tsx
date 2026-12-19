@@ -52,7 +52,7 @@ export interface SignatureChange {
  * settings on) swaps in the HTML source. Someone who writes plain text only
  * (Composing) gets a plain text box, which leaves a stored HTML version alone.
  */
-export function SignatureEditor({ html, text, plainOnly, disabled, onChange, note }: {
+export function SignatureEditor({ html, text, plainOnly, disabled, onChange, note, kito }: {
   html: string;
   text: string;
   plainOnly: boolean;
@@ -60,6 +60,13 @@ export function SignatureEditor({ html, text, plainOnly, disabled, onChange, not
   onChange: (change: SignatureChange) => void;
   /** A line under the field (the organisation's default signature). */
   note?: ReactNode;
+  /**
+   * kitomail (Style Guide, Signatur, 09.12.2026): toolbar bold, italic, underline,
+   * list and link only - no picture, no numbered list, no "Edit as HTML". On the
+   * phone („phone“) the field sits in a white card under its page title, without
+   * its own label.
+   */
+  kito?: 'phone' | 'desktop';
 }) {
   const t = useTranslations('uxs_vacation');
   const showAdvanced = useSettingsStore((s) => s.showAdvancedSettings);
@@ -79,11 +86,11 @@ export function SignatureEditor({ html, text, plainOnly, disabled, onChange, not
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-2 mb-1">
+      <div className={cn('flex items-center justify-between gap-2 mb-1', kito === 'phone' && 'sr-only')}>
         <span id={labelId} className="block text-sm font-medium">
           {plainOnly ? t('signature_plain_label') : t('signature_label')}
         </span>
-        {!plainOnly && (showAdvanced || source) && (
+        {!plainOnly && !kito && (showAdvanced || source) && (
           <button
             type="button"
             className="text-xs text-primary hover:underline"
@@ -138,13 +145,18 @@ export function SignatureEditor({ html, text, plainOnly, disabled, onChange, not
           )}
         </>
       ) : (
-        <div className={cn('rounded-md border overflow-hidden', tooLong ? 'border-destructive' : 'border-input')}>
+        <div
+          className={cn(kito !== 'phone' && 'rounded-md border', 'overflow-hidden', tooLong ? 'border-destructive' : 'border-input')}
+          data-kito-signature-editor={kito === 'phone' ? '' : undefined}
+        >
           <RichTextEditor
             content={html || textToParagraphHtml(text)}
             onChange={editHtml}
             // A few lines and a logo: the out-of-office toolbar plus a picture by web address.
             toolbar="short"
-            pictureFromWeb
+            pictureFromWeb={!kito}
+            orderedList={!kito}
+            placeholder={kito ? t('signature_label') : undefined}
             ariaLabel={t('signature_label')}
             ariaInvalid={tooLong}
             ariaDescribedBy={sizeShown ? sizeId : undefined}

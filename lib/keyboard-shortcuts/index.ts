@@ -3,6 +3,7 @@ import { CONTACTS_SECTIONS } from "./contacts";
 import { FILES_SECTIONS } from "./files";
 import { MAIL_SECTIONS } from "./mail";
 import { SETTINGS_SECTIONS } from "./settings";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import type { ShortcutAppId, ShortcutEntry, ShortcutHost, ShortcutSection } from "./types";
 
 export type { ShortcutAppId, ShortcutEntry, ShortcutHost, ShortcutSection } from "./types";
@@ -31,7 +32,8 @@ export const SHORTCUT_APPS: readonly ShortcutApp[] = [
  */
 export const GENERAL_SHORTCUTS: readonly ShortcutEntry[] = [
   { key: "Mod + K", description: "shortcuts.global.global_search", shell: "pro" },
-  { key: "Mod + K", description: "command_palette.open", shell: "standard" },
+  // kitomail (10.12.2026): no command palette, so no Ctrl/⌘+K in the standard shell.
+  ...(KITOMAIL_FEATURES.commandPalette ? [{ key: "Mod + K", description: "command_palette.open", shell: "standard" } as ShortcutEntry] : []),
   { key: "?", description: "shortcuts.global.help" },
   { key: "Alt + Shift + A", description: "shortcuts.global.accessibility_panel" },
   // components/ui/toast.tsx (isFocusToastShortcut)

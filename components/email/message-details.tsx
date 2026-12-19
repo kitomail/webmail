@@ -71,8 +71,8 @@ export function senderCheckText(email: Email, t: Translate) {
 /**
  * The line under a message's sender: its To, CC and BCC recipients and the
  * "Show details" switch. The open message and every unfolded message of a
- * conversation show the same line (#1743). The phone layout points at the
- * recipients with an arrow and leaves BCC to the details.
+ * conversation show the same line (#1743). The phone layout leaves BCC to the
+ * details (kitomail: without the arrow before "To:").
  */
 export function MessageRecipientsLine({
   email,
@@ -96,7 +96,7 @@ export function MessageRecipientsLine({
     <div className={cn("flex items-center text-sm text-muted-foreground flex-wrap", phone ? "mt-0.5 gap-1" : "mt-1 gap-2", className)} data-message-recipients="">
       {email.to && email.to.length > 0 && (
         <>
-          <span>{phone ? `→ ${t('recipient_to_prefix')}` : t('recipient_to_prefix')}</span>
+          <span>{t('recipient_to_prefix')}</span>
           {renderClickableRecipients(email.to, currentUserEmail, t, onViewContact)}
           {email.to.length > 2 && (
             <button

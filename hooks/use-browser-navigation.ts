@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 export interface NavSnapshot {
   mailboxId: string | null;
@@ -24,6 +24,11 @@ export interface NavSnapshot {
 
 interface StoredNavState extends NavSnapshot {
   navId: number;
+  /**
+   * kitomail (r4l): an entry made ahead (see `pushAhead`), before the page has
+   * the state it names. The next sync replaces it instead of adding one more.
+   */
+  ahead?: boolean;
 }
 
 interface UseBrowserNavigationOptions extends NavSnapshot {
@@ -107,6 +112,12 @@ export function useBrowserNavigation({
   // after the first render, and the effect below must not re-run for it.
   buildUrlRef.current = buildUrl;
 
+  // kitomail (r4l): the latest snapshot, for an entry made ahead.
+  const latestRef = useRef<NavSnapshot & { enabled: boolean }>({
+    mailboxId, emailId, threadId, composerOpen, sidebarOpen, login, emailKey, enabled,
+  });
+  latestRef.current = { mailboxId, emailId, threadId, composerOpen, sidebarOpen, login, emailKey, enabled };
+
   // Install the popstate listener once.
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -173,7 +184,16 @@ export function useBrowserNavigation({
     };
 
     const existing = readStoredState();
-    if (snapshotsEqual(existing, snapshot)) return;
+    if (snapshotsEqual(existing, snapshot)) {
+      // kitomail (r4l): the entry made ahead now names what is on screen.
+      if (existing?.ahead) {
+        const rest: StoredNavState = { ...existing };
+        delete rest.ahead;
+        const base = (window.history.state ?? {}) as Record<string, unknown>;
+        window.history.replaceState({ ...base, [STATE_KEY]: rest }, "");
+      }
+      return;
+    }
 
     const stored: StoredNavState = { ...snapshot, navId: ++navIdCounter };
     const baseState = (window.history.state ?? {}) as Record<string, unknown>;
@@ -219,8 +239,39 @@ export function useBrowserNavigation({
         // create an extra step the user has to back through to leave the app.
         window.history.replaceState(newState, "", newUrl);
       }
+    } else if (existing?.ahead) {
+      // kitomail (r4l): an entry made ahead takes the state it was made for
+      // (or what came instead, e.g. a message that could not be opened) - one
+      // step back, as before.
+      window.history.replaceState(newState, "", newUrl);
     } else {
       window.history.pushState(newState, "", newUrl);
     }
   }, [enabled, mailboxId, emailId, threadId, composerOpen, sidebarOpen, login, emailKey]);
+
+  /**
+   * kitomail (r4l): makes the history entry for a view the page is about to
+   * show, right away. iOS takes the picture it shows in the back swipe when an
+   * entry is made: made after the next render it pictured the reader's loading
+   * placeholder as "the list". The next sync replaces this entry.
+   */
+  const pushAhead = useCallback((next: Partial<NavSnapshot>) => {
+    if (typeof window === "undefined") return;
+    const latest = latestRef.current;
+    if (!latest.enabled || !initializedRef.current || isApplyingPopRef.current) return;
+    const { enabled: _enabled, ...current } = latest;
+    void _enabled;
+    const snapshot: NavSnapshot = { ...current, ...next };
+    const existing = readStoredState();
+    if (snapshotsEqual(existing, snapshot)) return;
+    const stored: StoredNavState = { ...snapshot, navId: ++navIdCounter, ahead: true };
+    const baseState = (window.history.state ?? {}) as Record<string, unknown>;
+    const newUrl = buildUrlRef.current?.(snapshot) ?? undefined;
+    // An earlier entry made ahead that never came true (Back before the
+    // message arrived) is replaced, so it cannot be gone back to.
+    if (existing?.ahead) window.history.replaceState({ ...baseState, [STATE_KEY]: stored }, "", newUrl);
+    else window.history.pushState({ ...baseState, [STATE_KEY]: stored }, "", newUrl);
+  }, []);
+
+  return { pushAhead };
 }

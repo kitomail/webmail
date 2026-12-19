@@ -96,7 +96,8 @@ async function fetchIcal(
     for (let i = 0; i <= MAX_REDIRECTS; i++) {
       const headers: Record<string, string> = {
         'Accept': 'text/calendar, application/ics, text/plain, */*',
-        'User-Agent': 'Bulwark-Webmail-Calendar (+https://bulwarkmail.org)',
+        // kitomail (10.12.2026): the feed's server sees kitomail, not Bulwark.
+        'User-Agent': 'kitomail-Kalender (+https://kitomail.com)',
       };
       if (authHeader && new URL(currentUrl).origin === originalOrigin) {
         headers['Authorization'] = authHeader;

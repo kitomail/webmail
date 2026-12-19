@@ -66,14 +66,16 @@ describe('LanguageSwitcher', () => {
   it('lists languages by their own names, Auto first and Latin scripts before others', () => {
     openMenu();
     const names = screen.getAllByRole('option').map((o) => o.querySelector('[dir="auto"]')?.textContent);
-    expect(names.slice(0, 6)).toEqual(['Auto', 'Català', 'Česky', 'Dansk', 'Deutsch', 'Eesti']);
+    // kitomail: German comes twice, "Deutsch (Du)" and "Deutsch (Sie)".
+    expect(names.slice(0, 7)).toEqual(['Auto', 'Català', 'Česky', 'Dansk', 'Deutsch (Du)', 'Deutsch (Sie)', 'Eesti']);
     // Slovenčina sorts with S, between Română and Svenska; Tiếng Việt follows.
     const sk = names.indexOf('Slovenčina');
     expect(names[sk - 1]).toBe('Română');
     expect(names[sk + 1]).toBe('Svenska');
     expect(names[sk + 2]).toBe('Tiếng Việt');
-    // Every Latin-script name comes before the first non-Latin one.
-    const firstOther = names.findIndex((n) => !/^[\p{Script=Latin}\s]+$/u.test(n ?? ''));
+    // Every Latin-script name comes before the first non-Latin one
+    // (kitomail: "Deutsch (Du)" carries brackets).
+    const firstOther = names.findIndex((n) => !/^[\p{Script=Latin}\s()]+$/u.test(n ?? ''));
     expect(names.slice(firstOther).every((n) => !/^\p{Script=Latin}/u.test(n ?? ''))).toBe(true);
   });
 

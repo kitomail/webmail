@@ -2,7 +2,10 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
-import { Mail, Pencil, Trash2, Plus, AlertTriangle, Star } from '@/components/icons';
+import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
+import { Mail, Pencil, Trash2, Plus, AlertTriangle, Star, ChevronRight } from '@/components/icons';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Dialog } from '@/components/ui/dialog';
@@ -35,6 +38,10 @@ import { ToggleSwitch } from '@/components/settings/settings-section';
 import { isReplyOnlyIdentity, setIdentityReplyOnly } from '@/lib/reply-only-identities';
 import { copySignatureToUsers, signatureFieldsOf, signatureSourceOf } from '@/lib/shared-signatures';
 
+/** kitomail: asks the phone settings sheet to close (settings-app.tsx listens). */
+export const KITO_CLOSE_SETTINGS_SHEET = 'kito:close-settings-sheet';
+const KITO_IDENTITY_FORM_ID = 'kito-identity-form';
+
 interface IdentityFormData {
   name: string;
   email: string;
@@ -53,6 +60,9 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
   const t = useTranslations('identities');
   const tAddr = useTranslations('uxs2_ident.addresses');
   const tNotif = useTranslations('notifications');
+  const tShell = useTranslations('shell');
+  // kitomail: on a phone this is a sub-page of the Account sheet (Style Guide "Untermenü").
+  const phone = useKitoPhone();
   // A locked or hidden signature: the identity's own isn't what it sends with.
   const signatureRestriction = useRestriction('signature');
   const showOwnSignature = !signatureRestriction.locked && !signatureRestriction.hidden;
@@ -136,6 +146,22 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
     onClose();
   }, [isCreating, editingId, cancelForm, onClose]);
 
+  // kitomail: once the address being edited is gone (deleted), back to the list.
+  useEffect(() => {
+    if (editingId && !identities.some((i) => i.id === editingId)) setEditingId(null);
+  }, [editingId, identities]);
+
+  // kitomail: the X of the phone sub-page closes it and the settings sheet under it.
+  const closeAll = useCallback(async () => {
+    if (isCreating || editingId) {
+      if (!(await confirmDiscard(formDirty))) return;
+      setIsCreating(false);
+      setEditingId(null);
+    }
+    onClose();
+    window.dispatchEvent(new CustomEvent(KITO_CLOSE_SETTINGS_SHEET));
+  }, [isCreating, editingId, confirmDiscard, formDirty, onClose]);
+
   const handleCreate = useCallback(async (data: IdentityFormData) => {
     if (!client) return;
 
@@ -146,6 +172,11 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
       setIsCreating(false);
       toast.success(tAddr('added'));
     } catch (error) {
+      // kitomail: the identity limit of the plan gets its own message.
+      if (jmapErrorType(error) === 'overQuota') {
+        showKitomailLimit('identities');
+        throw error;
+      }
       const message = error instanceof Error ? error.message : t('validation_errors.unknown_error');
       toast.error(tNotif('identity_create_failed', { error: message }));
       throw error;
@@ -237,6 +268,15 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
     toast.success(tNotif('identity_set_primary'));
   }, [identities, setPreferredPrimary, syncIdentities, tNotif]);
 
+  // kitomail phone sub-page: the address being edited, and what may be done with it.
+  const editingIdentity = editingId ? identities.find((i) => i.id === editingId) ?? null : null;
+  const isOffered = (identity: Identity): boolean | null =>
+    loginId && identities.length > 1 && identities[0]?.id !== identity.id
+      ? !isReplyOnlyIdentity(replyOnlyIdentities, loginId, identity.id)
+      : null;
+  const mayBePrimary = (identity: Identity) => identities[0]?.id !== identity.id && identities.length > 1;
+  const mayDeleteIdentity = (identity: Identity) => identity.mayDelete && identities[0]?.id !== identity.id;
+
   return (
     <>
     <Dialog
@@ -245,13 +285,101 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
       dirty={formDirty}
       size="lg"
       className="max-w-3xl max-h-[90vh]"
-      title={
+      title={phone ? (isCreating ? tAddr('add') : editingIdentity ? tAddr('edit') : tAddr('modal_title')) : (
         <span className="flex items-center gap-3">
           <Mail className="w-5 h-5 text-muted-foreground" />
           {tAddr('modal_title')}
         </span>
-      }
+      )}
+      sheetBack={phone && !isCreating && !editingIdentity ? { onBack: () => void requestClose(), label: tShell('back'), onCloseAll: () => void closeAll() } : undefined}
+      // kitomail: the open form is a form sheet: X (Cancel) on the left, the check mark saves.
+      sheetSave={phone && (isCreating || editingIdentity) ? { onSave: () => (document.getElementById(KITO_IDENTITY_FORM_ID) as HTMLFormElement | null)?.requestSubmit() } : undefined}
     >
+        {phone ? (
+          <div data-kito-ident="">
+            {isCreating && (
+              <div data-kito-ident-form="">
+                <IdentityForm
+                  formId={KITO_IDENTITY_FORM_ID}
+                  onSave={handleCreate}
+                  onCancel={() => void cancelForm()}
+                  onDirtyChange={setFormDirty}
+                />
+              </div>
+            )}
+            {editingIdentity && (
+              <div data-kito-ident-form="">
+                <IdentityForm
+                  formId={KITO_IDENTITY_FORM_ID}
+                  identity={editingIdentity}
+                  signatureFrom={signatureSourceOf(signatureSources, loginId, editingIdentity.id, identities)}
+                  onSave={(data) => handleUpdate(editingIdentity, data)}
+                  onCancel={() => void cancelForm()}
+                  onDirtyChange={setFormDirty}
+                />
+                {/* What the desktop shows as icons beside the address: rows under the form. */}
+                {(isOffered(editingIdentity) !== null || mayBePrimary(editingIdentity) || mayDeleteIdentity(editingIdentity)) && (
+                  <div data-kito-ident-card="" data-kito-ident-actions="">
+                    {isOffered(editingIdentity) !== null && (
+                      <div data-kito-ident-row="" data-kito-ident-toggle="">
+                        <span>{tAddr('offer_new_mail')}</span>
+                        <ToggleSwitch
+                          checked={!!isOffered(editingIdentity)}
+                          onChange={(offered) => setReplyOnly(editingIdentity, !offered)}
+                          ariaLabel={tAddr('offer_new_mail_named', { address: toUnicodeEmail(editingIdentity.email) })}
+                          testId="identity-offer-new-mail"
+                        />
+                      </div>
+                    )}
+                    {mayBePrimary(editingIdentity) && (
+                      <button type="button" data-kito-ident-row="" data-kito-ident-action="" onClick={() => handleSetPrimary(editingIdentity)}>
+                        <Star aria-hidden="true" />
+                        <span>{t('set_as_primary')}</span>
+                      </button>
+                    )}
+                    {mayDeleteIdentity(editingIdentity) && (
+                      <button type="button" data-kito-ident-row="" data-kito-ident-danger="" disabled={deletingId === editingIdentity.id} onClick={() => void handleDelete(editingIdentity)}>
+                        <Trash2 aria-hidden="true" />
+                        <span>{t('delete_button')}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {!isCreating && !editingIdentity && (
+              <>
+                {identities.length > 0 && (
+                  <div data-kito-ident-card="" data-kito-ident-list="">
+                    {identities.map((identity) => (
+                      <button
+                        key={identity.id}
+                        type="button"
+                        data-kito-ident-row=""
+                        data-kito-ident-item=""
+                        aria-label={`${tAddr('edit')}: ${toUnicodeEmail(identity.email)}`}
+                        onClick={() => setEditingId(identity.id)}
+                      >
+                        <span data-kito-ident-text="">
+                          <span data-kito-ident-name="" dir="auto">{identity.name || toUnicodeEmail(identity.email)}</span>
+                          {identity.name && <span data-kito-ident-email="">{toUnicodeEmail(identity.email)}</span>}
+                        </span>
+                        {identities[0]?.id === identity.id && <span data-kito-ident-value="">{t('primary_identity')}</span>}
+                        <ChevronRight aria-hidden="true" data-kito-ident-chevron="" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div data-kito-ident-card="">
+                  <button type="button" data-kito-ident-row="" data-kito-ident-action="" data-kito-ident-add="" onClick={() => setIsCreating(true)}>
+                    <Plus aria-hidden="true" />
+                    <span>{tAddr('add')}</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
         <div className="pt-4">
           {/* Create New Form */}
           {isCreating && (
@@ -403,6 +531,7 @@ export function IdentityManagerModal({ isOpen, onClose }: IdentityManagerModalPr
             )}
           </div>
         </div>
+        )}
     </Dialog>
     <ConfirmDialog {...confirmDialogProps} />
     {discardDialog}

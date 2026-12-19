@@ -6,6 +6,7 @@ import type { SettingsPolicy } from '@/lib/admin/types';
 import { accountSubjectPending, subjectForAccount, useAccountSubjects } from '@/lib/org/account-subjects';
 import { usePolicyStore } from '@/stores/policy-store';
 import { useAuthStore } from '@/stores/auth-store';
+import { remoteContentProxyBaseNow } from '@/hooks/use-remote-content-proxy';
 
 /**
  * Whether the browser must stay off built-in outside hosts (#903), as React
@@ -88,7 +89,11 @@ function usePolicyInputs(): void {
  * lets it through.
  */
 export function remoteContentBlockedByOrg(accountId?: string | null): boolean {
-  return noThirdPartyTraffic() || externalContentLockedToBlock(policyForAccount(usePolicyStore.getState(), accountId));
+  // kitomail: with the remote-content proxy on, pictures come through this
+  // server (/api/remote-content), never straight from the sender's host, so
+  // the no-third-party mode leaves them to the user's choice.
+  const modeBlocks = noThirdPartyTraffic() && remoteContentProxyBaseNow() === null;
+  return modeBlocks || externalContentLockedToBlock(policyForAccount(usePolicyStore.getState(), accountId));
 }
 
 /**

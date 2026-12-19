@@ -4,11 +4,10 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import { useQuietState } from "@/hooks/use-quiet-state";
 import { cn } from "@/lib/utils";
 import { ShieldAlert } from "@/components/icons";
-import { getLuminance, parseColor } from "@/lib/color-transform";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useContactStore, getContactPhotoIndex, type ContactPhotoRef } from "@/stores/contact-store";
 import { useAccountStore } from "@/stores/account-store";
-import { generateAvatarColor } from "@/lib/account-utils";
+import { ACCOUNT_COLORS, generateAvatarColor } from "@/lib/account-utils";
 import { useConfig } from "@/hooks/use-config";
 import { useContactPhotoSrc } from "@/hooks/use-contact-photo";
 import { avatarHooks } from "@/lib/plugin-hooks";
@@ -267,15 +266,30 @@ interface AvatarProps {
 }
 
 /**
- * White or black initials, whichever contrasts more with the background.
- * One of the two always reaches 4.58:1, so the initials pass 4.5:1 on every
- * generated colour (white alone failed on yellows and greens).
+ * kitomail (08.12.2026): the user's own accounts in five light lilacs with
+ * dark initials (variant E; the first is the Style Guide's #E3DDF3 / #534474);
+ * everyone else in one grey, as in Apple Mail (variant D). Bulwark's colour for
+ * an account still picks which lilac, so an account keeps its own everywhere.
  */
-function initialsColor(background: string): string {
-  const rgb = parseColor(background);
-  if (!rgb) return '#ffffff';
-  const l = getLuminance(rgb.r, rgb.g, rgb.b);
-  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? '#ffffff' : '#000000';
+const KITO_PROFILE_AVATARS: ReadonlyArray<{ bg: string; fg: string }> = [
+  { bg: "#E3DDF3", fg: "#534474" },
+  { bg: "#D3C9EC", fg: "#3B2F57" },
+  { bg: "#EADCF0", fg: "#5E3A6E" },
+  { bg: "#DCDCF3", fg: "#3A3D6E" },
+  { bg: "#C9BDE6", fg: "#3B2F57" },
+];
+const KITO_PERSON_AVATAR = { bg: "#E3E2E6", fg: "#5B5A60" };
+
+export function kitoAvatarPair(ownAccountColor?: string): { bg: string; fg: string } {
+  if (!ownAccountColor) return KITO_PERSON_AVATAR;
+  const key = ownAccountColor.trim().toLowerCase();
+  let index = ACCOUNT_COLORS.findIndex((color) => color.toLowerCase() === key);
+  if (index < 0) {
+    index = 0;
+    for (let i = 0; i < key.length; i++) index = (index * 31 + key.charCodeAt(i)) | 0;
+    index = Math.abs(index);
+  }
+  return KITO_PROFILE_AVATARS[index % KITO_PROFILE_AVATARS.length];
 }
 
 export function Avatar({ name, email, contactPhoto, size = "md", className, disableImages = false, disableFavicon = false, fallbackColor, senderWarning, brandDomain }: AvatarProps) {
@@ -391,7 +405,9 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
     }
   }, [imgSrc, pluginAvatar, faviconDomain, resolvedContactPhoto, brandSrc, brandDomain, customAvatar, profilePic, setFailedBrand, setImgError, setPluginAvatarFailed]);
 
-  const initialsBackground = fallbackColor ?? accountColor ?? avatarColor(name, email);
+  // kitomail: own accounts lilac (E), everyone else grey (D) - see kitoAvatarPair.
+  const kitoPair = kitoAvatarPair(fallbackColor ?? accountColor);
+  const initialsBackground = kitoPair.bg;
 
   if (senderWarning) {
     return (
@@ -419,7 +435,7 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
       )}
       style={{
         backgroundColor: imgSrc ? (isFavicon || isBrand ? "#ffffff" : "transparent") : initialsBackground,
-        color: imgSrc ? undefined : initialsColor(initialsBackground),
+        color: imgSrc ? undefined : kitoPair.fg,
       }}
       title={name || email}
     >

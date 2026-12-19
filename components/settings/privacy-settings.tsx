@@ -20,6 +20,9 @@ import { DesktopKeystoreSettings } from './desktop-keystore-settings';
 import { isDesktopApp } from '@/lib/desktop/bridge';
 import { productName } from '@/lib/product-name';
 import { useConfig } from '@/hooks/use-config';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KitoChoicePage, KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 /** Opens another settings page (and section) the way deep links do. */
 export function goToSettings(tab: string, section?: string) {
@@ -56,7 +59,7 @@ export function PrivacyLinkRow({ topic }: { topic: 'images' | 'receipts' | 'send
 }
 
 /** Remote images and trusted senders (the former Content & Senders tab, then a section of Reading). */
-function RemoteContentSection() {
+function RemoteContentSection({ phone }: { phone?: boolean } = {}) {
   // No third-party traffic (#903), or the organisation locked "block":
   // remote content never loads, so the setting shows as the organisation's,
   // set to block, and trusting senders has no effect.
@@ -65,6 +68,7 @@ function RemoteContentSection() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.reading_page');
   const [showTrustedModal, setShowTrustedModal] = useState(false);
+  const [choiceOpen, setChoiceOpen] = useState(false);
   const { isSettingLocked, isSettingHidden, isFeatureEnabled } = usePolicyStore();
   const { externalContentPolicy, trustedSenders, trustedSendersAddressBook, updateSetting } = useSettingsStore();
   const { trustedSenderEmails, trustedSendersLoaded, trustedSendersBookUnavailable, loadTrustedSendersBook } = useContactStore();
@@ -98,6 +102,38 @@ function RemoteContentSection() {
     if (count === 1) return t('trusted_senders.count_one');
     return t('trusted_senders.count_other', { count });
   };
+
+  if (phone) {
+    // kitomail (Style Guide, phone): one card; the choice as a sub-page, Trusted senders
+    // opens its list. "Keep the list in your address book" waits for that page's redesign.
+    const policyLocked = isSettingLocked('externalContentPolicy') || remoteBlockedByOrg;
+    const current = remoteBlockedByOrg ? 'block' : externalContentPolicy;
+    const options = (['ask', 'block', 'allow'] as const).map((value) => ({ value, label: t(`external_content.${value}`) }));
+    return (
+      <>
+        <KitoGroupLabel>{tPage('sections.images')}</KitoGroupLabel>
+        <KitoCard>
+          {isFeatureEnabled('externalContentEnabled') && !isSettingHidden('externalContentPolicy') && (
+            <KitoRowButton label={t('external_content.label')} value={options.find((o) => o.value === current)?.label}
+              onClick={() => { if (!policyLocked) setChoiceOpen(true); }} chevron={!policyLocked} testId="kito-privacy-images" />
+          )}
+          <KitoRowButton label={t('trusted_senders.label')} value={trustedCount()} onClick={() => setShowTrustedModal(true)} testId="kito-privacy-trusted" />
+        </KitoCard>
+        {remoteBlockedByOrg && <KitoHint>{tLock('trusted_senders_note')}</KitoHint>}
+        <KitoChoicePage
+          isOpen={choiceOpen}
+          title={t('external_content.label')}
+          hint={t('external_content.description')}
+          options={options}
+          value={current}
+          onSelect={(value) => updateSetting('externalContentPolicy', value as 'ask' | 'block' | 'allow')}
+          onBack={() => setChoiceOpen(false)}
+          testId="kito-privacy-images-page"
+        />
+        <TrustedSendersModal isOpen={showTrustedModal} onClose={() => setShowTrustedModal(false)} readOnly={remoteBlockedByOrg} />
+      </>
+    );
+  }
 
   return (
     <SettingsSection id="images" title={tPage('sections.images')} description={tPage('sections.images_description')}>
@@ -154,10 +190,37 @@ function RemoteContentSection() {
 }
 
 /** Asking for read receipts and answering them (a section of Composing before). */
-function ReadReceiptsSection() {
+function ReadReceiptsSection({ phone }: { phone?: boolean } = {}) {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.composing_page');
   const { requestReadReceiptDefault, requestDsnDefault, readReceiptResponse, updateSetting } = useSettingsStore();
+  const [choiceOpen, setChoiceOpen] = useState(false);
+  if (phone) {
+    // kitomail: no "Request delivery notifications by default" on the phone (decided
+    // 08.12.2026); its value stays as it is.
+    const options = (['ask', 'always', 'never'] as const).map((value) => ({ value, label: t(`read_receipt_response.${value}`) }));
+    return (
+      <>
+        <KitoGroupLabel>{tPage('sections.receipts')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSwitchRow label={t('request_read_receipt.label')} checked={requestReadReceiptDefault}
+            onChange={(checked) => updateSetting('requestReadReceiptDefault', checked)} testId="kito-privacy-request-receipt" />
+          <KitoRowButton label={t('read_receipt_response.label')} value={options.find((o) => o.value === readReceiptResponse)?.label}
+            onClick={() => setChoiceOpen(true)} testId="kito-privacy-receipt-response" />
+        </KitoCard>
+        <KitoChoicePage
+          isOpen={choiceOpen}
+          title={t('read_receipt_response.label')}
+          hint={t('read_receipt_response.description')}
+          options={options}
+          value={readReceiptResponse}
+          onSelect={(value) => updateSetting('readReceiptResponse', value as 'ask' | 'always' | 'never')}
+          onBack={() => setChoiceOpen(false)}
+          testId="kito-privacy-receipt-page"
+        />
+      </>
+    );
+  }
   return (
     <SettingsSection id="receipts" title={tPage('sections.receipts')}>
       <SettingItem label={t('request_read_receipt.label')} description={t('request_read_receipt.description')}>
@@ -247,6 +310,19 @@ export function PrivacySettings() {
   // The desktop app has no push relay: it tells about new mail while it runs (settings-p2-4).
   const [inApp, setInApp] = useState(false);
   useEffect(() => setInApp(isDesktopApp()), []);
+  const phone = useKitoPhone();
+  if (phone && !inApp) {
+    // kitomail (Style Guide, Privacy & security, phone; decided 08.12.2026): groups with
+    // cards, no jump row. No Sender pictures (they come through an outside service) and
+    // no link to the push relay (it lives on Notifications).
+    return (
+      <div data-kito-sec="" data-testid="kito-privacy">
+        <AppLockSettings phone />
+        <RemoteContentSection phone />
+        <ReadReceiptsSection phone />
+      </div>
+    );
+  }
   return (
     <div className="space-y-8">
       {/* The app lock and this server's use of certificates on this computer were on

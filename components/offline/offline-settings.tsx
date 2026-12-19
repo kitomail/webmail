@@ -17,6 +17,8 @@ import { AccountStorage } from './account-storage';
 import { OutboxList } from './outbox-list';
 import { KeyProtectionNotes } from './key-protection-notes';
 import { WipeDeviceSection } from './wipe-device-section';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
 
 /**
  * Settings > Offline (#523), a page of its own: for each account signed in
@@ -38,6 +40,7 @@ export function OfflineSettings() {
   const blocked = useOfflineStore((s) => s.storageBlocked);
   const tNotes = useTranslations('offlineConflicts');
   const [asking, setAsking] = useState(false);
+  const phone = useKitoPhone();
 
   useEffect(() => {
     if (IS_LITE || enabledCount === 0) return;
@@ -54,6 +57,48 @@ export function OfflineSettings() {
     await requestPersistence();
     setAsking(false);
   };
+
+  if (phone) {
+    // kitomail (Style Guide, Offline, phone; decided 08.12.2026): switch in a card, the
+    // warning as a grey hint with a yellow sign (2B), Remove everything as a red row,
+    // the outbox under its own label. No jump row.
+    const hint = (text: string, testId?: string) => <p data-kito-hint="" data-testid={testId}>{text}</p>;
+    return (
+      <div data-kito-sec="" data-testid="kito-offline">
+        {blocked ? hint(tNotes('store_private'), 'offline-private')
+          : !offlineSupported() ? hint(t('unsupported'), 'offline-unsupported')
+          : (
+            <>
+              {accounts.map((account, index) => (
+                <AccountStorage
+                  key={account}
+                  account={account}
+                  primary={index === 0}
+                  phone
+                  heading={several ? labels.find((entry) => entry.id === account)?.email || labels.find((entry) => entry.id === account)?.label || account : null}
+                />
+              ))}
+              <p data-kito-hint="" data-kito-warn="" data-testid="offline-warning">
+                <AlertTriangle aria-hidden="true" />
+                <span>{isDesktopApp() ? tStorage('warning_desktop') : t('warning')}</span>
+              </p>
+              {enabledCount > 0 && persist === 'refused' && (
+                <>
+                  <KitoHint>{tStorage('persist_refused')}</KitoHint>
+                  <KitoCard>
+                    <KitoRowButton label={tStorage('persist_retry')} tone="action" onClick={() => { if (!asking) void askAgain(); }} testId="offline-persist-retry" />
+                  </KitoCard>
+                </>
+              )}
+              {enabledCount > 0 && safariMayDelete() && hint(tStorage('safari_hint'), 'offline-safari-hint')}
+              {[active, ...accounts].some((account) => offlineAllowed(account)) && <WipeDeviceSection phone />}
+            </>
+          )}
+        <KitoGroupLabel>{tOutbox('title')}</KitoGroupLabel>
+        <OutboxList heading={false} phone />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

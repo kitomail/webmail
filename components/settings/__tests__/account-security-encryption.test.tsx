@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AccountSecuritySettings } from '@/components/settings/account-security-settings';
 import { useAccountSecurityStore, type EncryptionType } from '@/stores/account-security-store';
 import { useAuthStore } from '@/stores/auth-store';
@@ -7,6 +7,13 @@ import { useAuthStore } from '@/stores/auth-store';
 // Settings > Security, encryption at rest: Stalwart 1.0.2 and later report
 // `Enabled` and take the cipher from the key; 1.0.0 and 1.0.1 report the
 // per-account cipher (Aes128 / Aes256).
+
+// kitomail hides this section (KITOMAIL_FEATURES.encryptionAtRest); Bulwark's own
+// behaviour is still checked here with it switched on.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...real, KITOMAIL_FEATURES: { ...real.KITOMAIL_FEATURES, encryptionAtRest: true } };
+});
 
 function renderWith(type: EncryptionType) {
   useAuthStore.setState({ isAuthenticated: false, authMode: 'basic', client: null } as never);

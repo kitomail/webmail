@@ -18,12 +18,15 @@ import type { CalendarEvent, Calendar, CalendarTask } from "@/lib/jmap/types";
 import { useDisplayHours, type RevealTime } from "@/hooks/use-display-hours";
 import { useTimeGridFocus } from "@/hooks/use-time-grid-focus";
 import { useTimeGridInteractions, slotMinuteAt, type MoveEventHandler } from "@/hooks/use-time-grid-interactions";
+import { useKitoSlotLongPress } from "@/hooks/use-kito-slot-long-press";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useScrollWindow, useHiddenScrollKeeper, getScrollStart, setScrollStart, scrollToStart } from "@/hooks/use-scroll-window";
 import { dayKey, type ScrollWindowViewProps } from "@/lib/calendar-scroll-window";
 import type { PendingEventPreview } from "./event-modal";
 import { useCalendarErrorMessage } from "@/hooks/use-calendar-error-message";
 import { PluginDayLabel } from "./plugin-day-label";
 import { useCvdColor } from "@/hooks/use-cvd-color";
+import { useKitoTouchAxis } from "@/hooks/use-kito-touch-axis";
 
 interface CalendarDayViewProps extends ScrollWindowViewProps {
   selectedDate: Date;
@@ -62,6 +65,8 @@ interface CalendarDayViewProps extends ScrollWindowViewProps {
 }
 
 const MIN_HOUR_HEIGHT = 64;
+/** kitomail (12.12.2026): taller hours on the phone, so a swipe moves less time. */
+const KITO_PHONE_HOUR_HEIGHT = 80;
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const FALLBACK_COL_WIDTH = 600;
 
@@ -198,7 +203,7 @@ export function CalendarDayView({
 
   const {
     hours, hourHeight, canToggle: canToggleHours, configured: configuredHours, showAllHours, toggleAllHours, revealMinutes,
-  } = useDisplayHours({ scrollRef: rootRef, headerRef, minHourHeight: MIN_HOUR_HEIGHT, revealAt, isHidden: keeper.isHidden });
+  } = useDisplayHours({ scrollRef: rootRef, headerRef, minHourHeight: isMobile ? KITO_PHONE_HOUR_HEIGHT : MIN_HOUR_HEIGHT, revealAt, isHidden: keeper.isHidden });
   const firstHour = hours.startMinutes / 60;
   const visibleHours = HOURS.slice(firstHour, hours.endMinutes / 60);
   const gridHeight = visibleHours.length * hourHeight;
@@ -334,6 +339,13 @@ export function CalendarDayView({
     isMobile,
     onMoveEvent,
   });
+  // kitomail (12.12.2026): with a finger (phone upright or across, tablet) an empty hour
+  // opens "New event" on a long press only; mouse and trackpad keep Bulwark's click.
+  const coarsePointer = useMediaQuery("(pointer: coarse)");
+  const touchCreate = !!isMobile || coarsePointer;
+  const slotLongPress = useKitoSlotLongPress(touchCreate, handleSlotDoubleClick);
+  // kitomail: one axis per gesture and a bounce under the head, on the phone.
+  useKitoTouchAxis({ rootRef, headerRef, enabled: !!isMobile });
 
   // Tab stays in the day in view: the loaded days on either side are out of
   // the tab order, or Tab walked into them and scrolled the strip.
@@ -371,11 +383,16 @@ export function CalendarDayView({
   // Above every in-column overlay (events z-10, handles z-20, drag z-30) so
   // columns scrolled past the start do not show through the gutter.
   const gutterClass = cn("flex-shrink-0 sticky start-0 z-40 bg-background", isMobile ? "w-10" : "w-16");
+  // kitomail: on the phone the gutter is exactly the width the columns are computed with.
+  // Its class width is in rem and grew with the text size, which pushed the last day a few
+  // pixels past the screen (11.12.2026).
+  const gutterStyle = isMobile ? { width: gutterWidth, minWidth: gutterWidth } : undefined;
 
   return (
     <div
       ref={rootRef}
-      className="flex min-h-0 min-w-0 flex-col flex-1 overflow-auto [overflow-anchor:none] max-md:pb-20"
+      className={cn("flex min-h-0 min-w-0 flex-col flex-1 overflow-auto [overflow-anchor:none] max-md:pb-20", isMobile && "touch-pan-y", touchCreate && "select-none [-webkit-touch-callout:none]")}
+      data-kito-phone-pan={isMobile ? "y" : undefined}
       onScroll={handleStripScroll}
       role="grid"
       aria-label={intlFormatter.dateTime(selectedDate, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
@@ -389,7 +406,7 @@ export function CalendarDayView({
             events are read under their date. */}
         <div ref={headerRef} className="sticky top-0 z-50 border-b border-border bg-background">
           <div className="flex" role="row">
-            <div role="gridcell" className={cn(gutterClass, "flex items-end justify-center pb-1")}>
+            <div role="gridcell" className={cn(gutterClass, "flex items-end justify-center pb-1")} style={gutterStyle}>
               {canToggleHours && (
                 <AllHoursToggle
                   showAllHours={showAllHours}
@@ -420,7 +437,8 @@ export function CalendarDayView({
                       aria-label={intlFormatter.dateTime(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                     >
                       <div className={cn(
-                        "w-10 text-center text-[0.6875rem] font-medium first-letter:uppercase",
+                        "text-center text-[0.6875rem] font-medium first-letter:uppercase",
+                        isMobile ? "w-[40px]" : "w-10",
                         today ? "text-primary" : "text-muted-foreground",
                       )}>
                         {intlFormatter.dateTime(day, { weekday: "short" })}
@@ -428,7 +446,9 @@ export function CalendarDayView({
                       <div
                         aria-current={today ? "date" : undefined}
                         className={cn(
-                          "inline-flex items-center justify-center w-10 h-10 rounded-full text-xl",
+                          // kitomail Style Guide: on the phone the date is 23.4 px, today's circle 40 px (as in Week).
+                          "inline-flex items-center justify-center rounded-full",
+                          isMobile ? "w-[40px] h-[40px] text-[23.4px]" : "w-10 h-10 text-xl",
                           today ? "bg-primary text-primary-foreground font-semibold" : "text-foreground",
                         )}
                       >
@@ -444,7 +464,7 @@ export function CalendarDayView({
 
           {hasAllDayRow && (
             <div className="flex" role="row">
-              <div role="gridcell" className={gutterClass} />
+              <div role="gridcell" className={gutterClass} style={gutterStyle} />
               <div className="grid" style={columnsStyle}>
                 {days.map((day) => {
                   const key = format(day, "yyyy-MM-dd");
@@ -526,7 +546,7 @@ export function CalendarDayView({
 
         <div>
           <div className="flex relative" style={{ height: gridHeight }} role="row">
-            <div role="gridcell" className={gutterClass}>
+            <div role="gridcell" className={gutterClass} style={gutterStyle}>
               {visibleHours.map((h) => (
                 <div
                   key={h}
@@ -662,9 +682,11 @@ export function CalendarDayView({
                         role="button"
                         aria-label={`${slotDateLabel(day)}, ${formatHour(h)}`}
                         {...slotProps(day, h, !isMobile)}
-                        onClick={(e) => handleSlotClick(day, h, slotMinuteAt(e))}
-                        onDoubleClick={(e) => handleSlotDoubleClick(day, h, slotMinuteAt(e))}
-                        onContextMenu={onContextMenuEmpty ? (e) => onContextMenuEmpty(e, day, h, false) : undefined}
+                        // kitomail: on the phone a long press creates (as Apple); a tap does nothing.
+                        {...slotLongPress(day, h)}
+                        onClick={touchCreate ? undefined : (e) => handleSlotClick(day, h, slotMinuteAt(e))}
+                        onDoubleClick={touchCreate ? undefined : (e) => handleSlotDoubleClick(day, h, slotMinuteAt(e))}
+                        onContextMenu={touchCreate ? (e) => e.preventDefault() : onContextMenuEmpty ? (e) => onContextMenuEmpty(e, day, h, false) : undefined}
                         className="relative border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors outline-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-[15] focus-visible:after:pointer-events-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
                         style={{ height: hourHeight }}
                       />
@@ -741,7 +763,7 @@ export function CalendarDayView({
                         if (endMin <= hours.startMinutes || startMin >= hours.endMinutes) return null;
                         const clip = clipToDisplayHours(startMin, endMin, hours);
                         const cal = calendars.find(c => c.id === pendingPreview.calendarId);
-                        const color = paint(cal?.color || "#3b82f6");
+                        const color = paint(cal?.color || "#9B59EE");
                         // Drawn like a saved event, in the column it will take, so the new
                         // event shows where it will land while it is being created.
                         return (

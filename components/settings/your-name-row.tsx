@@ -16,7 +16,7 @@ import { toast } from '@/stores/toast-store';
  * Without an identity there is nothing to save to, and the row only shows
  * the name the app knows.
  */
-export function YourNameRow({ fallbackName }: { fallbackName?: string }) {
+export function YourNameRow({ fallbackName, kito }: { fallbackName?: string; kito?: boolean }) {
   const t = useTranslations('uxs2_ident.your_name');
   const tCommon = useTranslations('common');
   const client = useAuthStore((s) => s.client);
@@ -57,6 +57,33 @@ export function YourNameRow({ fallbackName }: { fallbackName?: string }) {
 
   // Leaving for another page: what's typed is saved, not dropped.
   useEffect(() => () => { void save(true); }, [save]);
+
+  // kitomail (Style Guide, Konto, phone; 09.12.2026): a row in the account card - the name typed
+  // straight into the row, no hint (Style Guide „Account: Your name … ohne Hinweis“).
+  if (kito) {
+    return (
+      <div data-kito-row="" data-kito-row-static="" data-kito-name-row="" data-search-label={t('label')}>
+        <span data-kito-row-label="">{t('label')}</span>
+        {!identity || !client ? (
+          <span data-kito-row-value="">{fallbackName || tCommon('unknown')}</span>
+        ) : (
+          <form data-kito-name-form="" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+            <input
+              data-kito-name-input=""
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onBlur={() => { void save(); }}
+              maxLength={256}
+              autoComplete="name"
+              aria-label={t('label')}
+              readOnly={saving}
+              data-testid="kito-account-name"
+            />
+          </form>
+        )}
+      </div>
+    );
+  }
 
   if (!identity || !client) {
     return (

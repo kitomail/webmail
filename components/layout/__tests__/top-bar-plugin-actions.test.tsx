@@ -2,6 +2,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { resetActions, setActionDispatcher, setPluginActions } from '@/lib/plugin-sandbox/actions';
 
+// kitomail: Bulwark's own behaviour under test (kitomail hides the palette, see kitomail-features).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, commandPalette: true } };
+});
+
 // The top bar's plugin buttons (top-bar-actions): next to the search field in
 // Mountain View's bar, and in the phone header's overflow menu.
 

@@ -11,6 +11,7 @@ import { useReturnToListAfterAction } from '@/hooks/use-return-to-list';
 import { usePopoutsAvailable } from '@/hooks/use-popouts-available';
 import { hasDesktopWindows } from '@/lib/popout/support';
 import type { MessageDoubleClick } from '@/stores/settings-store';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 
 /**
  * The Reading page: the open message. Opening it, how its body is drawn,
@@ -19,6 +20,13 @@ import type { MessageDoubleClick } from '@/stores/settings-store';
  * list, delete and swipe rows live on the Message list page.
  */
 export function ReadingSettings() {
+  // kitomail (09.12.2026): Reading keeps only Downloads (desktop, advanced); the page is
+  // not listed on the phone. Its other values are fixed (policy.json); „Always show
+  // emails in light mode“ is on Appearance.
+  return KITOMAIL_FEATURES.fewSettings ? <DownloadsSettings /> : <BulwarkReadingSettings />;
+}
+
+function BulwarkReadingSettings() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.reading_page');
   const tPane = useTranslations('conversation_pane');

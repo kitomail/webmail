@@ -5,11 +5,16 @@ const wipe = vi.hoisted(() => ({ whole: vi.fn(async () => {}), unsent: 0 as numb
 vi.mock('@/lib/offline/device-wipe', () => ({ wipeWholeDevice: wipe.whole }));
 vi.mock('@/lib/offline/offline-mode', () => ({ unsentForWipe: async () => wipe.unsent }));
 
+
 import { WipeDeviceSection } from '../wipe-device-section';
+import { usePolicyStore } from '@/stores/policy-store';
+
+const plugins = (on: boolean) => usePolicyStore.setState({ isFeatureEnabled: (f: string) => (f === 'pluginsEnabled' ? on : true) } as never);
 
 beforeEach(() => {
   wipe.whole.mockClear();
   wipe.unsent = 0;
+  plugins(true);
 });
 
 describe('the wipe in settings', () => {
@@ -22,6 +27,19 @@ describe('the wipe in settings', () => {
     }
     expect(details.textContent).not.toContain('confirm_unsent');
     expect(wipe.whole).not.toHaveBeenCalled();
+  });
+
+  // kitomail (decided 09.12.2026): no keys or plugin data named where there can be none.
+  it('leaves out keys and plugin data when plugins are off', async () => {
+    plugins(false);
+    render(<WipeDeviceSection />);
+    fireEvent.click(screen.getByTestId('wipe-device-button'));
+    const details = await screen.findByTestId('wipe-device-details');
+    for (const key of ['confirm_mail', 'confirm_files', 'confirm_templates', 'confirm_accounts']) {
+      expect(details.textContent).toContain(key);
+    }
+    expect(details.textContent).not.toContain('confirm_keys');
+    expect(details.textContent).not.toContain('confirm_plugins');
   });
 
   it('names unsent mail when there is some', async () => {

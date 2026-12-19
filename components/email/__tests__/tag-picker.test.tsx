@@ -148,6 +148,27 @@ describe('TagPicker new tag', () => {
     expect(onToggle).toHaveBeenCalledWith(created[0].id);
   });
 
+  // kitomail: a button beside the field, as Enter is easy to miss on a phone.
+  it('creates a tag with the button beside the field, which waits for a name', async () => {
+    const { fireEvent, render, screen } = await import('@testing-library/react');
+    const { useSettingsStore } = await import('@/stores/settings-store');
+    const { TagPicker } = await import('../tag-picker');
+    useSettingsStore.setState({ emailKeywords: [] } as never);
+    const onToggle = vi.fn();
+    const { container } = render(<TagPicker selectedIds={[]} onToggle={onToggle} touch />);
+    fireEvent.click(screen.getByTestId('tag-picker-new'));
+    const create = container.querySelector('button[data-kito-tag-create]') as HTMLButtonElement;
+    expect(create).not.toBeNull();
+    expect(create.disabled).toBe(true);
+    fireEvent.change(screen.getByRole('textbox', { name: 'new_tag_placeholder' }), { target: { value: 'Test' } });
+    expect(create.disabled).toBe(false);
+    fireEvent.click(create);
+    const created = useSettingsStore.getState().emailKeywords;
+    expect(created).toHaveLength(1);
+    expect(created[0].label).toBe('Test');
+    expect(onToggle).toHaveBeenCalledWith(created[0].id);
+  });
+
   // #1613: refused as "Choose a shorter name" before.
   it('creates a tag named in Cyrillic, and refuses the same name twice', async () => {
     const { fireEvent, render, screen } = await import('@testing-library/react');
@@ -173,6 +194,93 @@ describe('TagPicker new tag', () => {
     fireEvent.click(screen.getByTestId('tag-picker-new'));
     fireEvent.change(screen.getByRole('textbox', { name: 'new_tag_placeholder' }), { target: { value: 'счета 1' } });
     expect(screen.getByRole('alert')).toHaveTextContent('tag_exists');
+  });
+});
+
+// kitomail r1n: in a phone sheet "New tag" is a page; ← and ✓ sit in the sheet's head.
+describe('TagPicker new tag as a sheet page', () => {
+  async function renderInSheet(onToggle: (id: string) => void) {
+    const React = await import('react');
+    const { render } = await import('@testing-library/react');
+    const { KitoSheetPageContext } = await import('@/components/ui/kito-sheet-page');
+    const { TagPicker } = await import('../tag-picker');
+    type Page = import('@/components/ui/kito-sheet-page').KitoSheetPage;
+    function Sheet() {
+      const [page, setPage] = React.useState<Page | null>(null);
+      const api = React.useMemo(() => ({ set: setPage }), []);
+      return (
+        <div>
+          {page && (
+            <div data-testid="head">
+              <button type="button" onClick={page.onBack} data-testid="back">back</button>
+              <span data-testid="title">{page.title}</span>
+              <button type="button" onClick={page.confirm.onConfirm} disabled={page.confirm.disabled} data-testid="save">save</button>
+            </div>
+          )}
+          <KitoSheetPageContext.Provider value={api}>
+            <TagPicker selectedIds={[]} onToggle={onToggle} touch />
+          </KitoSheetPageContext.Provider>
+        </div>
+      );
+    }
+    return render(<Sheet />);
+  }
+
+  it('opens a page with only the name field, saves with the ✓ in the head and goes back to the list', async () => {
+    const { fireEvent, screen } = await import('@testing-library/react');
+    const { useSettingsStore } = await import('@/stores/settings-store');
+    useSettingsStore.setState({ emailKeywords: [] } as never);
+    const onToggle = vi.fn();
+    const { container } = await renderInSheet(onToggle);
+    expect(screen.queryByTestId('head')).toBeNull();
+    fireEvent.click(screen.getByTestId('tag-picker-new'));
+    expect(screen.getByTestId('title')).toHaveTextContent('new_tag');
+    expect(screen.queryByTestId('tag-picker-new')).toBeNull();
+    expect(container.querySelector('button[data-kito-tag-create]')).toBeNull();
+    // Style Guide: the page opens without the keyboard.
+    expect(document.activeElement).not.toBe(screen.getByRole('textbox', { name: 'new_tag_placeholder' }));
+    const save = screen.getByTestId('save') as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByRole('textbox', { name: 'new_tag_placeholder' }), { target: { value: 'Test' } });
+    expect((screen.getByTestId('save') as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(screen.getByTestId('save'));
+    const created = useSettingsStore.getState().emailKeywords;
+    expect(created.map((k) => k.label)).toEqual(['Test']);
+    expect(onToggle).toHaveBeenCalledWith(created[0].id);
+    expect(screen.queryByTestId('head')).toBeNull();
+    expect(screen.getByTestId('tag-picker-new')).toBeInTheDocument();
+  });
+
+  it('makes a third tag the same way as the first two', async () => {
+    const { fireEvent, screen } = await import('@testing-library/react');
+    const { useSettingsStore } = await import('@/stores/settings-store');
+    useSettingsStore.setState({ emailKeywords: [] } as never);
+    const onToggle = vi.fn();
+    await renderInSheet(onToggle);
+    for (const name of ['Tag1', 'Tag2', 'Tag3']) {
+      fireEvent.click(screen.getByTestId('tag-picker-new'));
+      fireEvent.change(screen.getByRole('textbox', { name: 'new_tag_placeholder' }), { target: { value: name } });
+      fireEvent.click(screen.getByTestId('save'));
+    }
+    expect(useSettingsStore.getState().emailKeywords.map((k) => k.label)).toEqual(['Tag1', 'Tag2', 'Tag3']);
+    expect(onToggle).toHaveBeenCalledTimes(3);
+  });
+
+  it('goes back without a tag, and keeps ✓ off for a name already taken', async () => {
+    const { fireEvent, screen } = await import('@testing-library/react');
+    const { useSettingsStore } = await import('@/stores/settings-store');
+    useSettingsStore.setState({ emailKeywords: [{ id: 'work', label: 'Work', color: 'blue' }] } as never);
+    const onToggle = vi.fn();
+    await renderInSheet(onToggle);
+    fireEvent.click(screen.getByTestId('tag-picker-new'));
+    fireEvent.change(screen.getByRole('textbox', { name: 'new_tag_placeholder' }), { target: { value: 'work' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('tag_exists');
+    expect((screen.getByTestId('save') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByTestId('back'));
+    expect(screen.queryByTestId('head')).toBeNull();
+    expect(screen.getByText('Work')).toBeInTheDocument();
+    expect(useSettingsStore.getState().emailKeywords).toHaveLength(1);
+    expect(onToggle).not.toHaveBeenCalled();
   });
 });
 

@@ -311,14 +311,15 @@ describe('ContactsApp', () => {
     expect(screen.getByPlaceholderText('middle_name')).toBeInTheDocument();
   });
 
-  it('puts New group and Import in the phone header menu', () => {
+  // kitomail (12.12.2026): no import on the phone, as no .eml export there.
+  it('puts New group, but not Import, in the phone header menu', () => {
     const matchMedia = window.matchMedia;
     window.matchMedia = ((query: string) => ({ ...matchMedia(query), matches: query.includes('width <') })) as typeof window.matchMedia;
     try {
       renderContacts();
       fireEvent.click(screen.getByRole('button', { name: 'more' }));
-      fireEvent.click(screen.getByText('import_menu'));
-      expect(screen.getByRole('dialog', { name: 'import.title' })).toBeInTheDocument();
+      expect(screen.getByText('groups.create')).toBeInTheDocument();
+      expect(screen.queryByText('import_menu')).toBeNull();
     } finally {
       window.matchMedia = matchMedia;
     }

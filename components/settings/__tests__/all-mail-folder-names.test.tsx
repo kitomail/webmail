@@ -95,7 +95,8 @@ describe('unified view settings visibility', () => {
     useSettingsStore.setState({ enableUnifiedMailbox: false });
     render(<MultipleAccountsSection />);
     expect(screen.queryByRole('switch', { name: 'cross_unread.label' })).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'unified_mailbox.label' }));
+    // kitomail (09.12.2026, variant A): the switch is called "Alle Konten" (sidebar.all_accounts).
+    fireEvent.click(screen.getByRole('switch', { name: 'all_accounts' }));
     expect(screen.getByRole('switch', { name: 'cross_unread.label' })).toBeInTheDocument();
   });
 

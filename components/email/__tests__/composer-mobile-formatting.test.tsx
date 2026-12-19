@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { EmailComposer } from '../email-composer';
 
@@ -217,5 +217,39 @@ describe('formatting toolbar on a phone', () => {
     fireEvent.click(screen.getByRole('button', { name: 'formatting' }));
 
     expect(editor).toHaveAttribute('data-collapsed', 'false');
+  });
+});
+
+// kitomail r1p (Style Guide "Composer"): on a phone Send is a round arrow and
+// Options is the ⋮ at the end of the bar, after the bin.
+describe('composer bar and Send on a phone', () => {
+  const realMatchMedia = window.matchMedia;
+  const phone = (on: boolean) => {
+    window.matchMedia = ((query: string) => ({
+      matches: on && query.includes('max-width: 767px'),
+      media: query, onchange: null,
+      addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  };
+  afterEach(() => { window.matchMedia = realMatchMedia; });
+
+  it('puts Options after the bin and draws Send as a round arrow', () => {
+    phone(true);
+    const { container } = render(<EmailComposer initialData={DATA} />);
+    const options = screen.getAllByTestId('composer-options-menu');
+    expect(options).toHaveLength(1);
+    const bin = screen.getByTestId('composer-discard');
+    expect(bin.compareDocumentPosition(options[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const send = container.querySelector('[data-kito-compose-send]') as HTMLElement;
+    expect(send).toHaveAttribute('aria-label', 'send');
+  });
+
+  it('keeps Options in its place on a desktop', () => {
+    phone(false);
+    render(<EmailComposer initialData={DATA} />);
+    const options = screen.getByTestId('composer-options-menu');
+    const bin = screen.getByTestId('composer-discard');
+    expect(bin.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 });

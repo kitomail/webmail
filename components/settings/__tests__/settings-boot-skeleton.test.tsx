@@ -96,7 +96,8 @@ describe('Settings while the session restores', () => {
     // this computer for the desktop app's sync engine. Desktop app is the
     // desktop app's, and Troubleshooting waits for advanced settings.
     const drawn = SETTINGS_NAV_GROUPS.flatMap((g) => g.tabs)
-      .filter((tab) => !['recovery', 'files_sync', 'desktop', 'troubleshooting'].includes(tab));
+      // kitomail: Reading (only Downloads) waits for advanced settings as well.
+      .filter((tab) => !['recovery', 'files_sync', 'desktop', 'troubleshooting', 'reading'].includes(tab));
     expect(shown).toEqual(drawn);
   });
 

@@ -607,7 +607,7 @@ export function CalendarSkeletonBody({ embedded = false, text }: { embedded?: bo
               <CalendarViewSkeleton text={text} />
             </div>
             {/* The floating create button of a phone. */}
-            <span className="desk:hidden absolute bottom-4 end-4 z-40 flex items-center justify-center h-14 w-14 rounded-full shadow-lg bg-primary text-primary-foreground">
+            <span data-sk-fab="plus" className="desk:hidden absolute bottom-4 end-4 z-40 flex items-center justify-center h-14 w-14 rounded-full shadow-lg bg-primary text-primary-foreground">
               <Plus className="h-6 w-6" />
             </span>
           </div>

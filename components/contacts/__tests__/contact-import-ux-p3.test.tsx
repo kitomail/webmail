@@ -56,7 +56,8 @@ describe('ContactImportDialog, pass 3 (pim-p3-15)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'import.import_button' }));
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(1, undefined));
     expect(onImport).not.toHaveBeenCalled();
-    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })]);
+    // kitomail r4t/r4u: the second argument hears the progress, the third can stop it.
+    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })], expect.any(Function), expect.any(AbortSignal));
     const card = onUpdateExisting.mock.calls[0][0][0].card;
     expect(Object.values(card.phones ?? {})[0]?.number).toBe('+49 170 1234567');
   });

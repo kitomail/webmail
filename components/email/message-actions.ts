@@ -11,6 +11,7 @@ import { useCopyLink } from "@/hooks/use-copy-link";
 import { usePhishingReport } from "@/hooks/use-phishing-report";
 import type { Email } from "@/lib/jmap/types";
 import { nativeSaveAvailable } from "@/lib/desktop/save-as";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   Reply,
   ReplyAll,
@@ -23,7 +24,7 @@ import {
   PinOff,
   Trash2,
   Archive,
-  FolderInput,
+  MoveTo,
   FolderX,
   Tag,
   ShieldAlert,
@@ -205,6 +206,8 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
   const copyLink = useCopyLink();
   const archiveEnabled = useArchiveActionEnabled();
   const mountainView = useSettingsStore((state) => state.interfaceLayout === "mountain-view");
+  // kitomail (12.12.2026): no "Export as .eml" on a phone.
+  const phone = useKitoPhone();
   const { email } = o;
   // Report phishing (enterprise pack): while the admin set an address for
   // the message's account. It sends mail, so it opens a confirm first.
@@ -318,9 +321,9 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
     });
     const move: MessageActionEntry[] = [
       ...(o.canMove
-        ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to" } as const]
+        ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to" } as const]
         : o.moveUnavailableHint
-          ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint } as const]
+          ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint } as const]
           : []),
       ...(o.canRemoveFromFolder && o.onRemoveFromFolder
         ? [item("remove_from_folder", FolderX, t("remove_from_folder"), o.onRemoveFromFolder, { testId: "ctx-remove-from-folder" })]
@@ -356,7 +359,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
     const views = o.views ?? [];
     const file = [
       // The desktop app saves through the OS's Save dialog (lib/desktop/save-as.ts): Save as…, as File > Save as….
-      ...(o.onExport ? [nativeSaveAvailable()
+      ...(o.onExport && !phone ? [nativeSaveAvailable()
         ? item("export", Save, tSave("menu_save_as"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })
         : item("export", Download, tViewer("export_email"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })] : []),
       ...(o.onPrint ? [item("print", Printer, tViewer("print"), o.onPrint, { testId: "ctx-print" })] : []),
@@ -509,9 +512,9 @@ export function useSelectionActionList(o: SelectionActionOptions): { top: Messag
     testId: "ctx-delete",
   });
   const move: MessageActionEntry[] = o.canMove
-    ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to" }]
+    ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to" }]
     : o.moveUnavailableHint
-      ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint }]
+      ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint }]
       : [];
   // A selection of read and unread mail gets both.
   const read = [

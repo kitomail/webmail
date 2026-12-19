@@ -704,7 +704,8 @@ interface ContactStore {
   addKeyword: (client: IJMAPClient | null, keyword: string, contactIds: string[]) => Promise<void>;
 
   /** Into `addressBookId` when given, else where the server files new cards. */
-  importContacts: (client: IJMAPClient | null, contacts: ContactCard[], addressBookId?: string) => Promise<number>;
+  /** kitomail (r4t/r4u): `onProgress` hears how many cards are done, after each one; `signal` stops before the next card (those already in stay). */
+  importContacts: (client: IJMAPClient | null, contacts: ContactCard[], addressBookId?: string, onProgress?: (done: number) => void, signal?: AbortSignal) => Promise<number>;
   /** Merges the plan's cards into its kept card (lib/contacts/merge.ts); null when a plugin stopped it. */
   mergeContacts: (client: IJMAPClient | null, plan: MergePlan) => Promise<MergeUndo | null>;
   /** Puts a merge back: the merged cards (with new ids), their groups, the kept card's old values. */
@@ -2027,7 +2028,7 @@ export const useContactStore = create<ContactStore>()(
         return get().trustedSenderEmails.includes(normalizedEmail);
       },
 
-      importContacts: async (client, contacts, targetBookId) => {
+      importContacts: async (client, contacts, targetBookId, onProgress, signal) => {
         const { supportsSync } = get();
         let imported = 0;
         // The book the cards landed in, as the server filed the first one.
@@ -2040,7 +2041,10 @@ export const useContactStore = create<ContactStore>()(
         // The chosen book as the server knows it, and the login and account it belongs to.
         const target = book ? resolveRawAddressBookIds({ [book.id]: true }, get().addressBooks) : undefined;
 
+        let done = 0;
         for (const contact of contacts) {
+          // kitomail (r4u): stopped by hand; the cards already in stay.
+          if (signal?.aborted) break;
           try {
             let added: ContactCard;
             if (client && supportsSync && book && target) {
@@ -2079,6 +2083,8 @@ export const useContactStore = create<ContactStore>()(
           } catch (error) {
             console.error('Failed to import contact:', error);
           }
+          done++;
+          onProgress?.(done);
         }
 
         if (imported > 0) {

@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Lock } from '@/components/icons';
+import { AlertTriangle, Lock } from '@/components/icons';
 import { SettingItem, Select, ToggleSwitch } from '@/components/settings/settings-section';
+import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
+import { KitoRowButton } from '@/components/kitomail/kito-rows';
 import { OrgLockedNote } from '@/components/settings/org-locked-note';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -87,7 +90,7 @@ function useUnsent(account: string) {
 }
 
 /** One account in Settings > Offline. */
-export function AccountStorage({ account, primary, heading }: { account: string; primary: boolean; heading: string | null }) {
+export function AccountStorage({ account, primary, heading, phone }: { account: string; primary: boolean; heading: string | null; phone?: boolean }) {
   const t = useTranslations('offline.settings');
   const tStorage = useTranslations('offlineStorage');
   const tWords = useTranslations('ux_p3_words');
@@ -151,6 +154,9 @@ export function AccountStorage({ account, primary, heading }: { account: string;
     unsent.messages > 0 ? tStorage('clear_confirm_unsent', { count: unsent.messages }) : null,
     unsent.changes > 0 ? tStorage('unsent_changes', { count: unsent.changes }) : null,
   ].filter(Boolean).join(' ');
+  // kitomail (phone): sizes with the language's decimal mark ("2,9 KB" in German).
+  const decimal = format.number(1.5).replace(/\d/g, '') || '.';
+  const size = (bytes: number) => (phone ? formatFileSize(bytes).replace('.', decimal) : formatFileSize(bytes));
   const askClear = () => {
     setConfirmClear(true);
     void readUnsent();
@@ -163,14 +169,25 @@ export function AccountStorage({ account, primary, heading }: { account: string;
 
   return (
     <div
-      className={heading ? 'rounded-md border border-border px-3' : undefined}
+      className={heading && !phone ? 'rounded-md border border-border px-3' : undefined}
+      data-kito-offline-account={phone ? '' : undefined}
       role={heading ? 'group' : undefined}
       aria-label={heading ?? undefined}
       data-testid={testId('offline-account')}
     >
-      {heading && <p className="pt-3 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">{heading}</p>}
+      {heading && (phone ? <KitoGroupLabel>{heading}</KitoGroupLabel> : <p className="pt-3 text-sm font-semibold text-foreground [overflow-wrap:anywhere]">{heading}</p>)}
       {/* "the files you keep offline in Files", not "chosen files": Files on this computer
           has copies of its own (settings-p3-20). */}
+      {phone ? (
+        // kitomail (phone): the switch in a card, what it does as a hint under it.
+        <>
+          <KitoCard>
+            <KitoSwitchRow label={t('keep_label')} checked={enabled} disabled={locked.forced} testId={testId('offline-switch')}
+              onChange={(on) => { if (on) void enableOffline(account); else void turnOff(); }} />
+          </KitoCard>
+          <KitoHint>{tWords('keep_description')}</KitoHint>
+        </>
+      ) : (
       <SettingItem label={t('keep_label')} description={tWords('keep_description')} locked={locked.forced}>
         <ToggleSwitch
           checked={enabled}
@@ -181,6 +198,7 @@ export function AccountStorage({ account, primary, heading }: { account: string;
           }}
         />
       </SettingItem>
+      )}
       {storeReset && (
         <div className="my-2 flex flex-col gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between" role="alert" data-testid="offline-evicted">
           <p className="min-w-0">
@@ -190,7 +208,87 @@ export function AccountStorage({ account, primary, heading }: { account: string;
           <Button variant="outline" size="sm" className="shrink-0" onClick={() => dismissStoreReset(account)}>{tStorage('evicted_dismiss')}</Button>
         </div>
       )}
-      {enabled && (
+      {enabled && phone && (
+        // kitomail (Style Guide, Offline enabled, phone; decided 09.12.2026): what's kept in a
+        // card with the total as a hint, the three choices as iOS menus, Clear… in the action
+        // colour (its question is the red one), no Export on the phone.
+        <>
+          {storageFull && (
+            <p data-kito-hint="" data-kito-warn="" role="alert" data-testid="offline-storage-full">
+              <AlertTriangle aria-hidden="true" />
+              <span>{tStorage('storage_full_title')} {tStorage('storage_full_text')}</span>
+            </p>
+          )}
+          {syncing && progressWorthShowing(progress) ? (
+            <ProgressLine progress={progress} />
+          ) : (
+            <>
+              {usage && usage.parts.some((part) => part.items > 0) && (
+                <KitoCard testId={testId('offline-usage')}>
+                  {usage.parts.filter((part) => part.items > 0).map((part) => (
+                    <div key={part.part} data-kito-row="" data-kito-row-static="" data-part={part.part}>
+                      <span data-kito-row-label="">{tStorage(`usage_${part.part}`)}</span>
+                      <span data-kito-row-value="">{size(part.bytes)}</span>
+                    </div>
+                  ))}
+                </KitoCard>
+              )}
+              <div role="status" aria-live="polite" data-testid={testId('offline-status')}>
+                <KitoHint>
+                  {syncing
+                    ? t('syncing')
+                    : lastSynced
+                      ? t('usage_updated', { size: size(usage?.bytes ?? 0), time: format.relativeTime(lastSynced, now) })
+                      : t('usage', { size: size(usage?.bytes ?? 0) })}
+                </KitoHint>
+              </div>
+            </>
+          )}
+          <KitoCard>
+            <KitoSelectRow
+              label={tStorage('window_label')}
+              value={scope.days === null ? ALL : String(scope.days)}
+              disabled={windows.length <= 1}
+              onChange={(value) => chooseScope(account, { days: value === ALL ? null : Number(value) })}
+              options={windows.map((days) => ({ value: days === null ? ALL : String(days), label: windowLabel(days) }))}
+              testId={testId('offline-window')}
+            />
+          </KitoCard>
+          <KitoHint>{tStorage('window_description')}</KitoHint>
+          <KitoCard>
+            <KitoSwitchRow label={tStorage('attachments_label')} checked={scope.attachments} disabled={locked.attachments} testId={testId('offline-attachments')}
+              onChange={(on) => chooseScope(account, { attachments: on })} />
+            {scope.attachments && (
+              <KitoSelectRow
+                label={tStorage('attachment_cap_label')}
+                value={String(currentCap)}
+                disabled={caps.length <= 1}
+                onChange={(value) => chooseScope(account, { maxAttachmentBytes: Number(value) * MB })}
+                options={(caps.includes(currentCap) ? caps : [...caps, currentCap].sort((a, b) => a - b)).map((mb) => ({ value: String(mb), label: size(mb * MB) }))}
+                testId={testId('offline-attachment-cap')}
+              />
+            )}
+            {scope.attachments && (
+              <KitoSelectRow
+                label={tStorage('total_cap_label')}
+                value={currentTotal === null ? ALL : String(currentTotal)}
+                disabled={totals.length <= 1}
+                onChange={(value) => chooseScope(account, { maxTotalBytes: value === ALL ? null : Number(value) * MB })}
+                options={totalOptions.map((mb) => ({ value: mb === null ? ALL : String(mb), label: mb === null ? tStorage('total_cap_unlimited') : size(mb * MB) }))}
+                testId={testId('offline-total-cap')}
+              />
+            )}
+          </KitoCard>
+          <KitoHint>{unlimited ? tStorage('attachments_description_unlimited') : tStorage('attachments_description', { total: size(scope.maxTotalBytes) })}</KitoHint>
+          {totalCapped && <KitoHint>{tStorage('total_locked', { size: size(scope.maxTotalBytes) })}</KitoHint>}
+          <KeptFiles account={account} />
+          <KitoCard>
+            <KitoRowButton label={tStorage('clear_button')} tone="action" disabled={cantClear} onClick={askClear} testId={testId('offline-clear')} />
+          </KitoCard>
+          <KitoHint>{cantClear ? tStorage('clear_needs_connection') : tStorage('clear_description')}</KitoHint>
+        </>
+      )}
+      {enabled && !phone && (
         <>
           {storageFull && (
             <div className="my-2 flex flex-col gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-foreground sm:flex-row sm:items-center sm:justify-between" role="alert" data-testid="offline-storage-full">

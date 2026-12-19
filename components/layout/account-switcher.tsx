@@ -584,9 +584,10 @@ export function AccountSwitcher({
                   {accounts.length > 1 ? t("sign_out_all") : t("sign_out")}
                 </button>
               </div>
+              {/* kitomail (10.12.2026): „Konto verwalten“ opens Settings › Account, not the overview. */}
               <button
                 type="button"
-                onClick={() => { setOpen(false); router.push("/settings" as never); }}
+                onClick={() => { setOpen(false); router.push(buildSettingsPath("account") as never); }}
                 className="mt-2 w-full flex items-center gap-4 rounded-full bg-background px-5 py-3 text-sm text-start hover:bg-muted transition-colors"
                 role="menuitem"
                 data-mv-manage-account=""

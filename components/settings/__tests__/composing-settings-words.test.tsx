@@ -5,6 +5,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useAuthStore } from '@/stores/auth-store';
 import en from '@/locales/en/common.json';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // "Reply from the address it was sent to" explained catch-all matching,
 // which belongs to the row below it. The row now says what it does and
 // when it helps.

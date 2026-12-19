@@ -9,6 +9,7 @@ import { useEmailStore } from '@/stores/email-store';
 import { usePolicyStore } from '@/stores/policy-store';
 import { SettingItem, Select, ToggleSwitch } from './settings-section';
 import { cn } from '@/lib/utils';
+import { KitoSelectRow } from '@/components/kitomail/kito-choice';
 import {
   MAX_SORT_LEVELS,
   ORDER_PRESETS,
@@ -282,5 +283,41 @@ export function MessageListOrderSettings() {
         />
       </SettingItem>
     </>
+  );
+}
+
+/**
+ * kitomail (Style Guide, Nachrichtenliste, phone; decided 09.12.2026): the order as one
+ * iOS-menu row with the presets only. No sort levels and no "apply to all folders" on the
+ * phone; a custom order made on the computer shows as such and stays until a preset is chosen.
+ */
+export function KitoMessageListOrderRow() {
+  const t = useTranslations('settings.appearance.message_list_order');
+  const { messageListOrder, emailKeywords, updateSetting } = useSettingsStore();
+  const { isSettingLocked, isSettingHidden } = usePolicyStore();
+  if (isSettingHidden('messageListOrder')) return null;
+
+  const preset = detectPreset(messageListOrder);
+  const presetTagId = messageListOrder.find((l) => l.criterion === 'tag')?.tagId ?? emailKeywords[0]?.id;
+  const options = [
+    ...ORDER_PRESETS
+      .filter((p) => p !== 'tagged_first' || emailKeywords.length > 0)
+      .map((p) => ({ value: p, label: t(`preset.${p}`) })),
+    ...(preset === 'custom' ? [{ value: 'custom', label: t('preset.custom') }] : []),
+  ];
+
+  return (
+    <KitoSelectRow
+      label={t('label')}
+      value={preset}
+      options={options}
+      disabled={isSettingLocked('messageListOrder')}
+      testId="kito-list-order"
+      onChange={(value) => {
+        if (value === 'custom') return;
+        updateSetting('messageListOrder', sanitizeSortLevels(presetLevels(value as OrderPreset, presetTagId)));
+        refetchCurrentList();
+      }}
+    />
   );
 }

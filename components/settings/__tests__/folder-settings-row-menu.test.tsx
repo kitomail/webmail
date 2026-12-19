@@ -6,6 +6,12 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { Mailbox } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // On the phone the counter select and the row's icon buttons left no room
 // for the folder name. They sit behind a ⋮ there, which right-click opens
 // too, and the name keeps its full text in a tooltip.

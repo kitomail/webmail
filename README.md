@@ -1,169 +1,77 @@
-<p>
-  <a href="https://bulwarkmail.org"><img src="https://raw.githubusercontent.com/bulwarkmail/.github/main/profile/banner.png" alt="Bulwark: webmail for Stalwart Mail Server. Mail, calendar, contacts and files in one browser client." width="100%" /></a>
-</p>
+# kitomail webmail
 
-<p align="center">
-  <a href="https://github.com/bulwarkmail/webmail/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/release-dark.svg" /><img src="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/release.svg" alt="latest release" height="24" /></picture></a>&nbsp;
-  <a href="https://github.com/bulwarkmail/webmail/pkgs/container/webmail"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/docker-dark.svg" /><img src="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/docker.svg" alt="docker: ghcr.io/bulwarkmail/webmail" height="24" /></picture></a>&nbsp;
-  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/license-dark.svg" /><img src="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/license.svg" alt="license: AGPL v3" height="24" /></picture></a>&nbsp;
-  <a href="https://discord.gg/tYCujymGrT"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/discord-dark.svg" /><img src="https://raw.githubusercontent.com/bulwarkmail/.github/main/badges/discord.svg" alt="Discord members" height="24" /></picture></a>
-</p>
+Modified version of Bulwark Webmail 1.22.2 (https://github.com/bulwarkmail/webmail),
+licensed under AGPL-3.0-only, as operated at https://mail.kitomail.com.
 
-<p align="center">
-  <a href="https://bulwarkmail.org">Website</a> ·
-  <a href="https://bulwarkmail.org/docs">Documentation</a> ·
-  <a href="https://demo.bulwarkmail.org">Live demo</a> ·
-  <a href="https://github.com/bulwarkmail/webmail/releases">Releases</a> ·
-  <a href="https://discord.gg/tYCujymGrT">Discord</a>
-</p>
+Changes against upstream 1.22.2:
+- German informal locale ("du") as default `de`; the original formal German
+  is available as "Deutsch (Sie)" (`de-formal`).
+- Language picker: no grey hint beside "Deutsch (Du)" and "Deutsch (Sie)".
+- Phone: mail text is shown at 17 px (like Apple Mail) unless a text size is set.
+- German wording: labels are called "Eigene Ordner", shared labels "Tags".
+- Dates and times follow the interface language (`lib/utils.ts`).
+- Files: the "New text file" entry is hidden.
+- Calendar: default colour #9B59EE instead of blue.
+- Safari: printing no longer waits for images (first Cmd+P printed blank).
+- Limits: reaching the folder, identity or address book limit (overQuota)
+  shows a dialog in all languages (`components/kitomail/limit-dialog.tsx`).
+- Settings: "Use your mail in other apps" explains when an app password is
+  needed; the two-step sign-in heading says "(2FA)" (de, de-formal, en).
+- Switched off in `lib/kitomail-features.ts`: the plus-address helper and its
+  settings (sub-addressing is disabled on the server), and the "How you sign
+  in" and "Mail server address" rows.
+- Phone (home-screen web app): after turning the phone, the page goes back
+  to the top; iOS left it shifted by the status bar
+  (`components/kitomail/scroll-reset.tsx`).
+- Mail import: a 429 without the upload quota (the server's request rate
+  limit) pauses 20 seconds instead of until the hour ends; the note before
+  an import no longer names fixed limits.
+- Remote content: with the remote-content proxy on, pictures come through
+  this server, so the no-third-party mode no longer blocks them.
+- Notification sounds play through Web Audio (iOS showed <audio> as a player
+  on the lock screen).
+- Read receipt prompt without the fixed English labels; plain-text mail
+  breaks long words and links.
+- Mountain View: the settings tab gets the same pill as the other tabs.
+- `kitomail/kitomail.css`: visual adjustments, injected by the reverse proxy
+  (not part of the image).
 
-Bulwark Webmail is a self-hosted webmail client for [Stalwart Mail Server](https://stalw.art/). It talks to Stalwart over JMAP and puts mail, calendar, contacts and files behind one login, with one set of settings and one admin dashboard.
+Phone layout following the kitomail Style Guide (layout "search bar on top";
+most of the look comes from `kitomail/kitomail.css`, the code changes below):
+- Sheets: settings pages, dialogs and forms open as sheets from the bottom
+  with a header (✕ / ✓); sub-menus open as pages, confirmations as action
+  sheets; sheets slide down when closed.
+- Mail list: grouped cards; long press selects; swipe left deletes, swipe
+  right archives (also whole conversations); floating action bar while
+  selecting.
+- Reading view: floating bar with the subject, ⋯ menu as a sheet,
+  unsubscribe card; mail source with a copy button; "Export as .eml" is
+  not offered on the phone.
+- Search sits in the header pill; filters open as a form sheet.
+- Settings: groups in cards. General, Account, Password & sign-in, App
+  passwords, Masked addresses, Privacy & security, Notifications,
+  Appearance, Offline, Accessibility, Filters, Vacation and the Calendar,
+  Contacts and Files settings are reworked for the phone. Hidden: Sieve
+  editor, API keys, encryption, sharing, "Link mobile app", and Backup &
+  import on the phone. Where options were reduced, the desktop shows the
+  same set.
+- Customer-facing texts name kitomail instead of Bulwark (all languages).
+- Calendar: view picker as a pill, ‹ Today ›, event view and event/task
+  forms as sheets, new event by long press, custom reminders; week and day
+  show three days at a time.
+- Contacts: list with a letter column, contact card that collapses while
+  scrolling, new/edit contact as a form sheet; phone numbers are formatted
+  while typing (libphonenumber-js, runs locally).
+- Files: header pill, list in the style of Contacts, dialogs as sheets.
+  Preview is always dark with a glass bar; swipe between pictures,
+  edge swipes turn pictures, ✕ closes.
+- Back swipe (iOS home-screen web app): the history entry is made on the
+  tap, so swiping back shows the real list; one step back per level in
+  Mail, Contacts and Files folders (`hooks/use-browser-navigation.ts`,
+  `hooks/use-close-on-back.ts`, `hooks/use-kito-folder-steps.ts`).
+- Notices on the phone: 2 s, errors 3 s.
 
-<p align="center">
-  <a href="https://bulwarkmail.org/docs/features/overview"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-laptop-phone.webp" /><img src="screenshots/light-laptop-phone.webp" alt="Bulwark inbox on a laptop, with the same message open on a phone" width="100%" /></picture></a>
-</p>
+Build:
+  docker build --build-arg GIT_COMMIT=1.22.2-kitomail-r4n -t kitomail/bulwark:1.22.2-k1-r4n .
 
-## Contents
-
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Quick start](#quick-start)
-- [Other ways to install](#other-ways-to-install)
-- [Configuration](#configuration)
-- [Documentation](#documentation)
-- [Development](#development)
-- [Use of AI](#use-of-ai)
-- [Sponsors](#sponsors)
-- [Community and support](#community-and-support)
-- [License](#license)
-
-## Screenshots
-
-<p align="center">
-  <a href="https://bulwarkmail.org/docs/features/calendar"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-calendar-week.webp" /><img src="screenshots/light-calendar-week.webp" alt="Calendar week view with events from several calendars" width="49%" /></picture></a>
-  <a href="https://bulwarkmail.org/docs/features/contacts"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-contacts-detail.webp" /><img src="screenshots/light-contacts-detail.webp" alt="Contact details with recent mail and upcoming events" width="49%" /></picture></a>
-  <br />
-  <sub>Calendar week view&nbsp;&nbsp;·&nbsp;&nbsp;Contact details with recent mail and upcoming events</sub>
-</p>
-
-<p align="center">
-  <a href="https://bulwarkmail.org/docs/features/email/composing"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-composer-mention.webp" /><img src="screenshots/light-composer-mention.webp" alt="The composer with an @mention chip and the contact card it opens" width="49%" /></picture></a>
-  <a href="https://bulwarkmail.org/docs/guides/customization"><img src="screenshots/split-inbox.webp" alt="The inbox split diagonally between the light and dark theme" width="49%" /></a>
-  <br />
-  <sub>Composer with @mention cards&nbsp;&nbsp;·&nbsp;&nbsp;Light and dark themes</sub>
-</p>
-
-## Features
-
-- [Mail](https://bulwarkmail.org/docs/features/email): threading, unified inbox, cross-account views, [full-text search](https://bulwarkmail.org/docs/features/email/search), Sieve filters, [S/MIME](https://bulwarkmail.org/docs/guides/smime), templates, scheduled send
-- [Calendar](https://bulwarkmail.org/docs/features/calendar): month, week, day and agenda views, recurring events, iMIP invitations, CalDAV subscriptions
-- [Contacts](https://bulwarkmail.org/docs/features/contacts): several address books, groups, vCard import and export
-- [Files](https://bulwarkmail.org/docs/features/files): Stalwart's JMAP file storage, with previews, sharing and folder upload
-
-All four share [single sign-on](https://bulwarkmail.org/docs/getting-started/configuration/authentication) and [2FA](https://bulwarkmail.org/docs/guides/account-security), [multiple accounts](https://bulwarkmail.org/docs/guides/multi-account), 27 languages, [PWA install and web push](https://bulwarkmail.org/docs/features/pwa), [themes](https://bulwarkmail.org/docs/guides/customization), [plugins](https://bulwarkmail.org/docs/guides/plugins) and [keyboard shortcuts](https://bulwarkmail.org/docs/guides/keyboard-shortcuts). The full list is on the [All features](https://bulwarkmail.org/docs/features/overview) page.
-
-There are two [editions](https://bulwarkmail.org/docs/getting-started/editions). The full edition runs as a Node.js server and adds the admin dashboard, OAuth, plugins and settings sync. [Bulwark Lite](https://bulwarkmail.org/docs/getting-started/lite) is the same client as static files, served by any web host or by Stalwart itself.
-
-## Quick start
-
-```bash
-docker run -d -p 3000:3000 ghcr.io/bulwarkmail/webmail:latest
-```
-
-Then open `http://localhost:3000`. A setup wizard asks for your Stalwart server and an admin password. The [installation guide](https://bulwarkmail.org/docs/getting-started/installation) has the details, and [Stalwart setup](https://bulwarkmail.org/docs/getting-started/configuration/stalwart-setup) covers the mail server side.
-
-## Other ways to install
-
-| Method | Guide |
-| --- | --- |
-| Docker Compose | [Compose](https://bulwarkmail.org/docs/deployment/docker/compose) |
-| Behind a reverse proxy or on a sub-path | [Reverse proxy](https://bulwarkmail.org/docs/deployment/docker/reverse-proxy) |
-| From source, without Docker | [Manual install](https://bulwarkmail.org/docs/deployment/manual) |
-| Lite on any static host | [Static hosting](https://bulwarkmail.org/docs/deployment/static) |
-| Lite as a container | [Container image](https://bulwarkmail.org/docs/deployment/static#container-image) |
-| Lite served by Stalwart | [Install on Stalwart](https://bulwarkmail.org/docs/deployment/stalwart-app) |
-
-[Updating](https://bulwarkmail.org/docs/deployment/updating) explains how to move to a new version.
-
-Container images and release files from 1.12.0 on come with a signed build provenance attestation. To check that one was built by this repository's workflows, run `gh attestation verify oci://ghcr.io/bulwarkmail/webmail:<version> --owner bulwarkmail` for an image, or `gh attestation verify <file> --repo bulwarkmail/webmail` for a downloaded file. Release files also have a `.sha256` next to them.
-
-## Configuration
-
-Most installs are set up in the wizard on first launch and changed later in the [admin dashboard](https://bulwarkmail.org/docs/guides/admin). You can also use environment variables, which fit read-only or immutable deployments better. When both set the same key, the value saved in the admin config wins, so an environment variable only fills in what the admin config leaves unset.
-
-```env
-JMAP_SERVER_URL=https://mail.example.com
-APP_NAME=My Webmail
-```
-
-| Topic | Guide |
-| --- | --- |
-| Overview, config files and precedence | [Configuration](https://bulwarkmail.org/docs/getting-started/configuration) |
-| Every variable | [Environment reference](https://bulwarkmail.org/docs/getting-started/configuration/environment-reference) |
-| OAuth2 / OIDC and single sign-on | [Authentication](https://bulwarkmail.org/docs/getting-started/configuration/authentication), [Embedded SSO](https://bulwarkmail.org/docs/guides/embedded-sso) |
-| Several JMAP servers, custom endpoints | [Multi-server deployments](https://bulwarkmail.org/docs/getting-started/configuration/stalwart-setup#multi-server-deployments), [Custom endpoints](https://bulwarkmail.org/docs/getting-started/configuration#custom-jmap-server-endpoints) |
-| Branding, logos, per-domain branding | [Customization](https://bulwarkmail.org/docs/guides/customization) |
-| Anonymous telemetry (off by default) | [Anonymous usage stats](https://bulwarkmail.org/docs/features/telemetry) |
-
-## Documentation
-
-All documentation is at [bulwarkmail.org/docs](https://bulwarkmail.org/docs):
-
-- Getting started: [Introduction](https://bulwarkmail.org/docs/getting-started/introduction), [Installation](https://bulwarkmail.org/docs/getting-started/installation), [Editions](https://bulwarkmail.org/docs/getting-started/editions), [Bulwark Lite](https://bulwarkmail.org/docs/getting-started/lite), [Demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)
-- Deployment: [Docker](https://bulwarkmail.org/docs/deployment/docker), [Manual install](https://bulwarkmail.org/docs/deployment/manual), [Static hosting](https://bulwarkmail.org/docs/deployment/static), [Install on Stalwart](https://bulwarkmail.org/docs/deployment/stalwart-app), [Updating](https://bulwarkmail.org/docs/deployment/updating)
-- Guides: [Admin dashboard](https://bulwarkmail.org/docs/guides/admin), [Account security](https://bulwarkmail.org/docs/guides/account-security), [Impersonation](https://bulwarkmail.org/docs/guides/impersonation), [Plugins](https://bulwarkmail.org/docs/guides/plugins), [Marketplace](https://bulwarkmail.org/docs/guides/marketplace), [Troubleshooting](https://bulwarkmail.org/docs/guides/troubleshooting)
-- Extensions: [Introduction](https://bulwarkmail.org/docs/extensions/introduction), [manifest.json](https://bulwarkmail.org/docs/extensions/manifest), [Publishing](https://bulwarkmail.org/docs/extensions/publishing)
-- Development: [Architecture](https://bulwarkmail.org/docs/development/architecture), [Contributing](https://bulwarkmail.org/docs/development/contributing)
-- Legal: [Privacy](https://bulwarkmail.org/docs/legal/privacy)
-
-The pages are Markdown files in the [website repository](https://github.com/bulwarkmail/website/tree/main/docs). Send corrections there.
-
-## Development
-
-```bash
-git clone https://github.com/bulwarkmail/webmail.git
-cd webmail
-npm install
-cp .env.dev.example .env.local   # built-in mock JMAP server, no mail server needed
-npm run dev
-```
-
-```bash
-npm run typecheck
-npm run lint
-npx vitest run             # unit tests
-npm run test:integration   # Stalwart in Docker + Playwright
-```
-
-The [contributing guide](https://bulwarkmail.org/docs/development/contributing) covers tests, translations, code style and pull requests. [Architecture](https://bulwarkmail.org/docs/development/architecture) explains how the code is organized.
-
-The stack: [Next.js 16](https://nextjs.org/) and React 19, TypeScript, [Tailwind CSS v4](https://tailwindcss.com/), [Zustand](https://zustand-demo.pmnd.rs/), [Tiptap](https://tiptap.dev/), [next-intl](https://next-intl-docs.vercel.app/), [Tabler Icons](https://tabler.io/icons), and our own JMAP client (RFC 8620). Tests run on [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/).
-
-## Use of AI
-
-AI tools are part of how Bulwark is developed. A change is held to the same standard whether a person or a tool wrote it: it has to be understood, reviewed and pass the checks and tests before it is merged.
-
-Bulwark itself has no AI features and doesn't send your mail, contacts, calendar or files to an AI service. If your Stalwart server classifies spam with an LLM, Bulwark shows the verdict, but the classification happens on your server.
-
-Contributors can use AI tools too, as long as they use capable, current models and not small or outdated ones. The [contributing guide](https://bulwarkmail.org/docs/development/contributing#ai-assisted-contributions) explains what we expect.
-
-## Sponsors
-
-<a href="https://neode.sk"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/dark-sponsor-neodesk.svg" /><img src="screenshots/light-sponsor-neodesk.svg" alt="NeoDesk" height="40" /></picture></a>
-
-[NeoDesk](https://neode.sk) is a self-hosted remote desktop server for the RustDesk client, with a web console for your devices.
-
-## Community and support
-
-- Questions: check [Troubleshooting](https://bulwarkmail.org/docs/guides/troubleshooting), then ask on [Discord](https://discord.gg/tYCujymGrT).
-- Bugs and feature requests: open a [GitHub issue](https://github.com/bulwarkmail/webmail/issues).
-- Security vulnerabilities: report them privately to [dev@bulwarkmail.org](mailto:dev@bulwarkmail.org) or through a [security advisory](https://github.com/bulwarkmail/webmail/security/advisories/new), never in a public issue.
-- Release notes: [CHANGELOG.md](CHANGELOG.md) and the [GitHub releases](https://github.com/bulwarkmail/webmail/releases).
-
-## License
-
-[GNU AGPL v3 only](LICENSE), with an additional permission to distribute apps built from this code through app stores such as the Apple App Store and Google Play. The permission is provisional until every earlier contributor has agreed to it ([consent request](https://github.com/orgs/bulwarkmail/discussions/1113)); contributions made since 30 September 2026 are already covered. This repository preserves the original MIT attribution for the fork lineage in [NOTICE](NOTICE).
-
-## Acknowledgments
-
-Thanks to [root-fr/jmap-webmail](https://github.com/root-fr/jmap-webmail/) and [@ma2t](https://github.com/ma2t) for the groundwork this project builds upon.
+Original Bulwark README: [README.bulwark.md](README.bulwark.md)

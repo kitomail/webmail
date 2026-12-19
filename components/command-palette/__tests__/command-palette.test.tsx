@@ -3,6 +3,12 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetActions, setActionDispatcher, setPluginActions } from '@/lib/plugin-sandbox/actions';
 
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
+
 const nav = vi.hoisted(() => ({ pathname: '/', push: vi.fn() }));
 
 vi.mock('next-intl', () => ({

@@ -6,14 +6,29 @@ export type SwipeSide = "left" | "right";
 
 /** Horizontal travel before a touch is claimed as a swipe rather than a tap/scroll. */
 const ACTIVATION = 12;
-/** Release past this offset (px) fires the action. */
-export const SWIPE_COMMIT_DISTANCE = 96;
-/** The row stops following the finger past this distance. */
-const MAX_OFFSET = 140;
+/**
+ * kitomail: a short swipe opens the row on its action button and stays open
+ * there; only a long swipe (half the row) fires at once. Release past this
+ * offset (px) opens the row.
+ */
+export const SWIPE_REVEAL_DISTANCE = 40;
+/** Where an open row rests: the width of the action button it shows. */
+export const SWIPE_OPEN_OFFSET = 80;
+/** A swipe this far across the row (share of its width) fires on release. */
+export const SWIPE_FULL_SHARE = 0.5;
+/** kitomail: a fast swipe (finger still this fast on release, px/ms) fires from this share of the row on. */
+export const SWIPE_FLICK_SPEED = 0.8;
+export const SWIPE_FLICK_SHARE = 0.3;
+/** Row width assumed when none could be measured (tests). */
+const FALLBACK_WIDTH = 360;
+/** Kept for callers that read it: the reveal distance. */
+export const SWIPE_COMMIT_DISTANCE = SWIPE_REVEAL_DISTANCE;
 const LEAN = 4;
 
 let mountedRows = 0;
 let blockThisMove = false;
+/** The open row's close: only one row stands open at a time. */
+let closeOpenRow: (() => void) | null = null;
 
 function holdScroll(e: TouchEvent) {
   if (blockThisMove && e.cancelable) e.preventDefault();
@@ -32,17 +47,6 @@ function useScrollHold(enabled: boolean) {
   }, [enabled]);
 }
 
-/**
- * Dampen travel past the commit distance so the row feels elastic instead of
- * sliding off under the finger.
- */
-function resist(dx: number): number {
-  const sign = Math.sign(dx);
-  const abs = Math.abs(dx);
-  if (abs <= SWIPE_COMMIT_DISTANCE) return dx;
-  return sign * Math.min(MAX_OFFSET, SWIPE_COMMIT_DISTANCE + (abs - SWIPE_COMMIT_DISTANCE) * 0.3);
-}
-
 export interface UseSwipeActionsOptions {
   /** Off on desktop / when neither side has an action. */
   enabled?: boolean;
@@ -50,7 +54,7 @@ export interface UseSwipeActionsOptions {
   hasLeft: boolean;
   /** Whether a right-swipe (finger moves right) has an action configured. */
   hasRight: boolean;
-  /** Fired once on release when the row is dragged past the commit distance. */
+  /** Fired for a long swipe on release, or when the open row's button is tapped. */
   onCommit: (side: SwipeSide) => void;
 }
 
@@ -65,16 +69,29 @@ export interface UseSwipeActionsResult {
   offsetX: number;
   /** The side currently being revealed, or null when idle. */
   side: SwipeSide | null;
-  /** True once the finger is past the commit distance (release would fire). */
+  /** True once the finger is past the long-swipe distance (release would fire). */
   willCommit: boolean;
-  /** True for a beat after a committed swipe so the caller can suppress the tap. */
+  /** The finger is on the row: no transition while it follows. */
+  dragging: boolean;
+  /** The row stands open on its action button. */
+  open: SwipeSide | null;
+  /** Fire the open row's action (its button was tapped). */
+  commitOpen: () => void;
+  /** Close an open row. */
+  close: () => void;
+  /** True for a beat after a swipe (or a tap that closed an open row) so the caller can suppress the tap. */
   consumeTap: () => boolean;
 }
 
 /**
- * Gmail-style horizontal swipe actions for a list row. Pair with
- * `touch-action: pan-y` on the swiped element so vertical scrolling stays
- * native while horizontal drags are handled here.
+ * Horizontal swipe actions for a list row. Pair with `touch-action: pan-y` on
+ * the swiped element so vertical scrolling stays native while horizontal
+ * drags are handled here.
+ *
+ * kitomail: a short swipe opens the row on the action's button and leaves it
+ * open (nothing happens yet); tapping the button fires the action. A long
+ * swipe, across half the row, fires on release. A tap elsewhere, a scroll or
+ * another row opening closes it.
  *
  * A right-swipe (finger moves right, `offsetX > 0`) maps to the caller's
  * "right" action; a left-swipe maps to "left". A side with no configured
@@ -86,10 +103,22 @@ export function useSwipeActions({
   hasRight,
   onCommit,
 }: UseSwipeActionsOptions): UseSwipeActionsResult {
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; base: number; width: number; onAction: boolean } | null>(null);
   const claimed = useRef(false);
   const justSwiped = useRef(false);
-  const [offsetX, setOffsetX] = useState(0);
+  const [offsetX, setOffsetXState] = useState(0);
+  // kitomail: the offset as of the last move, read on release. The state can
+  // lag a fast swipe by a render, and the release would see a shorter swipe.
+  const offsetRef = useRef(0);
+  const setOffsetX = useCallback((value: number) => {
+    offsetRef.current = value;
+    setOffsetXState(value);
+  }, []);
+  // The finger's speed along the row on its last move (px/ms), for a fast swipe.
+  const velocity = useRef({ x: 0, t: 0, v: 0 });
+  const [dragging, setDragging] = useState(false);
+  const [open, setOpen] = useState<SwipeSide | null>(null);
+  const widthRef = useRef(FALLBACK_WIDTH);
   useScrollHold(enabled);
 
   const canGo = useCallback(
@@ -97,32 +126,65 @@ export function useSwipeActions({
     [hasLeft, hasRight],
   );
 
+  const close = useCallback(() => {
+    setOpen(null);
+    setOffsetX(0);
+    if (closeOpenRow === closeRef.current) closeOpenRow = null;
+  }, [setOffsetX]);
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
+  // An open row closes when the list scrolls.
+  useEffect(() => {
+    if (!open) return;
+    const onScroll = () => closeRef.current();
+    window.addEventListener("scroll", onScroll, true);
+    return () => window.removeEventListener("scroll", onScroll, true);
+  }, [open]);
+
+  // Unmounted while open: nothing left to close.
+  useEffect(() => () => {
+    if (closeOpenRow === closeRef.current) closeOpenRow = null;
+  }, []);
+
   const reset = useCallback(() => {
     start.current = null;
     claimed.current = false;
-    setOffsetX(0);
+    setDragging(false);
   }, []);
 
   const onTouchStart = useCallback(
     (e: React.TouchEvent) => {
       if (!enabled) return;
       const t = e.touches[0];
-      start.current = { x: t.clientX, y: t.clientY };
+      const width = (e.currentTarget as HTMLElement | null)?.getBoundingClientRect?.().width;
+      if (width && width > 0) widthRef.current = width;
+      // Another row stands open: this touch closes it first.
+      if (closeOpenRow && closeOpenRow !== closeRef.current) closeOpenRow();
+      // A touch on the open row's button: its click runs the action, so the
+      // touch must not close the row first.
+      const onAction = !!(e.target as Element | null)?.closest?.('[data-swipe-action]');
+      start.current = { x: t.clientX, y: t.clientY, base: open ? offsetX : 0, width: widthRef.current, onAction };
+      velocity.current = { x: t.clientX, t: 0, v: 0 };
       claimed.current = false;
       blockThisMove = false;
     },
-    [enabled],
+    [enabled, open, offsetX],
   );
 
   const onTouchMove = useCallback(
     (e: React.TouchEvent) => {
       if (!start.current) return;
       const t = e.touches[0];
-      const dx = t.clientX - start.current.x;
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const last = velocity.current;
+      if (last.t && now > last.t) velocity.current = { x: t.clientX, t: now, v: (t.clientX - last.x) / (now - last.t) };
+      else velocity.current = { x: t.clientX, t: now, v: 0 };
+      const moved = t.clientX - start.current.x;
       const dy = t.clientY - start.current.y;
 
       if (!claimed.current) {
-        const ax = Math.abs(dx);
+        const ax = Math.abs(moved);
         const ay = Math.abs(dy);
         if (ax > ACTIVATION && ax > ay) {
           if (e.cancelable === false) {
@@ -130,6 +192,7 @@ export function useSwipeActions({
             return;
           }
           claimed.current = true;
+          setDragging(true);
         } else if (ay > ACTIVATION) {
           // Vertical scroll — hand it back to the list.
           start.current = null;
@@ -140,26 +203,62 @@ export function useSwipeActions({
         }
       }
       blockThisMove = true;
+      const dx = start.current.base + moved;
+      const limit = start.current.width;
       // A swipe toward a side with no action resists to a token nudge.
-      setOffsetX(canGo(dx) ? resist(dx) : dx * 0.15);
+      setOffsetX(canGo(dx) ? Math.max(-limit, Math.min(limit, dx)) : dx * 0.15);
     },
-    [canGo],
+    [canGo, setOffsetX],
   );
 
   const onTouchEnd = useCallback(() => {
-    if (
-      claimed.current &&
-      Math.abs(offsetX) >= SWIPE_COMMIT_DISTANCE &&
-      canGo(offsetX)
-    ) {
-      justSwiped.current = true;
-      onCommit(offsetX > 0 ? "right" : "left");
-    } else if (claimed.current) {
-      // A claimed-but-not-committed drag still swallows the tap that follows.
-      justSwiped.current = true;
+    const began = start.current;
+    if (!began) { reset(); return; }
+    if (!claimed.current) {
+      // A tap on an open row closes it instead of opening the message; a tap
+      // on its button is left to the button.
+      if (open && !began.onAction) {
+        justSwiped.current = true;
+        close();
+      }
+      reset();
+      return;
+    }
+    justSwiped.current = true;
+    const offset = offsetRef.current;
+    const abs = Math.abs(offset);
+    const side: SwipeSide = offset > 0 ? "right" : "left";
+    // A fast swipe: the finger still moving quickly toward that side on release.
+    const flick = Math.sign(velocity.current.v) === Math.sign(offset)
+      && Math.abs(velocity.current.v) >= SWIPE_FLICK_SPEED
+      && abs >= began.width * SWIPE_FLICK_SHARE;
+    if (canGo(offset) && (abs >= began.width * SWIPE_FULL_SHARE || flick)) {
+      // Long swipe: slide the row out and fire. If the action is called off
+      // (a confirmation said no) the row comes back.
+      setOffsetX(offset > 0 ? began.width : -began.width);
+      setOpen(null);
+      onCommit(side);
+      window.setTimeout(() => setOffsetX(0), 260);
+    } else if (canGo(offset) && abs >= SWIPE_REVEAL_DISTANCE) {
+      setOffsetX(offset > 0 ? SWIPE_OPEN_OFFSET : -SWIPE_OPEN_OFFSET);
+      setOpen(side);
+      if (closeOpenRow && closeOpenRow !== closeRef.current) closeOpenRow();
+      closeOpenRow = closeRef.current;
+    } else {
+      close();
     }
     reset();
-  }, [offsetX, canGo, onCommit, reset]);
+  }, [canGo, onCommit, reset, open, close, setOffsetX]);
+
+  const commitOpen = useCallback(() => {
+    if (!open) return;
+    const side = open;
+    setOffsetX(side === "right" ? widthRef.current : -widthRef.current);
+    setOpen(null);
+    if (closeOpenRow === closeRef.current) closeOpenRow = null;
+    onCommit(side);
+    window.setTimeout(() => setOffsetX(0), 260);
+  }, [open, onCommit, setOffsetX]);
 
   const consumeTap = useCallback(() => {
     if (justSwiped.current) {
@@ -174,11 +273,15 @@ export function useSwipeActions({
       onTouchStart,
       onTouchMove,
       onTouchEnd,
-      onTouchCancel: reset,
+      onTouchCancel: () => { reset(); if (!open) setOffsetX(0); },
     },
     offsetX,
     side: offsetX === 0 ? null : offsetX > 0 ? "right" : "left",
-    willCommit: Math.abs(offsetX) >= SWIPE_COMMIT_DISTANCE && canGo(offsetX),
+    willCommit: canGo(offsetX) && Math.abs(offsetX) >= widthRef.current * SWIPE_FULL_SHARE,
+    dragging,
+    open,
+    commitOpen,
+    close,
     consumeTap,
   };
 }

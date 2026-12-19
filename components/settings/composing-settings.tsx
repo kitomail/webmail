@@ -12,6 +12,8 @@ import { ProofreadingSettings } from './proofreading-settings';
 import { PrivacyLinkRow } from './privacy-settings';
 import { SignaturesSection } from './signatures-section';
 import { X } from '@/components/icons';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { KitoComposingSettings } from './kito-composing-settings';
 
 /**
  * The Composing page: the editor, replying, what happens before a send,
@@ -19,6 +21,11 @@ import { X } from '@/components/icons';
  * pointer to where read receipts live, since people look for them here.
  */
 export function ComposingSettings() {
+  // kitomail (09.12.2026): only the signature and Undo send; the rest is fixed (policy.json).
+  return KITOMAIL_FEATURES.fewSettings ? <KitoComposingSettings /> : <BulwarkComposingSettings />;
+}
+
+function BulwarkComposingSettings() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.composing_page');
   const tWords = useTranslations('compose_words');

@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, Minus, Plus, Search } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { MetadataTooLargeError } from "@/lib/jmap/bulwark-metadata";
 import { buildKeywordTree, chooseKeywordId, isKeywordNameTaken, MAX_KEYWORD_ID_LENGTH, type KeywordNode } from "@/lib/keyword-nesting";
 import { useKeywordFormat } from "@/hooks/use-keyword-format";
 import { useRestriction } from "@/hooks/use-restriction";
+import { useKitoSheetPage } from "@/components/ui/kito-sheet-page";
 import {
   TagScopeContext,
   clientForLogin,
@@ -85,6 +86,26 @@ export function TagPicker({
     : isKeywordNameTaken(keywords, null, newName) ? t("tag_exists")
     : newId.length > MAX_KEYWORD_ID_LENGTH ? t("tag_name_invalid")
     : null;
+  // kitomail: in a phone sheet "New tag" is a page of its own - ← back, the
+  // round ✓ in the head saves (Style Guide, variant A). Elsewhere it stays inline.
+  const sheetPage = useKitoSheetPage();
+  const asPage = !!sheetPage && mayCreate;
+  const createRef = useRef<() => void>(() => {});
+  const confirmDisabled = !newName.trim() || !!newError || saving;
+  // A string, not `t`: the page is set again only when what it shows changes.
+  const newTagLabel = t("new_tag");
+  useEffect(() => {
+    if (!sheetPage || !asPage || !creating) return;
+    sheetPage.set({
+      title: newTagLabel,
+      onBack: () => { setCreating(false); setNewName(""); },
+      confirm: { label: newTagLabel, disabled: confirmDisabled, onConfirm: () => createRef.current() },
+    });
+  }, [sheetPage, asPage, creating, confirmDisabled, newTagLabel]);
+  useEffect(() => {
+    if (!sheetPage || !asPage || !creating) return;
+    return () => sheetPage.set(null);
+  }, [sheetPage, asPage, creating]);
   const createTag = async () => {
     if (!newName.trim() || newError || saving || !mayCreate) return;
     const palette = KEYWORD_PALETTE_ROWS[1];
@@ -115,6 +136,8 @@ export function TagPicker({
     setNewName("");
     onToggle(tag.id);
   };
+
+  createRef.current = () => { void createTag(); };
 
   const trimmedQuery = query.trim().toLowerCase();
 
@@ -168,6 +191,7 @@ export function TagPicker({
         aria-checked={isActive ? true : isPartial ? "mixed" : false}
         onClick={() => onToggle(id)}
         className={cn(rowClass, isActive && "bg-accent font-medium")}
+        data-kito-tag-row={asPage ? "" : undefined}
         title={tagName(id)}
       >
         <span className={cn("rounded-full flex-shrink-0", dotClass, tagColor(id).dot)} />
@@ -185,6 +209,30 @@ export function TagPicker({
         {node.children.length > 0 && <div className="ps-4">{renderBranch(node.children)}</div>}
       </div>
     ));
+
+  if (asPage && creating) {
+    return (
+      <div data-kito-tag-name="">
+        {/* Style Guide: a form page opens without the keyboard; it comes with a tap on the field. */}
+        <input
+          type="text"
+          value={newName}
+          onChange={(event) => setNewName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") { event.preventDefault(); void createTag(); }
+          }}
+          placeholder={t("new_tag_placeholder")}
+          aria-label={t("new_tag_placeholder")}
+          aria-invalid={!!newError}
+          aria-busy={saving || undefined}
+          readOnly={saving}
+          enterKeyHint="done"
+          className="w-full min-w-0 bg-transparent focus:outline-hidden"
+        />
+        {newError && <p role="alert" className="text-xs text-destructive" data-kito-tag-name-error="">{newError}</p>}
+      </div>
+    );
+  }
 
   return (
     <>
@@ -210,7 +258,7 @@ export function TagPicker({
         </div>
       )}
 
-      <div className="max-h-[min(20rem,60vh)] overflow-y-auto">
+      <div className="max-h-[min(20rem,60vh)] overflow-y-auto" data-kito-tag-list={asPage ? "" : undefined}>
         {trimmedQuery ? (
           matches.length > 0 ? (
             matches.map((id) => renderRow(id, tagName(id)))
@@ -230,8 +278,9 @@ export function TagPicker({
         )}
       </div>
       {mayCreate && <div className="h-px bg-border my-1" />}
-      {!mayCreate ? null : creating ? (
+      {!mayCreate ? null : creating && !asPage ? (
         <div className={cn(touch ? "px-3 pb-2" : "px-2 pb-1")}>
+          <div className="flex items-center gap-2">
           <input
             type="text"
             autoFocus
@@ -246,14 +295,37 @@ export function TagPicker({
             aria-busy={saving || undefined}
             readOnly={saving}
             className={cn(
-              "w-full px-2 py-1 text-sm bg-background border rounded-md focus:outline-hidden",
+              "w-full min-w-0 px-2 py-1 text-sm bg-background border rounded-md focus:outline-hidden",
               newError ? "border-destructive" : "border-border",
             )}
           />
+          {/* kitomail: Enter alone was easy to miss on a phone's keyboard. */}
+          <button
+            type="button"
+            onClick={() => void createTag()}
+            disabled={!newName.trim() || !!newError || saving}
+            aria-label={t("new_tag")}
+            title={t("new_tag")}
+            data-kito-tag-create=""
+            className={cn(
+              "flex-shrink-0 inline-flex items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50",
+              touch ? "w-10 h-10" : "w-8 h-8",
+            )}
+          >
+            <Check className={checkClass} />
+          </button>
+          </div>
           {newError && <p role="alert" className="mt-1 text-xs text-destructive">{newError}</p>}
         </div>
       ) : (
-        <button type="button" role="menuitem" onClick={() => setCreating(true)} className={cn(rowClass, "text-muted-foreground")} data-testid="tag-picker-new">
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => setCreating(true)}
+          className={cn(rowClass, "text-muted-foreground")}
+          data-testid="tag-picker-new"
+          data-kito-tag-new={asPage ? "" : undefined}
+        >
           <Plus className={checkClass} />
           <span className="flex-1">{t("new_tag")}</span>
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { cleanPreview, formatDate } from "@/lib/utils";
 import { rowA11yProps, rowLabel } from "./list-a11y";
@@ -491,6 +492,9 @@ interface ThreadListItemProps {
   onMarkAsRead?: (email: Email, read: boolean, conversation?: Email[]) => void;
   onDelete?: (email: Email) => void;
   onArchive?: (email: Email) => void;
+  /** kitomail: a conversation row's swipe moves the whole conversation, not only its newest message. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   onSetTag?: (emailId: string, tagId: string | null, emailKey?: string, conversation?: Email[]) => void;
   onMarkAsSpam?: (email: Email) => void;
   onUndoSpam?: (email: Email) => void;
@@ -540,6 +544,18 @@ const SWIPE_ACTION_META: Record<Exclude<SwipeAction, 'none'>, { icon: AppIcon; b
   star: { icon: Star, bg: 'bg-amber-500' },
   spam: { icon: ShieldAlert, bg: 'bg-orange-600' },
 };
+
+/** kitomail: the name of a swipe action, for the button an open row shows (the hover actions' names). */
+function swipeActionName(action: SwipeAction, tHover: (key: string) => string): string {
+  switch (action) {
+    case 'archive': return tHover('archive');
+    case 'delete': return tHover('delete');
+    case 'markRead': return tHover('mark_read');
+    case 'star': return tHover('star');
+    case 'spam': return tHover('spam');
+    default: return '';
+  }
+}
 
 const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
   function SingleEmailItem({ email, selected, onClick, onTick, onDoubleClick, onPrefetch, onContextMenu, showPreview: showPreviewProp, rowTint, onToggleStar, onMarkAsRead, onDelete, onArchive, onSetTag, onMarkAsSpam, onUndoSpam, onOpenAttachment, loadAttachments, listFolder, hasReplyDraft = false }, ref) {
@@ -663,13 +679,13 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver(emailKeyFor(email));
-    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          email
-        );
-      }, [onContextMenu, email]),
+    const kitoPhone = useKitoPhone();
+    // kitomail: on a phone a long press ticks the row and starts selecting; no menu.
+    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed, takeOverContextMenu } = useLongPress(
+      useCallback(() => {
+        toggleEmailSelection(email);
+        onTick?.();
+      }, [toggleEmailSelection, email, onTick]),
       isMobile
     );
     const longPressHandlers = { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel };
@@ -699,7 +715,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     const hasRight = isActionable(swipeRightAction);
     const hasLeft = isActionable(swipeLeftAction);
     const swipeEnabled = swipeRows && (hasLeft || hasRight);
-    const { swipeHandlers, offsetX, side: swipeSide, willCommit, consumeTap } = useSwipeActions({
+    const { swipeHandlers, offsetX, side: swipeSide, willCommit, consumeTap, dragging: swipeDragging, open: swipeOpen, commitOpen: swipeCommitOpen } = useSwipeActions({
       enabled: swipeEnabled,
       hasLeft,
       hasRight,
@@ -727,6 +743,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && takeOverContextMenu(e)) return;
       onContextMenu?.(e, email);
     };
 
@@ -749,7 +767,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     // Once something is ticked, the whole row is the checkbox, as in phone
     // mail apps (#1014). Mountain View on the desktop opens the message and
     // keeps the ticks instead, as Gmail does (#1231).
-    const togglesOnClick = selecting && !mvRow;
+    // kitomail: on a phone a tap ticks or unticks while selecting, in every layout.
+    const togglesOnClick = selecting && (!mvRow || kitoPhone);
 
     const handleClick = (e: React.MouseEvent) => {
       if (swipeEnabled && consumeTap()) { return; }
@@ -847,23 +866,33 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
           </div>
         )}
         {swipeEnabled && swipeMeta && (
-          // Decorative reveal on the physically exposed edge. That edge
-          // follows the (physical) translate direction, not text direction,
-          // so force LTR to keep justify-start/-end as physical left/right
-          // (otherwise the icon flips to the wrong side under RTL).
+          // The reveal on the physically exposed edge. That edge follows the
+          // (physical) translate direction, not text direction, so force LTR
+          // to keep justify-start/-end as physical left/right (otherwise the
+          // icon flips to the wrong side under RTL). kitomail: an open row's
+          // icon is the button that runs the action.
           <div
-            aria-hidden
+            aria-hidden={swipeOpen ? undefined : true}
             dir="ltr"
-            className={cn('absolute inset-0 z-0 flex items-center px-5 text-white', swipeMeta.bg, swipeSide === 'right' ? 'justify-start' : 'justify-end')}
+            className={cn('absolute inset-0 z-0 flex items-stretch text-white', swipeMeta.bg, swipeSide === 'right' ? 'justify-start' : 'justify-end')}
           >
-            <swipeMeta.icon className={cn('h-5 w-5 transition-transform', willCommit ? 'scale-110' : 'scale-90 opacity-80')} />
+            <button
+              type="button"
+              tabIndex={swipeOpen ? 0 : -1}
+              aria-label={swipeActionName(swipeActiveAction, tHover)}
+              data-swipe-action={swipeActiveAction}
+              className="flex w-20 items-center justify-center"
+              onClick={(e) => { e.stopPropagation(); swipeCommitOpen(); }}
+            >
+              <swipeMeta.icon className={cn('h-5 w-5 transition-transform', willCommit || swipeOpen ? 'scale-110' : 'scale-90 opacity-80')} />
+            </button>
           </div>
         )}
         <div
           role="gridcell"
           data-row-text=""
           className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', swipeEnabled && 'relative z-10 bg-inherit')}
-          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && offsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && !swipeDragging ? 'transform 200ms ease-out' : undefined }}
         >
           {/* Checkbox - only for the densities without an avatar while in selection mode */}
           {!mvRow && !densityShowsAvatar(density) && selecting && (
@@ -1251,6 +1280,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1337,14 +1368,11 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver();
-    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          latestEmail,
-          thread.threadKey,
-        );
-      }, [onContextMenu, latestEmail, thread.threadKey]),
+    const kitoPhone = useKitoPhone();
+    // kitomail: a long press ticks the conversation, as a single row's does.
+    const threadLongPressRef = useRef<() => void>(() => {});
+    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed, takeOverContextMenu: threadTakeOverContextMenu } = useLongPress(
+      useCallback(() => threadLongPressRef.current(), []),
       isMobile
     );
     const threadLongPressHandlers = { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel };
@@ -1356,8 +1384,17 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const threadSwipeLeftAction = useSettingsStore((state) => state.swipeLeftAction);
     const runThreadSwipe = (action: SwipeAction) => {
       switch (action) {
-        case 'archive': onArchive?.(latestEmail); break;
-        case 'delete': onDelete?.(latestEmail); break;
+        // kitomail: a conversation of several messages moves as a whole. A
+        // folded row may hold only its newest message (emailCount counts
+        // them all), so the count decides; the caller loads the rest.
+        case 'archive':
+          if ((thread.emails.length > 1 || thread.emailCount > 1) && onArchiveConversation) onArchiveConversation(thread.emails);
+          else onArchive?.(latestEmail);
+          break;
+        case 'delete':
+          if ((thread.emails.length > 1 || thread.emailCount > 1) && onDeleteConversation) onDeleteConversation(thread.emails);
+          else onDelete?.(latestEmail);
+          break;
         case 'markRead': onMarkAsRead?.(latestEmail, hasUnread, thread.emails); break;
         case 'star': onToggleStar?.(latestEmail); break;
         case 'spam': onMarkAsSpam?.(latestEmail); break;
@@ -1380,6 +1417,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const {
       swipeHandlers: threadSwipeHandlers, offsetX: threadOffsetX, side: threadSwipeSide,
       willCommit: threadWillCommit, consumeTap: threadConsumeTap,
+      dragging: threadSwipeDragging, open: threadSwipeOpen, commitOpen: threadSwipeCommitOpen,
     } = useSwipeActions({
       enabled: threadSwipeEnabled,
       hasLeft: threadHasLeft,
@@ -1438,6 +1476,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
       useEmailStore.setState({ selectedEmailKeys: newSelection, lastSelectedEmailKey: emailKeyFor(latestEmail) });
       onTick?.(latestEmail);
     };
+    threadLongPressRef.current = toggleThreadSelection;
 
     const handleThreadCheckboxClick = (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -1450,7 +1489,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     };
 
     // See SingleEmailItem: with rows ticked, a click ticks instead of opening.
-    const threadTogglesOnClick = selecting && !mvRow;
+    // kitomail: on a phone a tap ticks or unticks while selecting, in every layout.
+    const threadTogglesOnClick = selecting && (!mvRow || kitoPhone);
 
     const handleHeaderClick = (e: React.MouseEvent) => {
       if (threadSwipeEnabled && threadConsumeTap()) { return; }
@@ -1503,6 +1543,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && threadTakeOverContextMenu(e)) return;
       onContextMenu?.(e, latestEmail, thread.threadKey);
     };
 
@@ -1601,20 +1643,30 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
             </div>
           )}
           {threadSwipeEnabled && threadSwipeMeta && (
-            // As on a single message's row: the physically exposed edge.
+            // As on a single message's row: the physically exposed edge, its
+            // icon the button of an open row.
             <div
-              aria-hidden
+              aria-hidden={threadSwipeOpen ? undefined : true}
               dir="ltr"
-              className={cn('absolute inset-0 z-0 flex items-center px-5 text-white', threadSwipeMeta.bg, threadSwipeSide === 'right' ? 'justify-start' : 'justify-end')}
+              className={cn('absolute inset-0 z-0 flex items-stretch text-white', threadSwipeMeta.bg, threadSwipeSide === 'right' ? 'justify-start' : 'justify-end')}
             >
-              <threadSwipeMeta.icon className={cn('h-5 w-5 transition-transform', threadWillCommit ? 'scale-110' : 'scale-90 opacity-80')} />
+              <button
+                type="button"
+                tabIndex={threadSwipeOpen ? 0 : -1}
+                aria-label={swipeActionName(threadSwipeAction, tHover)}
+                data-swipe-action={threadSwipeAction}
+                className="flex w-20 items-center justify-center"
+                onClick={(e) => { e.stopPropagation(); threadSwipeCommitOpen(); }}
+              >
+                <threadSwipeMeta.icon className={cn('h-5 w-5 transition-transform', threadWillCommit || threadSwipeOpen ? 'scale-110' : 'scale-90 opacity-80')} />
+              </button>
             </div>
           )}
           <div
             role="gridcell"
             data-row-text=""
             className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', threadSwipeEnabled && 'relative z-10 bg-inherit')}
-            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && threadOffsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && !threadSwipeDragging ? 'transform 200ms ease-out' : undefined }}
           >
             {/* Checkbox for thread selection - only for the densities without an avatar while in selection mode */}
             {!mvRow && !densityShowsAvatar(density) && selecting && (

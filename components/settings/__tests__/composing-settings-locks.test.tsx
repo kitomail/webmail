@@ -5,6 +5,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePolicyStore } from '@/stores/policy-store';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // The admin panel offers locks for these three rows (restriction-keys.ts);
 // the page has to show them, or the user changes a value the next policy
 // load puts back.

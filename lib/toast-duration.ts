@@ -2,6 +2,7 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { usePolicyStore } from '@/stores/policy-store';
 import { toastDurationAtLeast } from '@/lib/accessibility-settings';
 import type { Toast } from '@/components/ui/toast';
+import { isKitoPhone } from '@/hooks/use-kito-phone';
 
 /** How long a toast stays when nothing else says so. */
 export const DEFAULT_TOAST_MS = 5000;
@@ -47,10 +48,30 @@ export function lastingToastDuration(baseMs: number): number {
  * that time, since its countdown has to match it.
  */
 export function effectiveToastDuration(
-  toast: Pick<Toast, 'type' | 'duration' | 'action' | 'secondaryAction' | 'tertiaryAction' | 'pauseOnHover' | 'progress'>,
+  toast: Pick<Toast, 'type' | 'duration' | 'action' | 'secondaryAction' | 'tertiaryAction' | 'pauseOnHover' | 'progress' | 'fixedDuration'>,
 ): number {
+  const kito = kitoPhoneToastDuration(toast);
+  if (kito !== undefined) return kito;
   const base = toast.duration ?? (toast.type === 'error' ? DEFAULT_ERROR_TOAST_MS : DEFAULT_TOAST_MS);
-  if (base <= 0 || toast.progress !== undefined || toast.pauseOnHover === false) return base;
+  if (base <= 0 || toast.progress !== undefined || toast.pauseOnHover === false || toast.fixedDuration) return base;
   const lasting = toast.type === 'error' || !!(toast.action || toast.secondaryAction || toast.tertiaryAction);
   return lasting ? lastingToastDuration(base) : base;
+}
+
+/**
+ * kitomail (phone; decided 09.12.2026): a plain notice stays 2 s, an error 3 s, neither
+ * lengthened by the setting. Toasts with an action follow the setting and get a close
+ * button (components/ui/toast.tsx), as do errors and toasts that stay until closed.
+ */
+export const KITO_PHONE_NOTICE_MS = 2000;
+export const KITO_PHONE_ERROR_MS = 3000;
+
+export function kitoPhoneToastDuration(
+  toast: Pick<Toast, 'type' | 'duration' | 'action' | 'secondaryAction' | 'tertiaryAction' | 'pauseOnHover' | 'progress' | 'fixedDuration'>,
+): number | undefined {
+  if (!isKitoPhone()) return undefined;
+  if ((toast.duration !== undefined && toast.duration <= 0) || toast.progress !== undefined || toast.pauseOnHover === false) return undefined;
+  if (toast.type === 'error') return KITO_PHONE_ERROR_MS;
+  if (toast.action || toast.secondaryAction || toast.tertiaryAction) return undefined;
+  return KITO_PHONE_NOTICE_MS;
 }

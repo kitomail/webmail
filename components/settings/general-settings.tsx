@@ -9,6 +9,7 @@ import { useTour } from '@/components/tour/tour-provider';
 import { Button } from '@/components/ui/button';
 import { PlayCircle } from '@/components/icons';
 import { IS_LITE } from '@/lib/lite';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
 
 /**
  * The General page: language and time, which links the browser hands to
@@ -23,6 +24,17 @@ export function GeneralSettings({ supportsCalendar }: { supportsCalendar: boolea
   const tTour = useTranslations('tour');
   const { showOnboardingOnNewDevices, updateSetting } = useSettingsStore();
   const { startTour, resetTourCompletion } = useTour();
+  const phone = useKitoPhone();
+
+  if (phone) {
+    // kitomail (decided 08.12.2026): on the phone only language, region and time. Safari
+    // can't hand mailto/webcal links to a website, and the tour isn't designed for it.
+    return (
+      <div data-kito-sec="" data-testid="kito-general">
+        <LanguageSettings phone />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

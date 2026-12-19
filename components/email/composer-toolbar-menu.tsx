@@ -319,3 +319,62 @@ export function ComposerPluginMenuItems({ surface, context, onSelect, separator,
     </NarrowOnly>
   );
 }
+
+/**
+ * kitomail (Style Guide, Verfassen › Optionen, phone; decided 09.12.2026, variant B): an
+ * option as a settings row - label, the hint under it, a switch on the right - inside a
+ * white card, like the settings pages. The switch is drawn, the whole row is the control.
+ */
+export function KitoOptionSwitchRow({ checked, onToggle, description, testId, children }: CheckItemProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onToggle}
+      data-testid={testId}
+      data-kito-row=""
+      data-kito-row-two={description ? "" : undefined}
+      data-kito-option=""
+    >
+      <span data-kito-row-label="">
+        <span>{children}</span>
+        {description && <span data-kito-row-sub="">{description}</span>}
+      </span>
+      <span
+        aria-hidden="true"
+        data-kito-switch={checked ? "on" : "off"}
+        className={cn(
+          "inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150",
+          checked ? "bg-primary" : "bg-muted ring-1 ring-inset ring-muted-foreground",
+        )}
+      >
+        <span
+          className={cn(
+            "inline-block h-4 w-4 transform rounded-full transition-transform duration-150",
+            checked ? "bg-background ltr:translate-x-6 rtl:-translate-x-6" : "bg-muted-foreground ltr:translate-x-1 rtl:-translate-x-1",
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+/** kitomail: one choice of a group on the phone (Wichtigkeit) - a tick in front of the chosen one. */
+export function KitoOptionChoiceRow({ checked, onSelect, testId, children }: RadioItemProps) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      onClick={onSelect}
+      data-testid={testId}
+      data-kito-row=""
+      data-kito-row-with-icon=""
+      data-kito-option=""
+    >
+      <span data-kito-row-icon="" aria-hidden="true">{checked ? <Check /> : null}</span>
+      <span data-kito-row-label="">{children}</span>
+    </button>
+  );
+}

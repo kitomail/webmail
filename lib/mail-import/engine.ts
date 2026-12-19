@@ -300,6 +300,13 @@ export class ImportStopped extends Error {
 const MAX_FAILURES_IN_A_ROW = 10;
 /** Pauses after uploads fail without an answer: a short one, then until the upload window ends. */
 const NETWORK_PAUSE_MS = 30_000;
+/**
+ * kitomail: a 429 that doesn't name the upload quota is Stalwart's request
+ * rate limit (rateLimitAuthenticated, counted per minute). It lets requests
+ * through again within seconds, so the import waits briefly instead of until
+ * the end of the hour.
+ */
+export const RATE_LIMIT_PAUSE_MS = 20_000;
 /** Email/import errors that stop the whole import: nothing more would go in. */
 const STOPPING_IMPORT_ERRORS: Record<string, ImportStopped["code"]> = { overQuota: "over_quota", forbidden: "forbidden" };
 
@@ -551,8 +558,14 @@ export async function runImport(options: ImportOptions): Promise<ImportProgress>
         }
         const { status, body } = uploadErrorInfo(error);
         if (status === 429) {
-          pausedUntil = Math.max(pausedUntil, uploadWindowEnd(now()) + 5000);
-          progress.quota = quotaFrom(body);
+          const quota = quotaFrom(body);
+          if (quota.files || quota.bytes) {
+            pausedUntil = Math.max(pausedUntil, uploadWindowEnd(now()) + 5000);
+            progress.quota = quota;
+          } else {
+            pausedUntil = Math.max(pausedUntil, now() + RATE_LIMIT_PAUSE_MS);
+            progress.quota = undefined;
+          }
           continue;
         }
         if (status === undefined) {

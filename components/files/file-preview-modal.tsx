@@ -12,6 +12,8 @@ import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { EmlPreview, emlPrintFields, type EmlAttachment, type ParsedEml } from "@/components/files/eml-preview";
 import { FilePreviewPluginSection } from "@/components/files/file-preview-plugin-section";
+import { useKitoSwipe } from "@/components/files/kito-preview-swipe";
+import { useKitoQuer } from "@/hooks/use-kito-quer";
 import { canOpenUrlInNewWindow } from "@/lib/standalone-display";
 import { saveBlobAs } from "@/lib/download-guard";
 import { emailExportFilename } from "@/lib/download-filename";
@@ -213,6 +215,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
   const ownDevices = useDevicePolicy(policyAccount ?? undefined);
   const strictestDevices = useStrictestDevices();
   const devices = policyAccount === undefined ? strictestDevices : ownDevices;
+  // kitomail (r5o, 17.12.2026): on the phone sideways to the folder's other files, like the photos.
+  const swipe = useKitoSwipe(name, neighbours);
   const downloadsOff = devices.noDownloads;
   const watermark = useWatermarkText(policyAccount ?? undefined, { strictest: policyAccount === undefined });
   const tPhishing = useTranslations("phishing_report");
@@ -283,7 +287,10 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
 
   const fileType = resolvedFileType;
   // The browser's own PDF viewer has Download and Print buttons of its own.
-  const pdfViaPdfJs = devices.noDownloads || devices.noPrint;
+  // kitomail (r5x, 18.12.2026): on its side a PDF fills the width and scrolls - Bulwark's
+  // pdf.js viewer, also where the browser could show it in a frame.
+  const kitoQuer = useKitoQuer();
+  const pdfViaPdfJs = devices.noDownloads || devices.noPrint || kitoQuer;
   // Print in the header too, the same in every browser and in the desktop
   // app: through the browser's PDF viewer, from a frame of its own. Not on
   // phones, which have no PDF viewer to print from, nor where the
@@ -298,6 +305,15 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
     || (fileType === "html" && htmlBody !== null)
     || (fileType === "eml" && !!emlContent)
   );
+
+  // kitomail (r5y, 18.12.2026): the file is loaded once per name. Callers hand in a fresh
+  // `getFileContent` on every render (files-app.tsx: `() => getFileContent(name)`), so any
+  // re-render of the page under the preview loaded it again: a text being read went blank and
+  // came back at its top.
+  const getFileContentRef = useRef(getFileContent);
+  useEffect(() => {
+    getFileContentRef.current = getFileContent;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -317,7 +333,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
 
     async function load() {
       try {
-        const { blob, contentType } = await getFileContent();
+        const { blob, contentType } = await getFileContentRef.current();
 
         if (cancelled) return;
 
@@ -383,7 +399,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         URL.revokeObjectURL(revokeUrl);
       }
     };
-  }, [getFileContent, name, blockRemote, linksOffText]);
+  }, [name, blockRemote, linksOffText]);
 
   const openEmlAttachment = (att: EmlAttachment) => {
     if (!att.content) return;
@@ -469,7 +485,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
       name={emlSubject ?? name}
       onClose={onClose}
       onDownload={downloadsOff ? undefined : download}
-      neighbours={neighbours}
+      neighbours={swipe.neighbours}
       source={source}
       layer={layer}
       // An installed app hands the new window to the system browser, which
@@ -499,7 +515,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         </>
       )}
     >
-      <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]">
+      {swipe.render(<div className="relative flex-1 min-h-0 flex items-center justify-center overflow-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]">
         {loading && <Spinner label={t("loading")} className="w-8 h-8 text-white/80" />}
         {!loading && !error && <Watermark text={watermark} />}
 
@@ -510,7 +526,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         {!loading && !error && (fileType === "text") && content !== null && (
           <pre
             className="bg-background rounded-lg p-6 max-w-4xl w-full max-h-full overflow-auto text-sm font-mono whitespace-pre-wrap break-words"
-            onClick={(e) => e.stopPropagation()}
+            data-kito-quer-text={kitoQuer ? "" : undefined}
+            onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}
           >
             {content}
           </pre>
@@ -519,7 +536,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         {!loading && !error && fileType === "markdown" && content !== null && (
           <div
             className="bg-background rounded-lg p-6 max-w-4xl w-full max-h-full overflow-auto text-sm"
-            onClick={(e) => e.stopPropagation()}
+            data-kito-quer-text={kitoQuer ? "" : undefined}
+            onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}
           >
             <SimpleMarkdown content={content} containerRef={markdownRef} />
           </div>
@@ -531,7 +549,15 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
 
         {!loading && !error && fileType === "image" && objectUrl && (
           <div className="absolute inset-0" {...noMediaSavingProps(downloadsOff)}>
-            <ZoomableImage src={objectUrl} alt={name} onBackgroundClick={closeFromBackdrop} />
+            <ZoomableImage
+              src={objectUrl}
+              alt={name}
+              onBackgroundClick={closeFromBackdrop}
+              onSwipe={neighbours ? (dir) => {
+                const target = dir === "next" ? neighbours.next : neighbours.previous;
+                if (target) neighbours.onGo(target);
+              } : undefined}
+            />
           </div>
         )}
 
@@ -564,7 +590,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
           // download actions are the fallback if pdf.js can't render the doc.
           <div
             className="w-full max-w-3xl h-full overflow-auto rounded-lg bg-neutral-200 dark:bg-neutral-800 p-2"
-            onClick={(e) => e.stopPropagation()}
+            data-kito-quer-pdf={kitoQuer ? "" : undefined}
+            onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}
           >
             <PdfMobileViewer url={objectUrl} blob={pdfBlob} allowNewTab={!downloadsOff} />
           </div>
@@ -584,11 +611,12 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
             disablePictureInPicture={downloadsOff || undefined}
             onContextMenu={downloadsOff ? (e) => e.preventDefault() : undefined}
             className="max-w-4xl max-h-full rounded-lg"
+            data-kito-quer-video={kitoQuer ? "" : undefined}
             src={objectUrl}
             onClick={(e) => e.stopPropagation()}
           />
         )}
-      </div>
+      </div>)}
       <FilePreviewPluginSection file={file} />
     </PreviewShell>
   );

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { IconButton } from "@/components/ui/icon-button";
-import { X, Trash2, CalendarDays, Bell, Flag, Repeat, Pencil, Subtask } from "@/components/icons";
+import { X, Trash2, CalendarDays, Bell, Flag, Repeat, Pencil, Subtask, ChevronRight } from "@/components/icons";
+import { useCollectionNames } from "@/hooks/use-collection-names";
 import { findParentTask, subtaskRelatedTo } from "@/lib/task-subtasks";
 import { format, parseISO } from "date-fns";
 import { RecurrenceEditor, buildRecurrenceSummary, isSimpleRecurrenceRule } from "./recurrence-editor";
@@ -25,6 +26,10 @@ import { CalendarSelect } from "@/components/calendar/calendar-select";
 import { useAccountStore } from "@/stores/account-store";
 import { useTaskStore } from "@/stores/task-store";
 import { defaultTaskList } from "@/components/calendar/task-list-view";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { Dialog } from "@/components/ui/dialog";
+import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoSwitchRow, KitoSelectRow } from "@/components/kitomail/kito-choice";
 
 interface TaskModalProps {
   task?: CalendarTask | null;
@@ -203,9 +208,14 @@ export function TaskModal({
     });
   }, [isDirty, onClose, confirmDiscard, t]);
 
+  const kitoPhone = useKitoPhone();
+  const kitoForm = kitoPhone && isMobile;
+  const shownName = useCollectionNames();
   useEffect(() => {
+    // kitomail: the phone sheet opens without the keyboard (Style Guide, Blatt).
+    if (kitoForm) return;
     titleRef.current?.focus();
-  }, []);
+  }, [kitoForm]);
 
   const handleSave = useCallback(async () => {
     if (!title.trim()) return;
@@ -320,6 +330,175 @@ export function TaskModal({
       queueMicrotask(() => void saveRef.current());
     }
   }, [requestClose]);
+
+  // kitomail: on the phone the task is a form sheet like Create event (Style Guide,
+  // Formular-Blatt): X and check mark in the head, fields in cards, Delete as a red row
+  // at the bottom (11.12.2026), no footer. The sheet opens without the keyboard.
+  if (kitoForm) {
+    const recurrenceOptions = [
+      { value: "none", label: t("recurrence.none") },
+      { value: "daily", label: t("recurrence.daily") },
+      { value: "weekly", label: t("recurrence.weekly") },
+      { value: "monthly", label: t("recurrence.monthly") },
+      { value: "yearly", label: t("recurrence.yearly") },
+      { value: "custom", label: customRuleSummary || t("recurrence.custom") },
+    ];
+    return (
+      <>
+        <Dialog
+          isOpen
+          onClose={requestClose}
+          title={isEdit ? t("tasks.edit") : t("tasks.create")}
+          sheetSave={{ onSave: () => { void handleSave(); }, disabled: !title.trim() || saving, label: t("tasks.save") }}
+          testId="kito-task-form"
+        >
+          <div data-kito-page="" data-kito-task-form="">
+            {shownParent && (
+              <KitoHint>
+                <span data-testid="task-parent" data-kito-task-parent="">
+                  <Subtask aria-hidden="true" />
+                  {t("tasks.subtask_of", { title: shownParent.title || t("tasks.no_title") })}
+                </span>
+              </KitoHint>
+            )}
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <input
+                  data-kito-input=""
+                  ref={titleRef}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("tasks.title_placeholder")}
+                  aria-label={t("tasks.title_placeholder")}
+                />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <textarea
+                  data-kito-ev-description=""
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t("tasks.description_placeholder")}
+                  aria-label={t("form.description")}
+                  rows={3}
+                />
+              </div>
+            </KitoCard>
+            {task && onAddSubtask && writableCalendars.some((c) => task.calendarIds?.[c.id]) && (
+              <KitoCard>
+                <KitoRowButton icon={<Subtask />} label={t("tasks.add_subtask")} tone="action" onClick={() => onAddSubtask(task)} testId="task-add-subtask" />
+              </KitoCard>
+            )}
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
+                <span data-kito-row-label="">{t("tasks.due_date")}</span>
+                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label={t("tasks.due_date")} data-testid="kito-task-due" />
+                {showTime && <TimeField value={dueTime} onChange={setDueTime} aria-label={t("tasks.due_date")} />}
+              </div>
+              {dueDate && (
+                <KitoSwitchRow
+                  label={t("tasks.include_time")}
+                  checked={showTime}
+                  onChange={(on) => { setShowTime(on); if (on && !dueTime) setDueTime("09:00"); }}
+                  testId="kito-task-include-time"
+                />
+              )}
+              {(dueDate || task?.start) && (
+                <KitoSelectRow
+                  label={t("recurrence.title")}
+                  value={recurrence}
+                  options={recurrenceOptions}
+                  onChange={(v) => {
+                    const value = v as RecurrenceOption;
+                    setRecurrenceTouched(true);
+                    if (value === "custom") {
+                      recurrenceBeforeCustomRef.current = recurrence;
+                      setRecurrence("custom");
+                      setShowRecurrenceEditor(true);
+                    } else {
+                      setRecurrence(value);
+                      setShowRecurrenceEditor(false);
+                    }
+                  }}
+                />
+              )}
+              {recurrence === "custom" && !showRecurrenceEditor && (dueDate || task?.start) && (
+                <KitoRowButton label={t("recurrence.edit_custom")} tone="action" onClick={() => setShowRecurrenceEditor(true)} />
+              )}
+            </KitoCard>
+            {showRecurrenceEditor && (
+              <div data-kito-ev-extra="">
+                <RecurrenceEditor
+                  rule={customRule}
+                  eventStart={(() => {
+                    const from = dueDate
+                      ? (showTime && dueTime ? `${dueDate}T${dueTime}:00` : `${dueDate}T00:00:00`)
+                      : task?.start;
+                    const d = from ? parseISO(from) : null;
+                    return d && !isNaN(d.getTime()) ? d : displayNow();
+                  })()}
+                  onSave={handleRecurrenceEditorSave}
+                  onCancel={handleRecurrenceEditorCancel}
+                />
+              </div>
+            )}
+            <KitoCard>
+              <KitoSelectRow
+                label={t("tasks.priority")}
+                value={priority}
+                options={[
+                  { value: "none", label: t("tasks.priority_none") },
+                  { value: "high", label: t("tasks.priority_high") },
+                  { value: "medium", label: t("tasks.priority_medium") },
+                  { value: "low", label: t("tasks.priority_low") },
+                ]}
+                onChange={(v) => setPriority(v as PriorityLevel)}
+              />
+              <KitoSelectRow
+                label={t("tasks.progress")}
+                value={progress ?? "needs-action"}
+                options={[
+                  { value: "needs-action", label: tUx("task_status_not_started") },
+                  { value: "in-process", label: tUx("task_status_in_progress") },
+                  { value: "completed", label: t("tasks.progress_completed") },
+                  { value: "cancelled", label: t("tasks.progress_cancelled") },
+                ]}
+                onChange={(v) => setProgress(v as CalendarTask["progress"])}
+              />
+              {calendarOptions.length > 1 && (
+                <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-kito-ev-calendar="">
+                  <span data-kito-row-label="">{tP2("task_list_label")}</span>
+                  <span data-kito-row-value="">{(() => { const c = calendarOptions.find((x) => x.id === calendarId); return c ? shownName.calendar(c) : ""; })()}</span>
+                  <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+                  <CalendarSelect kind="task" calendars={calendarOptions} value={calendarId} onChange={setCalendarId} aria-label={tP2("task_list_label")} />
+                </div>
+              )}
+              <KitoSelectRow
+                label={t("tasks.alert")}
+                value={alertOption}
+                options={[
+                  { value: "none", label: t("tasks.alert_none") },
+                  { value: "at_time", label: t("tasks.alert_at_time") },
+                  { value: "5", label: t("tasks.alert_5min") },
+                  { value: "15", label: t("tasks.alert_15min") },
+                  { value: "30", label: t("tasks.alert_30min") },
+                  { value: "60", label: t("tasks.alert_1hr") },
+                  { value: "1440", label: t("tasks.alert_1day") },
+                ]}
+                onChange={(v) => { setAlertOption(v as AlertOption); setAlertTouched(true); }}
+              />
+            </KitoCard>
+            {pluginTaskProps && <PluginSlot name="task-detail-section" className="w-full empty:hidden" extraProps={pluginTaskProps} />}
+            {isEdit && onDelete && task && (
+              <KitoCard>
+                <KitoRowButton icon={<Trash2 />} label={t("tasks.delete")} tone="danger" onClick={() => onDelete(task.id)} testId="kito-task-delete" />
+              </KitoCard>
+            )}
+          </div>
+        </Dialog>
+        <ConfirmDialog {...discardDialogProps} />
+      </>
+    );
+  }
 
   const close = (
     <IconButton label={tCommon("close")} onClick={requestClose}>

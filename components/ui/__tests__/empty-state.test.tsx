@@ -21,6 +21,18 @@ describe('EmptyState', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Compose', 'Clear search']);
   });
 
+  it('is marked for the phone, like the filters\' empty state (kitomail r5j)', () => {
+    const { container } = render(
+      <EmptyState icon={Inbox} title="No contacts yet" description="Add one." actions={<Button size="sm">New contact</Button>} />,
+    );
+    const panel = container.firstElementChild!;
+    expect(panel).toHaveAttribute('data-kito-empty-panel');
+    expect(panel.querySelector('[data-kito-empty-state] > [data-kito-empty-icon] svg')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'No contacts yet' })).toHaveAttribute('data-kito-empty-title');
+    expect(screen.getByText('Add one.')).toHaveAttribute('data-kito-empty-text');
+    expect(screen.getByRole('button', { name: 'New contact' }).parentElement).toHaveAttribute('data-kito-empty-actions');
+  });
+
   it('renders without icon, line or actions', () => {
     render(<EmptyState title="Nothing here" compact />);
     expect(screen.getByText('Nothing here')).toBeInTheDocument();

@@ -10,6 +10,7 @@ import { customServerAllowedByDesktopPolicy, jmapServerAllowedByDesktopPolicy, u
 import { accountRefusedByDesktopPolicy } from "@/lib/desktop/refused-accounts";
 import { browserSignInAvailable, cancelBrowserSignIn, runDesktopBrowserSignIn, runInstanceBrowserSignIn, type DesktopBrowserSignInOutcome } from "@/lib/desktop/browser-sign-in";
 import { useRouter } from "@/i18n/navigation";
+import { buildSettingsPath } from "@/lib/deep-links";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -229,6 +230,9 @@ function LoginPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const isAddAccountMode = searchParams.get("mode") === "add-account";
+  // kitomail: "Add account" from Settings › Account: Cancel goes back to that page. Only this
+  // one fixed target, never a path taken from the address.
+  const addAccountCancelPath = isAddAccountMode && searchParams.get("return") === "settings" ? buildSettingsPath("account") : "/";
   const accounts = useAccountStore((state) => state.accounts);
   const [reauthenticateId, setReauthenticateId] = useState<string | null>(() => searchParams.get("account"));
   const reauthenticateAccount = accounts.find((account) => account.id === reauthenticateId && account.awaitingSignIn);
@@ -2527,7 +2531,7 @@ function LoginPageContent() {
                 type="button"
                 variant="ghost"
                 className="w-full h-10 text-sm text-muted-foreground hover:text-foreground"
-                onClick={() => router.push('/')}
+                onClick={() => router.push(addAccountCancelPath as never)}
               >
                 {t("cancel")}
               </Button>

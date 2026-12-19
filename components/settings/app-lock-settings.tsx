@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { CurrentPinField, NewPinFields, newPinReady } from "@/components/app-lock/pin-fields";
 import { Button } from "@/components/ui/button";
+import { Eye, EyeOff } from "@/components/icons";
 import { Dialog } from "@/components/ui/dialog";
 import { useConfig } from "@/hooks/use-config";
 import {
@@ -32,6 +33,10 @@ import { IS_LITE } from "@/lib/lite";
 import { toast } from "@/stores/toast-store";
 import { KeyProtectionNotes } from "@/components/offline/key-protection-notes";
 import { SettingItem, SettingsSection, ToggleSwitch } from "./settings-section";
+import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoChoicePage, KitoSwitchRow } from "@/components/kitomail/kito-choice";
+import { MIN_PIN_LENGTH, pinIsObvious, pinLongEnough } from "@/lib/app-lock/crypto";
+import { pinMinLength } from "@/lib/app-lock/policy";
 
 type Pending = "enable" | "disable" | "change" | "passkey" | "os" | "hello" | null;
 
@@ -44,12 +49,13 @@ function useLockFacts() {
 }
 
 /** The app lock's section on the General page: it has to exist on any server. */
-export function AppLockSettings() {
+export function AppLockSettings({ phone }: { phone?: boolean } = {}) {
   const t = useTranslations("appLock");
   const tKey = useTranslations("keyProtection");
   const tEdit = useTranslations("desktopEdit");
   const tGeneral = useTranslations("uxs_general");
   const tHello = useTranslations("appLockHello");
+  const tLogin = useTranslations("login");
   // The desktop app has windows, no tabs.
   const desktop = useIsDesktopApp();
   const { appName } = useConfig();
@@ -63,6 +69,8 @@ export function AppLockSettings() {
   const [passkey, setPasskey] = useState(false);
   const [os, setOs] = useState<{ kind: DesktopOsUnlockKind; enrolled: boolean } | null>(null);
   const [hello, setHello] = useState<HelloState>({ shown: false, on: false });
+  const [timeoutOpen, setTimeoutOpen] = useState(false);
+  const [shownPins, setShownPins] = useState<Record<string, boolean>>({});
 
   const refreshMethods = useCallback(() => {
     void hasPasskey().then(setPasskey).catch(() => {});
@@ -75,6 +83,7 @@ export function AppLockSettings() {
   useEffect(() => onLockPolicyChange(refreshMethods), [refreshMethods]);
 
   const close = () => {
+    setShownPins({});
     setPending(null);
     setPin("");
     setRepeat("");
@@ -154,6 +163,104 @@ export function AppLockSettings() {
     os: t("os_add_title", { method: osName }),
     hello: tHello("enable_title"),
   };
+
+  const timeoutValue = String(timeout.until ?? timeout.minutes);
+  const timeoutOptions = [
+    ...[...new Set([...TIMEOUT_CHOICES, timeout.minutes])].sort((a, b) => a - b).map((minutes) => ({
+      value: String(minutes),
+      label: minutes >= 60 && minutes % 60 === 0 ? tGeneral("app_lock_timeout_hours", { count: minutes / 60 }) : t("timeout_option", { count: minutes }),
+    })),
+    ...(!timeout.locked ? [...new Set<AppLockUntil>([...appLockUntilChoices(), ...(timeout.until ? [timeout.until] : [])])].map((until) => ({
+      value: until,
+      label: tGeneral(until === "screen" ? "app_lock_until_screen" : "app_lock_until_session"),
+    })) : []),
+  ];
+
+  if (phone) {
+    // kitomail (Style Guide, Privacy & security › App lock, phone; decided 08.12.2026):
+    // switch and rows in one card, Lock now as an action of its own, the short hint
+    // under it. PIN questions are form sheets (X, check mark), fields as rows.
+    const minimum = pinMinLength();
+    const obvious = pinLongEnough(pin, minimum) && pinIsObvious(pin);
+    const mismatch = repeat.length > 0 && repeat !== pin;
+    // An eye on each field shows the PIN as typed (as on Change password).
+    const input = (value: string, onChange: (v: string) => void, placeholder: string, testId: string, autoComplete: string) => {
+      const shown = !!shownPins[testId];
+      return (
+        <div data-kito-row="" data-kito-row-static="">
+          <input data-kito-input="" type={shown ? "text" : "password"} value={value} onChange={(event) => onChange(event.target.value)}
+            placeholder={placeholder} aria-label={placeholder} autoComplete={autoComplete} autoCapitalize="off" autoCorrect="off" spellCheck={false} data-testid={testId} />
+          <button type="button" data-kito-eye="" aria-pressed={shown} aria-label={shown ? tLogin("hide_password") : tLogin("show_password")}
+            onClick={() => setShownPins((prev) => ({ ...prev, [testId]: !shown }))} data-testid={`${testId}-eye`}>
+            {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          </button>
+        </div>
+      );
+    };
+    return (
+      <>
+        <KitoGroupLabel>{t("section_title")}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSwitchRow label={t("enable_label")} checked={on || required} disabled={required}
+            onChange={(next) => setPending(next ? "enable" : "disable")} testId="app-lock-switch" />
+          {on && hello.shown && (
+            <KitoSwitchRow label={tHello("switch_label")} checked={hello.on} testId="app-lock-hello-switch"
+              onChange={(next) => { if (next) setPending("hello"); else void disableHello().catch(() => {}).then(refreshMethods); }} />
+          )}
+          {on && (
+            <KitoRowButton label={t("timeout_label")} value={timeoutOptions.find((o) => o.value === timeoutValue)?.label}
+              chevron={!timeout.locked} onClick={() => { if (!timeout.locked) setTimeoutOpen(true); }} testId="app-lock-timeout" />
+          )}
+          {on && <KitoRowButton label={t("change_pin")} onClick={() => setPending("change")} testId="app-lock-change-pin" />}
+          {on && passkeysPossible() && (passkey
+            ? <KitoRowButton label={t("passkey_label")} value={t("passkey_remove")} chevron={false} onClick={() => void removePasskey().then(refreshMethods)} />
+            : <KitoRowButton label={t("passkey_add")} onClick={() => setPending("passkey")} testId="app-lock-add-passkey" />)}
+        </KitoCard>
+        {on && (
+          <KitoCard>
+            <KitoRowButton label={t("lock_now")} tone="action" onClick={lockEverywhere} testId="app-lock-now" />
+          </KitoCard>
+        )}
+        <KitoHint>{t("enable_desc")}</KitoHint>
+
+        <KitoChoicePage
+          isOpen={timeoutOpen}
+          title={t("timeout_label")}
+          hint={t("timeout_desc")}
+          options={timeoutOptions}
+          value={timeoutValue}
+          onSelect={(value) => { setAppLockTimeout(value === "screen" || value === "session" ? value : Number(value)); update(); }}
+          onBack={() => setTimeoutOpen(false)}
+          testId="app-lock-timeout-page"
+        />
+
+        <Dialog
+          isOpen={pending !== null}
+          onClose={close}
+          title={pending ? titles[pending] : ""}
+          description={pending === "disable" ? t("disable_body") : pending === "enable" ? t("enable_body") : pending === "hello" ? tHello("enable_body") : undefined}
+          onSubmit={submit}
+          dirty={pin.length > 0 || current.length > 0}
+          testId="app-lock-dialog"
+          sheetSave={{ disabled: busy || !ready, label: pending === "disable" ? t("disable_confirm") : t("save"), danger: pending === "disable" }}
+        >
+          <div data-kito-page="">
+            {(asksCurrent || asksNew) && (
+              <KitoCard>
+                {asksCurrent && input(current, setCurrent, t("pin_current"), "app-lock-current-pin", "off")}
+                {asksNew && input(pin, setPin, t("pin_new"), "app-lock-new-pin", "new-password")}
+                {asksNew && input(repeat, setRepeat, t("pin_repeat"), "app-lock-repeat-pin", "new-password")}
+              </KitoCard>
+            )}
+            {asksNew && <KitoHint>{minimum > MIN_PIN_LENGTH ? t("pin_hint_policy", { count: minimum }) : t("pin_hint")}</KitoHint>}
+            {asksNew && obvious && <p data-kito-error="" role="alert">{t("pin_obvious")}</p>}
+            {asksNew && mismatch && <p data-kito-error="" role="alert">{t("pin_mismatch")}</p>}
+            {error && <p data-kito-error="" role="alert">{error}</p>}
+          </div>
+        </Dialog>
+      </>
+    );
+  }
 
   return (
     <SettingsSection id="app-lock" title={t("section_title")} description={desktop ? tGeneral("app_lock_desc_desktop") : t("section_desc")}>

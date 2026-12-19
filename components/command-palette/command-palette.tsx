@@ -35,6 +35,7 @@ import { LazyKeyboardShortcutsModal } from "@/components/lazy-keyboard-shortcuts
 import { lazyComponent } from "@/lib/lazy-component";
 import { isContextMenuOpen } from "@/components/ui/context-menu";
 import { runAction } from "@/lib/plugin-sandbox/actions";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { COMMAND_PALETTE_OPEN_EVENT, KEYBOARD_SHORTCUTS_OPEN_EVENT, parkAppCommand, requestAppCommand, type AppCommand } from "@/lib/app-commands";
 import { commandMatches, useRegisteredCommandGroups } from "@/lib/command-registry";
 import { shortcutAlternatives } from "@/lib/shortcut-keys";
@@ -82,9 +83,11 @@ export function CommandPaletteHost() {
   const searchOpen = useGlobalSearchStore((s) => s.isOpen);
   const proShell = isProShell(pathname);
   const enabled = isAuthenticated && !proShell;
+  // kitomail (10.12.2026): no command palette. The search and the shortcuts help stay here.
+  const paletteEnabled = enabled && KITOMAIL_FEATURES.commandPalette;
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!paletteEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
       if (shortcutKey(event) !== "k") return;
@@ -99,11 +102,11 @@ export function CommandPaletteHost() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(COMMAND_PALETTE_OPEN_EVENT, onOpen);
     };
-  }, [enabled]);
+  }, [paletteEnabled]);
 
   useEffect(() => {
-    if (!enabled) setOpen(false);
-  }, [enabled]);
+    if (!paletteEnabled) setOpen(false);
+  }, [paletteEnabled]);
 
   // `?` opens the keyboard shortcuts in every app (R8), on the app's own
   // section. Captured before the apps' own key handlers, so Mail's doesn't
@@ -134,7 +137,7 @@ export function CommandPaletteHost() {
 
   return (
     <>
-      {open && <CommandPalette onClose={() => setOpen(false)} onShowShortcuts={() => setShowShortcuts(true)} />}
+      {open && paletteEnabled && <CommandPalette onClose={() => setOpen(false)} onShowShortcuts={() => setShowShortcuts(true)} />}
       {/* "Search everything" in the standard shell; the Pro shell mounts its own. */}
       {enabled && searchOpen && <GlobalSearchPalette proShell={false} />}
       <LazyKeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />

@@ -7,6 +7,12 @@ import { useIdentityStore } from '@/stores/identity-store';
 import { useAccountStore } from '@/stores/account-store';
 import type { Identity } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, signatureSources: true } };
+});
+
 // settings-p2-3: the signature was four clicks deep (Composing > "Email
 // addresses" > Account > Manage identities > Edit identity). Composing now
 // holds each address with its signature editor, saved as you type.

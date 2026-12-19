@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ReadingSettings } from '../reading-settings';
 import { useSettingsStore } from '@/stores/settings-store';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // #1756: Settings > Reading has "Mark as read after replying or forwarding", on
 // by default and apart from "Mark as read".
 

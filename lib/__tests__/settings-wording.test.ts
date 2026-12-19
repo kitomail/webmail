@@ -47,6 +47,8 @@ describe('settings wording', () => {
         const last = path.split('.').pop() ?? '';
         if (!/(^|_)(label|title)$/.test(last) || node.includes('{')) return;
         if (path.startsWith('settings.files.')) return; // moved by the Files work
+        // kitomail (08.12.2026): "2FA - Two-step sign-in", the name starts after the dash.
+        if (path === 'settings.security.totp.label') return;
         if (titleCaseWords(node).length > 0) offenders.push(`${path}: ${node}`);
         return;
       }
@@ -73,9 +75,11 @@ describe('settings wording', () => {
     expect(text('notifications.filters_saved')).toBe('Filters saved');
   });
 
-  // Security: App passwords come after the mail client section.
-  it('sends the mail client hint to the app passwords section below it', () => {
-    expect(text('settings.security.email_client.password_instructions')).toContain('in the section below');
+  // Security: the mail client hint names app passwords. kitomail (08.12.2026): on the
+  // phone they are a sub-page of their own, so the hint no longer points "below".
+  it('tells mail client users about app passwords', () => {
+    expect(text('settings.security.email_client.password_instructions')).toContain('app password');
+    expect(text('settings.security.email_client.password_instructions')).not.toContain('section below');
   });
 
   // Settings > Contacts deletes address books and categories as well.

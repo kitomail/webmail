@@ -12,7 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
-import { SettingsSection } from './settings-section';
+import { SettingsSection, ToggleSwitch } from './settings-section';
+import { Dialog } from '@/components/ui/dialog';
+import { KitoCard, KitoCopyRow, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { ChevronRight, Plus, RefreshCw } from '@/components/icons';
 
 const PAGE_SIZE = 10;
 
@@ -87,7 +90,19 @@ function MaskedAddressRow({ address, expanded, busy, canUpdate, canDelete, onExp
   );
 }
 
-export function MaskedAddressesSection() {
+/** Notices that report a failure: shown in red on the phone (Style Guide, Fehler). */
+const KITO_ERROR_NOTICES = new Set(['save_failed', 'delete_failed', 'delete_unconfirmed', 'deleted_refresh_failed', 'delete_forbidden',
+  'create_forbidden', 'update_forbidden', 'domain_not_allowed', 'over_quota', 'rate_limit']);
+/** Notices whose text asks for a refresh: only then does the phone show Refresh. */
+const KITO_REFRESH_NOTICES = new Set(['save_failed', 'delete_failed', 'delete_unconfirmed', 'deleted_refresh_failed']);
+
+export interface MaskedAddressesPhone {
+  backLabel: string;
+  /** The X of a sub-page: closes the settings sheet. */
+  onCloseAll: () => void;
+}
+
+export function MaskedAddressesSection({ phone }: { phone?: MaskedAddressesPhone } = {}) {
   const t = useTranslations('settings.security.masked_addresses');
   const client = useAuthStore(s => s.client);
   const activeAccountId = useAccountStore(s => s.activeAccountId);
@@ -119,6 +134,9 @@ export function MaskedAddressesSection() {
   const domains = useMemo(() => maskedAddressDomains(identities.map(identity => identity.email)), [identities]);
   const labelId = useId();
   const { confirm, dialogProps } = useConfirmDialog();
+  const [createOpen, setCreateOpen] = useState(false);
+  const createFormRef = useRef<HTMLFormElement>(null);
+  const [detailDescription, setDetailDescription] = useState('');
   const closeConfirmation = dialogProps.onClose;
   useEffect(() => {
     let cancelled = false;
@@ -140,7 +158,8 @@ export function MaskedAddressesSection() {
 
   if (!context) return null;
   const current = view.context === context ? view : { context, status: 'loading', addresses: [] } as View;
-  if (shownFor !== context) return null;
+  // kitomail: on the phone the page is opened on purpose, so it always says what it found.
+  if (shownFor !== context && !phone) return null;
   const pageCount = Math.max(1, Math.ceil(current.addresses.length / PAGE_SIZE));
   const visiblePage = Math.min(page, pageCount - 1);
   const addressesOnPage = current.addresses.slice(visiblePage * PAGE_SIZE, (visiblePage + 1) * PAGE_SIZE);
@@ -211,6 +230,148 @@ export function MaskedAddressesSection() {
     } finally { if (confirming.current === context) confirming.current = null; }
   };
   const changePage = (next: number) => { setPage(next); setExpandedId(null); };
+
+  if (phone) {
+    // kitomail (Style Guide, Masked addresses, phone): the list in a card (address, then
+    // description · website or Disabled), "+ Create masked address" as a form sheet, one
+    // sub-page per address. Refresh only shows when a message asks for it.
+    const confirmSheet = <ConfirmDialog {...dialogProps} isOpen={dialogProps.isOpen && view.context === context && context.isCurrent()} />;
+    const detail = current.addresses.find(address => address.id === expandedId) ?? null;
+    const noticeNode = notice ? (KITO_ERROR_NOTICES.has(notice)
+      ? <p data-kito-error="" role="alert">{t(notice)}</p>
+      : <p data-kito-hint="" role="status">{t(notice)}</p>) : null;
+    const needsRefresh = current.status === 'error' || deleteNeedsRefresh || (!!notice && KITO_REFRESH_NOTICES.has(notice));
+    const openDetail = (address: MaskedAddress) => { setNotice(null); setDetailDescription(address.description ?? ''); setExpandedId(address.id); };
+    const closeDetail = () => { setExpandedId(null); };
+    const saveDescription = () => {
+      if (!detail || !canUpdate || busy || detailDescription === (detail.description ?? '')) return;
+      void mutate('update', () => context.update(detail.id, { description: detailDescription }));
+    };
+    const secondLine = (address: MaskedAddress) => {
+      const parts = [address.description || t('no_description')];
+      if (!address.enabled) parts.push(t('disabled'));
+      else if (address.forDomain) parts.push(address.forDomain);
+      return parts.join(' · ');
+    };
+    return <>
+      <KitoHint>{t('intro')}</KitoHint>
+      {current.status === 'loading' && <p data-kito-hint="" role="status">{t('loading')}</p>}
+      {(current.status === 'forbidden' || current.status === 'unavailable') && <p data-kito-hint="" role="status">{t(current.status)}</p>}
+      {current.status === 'error' && <p data-kito-error="" role="alert">{t('load_failed')}</p>}
+      {current.status === 'ready' && (
+        <KitoCard testId="kito-masked-list">
+          {current.addresses.length ? current.addresses.map(address => (
+            <button key={address.id} type="button" data-kito-row="" data-kito-row-two="" onClick={() => openDetail(address)} data-testid={`kito-masked-${address.id}`}>
+              <span data-kito-row-label="">
+                <span dir="ltr">{address.email}</span>
+                <span data-kito-row-sub="">{secondLine(address)}</span>
+              </span>
+              <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+            </button>
+          )) : (
+            <div data-kito-row="" data-kito-row-static="" data-kito-row-muted=""><span data-kito-row-label="">{t('empty')}</span></div>
+          )}
+        </KitoCard>
+      )}
+      {current.status === 'ready' && !canUpdate && <p data-kito-hint="" role="status">{t('update_forbidden')}</p>}
+      {current.status === 'ready' && !canDelete && <p data-kito-hint="" role="status">{t('delete_forbidden')}</p>}
+      {!detail && !createOpen && noticeNode}
+      {needsRefresh && (
+        <KitoCard>
+          <KitoRowButton icon={<RefreshCw />} label={t('refresh')} tone="action" onClick={() => { void refresh(); }} testId="kito-masked-refresh" />
+        </KitoCard>
+      )}
+      {current.status === 'ready' && (canCreate ? (
+        <KitoCard>
+          <KitoRowButton icon={<Plus />} label={t('create')} tone="action" onClick={() => { setNotice(null); setCreateOpen(true); }} testId="kito-masked-create" />
+        </KitoCard>
+      ) : <p data-kito-hint="" role="status">{t('create_forbidden')}</p>)}
+
+      <Dialog
+        isOpen={createOpen}
+        onClose={() => { setCreateOpen(false); setDescription(''); setWebsite(''); setEmailDomain(''); }}
+        title={t('create')}
+        sheetSave={{ onSave: () => createFormRef.current?.requestSubmit(), disabled: busy || !canCreate, label: t('create') }}
+      >
+        <div data-kito-page="">
+          <form ref={createFormRef} onSubmit={e => {
+            e.preventDefault();
+            if (!canCreate) return;
+            void mutate('create', () => context.create({ description, forDomain: website,
+              emailDomain: domains.includes(emailDomain) ? emailDomain : '' })).then(ok => {
+              // The new row in the list confirms it; no "Change saved." under the list.
+              if (ok) { setCreateOpen(false); setNotice(null); }
+            });
+          }}>
+            <KitoCard>
+              {/* One domain leaves nothing to choose; the server picks it. */}
+              {domains.length > 1 && (
+                <div data-kito-row="" data-kito-row-static="">
+                  <select data-kito-input="" aria-label={t('domain')} value={domains.includes(emailDomain) ? emailDomain : ''} dir="auto"
+                    onChange={e => setEmailDomain(e.target.value)} disabled={busy}>
+                    <option value="">{t('domain_default')}</option>
+                    {domains.map(domain => <option key={domain} value={domain}>{domain}</option>)}
+                  </select>
+                </div>
+              )}
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={website} onChange={e => setWebsite(e.target.value)} placeholder={t('website')} aria-label={t('website')} disabled={busy} data-testid="kito-masked-website" />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={description} onChange={e => setDescription(e.target.value)} placeholder={t('description')} aria-label={t('description')} disabled={busy} data-testid="kito-masked-description" />
+              </div>
+            </KitoCard>
+          </form>
+          {createOpen && noticeNode}
+        </div>
+      </Dialog>
+
+      <Dialog
+        isOpen={!!detail}
+        onClose={closeDetail}
+        title={detail?.description || t('title')}
+        sheetBack={{ onBack: closeDetail, label: phone.backLabel, onCloseAll: phone.onCloseAll }}
+      >
+        {detail && (
+          <div data-kito-page="" data-testid="kito-masked-detail">
+            <KitoCard>
+              <KitoCopyRow label={t('address')} value={detail.email} copyLabel={`${t('copy')} ${detail.email}`} />
+            </KitoCard>
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="" data-kito-field="">
+                <span data-kito-copy-text="">
+                  <span data-kito-copy-label="">{t('website_column')}</span>
+                  {/* Website metadata stays text, never an executable or loaded URL. */}
+                  <span data-kito-copy-value="" data-kito-empty={detail.forDomain ? undefined : ''}>{detail.forDomain || t('no_website')}</span>
+                </span>
+              </div>
+              <label data-kito-row="" data-kito-row-static="" data-kito-field="">
+                <span data-kito-copy-text="">
+                  <span data-kito-copy-label="">{t('description_column')}</span>
+                  <input data-kito-input="" value={detailDescription} placeholder={t('no_description')} disabled={busy || !canUpdate}
+                    onChange={e => setDetailDescription(e.target.value)} onBlur={saveDescription}
+                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+                    data-testid="kito-masked-detail-description" />
+                </span>
+              </label>
+            </KitoCard>
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <span data-kito-row-label="">{t('enabled')}</span>
+                <ToggleSwitch checked={detail.enabled} disabled={busy || !canUpdate} ariaLabel={`${t(detail.enabled ? 'disable' : 'enable')} ${detail.email}`}
+                  onChange={enabled => { void mutate('update', () => context.update(detail.id, { enabled })); }} testId="kito-masked-detail-enabled" />
+              </div>
+            </KitoCard>
+            <KitoCard>
+              <KitoRowButton label={t('delete')} tone="danger" onClick={() => { void destroy(detail); }} testId="kito-masked-detail-delete" />
+            </KitoCard>
+            {noticeNode}
+          </div>
+        )}
+      </Dialog>
+      {confirmSheet}
+    </>;
+  }
 
   return <>
     <SettingsSection id="masked-addresses" title={t('title')} description={t('intro')}>

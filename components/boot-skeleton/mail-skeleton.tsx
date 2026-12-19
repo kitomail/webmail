@@ -671,6 +671,7 @@ export function MailSkeletonBody({ embedded = false }: { embedded?: boolean }) {
             </div>
             {/* The round Compose button (Mountain View's sits in its navigation). */}
             <Circle
+              fab="edit"
               className={cn(
                 "absolute z-40 shadow-lg bottom-4 end-4 h-12 w-12 max-desk:h-14 max-desk:w-14",
                 "max-desk:mv:w-36 max-desk:mv:rounded-2xl",

@@ -55,7 +55,7 @@ import { AppTopBannerSlot } from "@/components/plugins/app-top-banner-slot";
 import { useStrictestDevices } from "@/hooks/use-device-policy";
 import { AlertTriangle, Loader2 } from "@/components/icons";
 import { isFilePreviewable } from "@/lib/file-preview";
-import { isImageFile } from "@/components/files/file-icons";
+import { isImageFile, isPdfFile } from "@/components/files/file-icons";
 import { appPath, buildFilesPath, buildSharedFilesPath, parseFilesPath, type FilesDeepLink } from "@/lib/deep-links";
 import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/deep-link-handoff";
 import { useDeepLinkUrl } from "@/hooks/use-deep-link-url";
@@ -67,6 +67,9 @@ import { MvTopBar } from "@/components/layout/mv-top-bar";
 import { useMountainViewShell } from "@/hooks/use-mountain-view-shell";
 import { FilesSkeleton, FilesSkeletonBody } from "@/components/boot-skeleton/files-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoQuerContext, kitoQuerSwipeNames, useKitoQuerMark, useKitoQuerScreen } from "@/hooks/use-kito-quer";
+import { useKitoFolderSteps } from "@/hooks/use-kito-folder-steps";
 
 export interface FilesAppProps {
   /** Path segments after `/files` - the folder path, one segment per level. */
@@ -344,7 +347,20 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
     }
   }, [resources, tDeepLink]);
 
+  // kitomail (r4m, 13.12.2026): on the phone the back swipe goes one folder up, as the arrow
+  // does (hooks/use-kito-folder-steps). Shared drives, the Pro shell and embedded pages keep
+  // Bulwark's way.
+  const kitoPhone = useKitoPhone();
+  const folderStep = useKitoFolderSteps({
+    enabled: kitoPhone && !isEmbedded && !proInterfaceActive,
+    currentPath,
+    openPath: (path) => { void useFileStore.getState().navigateByPath(path); },
+    stillHere: () => window.location.pathname.startsWith(appPath('/files')),
+  });
+
   const handleNavigate = useCallback((path: string, resourceId?: string | null) => {
+    if (resourceId !== '__account_root__' && !(resourceId && isSharedLocation(resourceId))
+      && !isSharedLocation(useFileStore.getState().currentParentId) && folderStep(path)) return;
     // Pro shell only: the Account breadcrumb segment signals "go to this
     // account's filesystem root" via a sentinel, distinguishing it from a
     // Home click (which detaches the account and returns to the picker).
@@ -363,7 +379,7 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
       // Path-based navigation (breadcrumbs, favorites, recent files)
       navigateByPath(path);
     }
-  }, [navigate, navigateByPath, isEmbedded]);
+  }, [navigate, navigateByPath, isEmbedded, folderStep]);
 
   // What the server said went wrong, as the second line under an action's
   // own error message; undefined when it said nothing specific.
@@ -898,11 +914,20 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
   // previews and the pane of a file with no preview (pim-p2-18). Office
   // documents open the editor, so the arrows pass them by.
   const shownName = previewedName ?? infoFile;
+  // kitomail (r5x, 18.12.2026): a preview on a phone held on its side keeps the phone's view
+  // (hooks/use-kito-quer.ts); ‹ › and a swipe then go only from photo to photo, and every other
+  // file is shown alone.
+  const kitoQuerScreen = useKitoQuerScreen();
+  const kitoQuer = kitoQuerScreen && !!shownName;
+  useKitoQuerMark(kitoQuer);
+  const getPdfBlob = useCallback(async (name: string) => (await getFileContent(name)).blob, [getFileContent]);
   const previewNeighbours = useMemo(() => {
     if (!shownName) return undefined;
-    const names = resources
+    const all = resources
       .filter((r) => !r.isDirectory && !r.isSymlink && (isImageFile(r.name) || isFilePreviewable(r.name) || !isOfficeEditable(r.name)))
       .map((r) => r.name);
+    const names = kitoQuer ? kitoQuerSwipeNames(all, shownName, isImageFile) : all;
+    if (!names) return undefined;
     const i = names.indexOf(shownName);
     if (i === -1) return undefined;
     return {
@@ -917,8 +942,17 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
         else if (isFilePreviewable(name)) setPreviewFile(name);
         else setInfoFile(name);
       },
+      // kitomail (r5o): how a neighbour shows while it slides in on the phone.
+      peek: {
+        imageUrl: getImageUrl,
+        pdfBlob: kitoPhone ? getPdfBlob : undefined,
+        size: (name: string) => resources.find((r) => r.name === name)?.contentLength,
+      },
     };
-  }, [shownName, resources, addRecentFile, isOfficeEditable]);
+  }, [shownName, resources, addRecentFile, isOfficeEditable, getImageUrl, getPdfBlob, kitoPhone, kitoQuer]);
+  // kitomail (r5n): on the phone a PDF opens in the picture slides; turned wide (the desktop
+  // layout) it is the file preview again.
+  const slidesName = previewImage ?? (kitoPhone && previewFile && isPdfFile(previewFile) ? previewFile : null);
   const previewedView = useMemo(() => {
     const resource = previewedName ? resources.find((r) => r.name === previewedName) : undefined;
     return resource ? resourceToView(resource, currentPath) : null;
@@ -1178,20 +1212,23 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
         )}
       </div>
 
-      {/* Image preview modal */}
-      {previewImage && (
+      <KitoQuerContext.Provider value={kitoQuer}>
+      {/* Image preview modal - kitomail (r5n, 17.12.2026): on the phone PDFs too, page by
+          page like the photos; the same modal stays when a swipe goes from a photo to a PDF. */}
+      {slidesName && (
         <ImagePreviewModal
-          name={previewImage}
-          onClose={() => setPreviewImage(null)}
+          name={slidesName}
+          onClose={() => { setPreviewImage(null); setPreviewFile(null); }}
           onDownload={filesDownloadsOff ? undefined : handleDownload}
           getImageUrl={getImageUrl}
+          getPdfBlob={kitoPhone ? getPdfBlob : undefined}
           file={previewedView}
           neighbours={previewNeighbours}
         />
       )}
 
       {/* File preview modal (text, PDF, audio, video, markdown) */}
-      {previewFile && (
+      {previewFile && previewFile !== slidesName && (
         <FilePreviewModal
           name={previewFile}
           onClose={() => setPreviewFile(null)}
@@ -1222,6 +1259,7 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
           />
         );
       })()}
+      </KitoQuerContext.Provider>
 
       {/* WOPI document editor overlay (#425) */}
       {editFile && (() => {

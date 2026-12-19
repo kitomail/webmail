@@ -11,6 +11,10 @@ import type { ContactCard } from "@/lib/jmap/types";
 import { useContactStore, getContactDisplayName, type DirectoryEntry } from "@/stores/contact-store";
 import { DirectoryBrowser, directoryKey } from "./directory-browser";
 import { ModalWindow } from "@/components/ui/dialog-surface";
+import { Dialog } from "@/components/ui/dialog";
+import { KitoActionSheet } from "@/components/kitomail/action-sheet";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useSettingsStore } from "@/stores/settings-store";
 
 export type RecipientField = "to" | "cc" | "bcc";
 
@@ -53,7 +57,12 @@ export function DirectoryPickerDialog({ client, onClose, onAdd }: DirectoryPicke
   const modalRef = useFocusTrap({ isActive: true, onEscape: onClose, restoreFocus: true });
   const contacts = useContactStore((s) => s.contacts);
   const ownEntries = useMemo(() => contactEntries(contacts ?? []), [contacts]);
-  const hasDirectory = !!client?.supportsPrincipals?.();
+  // kitomail: the directory only where the "Show directory" setting allows it, as in
+  // the Contacts app - kitomail keeps it off: customers never see each other.
+  const showContactsDirectory = useSettingsStore((s) => s.showContactsDirectory);
+  const hasDirectory = !!client?.supportsPrincipals?.() && showContactsDirectory;
+  const phone = useKitoPhone();
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
   // Contacts first; straight to the directory for someone who has none.
   const [tab, setTab] = useState<PickerTab>(() => (ownEntries.length === 0 && hasDirectory ? "directory" : "contacts"));
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -89,6 +98,60 @@ export function DirectoryPickerDialog({ client, onClose, onAdd }: DirectoryPicke
       {label}
     </button>
   );
+
+  const contactsLabels = {
+    list: tSend("tab_contacts"),
+    emptyTitle: tSend("contacts_empty_title"),
+    emptyHint: tSend("contacts_empty_hint"),
+    noMatch: tSend("contacts_no_match"),
+  };
+
+  // kitomail: on a phone a sheet (Style Guide "Add recipients"): ✕, the title and the
+  // check mark, which asks To, Cc or Bcc in an action sheet. No tabs where the
+  // directory is off; no "Select all" and no counts.
+  if (phone) {
+    return (
+      <>
+        <Dialog
+          isOpen
+          onClose={onClose}
+          title={tSend("picker_title")}
+          sheetSave={{ onSave: () => setAddSheetOpen(true), disabled: selected.size === 0, label: t("add_to") }}
+          bodyClassName="flex flex-col"
+          testId="directory-picker-dialog"
+        >
+          {hasDirectory && (
+            <div role="tablist" className="flex gap-1" data-kito-pick-tabs="">
+              {tabButton("contacts", tSend("tab_contacts"))}
+              {tabButton("directory", tSend("tab_directory"))}
+            </div>
+          )}
+          <DirectoryBrowser
+            key={tab}
+            client={client}
+            selected={selected}
+            onSelectedChange={setSelected}
+            sheet
+            className="flex-1"
+            {...(tab === "contacts" ? { entries: ownEntries, labels: contactsLabels } : {})}
+          />
+        </Dialog>
+        <KitoActionSheet
+          isOpen={addSheetOpen}
+          onClose={() => setAddSheetOpen(false)}
+          title={t("selected_count", { count: selected.size })}
+          role="dialog"
+          cancelText={t("cancel")}
+          actions={[
+            { label: t("add_to"), onSelect: () => add("to") },
+            { label: t("add_cc"), onSelect: () => add("cc") },
+            { label: t("add_bcc"), onSelect: () => add("bcc") },
+          ]}
+          testId="directory-picker-add-sheet"
+        />
+      </>
+    );
+  }
 
   return (
     <ModalWindow title={tSend("picker_title")} onClose={onClose}>
@@ -136,17 +199,7 @@ export function DirectoryPickerDialog({ client, onClose, onAdd }: DirectoryPicke
               onSelectedChange={setSelected}
               autoFocusSearch
               className="flex-1"
-              {...(tab === "contacts"
-                ? {
-                    entries: ownEntries,
-                    labels: {
-                      list: tSend("tab_contacts"),
-                      emptyTitle: tSend("contacts_empty_title"),
-                      emptyHint: tSend("contacts_empty_hint"),
-                      noMatch: tSend("contacts_no_match"),
-                    },
-                  }
-                : {})}
+              {...(tab === "contacts" ? { entries: ownEntries, labels: contactsLabels } : {})}
             />
           </div>
 

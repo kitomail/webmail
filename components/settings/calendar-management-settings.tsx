@@ -38,6 +38,9 @@ import { TOUCH_HIT_AREA } from '@/components/ui/button';
 import { TermInfo } from '@/components/ui/term';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useConfig } from '@/hooks/use-config';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCalendarManagement, KITO_NEW_CALENDAR_COLOR } from './kito-calendar-management';
 
 function CalendarColorPicker({
   value,
@@ -64,7 +67,7 @@ function CalendarColorPicker({
     return () => input.removeEventListener('change', commit);
   }, [allowCustom]);
   useEffect(() => {
-    if (customRef.current) customRef.current.value = value || "#3b82f6";
+    if (customRef.current) customRef.current.value = value || "#9B59EE";
   }, [value]);
 
   return (
@@ -94,7 +97,7 @@ function CalendarColorPicker({
           <input
             ref={customRef}
             type="color"
-            defaultValue={value || "#3b82f6"}
+            defaultValue={value || "#9B59EE"}
             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
           />
           {(selectedIsPreset || !value) && (
@@ -335,6 +338,9 @@ export function CalendarManagementSettings() {
   const touch = useMediaQuery('(pointer: coarse)');
   // The demo has no server to import into or subscribe from, as in Calendar.
   const { demoMode } = useConfig();
+  // kitomail (Style Guide, Kalender, 10.12.2026): cards on the phone, no sharing anywhere.
+  const kitoPhone = useKitoPhone() && KITOMAIL_FEATURES.fewSettings;
+  const sharing = KITOMAIL_FEATURES.sharing;
 
   // Principal ids belong to one server: only calendars of the account
   // `client` talks to get their recipients named.
@@ -679,7 +685,7 @@ export function CalendarManagementSettings() {
     });
   };
   // Shared calendars too, when the owner gave the user the share right (#1939).
-  const canShareCalendar = (cal: Calendar) => cal.myRights?.mayShare === true && !isSubscriptionCalendar(cal.id);
+  const canShareCalendar = (cal: Calendar) => sharing && cal.myRights?.mayShare === true && !isSubscriptionCalendar(cal.id);
   const calendarActions = (cal: Calendar) => {
     const actions: Array<{ id: string; label: string; icon: typeof Pencil; run: () => void; destructive?: boolean }> = [
       { id: 'clear', label: tUx('clear_all_events'), icon: Eraser, run: () => setClearingId(cal.id), destructive: true },
@@ -725,10 +731,85 @@ export function CalendarManagementSettings() {
     );
   };
 
+  const kitoModals = (
+    <>
+      {showImportModal && client && (
+        <ICalImportModal calendars={calendars} client={client} onClose={() => setShowImportModal(false)} />
+      )}
+      {showSubscriptionModal && client && (
+        <ICalSubscriptionModal client={client} onClose={() => setShowSubscriptionModal(false)} />
+      )}
+      {editingSubscription && client && (
+        <ICalSubscriptionModal client={client} editSubscription={editingSubscription} onClose={() => setEditingSubscription(null)} />
+      )}
+    </>
+  );
+
+  if (kitoPhone) {
+    // A calendar shared with the user is the owner's: without sharing, only the own ones.
+    const own = listedCalendars.filter((cal) => !cal.isShared);
+    const colorOf = (cal: Calendar) => cal.color || KITO_NEW_CALENDAR_COLOR;
+    const run = async (work: () => Promise<unknown>, done: string, failed: string) => {
+      if (!client) return false;
+      setIsLoading(true);
+      try {
+        await work();
+        toast.success(done);
+        return true;
+      } catch {
+        toast.error(failed);
+        return false;
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    return (
+      <>
+        <KitoCalendarManagement
+          calendars={own}
+          colorOf={colorOf}
+          nameOf={calName}
+          subscriptions={icalSubscriptions.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color }))}
+          mayCreate={mayCreateCalendar}
+          canImport={!demoMode}
+          canSubscribe={!IS_LITE && !demoMode}
+          isLoading={isLoading}
+          // Saved unchanged, the shown name keeps the server's own (as Bulwark's form).
+          onRename={(cal, name) => run(() => updateCalendar(client!, cal.id, { name }), t('calendar_updated'), t('error_update'))}
+          onColor={(cal, color) => { void handleColorChange(cal.id, color); }}
+          onDefaultAlerts={(cal, updates) => run(() => updateCalendar(client!, cal.id, updates), t('default_alerts_updated'), t('error_update'))}
+          onCreate={async (name, color) => {
+            if (!client) return false;
+            setIsLoading(true);
+            try {
+              const created = await createCalendar(client, { name, color, isVisible: true, isSubscribed: true }, {}, managedAccountId ?? undefined);
+              if (!created) { toast.error(t('error_create')); return false; }
+              toast.success(t('calendar_created'));
+              return true;
+            } catch {
+              toast.error(t('error_create'));
+              return false;
+            } finally {
+              setIsLoading(false);
+            }
+          }}
+          onDelete={(cal) => { void handleDelete(cal.id); }}
+          onClear={(cal) => { void handleClear(cal.id); }}
+          onImport={() => setShowImportModal(true)}
+          onSubscribe={() => setShowSubscriptionModal(true)}
+          onRefreshSubscription={(id) => { void handleRefreshSubscription(id); }}
+          onEditSubscription={(id) => setEditingSubscription(icalSubscriptions.find((sub) => sub.id === id) ?? null)}
+          onUnsubscribe={(id) => { void handleDeleteSubscription(id); }}
+        />
+        {kitoModals}
+      </>
+    );
+  }
+
   return (
     <SettingsSection id="calendars" title={t('title')} description={touch ? t('description_touch') : t('description')}>
       {renderRowMenu()}
-      {!managedAccountId && !isSettingHidden('hideUnsubscribedCalendars') && (
+      {sharing && !managedAccountId && !isSettingHidden('hideUnsubscribedCalendars') && (
         <SettingItem
           label={t('hide_unsubscribed.label')}
           description={t('hide_unsubscribed.description')}

@@ -22,6 +22,10 @@ import { isDesktopApp } from '@/lib/desktop/bridge';
 import { IS_LITE } from '@/lib/lite';
 import { useSettingsMetadataSyncStore } from '@/stores/settings-metadata-sync';
 import { DesktopUpdateSettings } from './desktop-update-settings';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KitoActionSheet } from '@/components/kitomail/action-sheet';
 
 const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "0.0.0";
 const GIT_COMMIT = process.env.NEXT_PUBLIC_GIT_COMMIT || "unknown";
@@ -77,6 +81,7 @@ export function AboutFooter() {
   const logoClickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleLogoClick = () => {
+    if (!KITOMAIL_FEATURES.spamSiege) return;
     logoClickCount.current++;
     if (logoClickTimer.current) clearTimeout(logoClickTimer.current);
     if (logoClickCount.current >= 3) {
@@ -111,7 +116,8 @@ export function AboutFooter() {
           <div className="min-w-0">
             <p className="text-xs font-medium text-foreground truncate">{branded ? appName : t('about.title')}</p>
             <p className="text-[0.6875rem] text-muted-foreground truncate">
-              v{APP_VERSION} <span className="text-muted-foreground">({GIT_COMMIT})</span>
+              {/* kitomail (10.12.2026): without a commit id the build shows the version alone, not „(unknown)“. */}
+              v{APP_VERSION}{GIT_COMMIT !== 'unknown' && <> <span className="text-muted-foreground">({GIT_COMMIT})</span></>}
               <VersionUpdateTag />
             </p>
           </div>
@@ -139,6 +145,25 @@ export function AboutFooter() {
 export function AboutSettings() {
   const t = useTranslations('uxs_structure.about');
   const appName = productName(useConfig().appName);
+  // kitomail (10.12.2026, B1): the page title already says About - no second heading.
+  // On the phone the card is white with the Style Guide's corners; the claim is in kitomail.css.
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
+  if (kitoPhone) {
+    return (
+      <div data-kito-sec="" data-kito-about="" data-testid="kito-about">
+        <KitoCard><AboutFooter /></KitoCard>
+      </div>
+    );
+  }
+  if (few) {
+    return (
+      <div className="space-y-8">
+        <div className="-mx-3"><AboutFooter /></div>
+        {!IS_LITE && <DesktopUpdateSettings />}
+      </div>
+    );
+  }
   return (
     <div className="space-y-8">
       <SettingsSection id="about" title={t('title', { appName })}>
@@ -206,8 +231,13 @@ export function AboutDataSettings() {
     e.target.value = '';
   };
 
+  // kitomail (10.12.2026): with sync off and the settings export switched off, the section had
+  // only its heading - then it is left out.
+  const backupEmpty = !settingsSyncEnabled && !isFeatureEnabled('settingsExportEnabled');
+
   return (
     <div className="space-y-8">
+      {!backupEmpty && (
       <SettingsSection id="backup" title={t('sections.backup')} description={inApp ? tWords('backup_app') : t('sections.backup_description')}>
         {settingsSyncEnabled && (
           <SettingItem label={t('settings_sync.label')} description={inApp ? tWords('sync_app') : t('settings_sync.description')} term="sync">
@@ -240,6 +270,7 @@ export function AboutDataSettings() {
         </SettingItem>
         )}
       </SettingsSection>
+      )}
 
       <MailBackupSettings />
     </div>
@@ -260,6 +291,8 @@ export function TroubleshootingSettings() {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showRefreshConfirm, setShowRefreshConfirm] = useState(false);
   const tP2 = useTranslations('uxp2_settings');
+  const tCommon = useTranslations('common');
+  const kitoPhone = useKitoPhone() && KITOMAIL_FEATURES.fewSettings;
   // A reset keeps the sync choice, so the other devices change only when sync is on (settings-p2-18).
   // Lite syncs through the account's metadata alone, where the server keeps it (#1967).
   const metadataStatus = useSettingsMetadataSyncStore((s) => s.status);
@@ -271,6 +304,43 @@ export function TroubleshootingSettings() {
     resetToDefaults();
     toast.success(t('reset_settings.done'));
   };
+  const resetMessage = `${tP2('reset.message')} ${syncOn ? tP2('reset.sync_on') : tP2('reset.sync_off')}`;
+
+  // kitomail (Style Guide, Fehlerbehebung, 10.12.2026): on the phone two actions in cards,
+  // Bulwark's explanations as hints, the questions as action sheets; no heading, no badge.
+  if (kitoPhone) {
+    return (
+      <div data-kito-sec="" data-testid="kito-troubleshooting">
+        <KitoCard>
+          <KitoRowButton label={t('refresh_cache.label')} tone="action" onClick={() => setShowRefreshConfirm(true)} searchLabel={t('refresh_cache.label')} testId="kito-refresh-cache" />
+        </KitoCard>
+        <KitoHint>{t('refresh_cache.description')}</KitoHint>
+        <KitoCard>
+          <KitoRowButton label={t('reset_settings.label')} tone="danger" onClick={() => setShowResetConfirm(true)} searchLabel={t('reset_settings.label')} testId="kito-reset-settings" />
+        </KitoCard>
+        <KitoHint>{t('reset_settings.description')}</KitoHint>
+        <KitoActionSheet
+          isOpen={showRefreshConfirm}
+          onClose={() => setShowRefreshConfirm(false)}
+          title={t('refresh_cache.confirm_title')}
+          message={t('refresh_cache.description')}
+          actions={[{ label: t('refresh_cache.button'), onSelect: () => clearCachedData() /* reloads the page */ }]}
+          cancelText={tCommon('cancel')}
+          testId="kito-refresh-sheet"
+        />
+        <KitoActionSheet
+          isOpen={showResetConfirm}
+          onClose={() => setShowResetConfirm(false)}
+          title={t('reset_settings.confirm_title')}
+          message={resetMessage}
+          actions={[{ label: t('reset_settings.button'), destructive: true, onSelect: () => { setShowResetConfirm(false); handleReset(); } }]}
+          cancelText={tCommon('cancel')}
+          testId="kito-reset-sheet"
+        />
+        <DebugSettings />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -301,7 +371,7 @@ export function TroubleshootingSettings() {
         onClose={() => setShowResetConfirm(false)}
         onConfirm={handleReset}
         title={t('reset_settings.confirm_title')}
-        message={`${tP2('reset.message')} ${syncOn ? tP2('reset.sync_on') : tP2('reset.sync_off')}`}
+        message={resetMessage}
         confirmText={t('reset_settings.button')}
         variant="destructive"
       />

@@ -14,6 +14,14 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useAccountStore } from '@/stores/account-store';
 import { useIdentityStore, saveIdentityChanges } from '@/stores/identity-store';
 import { useSettingsStore } from '@/stores/settings-store';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
+import { firstSentence } from '@/lib/kito-label';
+
+/** kitomail: without „or uses the signature of another address“ while that choice is hidden. */
+function signaturesHint(text: string): string {
+  return KITOMAIL_FEATURES.signatureSources ? text : firstSentence(text);
+}
 
 /** How long typing has to pause before the signature is saved. */
 export const SIGNATURE_SAVE_DELAY_MS = 1000;
@@ -32,18 +40,18 @@ function addressLabel(identity: Pick<Identity, 'name' | 'email'>): string {
  * four clicks deep in the address editor. An address can also use another
  * address's signature (#1190, lib/shared-signatures.ts).
  */
-export function SignaturesSection() {
+export function SignaturesSection({ kito }: { kito?: 'desktop' } = {}) {
   const t = useTranslations('uxs2_ident.signatures');
   const identities = useIdentityStore((s) => s.identities);
 
   return (
-    <SettingsSection id="signatures" title={t('title')} description={t('description')}>
+    <SettingsSection id="signatures" title={t('title')} description={signaturesHint(t('description'))}>
       {identities.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('no_addresses')}</p>
       ) : (
         <div className="space-y-6">
           {identities.map((identity) => (
-            <AddressSignature key={identity.id} identity={identity} identities={identities} />
+            <AddressSignature key={identity.id} identity={identity} identities={identities} kito={kito} />
           ))}
         </div>
       )}
@@ -51,9 +59,28 @@ export function SignaturesSection() {
   );
 }
 
+/**
+ * kitomail (Style Guide, Signatur, 09.12.2026): the phone's sub-page „Signatur“ - per
+ * address a white card with the editor (the address as group label when there are
+ * several), the hint under the cards.
+ */
+export function KitoSignaturesPage() {
+  const t = useTranslations('uxs2_ident.signatures');
+  const identities = useIdentityStore((s) => s.identities);
+  if (identities.length === 0) return <KitoHint>{t('no_addresses')}</KitoHint>;
+  return (
+    <>
+      {identities.map((identity) => (
+        <AddressSignature key={identity.id} identity={identity} identities={identities} kito="phone" />
+      ))}
+      <KitoHint>{signaturesHint(t('description'))}</KitoHint>
+    </>
+  );
+}
+
 type SaveStatus = 'idle' | 'saved' | 'error';
 
-function AddressSignature({ identity, identities }: { identity: Identity; identities: Identity[] }) {
+function AddressSignature({ identity, identities, kito }: { identity: Identity; identities: Identity[]; kito?: 'phone' | 'desktop' }) {
   const t = useTranslations('uxs2_ident.signatures');
   const client = useAuthStore((s) => s.client);
   const loginId = useAccountStore((s) => s.activeAccountId);
@@ -69,7 +96,7 @@ function AddressSignature({ identity, identities }: { identity: Identity; identi
   // Another address's signature, to use instead of its own: one that has its own.
   const sources = identities.filter((other) => other.id !== identity.id
     && !signatureSourceOf(signatureSources, loginId, other.id, identities));
-  const canShare = !!loginId && !locked && sources.length > 0;
+  const canShare = KITOMAIL_FEATURES.signatureSources && !!loginId && !locked && sources.length > 0;
 
   const pickSource = async (sourceId: string) => {
     if (!loginId) return;
@@ -91,6 +118,27 @@ function AddressSignature({ identity, identities }: { identity: Identity; identi
   };
 
   if (hidden) return null;
+
+  if (kito === 'phone') {
+    return (
+      <div data-testid="address-signature" data-address={identity.email} data-kito-signature="">
+        {identities.length > 1 && <KitoGroupLabel>{addressLabel(identity)}</KitoGroupLabel>}
+        <KitoCard>
+          {locked ? (
+            <LockedSignature
+              html={org.signature ? org.signature.html : identity.htmlSignature ?? ''}
+              text={org.signature ? org.signature.text : identity.textSignature ?? ''}
+            />
+          ) : source ? (
+            <LockedSignature html={source.htmlSignature ?? ''} text={source.textSignature ?? ''} note={<SharedSignatureNote source={source} />} />
+          ) : (
+            <OwnSignatureEditor identity={identity} onStatus={setStatus} kito="phone" />
+          )}
+        </KitoCard>
+        {status === 'error' && <p data-kito-hint="" data-kito-error="" role="status">{t('error')}</p>}
+      </div>
+    );
+  }
 
   return (
     <div data-testid="address-signature" data-address={identity.email}>
@@ -128,7 +176,7 @@ function AddressSignature({ identity, identities }: { identity: Identity; identi
           note={<SharedSignatureNote source={source} />}
         />
       ) : (
-        <OwnSignatureEditor identity={identity} onStatus={setStatus} />
+        <OwnSignatureEditor identity={identity} onStatus={setStatus} kito={kito} />
       )}
       <p className="text-xs mt-1 min-h-4" role="status" aria-live="polite">
         {status === 'saved' && <span className="text-muted-foreground">{t('saved')}</span>}
@@ -139,7 +187,7 @@ function AddressSignature({ identity, identities }: { identity: Identity; identi
 }
 
 /** The address's own signature, saved as you type and copied to the addresses that use it. */
-function OwnSignatureEditor({ identity, onStatus }: { identity: Identity; onStatus: (status: SaveStatus) => void }) {
+function OwnSignatureEditor({ identity, onStatus, kito }: { identity: Identity; onStatus: (status: SaveStatus) => void; kito?: 'phone' | 'desktop' }) {
   const client = useAuthStore((s) => s.client);
   const plainTextMode = useSettingsStore((s) => s.plainTextMode);
 
@@ -204,6 +252,7 @@ function OwnSignatureEditor({ identity, onStatus }: { identity: Identity; onStat
         text={draft.text}
         plainOnly={plainTextMode}
         onChange={onChange}
+        kito={kito}
       />
     </div>
   );

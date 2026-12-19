@@ -9,7 +9,7 @@ import {
   ContextMenuSeparator,
   ContextMenuSubMenu,
 } from "@/components/ui/context-menu";
-import { Briefcase, Calendar as CalendarIcon, CalendarDays, CalendarEvent, CalendarX, Check, Eye, FolderInput, RotateCcw, Subtask, Sun, Trash2 } from "@/components/icons";
+import { Briefcase, Calendar as CalendarIcon, CalendarDays, CalendarEvent, CalendarX, Check, Eye, MoveTo, RotateCcw, Subtask, Sun, Trash2 } from "@/components/icons";
 import { displayNow } from "@/lib/timezone";
 import type { Calendar, CalendarTask } from "@/lib/jmap/types";
 import { useCollectionNames } from "@/hooks/use-collection-names";
@@ -77,7 +77,7 @@ export function TaskContextMenu({ task, position, isOpen, onClose, menuRef, onOp
         </ContextMenuSubMenu>
       )}
       {onMoveTo && moveTargets.length > 1 && (
-        <ContextMenuSubMenu icon={FolderInput} label={tPc("move_to_list")} testId="task-menu-move">
+        <ContextMenuSubMenu icon={MoveTo} label={tPc("move_to_list")} testId="task-menu-move">
           {moveTargets.map((list) => (
             <ContextMenuCheckItem
               key={list.id}

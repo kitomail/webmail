@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useTranslations } from "next-intl";
 import {
   Archive, ArrowLeft, ArrowRight, BookOpen, Calendar, CalendarDays, CalendarPlus, Check, CheckSquare, ChevronDown,
-  ChevronRight, ChevronUp, Clipboard, Copy, Download, ExternalLink, FileText, FolderInput, Forward, Inbox, Info, Keyboard,
+  ChevronRight, ChevronUp, Clipboard, Copy, Download, ExternalLink, FileText, MoveTo, Forward, Inbox, Info, Keyboard,
   Lock, LogOut, Mail, MailOpen, Maximize2, Minus, Paperclip, PanelRight, Printer, RefreshCw, Reply, ReplyAll, Save, Scissors,
   Search, Send, Settings, ShieldAlert, SquarePen, Star, Trash2, Undo, Redo, Upload, UserPlus, Users, Folder, ZoomIn, ZoomOut,
   Server, RotateCcw, LayoutGrid, LayoutList, LayoutTemplate, Zap, Power, FolderPlus, FolderOpen,
@@ -55,7 +55,7 @@ const MENU_BAR_ICONS: Record<string, Glyph> = {
   "role.togglefullscreen": Maximize2, "role.toggleFullScreen": Maximize2,
   "compose.send": Send, "compose.saveDraft": Save, "compose.attach": Paperclip,
   "message.reply": Reply, "message.replyAll": ReplyAll, "message.forward": Forward, "message.markRead": MailOpen,
-  "message.markUnread": Mail, "message.star": Star, "message.move": FolderInput, "message.archive": Archive,
+  "message.markUnread": Mail, "message.star": Star, "message.move": MoveTo, "message.archive": Archive,
   "message.spam": ShieldAlert, "message.delete": Trash2, "message.openWindow": ExternalLink,
   "go.inbox": Inbox, "go.sent": Send, "go.drafts": FileText, "go.nextMessage": ChevronDown, "go.previousMessage": ChevronUp,
   "go.nextUnread": MailOpen, "go.mail": Mail, "go.calendar": Calendar, "go.contacts": Users, "go.files": Folder,

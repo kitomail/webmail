@@ -126,7 +126,7 @@ export function LayoutSection() {
 export function SidebarSection() {
   const t = useTranslations('settings.appearance');
   const tP3 = useTranslations('mail_p3_conv');
-  const { sidebarAccountSwitcher, composePlacement, showRailAccountList, colorfulSidebarIcons, showFolderTotalCount, interfaceLayout, updateSetting } = useSettingsStore();
+  const { sidebarAccountSwitcher, composePlacement, showRailAccountList, showFolderTotalCount, interfaceLayout, updateSetting } = useSettingsStore();
   const accounts = useAccountStore(s => s.accounts);
   const multiAccount = accounts.length > 1;
 
@@ -150,12 +150,7 @@ export function SidebarSection() {
         />
       </SettingItem>
 
-      <SettingItem label={t('colorful_sidebar_icons.label')} description={t('colorful_sidebar_icons.description')}>
-        <ToggleSwitch
-          checked={colorfulSidebarIcons}
-          onChange={(checked) => updateSetting('colorfulSidebarIcons', checked)}
-        />
-      </SettingItem>
+      {/* kitomail: no coloured sidebar icons (decided 08.12.2026), so no switch for them. */}
 
       {/* Mountain View shows one count per folder, whatever this says (#1692):
           the unread count, or the total where the folder's own counter is set to it. */}
@@ -261,7 +256,9 @@ export function MultipleAccountsSection() {
     <SettingsSection id="accounts" title={t('sections.accounts')} description={t('sections.accounts_description')}>
       {!isSettingHidden('enableUnifiedMailbox') && (
         <SettingItem
-          label={t('unified_mailbox.label')}
+          // kitomail (09.12.2026, variant A): "Alle Konten" - Bulwark's own name for this view in the
+          // sidebar; "Gemeinsames Postfach" read like a shared mailbox.
+          label={tSidebar('all_accounts')}
           description={t('unified_mailbox.description')}
           locked={isSettingLocked('enableUnifiedMailbox')}
         >

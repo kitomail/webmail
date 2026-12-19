@@ -1,9 +1,10 @@
 "use client";
 
+import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { useThemeStore } from '@/stores/theme-store';
 import { useSettingsStore, type Density } from '@/stores/settings-store';
-import { SettingsSection, SettingItem, RadioGroup } from './settings-section';
+import { SettingsSection, SettingItem, RadioGroup, ToggleSwitch } from './settings-section';
 import { Button } from '@/components/ui/button';
 import { ChevronRight } from '@/components/icons';
 import { ThemesSettings } from './themes-settings';
@@ -13,6 +14,14 @@ import { cn } from '@/lib/utils';
 import { usePolicyStore } from '@/stores/policy-store';
 import { useConfig } from '@/hooks/use-config';
 import { productName } from '@/lib/product-name';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoDesign, KITO_DESIGN_MIZU } from '@/hooks/use-kito-design';
+import { useMizuNavPinned, setMizuNavPinned } from '@/hooks/use-mizu-nav-pinned';
+import { useMizuKlarTitleTaps } from '@/hooks/use-mizu-klar';
+import { KitoMizu2Welcome } from '@/components/kitomail/mizu2-welcome';
 
 const DENSITY_PREVIEW: Record<Density, { py: string; gap: string; showAvatar: boolean; showPreview: boolean }> = {
   'extra-compact': { py: 'py-0.5', gap: 'gap-1.5', showAvatar: false, showPreview: false },
@@ -81,8 +90,53 @@ export function AppearanceSettings() {
   const tWords = useTranslations('ux_p3_words');
   const appName = productName(useConfig().appName);
   const { theme, setTheme } = useThemeStore();
-  const { density, updateSetting } = useSettingsStore();
+  const { density, updateSetting, emailAlwaysLightMode } = useSettingsStore();
+  const tMail = useTranslations('settings.email_behavior');
+  // kitomail (09.12.2026): „Always show emails in light mode“ moves here from Reading,
+  // right under Light or dark, so the two light/dark choices sit together.
+  const lightMail = KITOMAIL_FEATURES.fewSettings;
   const { isSettingLocked, isSettingHidden, getColorModePolicy, isFeatureEnabled } = usePolicyStore();
+  const phone = useKitoPhone();
+  // kitomail (Mizu, r4p): the floating bottom bar can stay open; this device only.
+  const mizu = useKitoDesign() === KITO_DESIGN_MIZU;
+  const mizuNavPinned = useMizuNavPinned();
+  // kitomail (r5v, Mizu 2.0, 17.12.2026): five quick taps on the sheet's title "Appearance" switch the insider extra.
+  const kitoRootRef = useRef<HTMLDivElement>(null);
+  useMizuKlarTitleTaps(phone && mizu, kitoRootRef);
+  const openAccessibility = () => window.dispatchEvent(new CustomEvent('settings-tab-change', { detail: { tab: 'accessibility', section: 'text' } }));
+
+  if (phone) {
+    // kitomail (Style Guide, Appearance, phone; decided 08.12.2026): light or dark, and the
+    // way to text size. Density, toolbar, sidebar, printing and experiments stay as they
+    // are: the phone's list, mail view and sidebar are fixed by the Style Guide.
+    const locked = getColorModePolicy().locked;
+    const themeOptions = (['light', 'dark', 'system'] as const).map((value) => ({ value, label: t(`theme.${value}`) }));
+    return (
+      <div ref={kitoRootRef} data-kito-sec="" data-testid="kito-appearance">
+        <KitoCard>
+          {locked
+            ? <KitoRowButton label={t('theme.label')} value={themeOptions.find((o) => o.value === theme)?.label} chevron={false} onClick={() => {}} />
+            : <KitoSelectRow label={t('theme.label')} value={theme} options={themeOptions} onChange={(value) => setTheme(value as 'light' | 'dark' | 'system')} testId="kito-appearance-theme" />}
+          {lightMail && (
+            <KitoSwitchRow label={tMail('always_light_mode.label')} checked={emailAlwaysLightMode}
+              onChange={(checked) => updateSetting('emailAlwaysLightMode', checked)} testId="kito-appearance-light-mail" />
+          )}
+          <KitoRowButton label={t('accessibility_link.label')} onClick={openAccessibility} testId="kito-appearance-accessibility" />
+        </KitoCard>
+        <KitoHint>{t('accessibility_link.description')}</KitoHint>
+        {mizu && <KitoMizu2Welcome />}
+        {mizu && (
+          <>
+            <KitoCard>
+              <KitoSwitchRow label={t('kito_mz_nav_pinned.label')} checked={mizuNavPinned}
+                onChange={setMizuNavPinned} testId="kito-appearance-mz-nav-pinned" />
+            </KitoCard>
+            <KitoHint>{t('kito_mz_nav_pinned.description')}</KitoHint>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -99,6 +153,11 @@ export function AppearanceSettings() {
             ]}
           />
         </SettingItem>
+        {lightMail && (
+          <SettingItem label={tMail('always_light_mode.label')} description={tMail('always_light_mode.description')}>
+            <ToggleSwitch checked={emailAlwaysLightMode} onChange={(checked) => updateSetting('emailAlwaysLightMode', checked)} />
+          </SettingItem>
+        )}
         {isFeatureEnabled('themesEnabled') && <ThemesSettings embedded />}
       </SettingsSection>
 

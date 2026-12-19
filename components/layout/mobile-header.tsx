@@ -39,6 +39,33 @@ interface MobileHeaderProps {
   allInboxesSelected?: boolean;
   /** The app's entries at the top of the ⋮ menu; `close` shuts the menu. */
   menuItems?: (close: () => void) => ReactNode;
+  /**
+   * kitomail: rows are ticked. The bar becomes the selection's header - an X
+   * that clears it, how many are ticked, and Select all - while the actions
+   * float at the bottom.
+   */
+  selection?: {
+    label: string;
+    clearLabel: string;
+    selectAllLabel: string;
+    onClear: () => void;
+    onSelectAll?: () => void;
+  };
+  /**
+   * kitomail (Style Guide, Mail-Suche am Handy, 10.12.2026): the search lives in this
+   * pill. With `searchBack` the menu button becomes ← (closing the search, or leaving the
+   * results) and ⋮ and the avatar make room; `searchField` replaces the tappable field with
+   * the input itself while typing; `searchTrailing` (the filter button) closes the field.
+   */
+  searchBack?: { onBack: () => void; label: string };
+  searchField?: ReactNode;
+  searchTrailing?: ReactNode;
+  /**
+   * kitomail: ☰ of another app's drawer (the calendar's) instead of the mail
+   * sidebar; `menuOpen` is that drawer's state.
+   */
+  onMenu?: () => void;
+  menuOpen?: boolean;
 }
 
 export function MobileHeader({
@@ -56,6 +83,12 @@ export function MobileHeader({
   onSelectAllInboxes,
   allInboxesSelected = false,
   menuItems,
+  selection,
+  searchBack,
+  searchField,
+  searchTrailing,
+  onMenu,
+  menuOpen,
 }: MobileHeaderProps) {
   const t = useTranslations('sidebar');
   const { toggleSidebar, goBack, sidebarOpen } = useUIStore(useShallow((state) => ({ toggleSidebar: state.toggleSidebar, goBack: state.goBack, sidebarOpen: state.sidebarOpen })));
@@ -67,15 +100,52 @@ export function MobileHeader({
   const isPaneDesktop = useIsDesktop();
   if (isPaneDesktop) return null;
 
+  if (selection) {
+    return (
+      <header
+        data-mobile-mail-header=""
+        data-plugin-list-avoid=""
+        data-kito-select-head=""
+        className={cn(
+          "flex items-center justify-between gap-2 h-14 shrink-0",
+          mountainView
+            ? "mx-2 mt-2 mb-1 rounded-full border-0 bg-muted px-2 shadow-sm"
+            : "border-b border-border bg-background px-4",
+          className
+        )}
+      >
+        <IconButton onClick={selection.onClear} label={selection.clearLabel} className="h-11 w-11 flex-shrink-0">
+          <X className="h-5 w-5" />
+        </IconButton>
+        <div className="flex-1 min-w-0 font-semibold text-lg truncate" aria-live="polite">{selection.label}</div>
+        {selection.onSelectAll && (
+          <button
+            type="button"
+            onClick={selection.onSelectAll}
+            data-kito-select-all=""
+            className="flex-shrink-0 px-3 h-11 text-sm font-medium text-[#534474] dark:text-[#E3DDF3]"
+          >
+            {selection.selectAllLabel}
+          </button>
+        )}
+      </header>
+    );
+  }
+
   const handleLeftAction = () => {
-    if (showBack && onBack) {
+    if (searchBack) {
+      searchBack.onBack();
+    } else if (showBack && onBack) {
       onBack();
     } else if (showBack) {
       goBack();
+    } else if (onMenu) {
+      onMenu();
     } else {
       toggleSidebar();
     }
   };
+  const drawerOpen = onMenu ? !!menuOpen : sidebarOpen;
 
   return (
     <header
@@ -97,16 +167,17 @@ export function MobileHeader({
           onClick={handleLeftAction}
           className={cn(
             "h-11 w-11",
-            !showBack && sidebarOpen && "bg-accent"
+            !showBack && !searchBack && drawerOpen && "bg-accent"
           )}
-          data-sidebar-toggle={!showBack ? "" : undefined}
-          aria-label={showBack ? t('mobile.go_back') : t('mobile.toggle_menu')}
-          aria-expanded={!showBack ? sidebarOpen : undefined}
-          aria-controls={!showBack ? sidebarId : undefined}
+          data-sidebar-toggle={!showBack && !searchBack ? "" : undefined}
+          data-kito-search-back={searchBack ? "" : undefined}
+          aria-label={searchBack ? searchBack.label : showBack ? t('mobile.go_back') : t('mobile.toggle_menu')}
+          aria-expanded={!showBack && !searchBack ? drawerOpen : undefined}
+          aria-controls={!showBack && !searchBack ? sidebarId : undefined}
         >
-          {showBack ? (
+          {searchBack || showBack ? (
             <ArrowLeft className="h-5 w-5" />
-          ) : sidebarOpen ? (
+          ) : drawerOpen ? (
             <X className="h-5 w-5" />
           ) : (
             <Menu className="h-5 w-5" />
@@ -115,10 +186,17 @@ export function MobileHeader({
 
         {/* Title, unless the bar is in search-first mode */}
         {/* Not a heading: the app's h1 already names the folder ("Inbox – Mail"). */}
-        {!onOpenSearch && <div className="font-semibold text-lg truncate">{title}</div>}
+        {/* kitomail: no folder name while the search field is in the pill. */}
+        {!onOpenSearch && !searchField && <div className="font-semibold text-lg truncate">{title}</div>}
       </div>
 
-      {onOpenSearch && (
+      {searchField && (
+        <div data-mobile-mail-search="" data-kito-search-field="" className="flex-1 min-w-0 h-10 flex items-center rounded-full pe-1 mx-0 bg-transparent ps-2">
+          {searchField}
+        </div>
+      )}
+
+      {onOpenSearch && !searchField && (
         /* Not a single button: the clear control is a button of its own, and
            nesting one inside another is invalid markup. */
         <div
@@ -147,6 +225,7 @@ export function MobileHeader({
               <X />
             </IconButton>
           )}
+          {searchTrailing}
         </div>
       )}
 
@@ -175,17 +254,19 @@ export function MobileHeader({
           </Button>
         )}
 
-        <PhoneHeaderMenu menuItems={menuItems} />
+        {!searchBack && <PhoneHeaderMenu menuItems={menuItems} />}
 
         {/* Which account you are reading is otherwise only visible after
             opening the drawer. Last in this group so it sits on the far
             edge — opposite the menu button, and mirrored under RTL because
             the header is laid out with flex rather than fixed sides. */}
-        <AccountSwitcher
-          variant="header"
-          onSelectAllInboxes={onSelectAllInboxes}
-          allInboxesSelected={allInboxesSelected}
-        />
+        {!searchBack && (
+          <AccountSwitcher
+            variant="header"
+            onSelectAllInboxes={onSelectAllInboxes}
+            allInboxesSelected={allInboxesSelected}
+          />
+        )}
       </div>
     </header>
   );

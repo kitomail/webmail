@@ -24,6 +24,7 @@ import { ContextMenu, ContextMenuItem, ContextMenuSeparator, ContextMenuSubMenu 
 import { useContextMenu } from '@/hooks/use-context-menu';
 import { cn, buildMailboxTree, flattenMailboxTree, type MailboxNode } from '@/lib/utils';
 import { jmapErrorType } from '@/lib/jmap/jmap-error';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import {
   flattenVisibleTree, removeSubtree, getProjection, getDropPlan,
   type FlatFolder,
@@ -42,6 +43,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { isFolderCountMode } from '@/lib/folder-counts';
 import { localizeMailboxName } from '@/lib/mailbox-label';
 import { canHideFolder } from '@/lib/folder-subscriptions';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 
 // Must match the per-level indentation used in the row styles below: dragging
 // a folder this many pixels right/left targets one nesting level deeper/higher.
@@ -436,8 +438,10 @@ export function FolderSettings() {
       setIsCreating(false);
       setCreatingParentId(null);
       toast.success(t('folder_created'));
-    } catch {
-      toast.error(t('error_create'));
+    } catch (err) {
+      // kitomail: the folder limit of the plan gets its own message.
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(t('error_create'));
     } finally {
       setIsLoading(false);
     }
@@ -640,7 +644,8 @@ export function FolderSettings() {
           }}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            {mb.myRights?.mayRename ? (
+            {/* kitomail (09.12.2026): no ticking and bulk move - folders move by dragging. */}
+            {mb.myRights?.mayRename && !KITOMAIL_FEATURES.fewSettings ? (
               <button
                 type="button"
                 role="checkbox"
@@ -828,9 +833,11 @@ export function FolderSettings() {
         {mb.myRights?.mayRename && (
           <ContextMenuItem icon={Pencil} label={t('rename')} onClick={run(() => startEdit(mb))} />
         )}
-        {folderIconsAllowed && (
+        {/* kitomail (09.12.2026): fixed icons and counters, no hiding by subscription. */}
+        {folderIconsAllowed && !KITOMAIL_FEATURES.fewSettings && (
           <ContextMenuItem icon={Palette} label={t('change_icon')} onClick={run(() => setIconPickerId(mb.id))} />
         )}
+        {!KITOMAIL_FEATURES.fewSettings && (
         <ContextMenuSubMenu icon={ListOrdered} label={t('counter')}>
           {countModeOptions.map((option) => (
             <ContextMenuItem
@@ -841,7 +848,8 @@ export function FolderSettings() {
             />
           ))}
         </ContextMenuSubMenu>
-        {canToggleShown(mb) && (
+        )}
+        {canToggleShown(mb) && !KITOMAIL_FEATURES.fewSettings && (
           <ContextMenuItem
             icon={mb.isSubscribed === false ? Eye : EyeOff}
             label={mb.isSubscribed === false ? t('show_folder') : t('hide_folder')}
@@ -864,7 +872,7 @@ export function FolderSettings() {
       <ConfirmDialog {...confirmProps} />
       {/* Folder List - primary section */}
       <SettingsSection id="folders" title={t('folder_list')} description={t('folder_list_description')}>
-        {!isSettingHidden('hideUnsubscribedFolders') && (
+        {!KITOMAIL_FEATURES.fewSettings && !isSettingHidden('hideUnsubscribedFolders') && (
           <SettingItem
             label={t('hide_unsubscribed.label')}
             description={t('hide_unsubscribed.description')}
@@ -946,7 +954,8 @@ export function FolderSettings() {
         )}
       </SettingsSection>
 
-      {/* Standard Folder Roles - advanced section */}
+      {/* Standard Folder Roles - advanced section; kitomail: Stalwart sets them (09.12.2026). */}
+      {!KITOMAIL_FEATURES.fewSettings && (
       <SettingsSection id="roles" advanced title={t('standard_roles')} description={t('standard_roles_description')}>
         {STANDARD_ROLES.map((role) => {
           // Offer the folders in sidebar order (the built tree: role priority,
@@ -981,6 +990,7 @@ export function FolderSettings() {
           );
         })}
       </SettingsSection>
+      )}
     </div>
   );
 }

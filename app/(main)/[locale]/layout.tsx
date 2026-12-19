@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { KitoKeyboardHost } from "@/components/providers/kito-keyboard-host";
 import { AppLockGate } from "@/components/app-lock/app-lock-gate";
 import { IntlProvider } from "@/components/providers/intl-provider";
 import { loadCatalog, loadFirstScreenCatalog } from "@/i18n/catalog";
@@ -150,6 +151,7 @@ export default async function LocaleLayout({
                   <PluginConnectDialog />
                   <QuickRuleHost />
                   <DeferredMailTransferHost />
+                  <KitoKeyboardHost />
                   <PluginConsentDialog />
                   <PluginOAuthCallbackListener />
                   <PluginAppEvents />

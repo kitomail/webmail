@@ -12,6 +12,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { useDiscardChanges } from "@/components/settings/use-discard-changes";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { useComposingSurface } from "@/hooks/use-composing-surface";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { Input } from "@/components/ui/input";
 import {
   X,
@@ -51,6 +52,9 @@ import {
   ArrowLeftRight,
   UserPlus,
   Tag,
+  ArrowUp,
+  Clock,
+  MoreVertical,
 } from "@/components/icons";
 import { useRouter } from "@/i18n/navigation";
 import { TagPicker } from "./tag-picker";
@@ -59,7 +63,8 @@ import { tagScopeOf } from "@/hooks/use-account-tags";
 import { ComposerPluginFormatButtons, useFormatToolbarActions } from "@/components/email/composer-toolbar-menu";
 import { ComposerPluginMenuItems, ComposerPluginToolbarButtons, ComposerToolbarMenu, ComposerToolbarMenuItem, ComposerToolbarMenuCheckItem } from "@/components/email/composer-toolbar-menu";
 import { ComposerHeaderPluginActions } from "@/components/email/composer-header-plugin-actions";
-import { ComposerToolbarMenuRadioItem } from "@/components/email/composer-toolbar-menu";
+import { ComposerToolbarMenuRadioItem, KitoOptionChoiceRow, KitoOptionSwitchRow } from "@/components/email/composer-toolbar-menu";
+import { KitoCard, KitoGroupLabel } from "@/components/kitomail/kito-rows";
 import { ComposerFileInMenu } from "@/components/email/composer-file-in-menu";
 import { ComposerBarCompactContext } from "@/components/email/composer-bar-labels";
 import { ReplyTypeMenu, type ReplyKind } from "@/components/email/reply-type-menu";
@@ -144,6 +149,7 @@ import { OrgDisclaimerPreview } from "@/components/email/org-disclaimer-preview"
 // Registers the organisation signature check and the disclaimer on the send path.
 import "@/lib/org/outgoing";
 import { SubAddressHelper } from "@/components/identity/sub-address-helper";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { generateSubAddress } from "@/lib/sub-addressing";
 import { substitutePlaceholders, spliceTemplateAboveSignature, composeBodyHasUserContent, embedTemplateImages } from "@/lib/template-utils";
 import { findUnfilledPlaceholders, stripEmbeddedSignatureHtml } from "@/lib/placeholder-check";
@@ -1398,6 +1404,7 @@ export function EmailComposer({
   // A pop-out or quick compose window is narrower than a tablet, but it is a
   // window on a computer: it keeps the main window's layout, not the phone's.
   const phoneLayout = !ownWindow;
+  const kitoPhone = useKitoPhone();
   // Full screen: the composer over the whole window, as Gmail has it. The same
   // button or Escape puts it back. Not in a window of its own, which is all composer.
   const [maximized, setMaximized] = useState(false);
@@ -2128,7 +2135,8 @@ export function EmailComposer({
   const searchRecipients = useContactStore((s) => s.searchRecipients);
   // Whether a Sent mailbox is known so the on-demand server search is worth
   // offering (falls back to hiding the "search the server" row otherwise).
-  const canSearchServer = useContactStore((s) => s.sentMailboxId != null);
+  const hasSentMailbox = useContactStore((s) => s.sentMailboxId != null);
+  const canSearchServer = KITOMAIL_FEATURES.recipientServerSearch && hasSentMailbox;
   // The recipient picker: the user's contacts, and the server's directory.
   const hasContacts = useContactStore((s) => (s.contacts?.length ?? 0) > 0);
   const tSend = useTranslations('compose_send');
@@ -5804,6 +5812,138 @@ export function EmailComposer({
     'compose.attach': !isSavingAndClosing,
   });
 
+  // kitomail: Options is drawn once - with the sliders in place on a desktop,
+  // as the ⋮ after the bin on a phone (Style Guide: Attach, Format, Tags, Bin, ⋮).
+  const renderOptionsMenu = (icon: typeof SlidersHorizontal) => (
+            <ComposerToolbarMenu
+              icon={icon}
+              label={t('options')}
+              activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
+              testId="composer-options-menu"
+            >
+              {(close) => kitoPhone ? (
+                // kitomail (Style Guide, Verfassen › Optionen, phone; variant B, 09.12.2026):
+                // a card of switches with their hints, Wichtigkeit as a group below.
+                <div data-kito-sec="" data-kito-composer-options="">
+                  <KitoCard>
+                    <KitoOptionSwitchRow checked={plainTextMode} onToggle={togglePlainTextMode} description={t('option_plain_text_hint')} testId="composer-format-toggle">
+                      {t('option_plain_text')}
+                    </KitoOptionSwitchRow>
+                    <KitoOptionSwitchRow checked={requestReadReceipt} onToggle={() => setRequestReadReceipt(v => !v)} description={t('option_read_receipt_hint')} testId="composer-read-receipt-toggle">
+                      {t('option_read_receipt')}
+                    </KitoOptionSwitchRow>
+                    {dsnOffered && (
+                      <KitoOptionSwitchRow checked={requestDsn} onToggle={() => setRequestDsn(v => !v)} description={t('option_dsn_hint')} testId="composer-dsn-toggle">
+                        {t('option_dsn')}
+                      </KitoOptionSwitchRow>
+                    )}
+                    {composerClient?.supportsSubmissionExtension?.('REQUIRETLS') && (showAdvancedSettings || requireTls) && (
+                      <KitoOptionSwitchRow checked={requireTls} onToggle={() => setRequireTls(v => !v)} description={tWords('require_tls_hint')} testId="composer-require-tls-toggle">
+                        {tWords('require_tls')}
+                      </KitoOptionSwitchRow>
+                    )}
+                  </KitoCard>
+                  <KitoGroupLabel>{t('option_priority')}</KitoGroupLabel>
+                  <KitoCard testId="composer-priority">
+                    <div role="radiogroup" aria-label={t('option_priority')}>
+                      {(['high', 'normal', 'low'] as const).map((level) => (
+                        <KitoOptionChoiceRow key={level} checked={priority === level} onSelect={() => setPriority(level)} testId={`composer-priority-${level}`}>
+                          {t(`option_priority_${level}`)}
+                        </KitoOptionChoiceRow>
+                      ))}
+                    </div>
+                  </KitoCard>
+                </div>
+              ) : <>
+                <ComposerToolbarMenuCheckItem
+                  checked={plainTextMode}
+                  onToggle={togglePlainTextMode}
+                  description={t('option_plain_text_hint')}
+                  testId="composer-format-toggle"
+                >
+                  {t('option_plain_text')}
+                </ComposerToolbarMenuCheckItem>
+                <ComposerToolbarMenuCheckItem
+                  checked={requestReadReceipt}
+                  onToggle={() => setRequestReadReceipt(v => !v)}
+                  description={t('option_read_receipt_hint')}
+                  testId="composer-read-receipt-toggle"
+                >
+                  {t('option_read_receipt')}
+                </ComposerToolbarMenuCheckItem>
+                {dsnOffered && (
+                  <ComposerToolbarMenuCheckItem
+                    checked={requestDsn}
+                    onToggle={() => setRequestDsn(v => !v)}
+                    description={t('option_dsn_hint')}
+                    testId="composer-dsn-toggle"
+                  >
+                    {t('option_dsn')}
+                  </ComposerToolbarMenuCheckItem>
+                )}
+                {/* REQUIRETLS only secures the way there, so it is an advanced
+                    option; one already ticked stays visible to untick. */}
+                {composerClient?.supportsSubmissionExtension?.('REQUIRETLS') && (showAdvancedSettings || requireTls) && (
+                  <ComposerToolbarMenuCheckItem
+                    checked={requireTls}
+                    onToggle={() => setRequireTls(v => !v)}
+                    description={tWords('require_tls_hint')}
+                    testId="composer-require-tls-toggle"
+                  >
+                    {tWords('require_tls')}
+                  </ComposerToolbarMenuCheckItem>
+                )}
+                {/* Encrypting is a crypto plugin's job (S/MIME, PGP). Without
+                    one, say where to get it rather than offer nothing. */}
+                {(emailHooks.onComposeSend?.size ?? 0) === 0 && isFeatureEnabled('pluginsEnabled') && !ownWindow && (
+                  <ComposerToolbarMenuItem
+                    icon={Lock}
+                    muted
+                    description={tWords('encrypt_hint')}
+                    onSelect={() => { close(); router.push('/settings/addons'); }}
+                    testId="composer-encrypt-setup"
+                  >
+                    {tWords('encrypt')}
+                  </ComposerToolbarMenuItem>
+                )}
+                <div role="separator" className="my-1 h-px bg-border" />
+                <div role="group" aria-label={t('option_priority')} data-testid="composer-priority">
+                  <div className="px-3 pt-1 pb-0.5 text-xs font-medium text-muted-foreground" aria-hidden="true">{t('option_priority')}</div>
+                  {(['high', 'normal', 'low'] as const).map((level) => (
+                    <ComposerToolbarMenuRadioItem
+                      key={level}
+                      checked={priority === level}
+                      onSelect={() => setPriority(level)}
+                      testId={`composer-priority-${level}`}
+                    >
+                      {t(`option_priority_${level}`)}
+                    </ComposerToolbarMenuRadioItem>
+                  ))}
+                </div>
+                {classification.policy.list.length > 0 && (
+                  <>
+                    <div role="separator" className="my-1 h-px bg-border" />
+                    <div role="group" aria-label={tClassification('picker_label')} data-testid="composer-options-classification">
+                      <div className="px-3 pt-1 pb-0.5 text-xs font-medium text-muted-foreground" aria-hidden="true">{tClassification('picker_label')}</div>
+                      {[...(classification.policy.required ? [] : [null]), ...classification.policy.list].map((option) => (
+                        <ComposerToolbarMenuRadioItem
+                          key={option?.id ?? 'none'}
+                          checked={(classification.label?.id ?? null) === (option?.id ?? null)}
+                          onSelect={() => classification.setChoice(option?.id ?? null)}
+                          testId={`composer-options-label-${option?.id ?? 'none'}`}
+                        >
+                          {option?.name ?? tClassification('none')}
+                        </ComposerToolbarMenuRadioItem>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <ComposerPluginMenuItems surface="composer-options-menu" context={composerActionContext} onSelect={close} separator />
+                <ComposerPluginMenuItems surface="composer-toolbar-actions" context={composerActionContext} onSelect={close} separator onlyWhenNarrow />
+              </>}
+            </ComposerToolbarMenu>
+  );
+
   return (
     <ComposerBarCompactContext.Provider value={dockCompact}>
     <div
@@ -5916,33 +6056,37 @@ export function EmailComposer({
             )}
           </div>
         </div>
-        {/* Mobile: keep scheduled send reachable without consuming footer space. */}
+        {/* Mobile: keep scheduled send reachable without consuming footer space.
+            kitomail (Style Guide): round 48 px buttons - the clock (Schedule
+            send, or Bulwark's More actions where plugins add to Send) before
+            Send as an arrow up. Same handlers and names as before. */}
         {phoneLayout && (composerClient?.hasDelayedSend() || hasSendMenuActions ? (
-          <div className="relative inline-flex md:hidden">
-            <Button
-              onClick={() => sendOrSayOffline()}
-              disabled={!canSend || isSending || isSavingAndClosing}
-              title={getSendTooltip()}
-              size="sm"
-              data-testid="composer-send"
-              className="h-11 rounded-e-none border-e border-primary-foreground/20 px-3"
-            >
-              <Send className="w-4 h-4 me-1.5" />
-              {t('send')}
-            </Button>
+          <div className="inline-flex items-center gap-2 md:hidden" data-kito-compose-actions="">
             <Button
               type="button"
+              variant="ghost"
               onMouseDown={(e) => { if (showSendMenu) e.stopPropagation(); }}
               onClick={handleSendArrow}
               disabled={!canSend || isSending || isSavingAndClosing}
               title={composerClient?.hasDelayedSend() ? t('schedule_send') : tViewer('more_actions')}
               aria-label={composerClient?.hasDelayedSend() ? t('schedule_send') : tViewer('more_actions')}
-              size="sm"
-              className="h-11 min-w-11 rounded-s-none px-2"
+              className="h-12 w-12 min-w-12 rounded-full p-0"
               aria-haspopup={sendArrowSchedules ? 'dialog' : 'menu'}
               aria-expanded={sendArrowSchedules ? undefined : showSendMenu}
+              data-kito-compose-schedule=""
             >
-              <ChevronDown className="w-4 h-4" />
+              {composerClient?.hasDelayedSend() ? <Clock className="w-6 h-6" aria-hidden="true" /> : <MoreVertical className="w-6 h-6" aria-hidden="true" />}
+            </Button>
+            <Button
+              onClick={() => sendOrSayOffline()}
+              disabled={!canSend || isSending || isSavingAndClosing}
+              title={getSendTooltip()}
+              aria-label={t('send')}
+              data-testid="composer-send"
+              className="h-12 w-12 min-w-12 rounded-full p-0"
+              data-kito-compose-send=""
+            >
+              <ArrowUp className="w-6 h-6" aria-hidden="true" />
             </Button>
           </div>
         ) : (
@@ -5950,12 +6094,12 @@ export function EmailComposer({
             onClick={() => sendOrSayOffline()}
             disabled={!canSend || isSending || isSavingAndClosing}
             title={getSendTooltip()}
-            size="sm"
+            aria-label={t('send')}
             data-testid="composer-send"
-            className="md:hidden h-11 px-4"
+            className="md:hidden h-12 w-12 min-w-12 rounded-full p-0"
+            data-kito-compose-send=""
           >
-            <Send className="w-4 h-4 me-1.5" />
-            {t('send')}
+            <ArrowUp className="w-6 h-6" aria-hidden="true" />
           </Button>
         ))}
         <ComposerHeaderPluginActions composerId={pluginComposerId} />
@@ -6092,7 +6236,7 @@ export function EmailComposer({
                           </option>
                         );
                       })}
-                  <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>
+                  {KITOMAIL_FEATURES.subAddressing && <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>}
                   {customFromEnabled && <option value={FROM_EDIT_SENDER}>{tUx('from_edit_sender')}</option>}
                 </select>
               ) : (
@@ -6110,7 +6254,7 @@ export function EmailComposer({
                   )}
                 </span>
               )}
-              {!fromOverrideEnabled && (
+              {KITOMAIL_FEATURES.subAddressing && !fromOverrideEnabled && (
                 <SubAddressHelper
                   hideTrigger={identities.length > 0}
                   open={identities.length > 0 ? subAddressOpen : undefined}
@@ -6830,100 +6974,8 @@ export function EmailComposer({
             )}
             {/* Sign/encrypt controls are contributed by crypto plugins via the
                 composer-toolbar slot (rendered below). */}
-            <ComposerToolbarMenu
-              icon={SlidersHorizontal}
-              label={t('options')}
-              activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
-              testId="composer-options-menu"
-            >
-              {(close) => <>
-                <ComposerToolbarMenuCheckItem
-                  checked={plainTextMode}
-                  onToggle={togglePlainTextMode}
-                  description={t('option_plain_text_hint')}
-                  testId="composer-format-toggle"
-                >
-                  {t('option_plain_text')}
-                </ComposerToolbarMenuCheckItem>
-                <ComposerToolbarMenuCheckItem
-                  checked={requestReadReceipt}
-                  onToggle={() => setRequestReadReceipt(v => !v)}
-                  description={t('option_read_receipt_hint')}
-                  testId="composer-read-receipt-toggle"
-                >
-                  {t('option_read_receipt')}
-                </ComposerToolbarMenuCheckItem>
-                {dsnOffered && (
-                  <ComposerToolbarMenuCheckItem
-                    checked={requestDsn}
-                    onToggle={() => setRequestDsn(v => !v)}
-                    description={t('option_dsn_hint')}
-                    testId="composer-dsn-toggle"
-                  >
-                    {t('option_dsn')}
-                  </ComposerToolbarMenuCheckItem>
-                )}
-                {/* REQUIRETLS only secures the way there, so it is an advanced
-                    option; one already ticked stays visible to untick. */}
-                {composerClient?.supportsSubmissionExtension?.('REQUIRETLS') && (showAdvancedSettings || requireTls) && (
-                  <ComposerToolbarMenuCheckItem
-                    checked={requireTls}
-                    onToggle={() => setRequireTls(v => !v)}
-                    description={tWords('require_tls_hint')}
-                    testId="composer-require-tls-toggle"
-                  >
-                    {tWords('require_tls')}
-                  </ComposerToolbarMenuCheckItem>
-                )}
-                {/* Encrypting is a crypto plugin's job (S/MIME, PGP). Without
-                    one, say where to get it rather than offer nothing. */}
-                {(emailHooks.onComposeSend?.size ?? 0) === 0 && isFeatureEnabled('pluginsEnabled') && !ownWindow && (
-                  <ComposerToolbarMenuItem
-                    icon={Lock}
-                    muted
-                    description={tWords('encrypt_hint')}
-                    onSelect={() => { close(); router.push('/settings/addons'); }}
-                    testId="composer-encrypt-setup"
-                  >
-                    {tWords('encrypt')}
-                  </ComposerToolbarMenuItem>
-                )}
-                <div role="separator" className="my-1 h-px bg-border" />
-                <div role="group" aria-label={t('option_priority')} data-testid="composer-priority">
-                  <div className="px-3 pt-1 pb-0.5 text-xs font-medium text-muted-foreground" aria-hidden="true">{t('option_priority')}</div>
-                  {(['high', 'normal', 'low'] as const).map((level) => (
-                    <ComposerToolbarMenuRadioItem
-                      key={level}
-                      checked={priority === level}
-                      onSelect={() => setPriority(level)}
-                      testId={`composer-priority-${level}`}
-                    >
-                      {t(`option_priority_${level}`)}
-                    </ComposerToolbarMenuRadioItem>
-                  ))}
-                </div>
-                {classification.policy.list.length > 0 && (
-                  <>
-                    <div role="separator" className="my-1 h-px bg-border" />
-                    <div role="group" aria-label={tClassification('picker_label')} data-testid="composer-options-classification">
-                      <div className="px-3 pt-1 pb-0.5 text-xs font-medium text-muted-foreground" aria-hidden="true">{tClassification('picker_label')}</div>
-                      {[...(classification.policy.required ? [] : [null]), ...classification.policy.list].map((option) => (
-                        <ComposerToolbarMenuRadioItem
-                          key={option?.id ?? 'none'}
-                          checked={(classification.label?.id ?? null) === (option?.id ?? null)}
-                          onSelect={() => classification.setChoice(option?.id ?? null)}
-                          testId={`composer-options-label-${option?.id ?? 'none'}`}
-                        >
-                          {option?.name ?? tClassification('none')}
-                        </ComposerToolbarMenuRadioItem>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <ComposerPluginMenuItems surface="composer-options-menu" context={composerActionContext} onSelect={close} separator />
-                <ComposerPluginMenuItems surface="composer-toolbar-actions" context={composerActionContext} onSelect={close} separator onlyWhenNarrow />
-              </>}
-            </ComposerToolbarMenu>
+            {/* kitomail: on a phone Options is the ⋮ at the end of the bar (Style Guide). */}
+            {!kitoPhone && renderOptionsMenu(SlidersHorizontal)}
             <ComposerToolbarMenu
               icon={Tag}
               label={t('tags')}
@@ -6980,6 +7032,7 @@ export function EmailComposer({
                 <span className="sr-only">{t('discard')}</span>
               </Button>
             )}
+            {kitoPhone && renderOptionsMenu(MoreVertical)}
             {composerClient?.hasDelayedSend() || hasSendMenuActions ? (
               <div data-mv-send={mvWindow ? "" : undefined} className={cn("relative", phoneLayout ? "hidden md:inline-flex" : "inline-flex")}>
                 <Button
@@ -7240,7 +7293,7 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
     // avatar plus gap, each name starts under the typed text: 72px into the
     // row on a phone, 88px with the wider label on larger screens. It ends
     // where the Cc/Bcc buttons end.
-    <div ref={ref} id={id} role="listbox" className="absolute top-full left-[27px] md:left-[43px] right-4 z-50 mt-1 bg-background border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
+    <div ref={ref} id={id} role="listbox" data-kito-autocomplete="" className="absolute top-full left-[27px] md:left-[43px] right-4 z-50 mt-1 bg-background border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
       {results.map((r, i) => (
         <button
           key={i}
@@ -7248,6 +7301,7 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
           type="button"
           role="option"
           aria-selected={i === selectedIndex}
+          data-kito-ac-option=""
           className={cn(
             "w-full px-3 py-2 text-start text-sm flex items-center gap-2",
             i === selectedIndex ? "bg-accent text-accent-foreground" : "hover:bg-muted"
@@ -7273,7 +7327,10 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
                 {tContacts('groups.member_count', { count: r.group.memberCount })}
               </span>
             ) : r.name && (
-              <span className="text-muted-foreground truncate">&lt;{r.email}&gt;</span>
+              <span className="text-muted-foreground truncate" data-kito-ac-email="">
+                {/* kitomail: under the name on a phone the address needs no angle brackets. */}
+                <span data-kito-ac-bracket="">&lt;</span>{r.email}<span data-kito-ac-bracket="">&gt;</span>
+              </span>
             )}
           </span>
         </button>

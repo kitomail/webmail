@@ -15,7 +15,11 @@ import { ownDomains } from '@/lib/sieve/vacation-audience';
 import { sanitizeEmailHtml } from '@/lib/email-sanitization';
 import { htmlToPlainText } from '@/lib/html-to-text';
 import { isValidEmail } from '@/lib/validation';
-import { Loader2, AlertTriangle, Eye, EyeOff, Check } from '@/components/icons';
+import { Loader2, AlertTriangle, Eye, EyeOff, Check, ChevronRight } from '@/components/icons';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
+import { KitoSwitchRow } from '@/components/kitomail/kito-choice';
 import { toast } from '@/stores/toast-store';
 import { cn } from '@/lib/utils';
 import { VacationCalendarBlock, VacationFilterWarning } from './vacation-calendar-block';
@@ -115,6 +119,11 @@ export function VacationSettings() {
   const tFilters = useTranslations('settings.filters');
   const tNotifications = useTranslations('notifications');
   const locale = useLocale();
+  // kitomail (10.12.2026; Style Guide „Abwesenheit“): the phone's own page; on both, no
+  // „Reply to“, no calendar block, no preview, no numbered list, no forwarding (see below).
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
+  const timeFormat = useSettingsStore((s) => s.timeFormat);
   // The dates are typed and shown in the user's time zone, which may differ from the browser's.
   const timeZoneSetting = useSettingsStore((s) => s.timeZone);
   const timeZone = useMemo(() => resolveTimeZone(timeZoneSetting), [timeZoneSetting]);
@@ -314,7 +323,8 @@ export function VacationSettings() {
   // from (or not from) the account's domains as they are now. The domains
   // come from the signed-in user's identities, so a managed (shared) account
   // offers no narrowing rather than one built from the wrong domains.
-  const canNarrow = audienceAvailable && !managedAccountId && domains.length > 0;
+  // kitomail: everyone gets the reply (a kitomail „organisation“ would be every customer).
+  const canNarrow = audienceAvailable && !managedAccountId && domains.length > 0 && !few;
   const audienceSettings = !canNarrow
     ? undefined
     : audienceOnly === 'all' ? null : { only: audienceOnly, domains };
@@ -502,6 +512,101 @@ export function VacationSettings() {
     return () => clearTimeout(timer);
   }, [canAutoSave, isSaving, snapshot]);
 
+  if (kitoPhone) {
+    const state = !isSupported ? t('not_supported') : isLoading ? t('loading') : error ? t('fetch_error') : null;
+    if (state) return <div data-kito-sec="" data-testid="kito-vacation"><KitoHint>{state}</KitoHint></div>;
+    // A date as a row: the value in words, and the phone's own date and time picker over the row.
+    const dateShown = (moment: string | null | undefined, input: string, empty: string) => {
+      if (!input || !moment) return empty;
+      return new Intl.DateTimeFormat(locale, {
+        day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        hour12: timeFormat === '12h', timeZone,
+      }).format(new Date(moment));
+    };
+    const dateRow = (field: 'from' | 'to') => {
+      const from = field === 'from';
+      const label = (from ? tx('from_label') : tx('until_label')).replace(/\s*\([^)]*\)\s*$/, '');
+      return (
+        <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-search-label={from ? tx('from_label') : tx('until_label')} data-testid={`kito-vacation-${field}`}>
+          <span data-kito-row-label="">{label}</span>
+          <span data-kito-row-value="">
+            {dateShown(from ? localFromDate : localToDate, from ? fromInput : toInput, from ? tx('from_placeholder') : tx('until_placeholder'))}
+          </span>
+          <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+          <input
+            ref={from ? fromRef : toRef}
+            type="datetime-local"
+            data-kito-date=""
+            max={DATE_INPUT_MAX}
+            value={from ? fromInput : toInput}
+            onChange={(e) => readDateField(field, e.currentTarget)}
+            onBlur={(e) => readDateField(field, e.currentTarget)}
+            aria-label={label}
+            aria-invalid={!!(from ? fromError : toError)}
+            data-testid={`kito-vacation-${field}-input`}
+          />
+        </div>
+      );
+    };
+    const dateError = fromError ?? toError;
+    return (
+      <div data-kito-sec="" data-testid="kito-vacation">
+        {notRunning && (
+          <p data-kito-hint="" data-kito-warn="">
+            <AlertTriangle aria-hidden="true" />
+            <span>{t('warnings.not_running')}</span>
+          </p>
+        )}
+        <KitoCard>
+          <KitoSwitchRow label={t('status.label')} checked={localEnabled} onChange={switchReply} testId="kito-vacation-enabled" />
+        </KitoCard>
+        <KitoHint>{t('status.description')}</KitoHint>
+        {!localEnabled && <VacationFilterWarning accountId={managedAccountId ?? undefined} />}
+        <KitoCard>
+          {dateRow('from')}
+          {dateRow('to')}
+        </KitoCard>
+        {dateError && <p data-kito-hint="" data-kito-error="" role="alert">{dateError}</p>}
+        {!dateError && fromWarning && (
+          <p data-kito-hint="" data-kito-warn="">
+            <AlertTriangle aria-hidden="true" />
+            <span>{fromWarning}</span>
+          </p>
+        )}
+        <KitoGroupLabel>{tx('message_title')}</KitoGroupLabel>
+        <KitoCard testId="kito-vacation-message">
+          <div data-kito-row="" data-kito-row-static="" data-kito-field-row="" data-search-label={t('message.subject_label')}>
+            <span data-kito-field-label="">{t('message.subject_label')}</span>
+            <input
+              data-kito-input=""
+              value={localSubject}
+              onChange={(e) => changeTyped(setLocalSubject)(e.target.value)}
+              placeholder={t('message.subject_placeholder')}
+              aria-label={t('message.subject_label')}
+              aria-invalid={oversize.subject}
+              data-testid="kito-vacation-subject"
+            />
+          </div>
+          <div data-kito-signature-editor="" data-kito-vacation-editor="" data-search-label={tx('message_label')}>
+            <RichTextEditor
+              content={localBody}
+              onChange={editBody}
+              toolbar="short"
+              orderedList={false}
+              ariaLabel={tx('message_label')}
+              ariaInvalid={!!bodyError}
+              ariaDescribedBy={bodyError ? 'vacation-body-error' : undefined}
+            />
+          </div>
+        </KitoCard>
+        {oversize.subject && sizeLimits && <p data-kito-hint="" data-kito-error="" role="alert">{t('warnings.subject_too_long', { max: sizeLimits.subject })}</p>}
+        {bodyError
+          ? <p id="vacation-body-error" data-kito-hint="" data-kito-error="" role="alert">{bodyError}</p>
+          : <KitoHint>{tx('message_description')}</KitoHint>}
+      </div>
+    );
+  }
+
   if (!isSupported) {
     return (
       <SettingsSection title={t('title')} description={t('description')}>
@@ -616,7 +721,7 @@ export function VacationSettings() {
           />
         </SettingItem>
         <FieldMessage id="vacation-to-error" text={toError} />
-        <VacationCalendarBlock hasDates={!!fromInput && !!toInput} accountId={managedAccountId ?? undefined} />
+        {!few && <VacationCalendarBlock hasDates={!!fromInput && !!toInput} accountId={managedAccountId ?? undefined} />}
       </SettingsSection>
 
       <VacationTemplatePicker
@@ -661,6 +766,7 @@ export function VacationSettings() {
               content={localBody}
               onChange={editBody}
               toolbar="short"
+              orderedList={!few}
               ariaLabel={tx('message_label')}
               ariaInvalid={!!bodyError}
               ariaDescribedBy={bodyError ? 'vacation-body-error' : undefined}
@@ -672,7 +778,7 @@ export function VacationSettings() {
 
       {(() => {
         const showHtmlPreview = hasReadableText(payload.sanitizedHtml);
-        if (bodyEmpty) return null;
+        if (bodyEmpty || few) return null;
         return (
           <SettingsSection title={t('preview.title')}>
             <button
@@ -712,7 +818,7 @@ export function VacationSettings() {
         );
       })()}
 
-      {forwardAvailable && (
+      {forwardAvailable && KITOMAIL_FEATURES.vacationForward && (
         <SettingsSection id="forward" title={t('forward.title')} description={t('forward.description')}>
           <SettingItem label={t('forward.enabled_label')}>
             <StatusSwitch

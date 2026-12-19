@@ -8,6 +8,12 @@ import { useFilterStore } from '@/stores/filter-store';
 import { useSettingsStore } from '@/stores/settings-store';
 import { FilterSettings } from '../filter-settings';
 
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
+
 // The real settings page and its dialogs, against what happens in the
 // background while the user types: the connection check every 30 seconds,
 // a mailbox refresh, and a reload of the filters (another device changed

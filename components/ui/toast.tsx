@@ -53,6 +53,11 @@ export interface Toast {
    */
   pauseOnHover?: boolean;
   /**
+   * kitomail: the toast keeps its own duration even with an action; the
+   * "Notification duration" setting does not lengthen it.
+   */
+  fixedDuration?: boolean;
+  /**
    * Read out after the title and message but not shown, e.g. "Press Ctrl+Z
    * to undo." for a toast whose Undo has a shortcut.
    */
@@ -246,10 +251,13 @@ export function ToastItem({ toast, onClose, held = false, stackHovered = false, 
     </button>
   );
 
+  const kitoClosable = toast.type === "error" || !toast.duration || toast.duration <= 0
+    || !!(toast.action || toast.secondaryAction || toast.tertiaryAction);
   const closeButton = (
     <button
       type="button"
       data-toast-close=""
+      data-kito-closable={kitoClosable ? "" : undefined}
       aria-label={tCommon("close")}
       title={tCommon("close")}
       onClick={(e) => {
@@ -262,7 +270,9 @@ export function ToastItem({ toast, onClose, held = false, stackHovered = false, 
         "text-muted-foreground hover:text-foreground hover:bg-foreground/5",
         // Phones swipe a toast away instead; a body of its own may take the
         // swipe for itself, so that one keeps its button.
-        toast.content === undefined && "max-sm:hidden",
+        // kitomail (phone, 09.12.2026): errors, toasts with an action and those that stay
+        // until closed keep their close button; a plain notice goes by itself.
+        toast.content === undefined && !kitoClosable && "max-sm:hidden",
         toast.content !== undefined || !toast.duration || toast.duration <= 0
           ? "opacity-100"
           : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100"
@@ -274,6 +284,7 @@ export function ToastItem({ toast, onClose, held = false, stackHovered = false, 
 
   return (
     <div
+      data-toast-type={toast.type}
       className={cn(
         "toast-item group relative flex w-[360px] max-w-[calc(100vw-2.5rem)] rounded-md",
         "bg-popover text-popover-foreground border border-border",

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Search, RefreshCw, Loader2, Lock, AlertCircle, BookUser, CheckSquare, Square, ChevronLeft, ChevronRight, Menu, Users, MapPin, Box, Printer } from "@/components/icons";
+import { Check, Search, RefreshCw, Loader2, Lock, AlertCircle, BookUser, CheckSquare, Square, ChevronLeft, ChevronRight, Menu, Users, MapPin, Box, Printer } from "@/components/icons";
 import { ToolbarButton, ToolbarSearch } from "@/components/ui/toolbar";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -67,6 +67,12 @@ interface DirectoryBrowserProps {
   entries?: DirectoryEntry[];
   /** With `entries`: the list's name and what an empty list or search says. */
   labels?: { list: string; emptyTitle: string; emptyHint?: string; noMatch: string };
+  /**
+   * kitomail: the phone's recipient sheet (Style Guide "Add recipients"): the search
+   * pill and a card of contacts, a selection circle at the end of each row, no
+   * "Select all" and no "1–5 of 5". The keyboard waits for a tap on the search.
+   */
+  sheet?: boolean;
 }
 
 /**
@@ -87,6 +93,7 @@ export function DirectoryBrowser({
   className,
   entries: ownEntries,
   labels,
+  sheet = false,
 }: DirectoryBrowserProps) {
   const t = useTranslations("contacts.directory");
   const tContacts = useTranslations("contacts");
@@ -108,8 +115,8 @@ export function DirectoryBrowser({
   }, [ownEntries, client, status, fetchDirectory]);
 
   useEffect(() => {
-    if (autoFocusSearch) searchRef.current?.focus();
-  }, [autoFocusSearch]);
+    if (autoFocusSearch && !sheet) searchRef.current?.focus();
+  }, [autoFocusSearch, sheet]);
 
   // The type switch only appears when the directory holds both kinds.
   const offersTypes = useMemo(
@@ -169,21 +176,23 @@ export function DirectoryBrowser({
 
   return (
     <div className={cn("flex flex-col h-full min-h-0", className)}>
-      <div className="border-b border-border bg-background">
+      <div className="border-b border-border bg-background" data-kito-pick-head={sheet ? "" : undefined}>
         <div className="px-3 h-14 flex items-center gap-1">
           {onMenuClick && (
             <ToolbarButton label={tContacts("open_categories")} onClick={onMenuClick}>
               <Menu />
             </ToolbarButton>
           )}
-          <ToolbarButton
-            label={pageAllSelected ? t("deselect_page") : t("select_page")}
-            onClick={togglePage}
-            disabled={pageEntries.length === 0}
-            active={selected.size > 0}
-          >
-            {pageAllSelected ? <CheckSquare /> : <Square />}
-          </ToolbarButton>
+          {!sheet && (
+            <ToolbarButton
+              label={pageAllSelected ? t("deselect_page") : t("select_page")}
+              onClick={togglePage}
+              disabled={pageEntries.length === 0}
+              active={selected.size > 0}
+            >
+              {pageAllSelected ? <CheckSquare /> : <Square />}
+            </ToolbarButton>
+          )}
           <ToolbarSearch
             ref={searchRef}
             className="flex-1"
@@ -244,7 +253,7 @@ export function DirectoryBrowser({
         )}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label={labels?.list ?? t("title")}>
+      <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label={labels?.list ?? t("title")} data-kito-pick-list={sheet ? "" : undefined}>
         {placeholder ?? pageEntries.map((entry) => {
           const key = directoryKey(entry);
           const checked = selected.has(key);
@@ -254,22 +263,25 @@ export function DirectoryBrowser({
               key={key}
               role="listitem"
               onClick={() => (onOpen ? onOpen(entry) : toggle(entry))}
+              data-kito-pick-row={sheet ? "" : undefined}
               className={cn(
                 "w-full flex items-center gap-3 px-4 py-2 border-b border-border cursor-pointer select-none transition-colors",
                 activeKey === key ? "bg-selection" : "hover:bg-muted",
                 checked && activeKey !== key && "bg-selection/60",
               )}
             >
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
-                aria-label={t("select_entry", { name: entry.name })}
-                onClick={(e) => { e.stopPropagation(); toggle(entry); }}
-                className={cn("p-1 rounded flex-shrink-0 hover:bg-muted/50", checked ? "text-primary" : "text-muted-foreground")}
-              >
-                {checked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
-              </button>
+              {!sheet && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  aria-label={t("select_entry", { name: entry.name })}
+                  onClick={(e) => { e.stopPropagation(); toggle(entry); }}
+                  className={cn("p-1 rounded flex-shrink-0 hover:bg-muted/50", checked ? "text-primary" : "text-muted-foreground")}
+                >
+                  {checked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                </button>
+              )}
               <Avatar name={entry.name} email={entry.email} size="sm" className="flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -282,14 +294,29 @@ export function DirectoryBrowser({
                 </div>
                 {showEmail && <div className="text-xs text-muted-foreground truncate">{entry.email}</div>}
               </div>
+              {/* kitomail: the round selection at the end of the row; the whole row toggles it. */}
+              {sheet && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  aria-label={t("select_entry", { name: entry.name })}
+                  onClick={(e) => { e.stopPropagation(); toggle(entry); }}
+                  data-kito-pick-circle=""
+                  data-checked={checked ? "" : undefined}
+                  className="flex-shrink-0"
+                >
+                  {checked && <Check aria-hidden="true" />}
+                </button>
+              )}
             </div>
           );
         })}
       </div>
 
-      {filtered.length > 0 && (
+      {filtered.length > 0 && (!sheet || pageCount > 1) && (
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-border text-xs text-muted-foreground">
-          <span className="tabular-nums">
+          <span className="tabular-nums" hidden={sheet}>
             {t("range", {
               from: currentPage * DIRECTORY_PAGE_SIZE + 1,
               to: currentPage * DIRECTORY_PAGE_SIZE + pageEntries.length,
@@ -334,7 +361,7 @@ function StatePanel({ icon, title, hint, onRetry, retryLabel }: {
   retryLabel?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center gap-2 px-6 py-12 text-muted-foreground">
+    <div className="flex flex-col items-center justify-center text-center gap-2 px-6 py-12 text-muted-foreground" data-kito-state-panel="">
       {icon}
       <p className="text-sm font-medium text-foreground">{title}</p>
       {hint && <p className="text-xs max-w-xs">{hint}</p>}

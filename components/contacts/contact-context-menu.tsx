@@ -18,7 +18,7 @@ import {
   Trash2,
   Merge,
   Printer,
-  FolderInput,
+  MoveTo,
   CheckSquare,
 } from "@/components/icons";
 import type { ContactCard } from "@/lib/jmap/types";
@@ -157,7 +157,7 @@ export function ContactContextMenu({
           disabled={!onBatchAddToGroup}
         />
         {onBatchMoveTo && (
-          <ContextMenuItem icon={FolderInput} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
+          <ContextMenuItem icon={MoveTo} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
         )}
         {onBatchMerge && (
           <ContextMenuItem icon={Merge} label={tMerge("merge_selected")} onClick={handle(onBatchMerge)} />
@@ -218,7 +218,7 @@ export function ContactContextMenu({
         />
       )}
       {onMoveTo && !readOnly && (
-        <ContextMenuItem icon={FolderInput} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />
+        <ContextMenuItem icon={MoveTo} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />
       )}
       {email && (
         <ContextMenuItem

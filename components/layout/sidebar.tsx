@@ -69,6 +69,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ContextMenu, ContextMenuItem } from "@/components/ui/context-menu";
 import type { SavedSearch } from "@/lib/jmap/search-utils";
 import { MailboxContextMenu, type MailboxContextTarget, type MailboxNotificationActions } from "./mailbox-context-menu";
+import { KitoDrawerHead, KitoDrawerFoot } from "./kito-drawer-head";
+import { kitoDrawerName } from "@/lib/kito-drawer-name";
 import { useAccountStore } from '@/stores/account-store';
 import { useShallow } from "zustand/react/shallow";
 import { UNIFIED_MAILBOX_IDS, CROSS_VIEW_IDS } from '@/lib/jmap/types';
@@ -1930,7 +1932,9 @@ function SidebarImpl({
   const hiddenSharedMailAccounts = useSettingsStore(s => s.hiddenSharedMailAccounts);
   const sharedMailAccountOrder = useSettingsStore(s => s.sharedMailAccountOrder);
   // Mountain View draws its navigation icons in the text colour.
-  const colorfulSidebarIcons = useSettingsStore(s => s.colorfulSidebarIcons) && !mvShell;
+  // kitomail (decided 08.12.2026): no coloured folder icons anywhere; blue, red and green
+  // are not kitomail colours. The setting stays but has no effect.
+  const colorfulSidebarIcons = false;
   const tagCounts = useEmailStore(s => s.tagCounts);
   const accounts = useAccountStore(s => s.accounts);
   const connectedAccounts = accounts.filter(a => a.isConnected);
@@ -2878,6 +2882,7 @@ function SidebarImpl({
       } : undefined}
       data-folder-rail-labels={railLabels ? "" : undefined}
       data-mv-rail-peek={hoverExpanded && mvShell ? "" : undefined}
+      data-kito-drawer={isDrawer && !isEmbedded && !mvShell ? "" : undefined}
       data-folder-peek={isFolderDrawer ? "" : undefined}
       data-folder-drawer={isFolderDrawer ? "" : undefined}
       data-window-drawer={isFolderDrawer && !isEmbedded ? "" : undefined}
@@ -2911,7 +2916,14 @@ function SidebarImpl({
     >
       {/* Header - hidden in the Pro shell, which owns its own chrome and
           would otherwise render an empty strip (no collapse, no switcher). */}
-      {!isEmbedded && !mvShell && (
+      {/* kitomail: the phone's drawer has its own head (logo, login, X). */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerHead
+          login={kitoDrawerName(activeAccountEntry)}
+          onClose={onSidebarClose}
+        />
+      )}
+      {!isEmbedded && !mvShell && !isDrawer && (
         // Border lives on the wrapper (outside the h-14 box) so the bar's total
         // height matches the search/reply toolbars, which border-b their wrapper too.
         <div className="border-b border-border" data-sidebar-head="">
@@ -3376,6 +3388,11 @@ function SidebarImpl({
         {!isCollapsed && <PluginSlot name="sidebar-widget" className="border-t border-border" />}
       </nav>
       </RailLabelsContext.Provider>
+
+      {/* kitomail: the build at the drawer's foot, a link to Settings > About. */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerFoot onOpenAbout={() => { onSidebarClose?.(); router.push(buildSettingsPath('about')); }} />
+      )}
 
       {/* Folded: the whole tree, subfolders included, one click away (p2-9). */}
       {isCollapsed && !mvShell && (

@@ -432,7 +432,7 @@
         "description": "Protect your account better: when you sign in, you also type a code from an app on your phone",
         "enable_error": "Two-factor authentication could not be turned on. Try again.",
         "disable_error": "Two-factor authentication could not be turned off. Try again.",
-        "setup_instructions": "Open your authenticator app (for example Google Authenticator or Authy) and add this link to it:",
+        "setup_instructions": "Copy this link into your authenticator app.",
         "verification_code": "Code from the app",
         "disable_confirm_prompt": "To turn off two-factor authentication, type your password.",
         "password_required": "Type your password",
@@ -633,7 +633,7 @@
       "forward_limit": "This server forwards a message to at most {count} addresses. Other forwards are left out.",
       "forward_unavailable": "This server does not allow forwarding. Rules that forward mail do nothing.",
       "header_name": "Name of the header line",
-      "opaque_warning": "These rules were changed in another app. You can only edit them here as code.",
+      "opaque_warning": "These rules were changed in another app and can't be edited here. Change them in that app or start over here.",
       "open_sieve_editor": "Edit rules as code (Sieve)",
       "expanded_view_description": "Show each rule with all its conditions and actions",
       "reset_warning": "This deletes all your current rules and starts again with none.",
@@ -651,7 +651,7 @@
         "overwrite_message": "This code no longer contains the rules you made with the normal editor. If you save, it replaces them. You can't undo this.",
         "validation_failed": "The code could not be checked. Try again."
       },
-      "managed_by_tooltip": "{source} manages this. Change it in that app, or edit the rules as code.",
+      "managed_by_tooltip": "{source} manages this. Change it in that app.",
       "validation_period_order": "The end date must come after the start date",
       "period_hint": "The rule works for messages that arrive in this time. Leave a field empty if there is no start or no end.",
       "validation_period_invalid": "Enter a date with a time, or leave the field empty"

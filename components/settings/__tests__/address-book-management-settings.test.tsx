@@ -5,6 +5,12 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useContactStore } from '@/stores/contact-store';
 import { AddressBookManagementSettings } from '../address-book-management-settings';
 
+// kitomail: Bulwark's behaviour (sharing, categories, all settings) is what these tests check.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true } };
+});
+
 // Settings > Contacts: an address book can be deleted here as in the
 // Contacts sidebar (after a ConfirmDialog), and a category can be deleted,
 // with Undo.

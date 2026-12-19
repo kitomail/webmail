@@ -48,6 +48,8 @@ interface EventContextMenuProps {
   onPrint?: () => void;
   /** False for an event the user can't change (a birthday, a subscription, a read-only share): no Edit or Delete. */
   editable?: boolean;
+  /** kitomail: false where a pencil beside the menu already edits (the phone's event sheet). */
+  showEdit?: boolean;
   /**
    * Answer the invitation from the grid (pim-9): Accept, Maybe and Decline
    * at the top. Only for an event the user is invited to.
@@ -90,6 +92,7 @@ export function EventContextMenu({
   onDelete,
   onPrint,
   editable = true,
+  showEdit = true,
   onRespond,
   responseStatus,
   ownerAnswer,
@@ -161,7 +164,7 @@ export function EventContextMenu({
           <ContextMenuSeparator />
         </>
       )}
-      {editable && <ContextMenuItem icon={Pencil} label={t("events.edit")} onClick={handle(onEdit)} />}
+      {editable && showEdit && <ContextMenuItem icon={Pencil} label={t("events.edit")} onClick={handle(onEdit)} />}
       <ContextMenuItem icon={CopyPlus} label={t("events.duplicate")} onClick={handle(onDuplicate)} />
       {onForward && (
         <ContextMenuItem icon={Forward} label={tForward("menu")} onClick={handle(onForward)} testId="event-forward" />

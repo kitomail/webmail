@@ -12,6 +12,10 @@ import { cn } from '@/lib/utils';
 import { formatDisplayHour } from '@/lib/calendar-display-range';
 import { FreeBusyShareSetting } from './free-busy-share-setting';
 import { EVENT_LENGTHS, type EventLength } from '@/lib/calendar-event-length';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 // Indexed by Date.getDay(), which is how calendarWorkingDays stores days.
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
@@ -21,6 +25,11 @@ export function CalendarSettings() {
   const t = useTranslations('calendar.settings');
   const tViews = useTranslations('calendar.views');
   const tDays = useTranslations('calendar.days');
+  const tx = useTranslations('uxs_vacation');
+  // kitomail („gute Standardwerte statt Schalter“, 10.12.2026): only the default view, the
+  // event length, week numbers and the visible hours stay; the rest is fixed in policy.json.
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
 
   const { viewMode, setViewMode, participantIdentities, fetchParticipantIdentities, setDefaultParticipantIdentity } = useCalendarStore();
   const client = useAuthStore((s) => s.client);
@@ -85,18 +94,44 @@ export function CalendarSettings() {
     updateSetting('calendarWorkingDays', [...current].sort((a, b) => a - b));
   };
 
+  const viewOptions = [
+    { value: 'month', label: tViews('month') },
+    { value: 'week', label: tViews('week') },
+    { value: 'day', label: tViews('day') },
+    { value: 'agenda', label: tViews('agenda') },
+  ];
+  const lengthOptions = EVENT_LENGTHS.map((minutes) => ({
+    value: String(minutes),
+    label: minutes < 60 ? t('event_length_minutes', { minutes }) : t('event_length_hours', { hours: minutes / 60 }),
+  }));
+
+  if (kitoPhone) {
+    // „Von (optional)“ of the out of office reply without its bracket, as there.
+    const plain = (label: string) => label.replace(/\s*\([^)]*\)\s*$/, '');
+    return (
+      <div data-kito-sec="" data-kito-cal="" data-testid="kito-calendar-settings">
+        <KitoCard>
+          <KitoSelectRow label={t('default_view')} value={viewMode} options={viewOptions} onChange={(value) => setViewMode(value as CalendarViewMode)} testId="kito-cal-view" />
+          <KitoSelectRow label={t('default_event_length')} value={String(defaultEventLength)} options={lengthOptions} onChange={(value) => updateSetting('defaultEventLength', Number(value) as EventLength)} testId="kito-cal-length" />
+          <KitoSwitchRow label={t('show_week_numbers')} checked={showWeekNumbers} onChange={(checked) => updateSetting('showWeekNumbers', checked)} testId="kito-cal-week-numbers" />
+        </KitoCard>
+        <KitoGroupLabel>{t('visible_hours')}</KitoGroupLabel>
+        <KitoCard testId="kito-cal-hours">
+          <KitoSelectRow label={plain(tx('from_label'))} value={String(calendarDayStartHour)} options={hourOptions(0, 23)} onChange={(value) => setStartHour(parseInt(value, 10))} testId="kito-cal-hours-from" />
+          <KitoSelectRow label={plain(tx('until_label'))} value={String(calendarDayEndHour)} options={hourOptions(Math.min(23, calendarDayStartHour) + 1, 24)} onChange={(value) => updateSetting('calendarDayEndHour', parseInt(value, 10))} testId="kito-cal-hours-until" />
+        </KitoCard>
+        <KitoHint>{t('limit_hours_desc')}</KitoHint>
+      </div>
+    );
+  }
+
   return (
     <SettingsSection id="calendar" title={t('title')}>
       <SettingItem label={t('default_view')}>
         <Select
           value={viewMode}
           onChange={(value) => setViewMode(value as CalendarViewMode)}
-          options={[
-            { value: 'month', label: tViews('month') },
-            { value: 'week', label: tViews('week') },
-            { value: 'day', label: tViews('day') },
-            { value: 'agenda', label: tViews('agenda') },
-          ]}
+          options={viewOptions}
         />
       </SettingItem>
 
@@ -107,10 +142,7 @@ export function CalendarSettings() {
         <Select
           value={String(defaultEventLength)}
           onChange={(value) => updateSetting('defaultEventLength', Number(value) as EventLength)}
-          options={EVENT_LENGTHS.map((minutes) => ({
-            value: String(minutes),
-            label: minutes < 60 ? t('event_length_minutes', { minutes }) : t('event_length_hours', { hours: minutes / 60 }),
-          }))}
+          options={lengthOptions}
         />
       </SettingItem>
 
@@ -134,6 +166,8 @@ export function CalendarSettings() {
         </SettingItem>
       )}
 
+      {!few && (
+      <>
       {/* Not a notification: whether .ics attachments get calendar actions. Was under Notifications. */}
       <SettingItem
         label={t('invitation_parsing')}
@@ -180,6 +214,9 @@ export function CalendarSettings() {
         />
       </SettingItem>
 
+      </>
+      )}
+
       <SettingItem
         label={t('show_week_numbers')}
         description={t('show_week_numbers_desc')}
@@ -190,6 +227,7 @@ export function CalendarSettings() {
         />
       </SettingItem>
 
+      {!few && (
       <SettingItem
         label={t('limit_hours')}
         description={t('limit_hours_desc')}
@@ -199,8 +237,9 @@ export function CalendarSettings() {
           onChange={(checked) => updateSetting('calendarLimitHours', checked)}
         />
       </SettingItem>
+      )}
 
-      {calendarLimitHours && (
+      {(calendarLimitHours || few) && (
         <SettingItem label={t('visible_hours')}>
           <div className="flex items-center gap-2">
             <Select
@@ -220,6 +259,9 @@ export function CalendarSettings() {
         </SettingItem>
       )}
 
+      {/* kitomail: fixed in policy.json; sharing free/busy is off (sharing). */}
+      {!few && (
+      <>
       <SettingItem
         label={t('hide_non_working_days')}
         description={t('hide_non_working_days_desc')}
@@ -331,6 +373,8 @@ export function CalendarSettings() {
             onChange={(checked) => updateSetting('showTasksApp', checked)}
           />
         </SettingItem>
+      )}
+      </>
       )}
       </>
       )}

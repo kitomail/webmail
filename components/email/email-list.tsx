@@ -3,6 +3,8 @@
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { Email, ThreadGroup } from "@/lib/jmap/types";
 import { MemoizedThreadListItem, type ListFolder } from "./thread-list-item";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useNewFolderForMove } from "./kito-new-folder";
 import { useRowSlots } from "./list-row-slots";
 import { ListColumnsHeader } from "./list-columns";
 import { useListboxFocus } from "./list-a11y";
@@ -20,7 +22,7 @@ import { ViewSourceDialog } from "./view-source-dialog";
 import { useCopyToAccount, useEmailExport, requestPrint } from "@/hooks/use-message-file-actions";
 import { BatchTagButton } from "./batch-tag-button";
 import { cn, cleanPreview } from "@/lib/utils";
-import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, ShieldCheck, ShieldAlert, Archive, MoreVertical, X, FolderX, Fish, FolderInput } from "@/components/icons";
+import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, ShieldCheck, ShieldAlert, Archive, MoreVertical, X, FolderX, Fish, MoveTo } from "@/components/icons";
 import { createPortal } from "react-dom";
 import { ContextMenu } from "@/components/ui/context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
@@ -132,6 +134,9 @@ interface EmailListProps {
   onTogglePinned?: (email: Email) => void;
   onDelete?: (email: Email) => void;
   onArchive?: (email: Email) => void;
+  /** kitomail: a conversation row's swipe acts on all of its messages. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   /**
    * `emailKey` (emailKeyFor of the row) tells namesakes in other accounts apart.
    * `conversation`: every message of a conversation row, which the change covers.
@@ -234,6 +239,8 @@ export function EmailList({
   onTogglePinned,
   onDelete,
   onArchive,
+  onDeleteConversation,
+  onArchiveConversation,
   onSetTag,
   onMarkAsSpam,
   onUndoSpam,
@@ -252,6 +259,7 @@ export function EmailList({
 }: EmailListProps) {
   const t = useTranslations('email_list');
   const tContextMenu = useTranslations('context_menu');
+  const tCommon = useTranslations('common');
   const openInWindow = useOpenEmailInWindow();
   const tSpam = useTranslations('email_viewer.spam');
   const tNotifications = useTranslations('notifications');
@@ -784,6 +792,64 @@ export function EmailList({
     virtualizer.scrollToOffset(0);
   }, [viewKey, virtualizer]);
 
+  // kitomail: the list keeps its place while a message is open. The focused
+  // layout narrows the pane to 0 px and phones hide it; either way the
+  // container loses its scrollTop, and the rows are measured anew at the
+  // narrow width. Remember the first row in view (by key, so new mail above
+  // it does not shift the place) while the list is shown, and bring that row
+  // back to the same spot once the list is shown again.
+  const listAnchor = useRef<{ viewKey: string; key: string; offset: number } | null>(null);
+  const anchorItems = useRef({ getItemKey, count: items.length });
+  anchorItems.current = { getItemKey, count: items.length };
+  useEffect(() => {
+    const el = parentRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const shown = () => el.clientWidth >= 120 && el.clientHeight > 0 && !el.closest('[inert]');
+    let wasShown = shown();
+    let frame = 0;
+    const remember = () => {
+      if (!shown()) return;
+      const top = el.scrollTop;
+      if (top <= 0) { listAnchor.current = null; return; }
+      const first = virtualizer.getVirtualItems().find((item) => item.end > top);
+      listAnchor.current = first
+        ? { viewKey: shownViewKey.current, key: String(first.key), offset: top - first.start }
+        : null;
+    };
+    const restore = () => {
+      const anchor = listAnchor.current;
+      if (!anchor || anchor.viewKey !== shownViewKey.current) return;
+      const { getItemKey: keyOf, count } = anchorItems.current;
+      let index = -1;
+      for (let i = 0; i < count; i++) {
+        if (String(keyOf(i)) === anchor.key) { index = i; break; }
+      }
+      if (index < 0) return;
+      virtualizer.scrollToIndex(index, { align: 'start' });
+      // Once the rows in view are measured at the restored width, place the
+      // row exactly where it was.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const start = virtualizer.measurementsCache[index]?.start;
+          if (start !== undefined) virtualizer.scrollToOffset(start + anchor.offset);
+        });
+      });
+    };
+    const observer = new ResizeObserver(() => {
+      const now = shown();
+      if (now && !wasShown) restore();
+      wasShown = now;
+    });
+    el.addEventListener('scroll', remember, { passive: true });
+    observer.observe(el);
+    return () => {
+      el.removeEventListener('scroll', remember);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [virtualizer]);
+
   const hasSelection = selectedEmailKeys.size > 0;
   // What plugin buttons in the selection toolbar act on: the JMAP ids of the
   // selected messages, thread members included.
@@ -1030,6 +1096,8 @@ export function EmailList({
     heading: selectionFolders.owner,
   });
   const chooseMoveFolder = useChooseMoveFolder();
+  const phoneViewport = useKitoPhone();
+  const newFolderForMove = useNewFolderForMove();
   // One read/unread button: "Mark as read" while any selected message is unread.
   const selectionHasUnread = selectedEmailsForRemoval.some((email) => !email.keywords?.$seen);
 
@@ -1090,7 +1158,7 @@ export function EmailList({
             disabled={isProcessing}
             data-testid="batch-move"
           >
-            <FolderInput />
+            <MoveTo />
           </IconButton>
         )}
         <IconButton
@@ -1130,6 +1198,18 @@ export function EmailList({
   // selection. At most SELECT_ALL_LIMIT messages are loaded for it.
   const [selectingAll, setSelectingAll] = useState(false);
   const allLoadedSelected = hasSelection && emails.length > 0 && emails.every((e) => selectedEmailKeys.has(emailKeyFor(e)));
+  // kitomail: on a phone the selection's actions float at the bottom, in
+  // place of the navigation; its header (count, X, Select all) is the phone
+  // bar's (mobile-header.tsx).
+  const phoneSelectBar = phoneViewport && !hideBatchToolbar;
+  const floatOnPhone = (node: React.ReactNode) => phoneSelectBar && typeof document !== 'undefined'
+    ? createPortal(
+        <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+          <div className="pointer-events-auto rounded-full border border-border bg-background shadow-lg">{node}</div>
+        </div>,
+        document.body,
+      )
+    : node;
   const offerSelectAll = allLoadedSelected && footerHasMore && !isScheduledView && !hideBatchToolbar && !!client
     && emails.length < SELECT_ALL_LIMIT;
   const inPlainFolder = !!currentMailbox && !searchQuery.trim() && isFilterEmpty(searchFilters) && !isUnifiedView;
@@ -1263,6 +1343,8 @@ export function EmailList({
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1431,6 +1513,8 @@ export function EmailList({
           onMarkAsRead={rowHandlers.onMarkAsRead}
           onDelete={rowHandlers.onDelete}
           onArchive={rowHandlers.onArchive}
+          onDeleteConversation={onDeleteConversation ? rowHandlers.onDeleteConversation : undefined}
+          onArchiveConversation={onArchiveConversation ? rowHandlers.onArchiveConversation : undefined}
           onSetTag={rowHandlers.onSetTag}
           onMarkAsSpam={rowHandlers.onMarkAsSpam}
           onUndoSpam={rowHandlers.onUndoSpam}
@@ -1508,14 +1592,14 @@ export function EmailList({
         )}
       >
         {/* Only drawn while shown: collapsed it would still render every button. */}
-        {hasSelection && !isScheduledView && !hideBatchToolbar && (
-        <div className={cn("py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", batchNarrow ? "px-2" : "px-4")} data-batch-narrow={batchNarrow ? "" : undefined}>
-          <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
+        {hasSelection && !isScheduledView && !hideBatchToolbar && floatOnPhone(
+        <div className={cn(phoneSelectBar ? "flex items-center gap-1 px-2 py-1.5" : "py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", !phoneSelectBar && (batchNarrow ? "px-2" : "px-4"))} data-batch-narrow={batchNarrow ? "" : undefined} data-kito-select-bar-inner={phoneSelectBar ? "" : undefined}>
+          {!phoneSelectBar && <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
             {/* "5 conversations": the bar is narrow beside its buttons. */}
             <span className="text-sm font-medium text-foreground whitespace-nowrap truncate" title={selectionTitle}>
               {disableThreading ? selectionTitle : tListExtra('conversation_count', { count: selectionRows })}
             </span>
-          </div>
+          </div>}
           <div className={cn("flex items-center flex-shrink-0 animate-in fade-in slide-in-from-right-3 duration-300", batchNarrow ? "gap-0" : "gap-0.5")}>
             {/* Archive, Delete, Move, Mark read/unread, Tag, then what
                 fits a wide bar. The rest is in its ⋮, the selection's
@@ -1574,10 +1658,11 @@ export function EmailList({
                 className="flex-nowrap"
               />
             )}
-            <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />
+            {!phoneSelectBar && <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />}
             {/* The bar's buttons share one height (R1): 32px icons, and the
-                text button at xs when there is room for it. */}
-            {batchNarrow ? (
+                text button at xs when there is room for it. kitomail: on a
+                phone the header's X clears the selection. */}
+            {phoneSelectBar ? null : batchNarrow ? (
               <IconButton
                 label={t('batch_actions.clear_selection')}
                 onClick={clearSelection}
@@ -1634,8 +1719,25 @@ export function EmailList({
       {/* How long Trash and Junk keep mail, and Recover deleted items from the account's own Trash, on one line */}
       {(currentMailbox?.role === 'trash' || currentMailbox?.role === 'junk') && <FolderRetentionLine mailbox={currentMailbox} />}
 
+      {/* kitomail (Style Guide, like Files › Trash; decided 09.12.2026, variant A): on the phone
+          no banner - a round bin button takes the place of Compose, only with mail in the folder;
+          a tap asks first (action sheet). */}
+      {phoneViewport && isEmptyableFolder && emails.length > 0 && !hasSelection && (
+        <button
+          type="button"
+          data-kito-empty-fab=""
+          onClick={handleEmptyFolder}
+          disabled={isProcessing}
+          aria-label={tRoot(emptyFolderLabelKey(currentMailbox?.role) ?? 'email_list.empty_folder.button')}
+          title={tRoot(emptyFolderLabelKey(currentMailbox?.role) ?? 'email_list.empty_folder.button')}
+          data-testid="kito-empty-folder-fab"
+        >
+          {isProcessing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
+        </button>
+      )}
+
       {/* Empty Folder Banner for Junk/Trash */}
-      {isEmptyableFolder && emails.length > 0 && !hasSelection && (
+      {!phoneViewport && isEmptyableFolder && emails.length > 0 && !hasSelection && (
         <div className="px-4 py-2 border-b border-border bg-muted/30 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 text-sm text-muted-foreground">
             <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1829,6 +1931,7 @@ export function EmailList({
           position={moveMenu.contextMenu.position}
           onClose={moveMenu.closeContextMenu}
           label={tContextMenu('move_to')}
+          sheet={{ title: tContextMenu('move_to'), closeLabel: tCommon('close') }}
         >
           <div className="w-64 max-w-full">
             <MoveFolderList
@@ -1836,6 +1939,9 @@ export function EmailList({
               onPick={(mailboxId) => { moveMenu.closeContextMenu(); void handleBatchMoveToMailbox(mailboxId); }}
               onChooseFolder={chooseMoveFolder
                 ? () => { moveMenu.closeContextMenu(); chooseMoveFolder({ emails: selectedEmailsForRemoval, onMove: (mailboxId) => void handleBatchMoveToMailbox(mailboxId) }); }
+                : undefined}
+              onNewFolder={newFolderForMove && !selectionMoveModel.heading
+                ? () => { moveMenu.closeContextMenu(); newFolderForMove((mailboxId) => void handleBatchMoveToMailbox(mailboxId)); }
                 : undefined}
             />
           </div>

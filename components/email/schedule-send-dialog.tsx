@@ -101,6 +101,8 @@ export function ScheduleSendDialog({
       title={heading}
       description={t("schedule_send_description")}
       initialFocus={fieldRef}
+      // kitomail: on a phone a sheet with ✕ and the check mark, which schedules for the field's time (Style Guide).
+      sheetSave={{ disabled, label: confirmLabel ?? heading }}
       onSubmit={(e) => {
         e.preventDefault();
         scheduleAt(value);
@@ -113,7 +115,7 @@ export function ScheduleSendDialog({
       }
     >
       {/* One click for the usual times; the field below takes any other. */}
-      <div className="mb-4 flex flex-col">
+      <div className="mb-4 flex flex-col" data-kito-schedule-presets="">
         {schedulePresets().map((preset) => (
           <button
             key={preset.key}
@@ -121,6 +123,7 @@ export function ScheduleSendDialog({
             onClick={() => scheduleAt(formatLocalDateTimeInput(preset.date))}
             disabled={disabled}
             className="flex items-center justify-between gap-3 rounded-md px-3 py-2 max-md:min-h-11 text-start text-sm hover:bg-muted focus-visible:outline-hidden disabled:opacity-50"
+            data-kito-schedule-preset=""
           >
             <span>{t(`schedule_preset.${preset.key}`)}</span>
             <span className="text-muted-foreground">
@@ -140,8 +143,9 @@ export function ScheduleSendDialog({
           setError("");
         }}
         className={cn(error && "border-destructive")}
+        data-kito-schedule-field=""
       />
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-destructive" data-kito-schedule-error="">{error}</p>}
     </Dialog>
   );
 }

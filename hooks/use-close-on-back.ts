@@ -20,6 +20,42 @@ export function historySettled(): Promise<void> {
 
 const currentEntry = () => (window.history.state as Record<string, unknown> | null)?.[STATE_KEY];
 
+/** Takes the entry on top off again without Next.js hearing of it (see the clean-up below). */
+function quietBack(): void {
+  const url = window.location.href;
+  pendingHistoryBack = new Promise<void>((resolve) => {
+    window.addEventListener("popstate", (event) => {
+      event.stopImmediatePropagation();
+      if (window.location.href !== url) window.history.replaceState(window.history.state, "", url);
+      pendingHistoryBack = null;
+      resolve();
+    }, { once: true, capture: true });
+  });
+  window.history.back();
+}
+
+// kitomail (r4m): an entry made on the tap, before the layer is drawn.
+let aheadId: string | null = null;
+
+/**
+ * kitomail (r4m, 13.12.2026): makes the entry for a layer that is about to
+ * open, right on the tap. iOS takes the picture it shows in its back swipe when
+ * an entry is made; made after the layer was drawn, the picture of the page
+ * below showed the layer already. The layer's hook takes this entry as its own
+ * when it opens; one that no layer took is taken back off after a second.
+ */
+export function armCloseOnBackAhead(): void {
+  if (typeof window === "undefined" || aheadId || pendingHistoryBack) return;
+  const id = generateUUID();
+  aheadId = id;
+  window.history.pushState({ ...window.history.state, [STATE_KEY]: id }, "");
+  window.setTimeout(() => {
+    if (aheadId !== id) return;
+    aheadId = null;
+    if (currentEntry() === id) quietBack();
+  }, 1000);
+}
+
 interface UseCloseOnBackOptions {
   /** Called when browser Back (or the phone's back gesture) leaves the entry. */
   onBack: () => void;
@@ -77,9 +113,16 @@ export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOn
     };
     function push() {
       if (cancelled || entryId) return;
-      entryId = generateUUID();
+      // kitomail (r4m): the entry made on the tap is this layer's.
+      const ahead = aheadId;
+      aheadId = null;
+      if (ahead && currentEntry() === ahead) {
+        entryId = ahead;
+      } else {
+        entryId = generateUUID();
+        window.history.pushState({ ...window.history.state, [STATE_KEY]: entryId }, "");
+      }
       armedRef.current = true;
-      window.history.pushState({ ...window.history.state, [STATE_KEY]: entryId }, "");
       window.addEventListener("popstate", onPop);
     }
     rearmRef.current = push;
@@ -104,20 +147,11 @@ export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOn
       // closed state.
       queueMicrotask(() => {
         if (currentEntry() !== ours) return;
-        const url = window.location.href;
-        pendingHistoryBack = new Promise<void>((resolve) => {
-          // Tidying up, not a navigation, so Next.js must not hear of it. To
-          // its router this Back is a route change when the page has written
-          // the URL by hand: under the Pro shell, whose one route is /pro, it
-          // sent the whole shell through its takeover whenever a dialog closed.
-          window.addEventListener("popstate", (event) => {
-            event.stopImmediatePropagation();
-            if (window.location.href !== url) window.history.replaceState(window.history.state, "", url);
-            pendingHistoryBack = null;
-            resolve();
-          }, { once: true, capture: true });
-        });
-        window.history.back();
+        // Tidying up, not a navigation, so Next.js must not hear of it. To
+        // its router this Back is a route change when the page has written
+        // the URL by hand: under the Pro shell, whose one route is /pro, it
+        // sent the whole shell through its takeover whenever a dialog closed.
+        quietBack();
       });
     };
   }, [active]);

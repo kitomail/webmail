@@ -11,6 +11,7 @@ import { AppSidePanelPhoneButton } from "@/components/plugins/app-side-panel";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useIsDesktop, useIsMobile } from "@/hooks/use-media-query";
 import { openCommandPalette } from "@/lib/app-commands";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { cn } from "@/lib/utils";
 import {
   NotificationSheet,
@@ -76,11 +77,14 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
             badge={unread > 0 ? formatBadgeCount(unread) : undefined}
             onClick={() => { close(); setShowNotifications(true); }}
           />
-          <ContextMenuItem
-            icon={Terminal}
-            label={tPalette("title")}
-            onClick={() => { close(); openCommandPalette(); }}
-          />
+          {/* kitomail (10.12.2026): no command palette. */}
+          {KITOMAIL_FEATURES.commandPalette && (
+            <ContextMenuItem
+              icon={Terminal}
+              label={tPalette("title")}
+              onClick={() => { close(); openCommandPalette(); }}
+            />
+          )}
           <PluginActions surface="top-bar-actions" context={TOP_BAR_CONTEXT} variant="menu" onRan={close} />
       </ContextMenu>
       {showNotifications && <NotificationSheet onClose={() => setShowNotifications(false)} />}

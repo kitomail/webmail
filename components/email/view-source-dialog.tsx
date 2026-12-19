@@ -8,7 +8,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { PaneSpinner } from "@/components/ui/spinner";
 import { toast } from "@/stores/toast-store";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
-import { formatFileSize } from "@/lib/utils";
+import { cn, formatFileSize } from "@/lib/utils";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 
 /** More than this is cut in the dialog; the whole message is one Download away. */
 export const SOURCE_DISPLAY_LIMIT = 2 * 1024 * 1024;
@@ -36,6 +37,9 @@ type SourceState =
 export function ViewSourceDialog({ isOpen, onClose, blobId, client, accountId, onDownload }: ViewSourceDialogProps) {
   const t = useTranslations("email_viewer");
   const tNotifications = useTranslations("notifications");
+  // kitomail (12.12.2026): on a phone Copy is a round button in the header beside the X,
+  // no footer, and no export (Variante B); the source sits in a white card.
+  const phone = useKitoPhone();
   const [source, setSource] = useState<SourceState>({ status: "loading" });
 
   useEffect(() => {
@@ -77,7 +81,19 @@ export function ViewSourceDialog({ isOpen, onClose, blobId, client, accountId, o
       size="full-on-phone"
       className="sm:max-w-4xl"
       bodyClassName="flex flex-col"
-      footer={
+      sheetActions={phone ? (
+        <button
+          type="button"
+          data-kito-sheet-more=""
+          data-testid="kito-source-copy"
+          aria-label={t("copy_source")}
+          onClick={() => void copy()}
+          disabled={source.status !== "ready"}
+        >
+          <Copy aria-hidden="true" />
+        </button>
+      ) : undefined}
+      footer={phone ? undefined : (
         <>
           {onDownload && (
             <Button variant="outline" onClick={onDownload} className="me-auto">
@@ -90,7 +106,7 @@ export function ViewSourceDialog({ isOpen, onClose, blobId, client, accountId, o
             {t("copy_source")}
           </Button>
         </>
-      }
+      )}
     >
       {source.status === "loading" ? (
         <PaneSpinner label={t("source_loading")} className="min-h-40" />
@@ -108,7 +124,10 @@ export function ViewSourceDialog({ isOpen, onClose, blobId, client, accountId, o
           <pre
             dir="ltr"
             data-testid="email-source"
-            className="mt-4 text-xs font-mono text-foreground whitespace-pre-wrap break-words bg-muted/30 border border-border rounded-lg p-4"
+            className={cn(
+              "mt-4 text-xs font-mono text-foreground whitespace-pre-wrap break-words p-4",
+              phone ? "bg-card rounded-2xl" : "bg-muted/30 border border-border rounded-lg",
+            )}
           >
             {truncated ? text.slice(0, SOURCE_DISPLAY_LIMIT) : text}
           </pre>

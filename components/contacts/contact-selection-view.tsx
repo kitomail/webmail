@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CheckSquare, Download, FolderInput, Mail, Merge, Trash2, Users } from "@/components/icons";
+import { CheckSquare, Download, MoveTo, Mail, Merge, Trash2, Users } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { MenuShortcut } from "@/components/ui/context-menu";
 import type { ContactCard } from "@/lib/jmap/types";
@@ -78,7 +78,7 @@ export function ContactSelectionView({ contacts, onSendEmail, onAddToGroup, onMo
           )}
           {onMoveTo && (
             <Button variant="outline" size="sm" className="gap-2" onClick={onMoveTo}>
-              <FolderInput className="size-4 shrink-0" />
+              <MoveTo className="size-4 shrink-0" />
               <span className="truncate">{tContacts("address_books.move_to")}</span>
             </Button>
           )}

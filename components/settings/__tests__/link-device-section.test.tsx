@@ -1,3 +1,4 @@
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { act } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -450,8 +451,14 @@ describe('LinkDeviceSection status polling', () => {
 });
 
 describe('AccountSecuritySettings link-device visibility', () => {
+  // kitomail switches the linker off (KITOMAIL_FEATURES.linkMobileApp); these tests check
+  // Bulwark's own rules for when it shows, so they switch it on.
   beforeEach(() => {
+    KITOMAIL_FEATURES.linkMobileApp = true;
     useAuthStore.setState({ isAuthenticated: false, authMode: 'basic', client: null });
+  });
+  afterEach(() => {
+    KITOMAIL_FEATURES.linkMobileApp = false;
   });
 
   it('shows the linker to password accounts on servers without account management', () => {

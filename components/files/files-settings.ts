@@ -1,9 +1,10 @@
 // Files app preferences: in the synced settings store, edited in Settings > Files
 // and by the Files toolbar.
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useSettingsStore } from "@/stores/settings-store";
 import { DEFAULT_FILES_SETTINGS, normalizeFilesSettings, type FilesSettings } from "@/lib/files-settings";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 export { DEFAULT_FILES_SETTINGS, type FilesSettings };
 
@@ -28,16 +29,34 @@ export function migrateLegacyFilesSettings(): void {
   } catch { /* unreadable: the defaults stand */ }
 }
 
+/**
+ * kitomail (Style Guide „Files“, 10.12.2026): fixed for every account under fewSettings -
+ * symbols on and in one colour (folder symbol black), image previews on, hidden files off.
+ * filesSettings is one object, so policy.json can't lock these keys one by one.
+ */
+export const KITO_FIXED_FILES_SETTINGS: Partial<FilesSettings> = {
+  showIcons: true,
+  coloredIcons: false,
+  showThumbnails: true,
+  showHiddenFiles: false,
+};
+
+/** The stored settings with kitomail's fixed values over them. */
+export function withKitoFixedFilesSettings(settings: FilesSettings): FilesSettings {
+  return KITOMAIL_FEATURES.fewSettings ? { ...settings, ...KITO_FIXED_FILES_SETTINGS } : settings;
+}
+
 /** The Files settings as they are now, outside React. */
 export function getFilesSettings(): FilesSettings {
   migrateLegacyFilesSettings();
-  return useSettingsStore.getState().filesSettings;
+  return withKitoFixedFilesSettings(useSettingsStore.getState().filesSettings);
 }
 
 /** The Files settings, and a setter that changes some of them. */
 export function useFilesSettings(): [FilesSettings, (patch: Partial<FilesSettings>) => void] {
   useEffect(() => { migrateLegacyFilesSettings(); }, []);
-  const settings = useSettingsStore((s) => s.filesSettings);
+  const stored = useSettingsStore((s) => s.filesSettings);
+  const settings = useMemo(() => withKitoFixedFilesSettings(stored), [stored]);
   const update = useCallback((patch: Partial<FilesSettings>) => {
     const { filesSettings, updateSetting } = useSettingsStore.getState();
     updateSetting("filesSettings", { ...filesSettings, ...patch });

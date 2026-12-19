@@ -72,3 +72,29 @@ describe('ImagePreviewModal', () => {
     push.mockRestore();
   });
 });
+
+describe('gestures as on Apple devices (kitomail r5l, 17.12.2026)', () => {
+  it('gives like a rubber band past the edge while dragging and settles back on letting go', async () => {
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(performance.now()); return 1; });
+    // the picture's box: 400 x 400 (jsdom lays nothing out)
+    const w = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+    const h = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    const { img, box } = await renderViewer();
+    Object.defineProperty(img, 'naturalWidth', { configurable: true, value: 400 });
+    Object.defineProperty(img, 'naturalHeight', { configurable: true, value: 400 });
+    act(() => { fireEvent.load(img); });
+    fireEvent.click(screen.getByRole('button', { name: 'zoom_in' })); // 1.5x: 600 px, 100 px each side to pan
+    fireEvent.transitionEnd(img);
+    const x = () => Number(/translate\((-?[\d.]+)px/.exec(img.style.transform.split(') ')[1] ?? '')?.[1] ?? NaN);
+    fireEvent.pointerDown(box, { pointerId: 1, button: 0, clientX: 100, clientY: 100, pointerType: 'mouse' });
+    fireEvent.pointerMove(box, { pointerId: 1, clientX: 400, clientY: 100, pointerType: 'mouse' });
+    // the finger moved 300 px: 100 to the edge, then less than the remaining 200
+    expect(x()).toBeGreaterThan(100);
+    expect(x()).toBeLessThan(300);
+    expect(img.style.transition).toBe('');
+    fireEvent.pointerUp(box, { pointerId: 1, button: 0, clientX: 400, clientY: 100, pointerType: 'mouse' });
+    expect(x()).toBe(100);
+    expect(img.style.transition).toBe('transform 350ms cubic-bezier(.32,.72,0,1)');
+    raf.mockRestore(); w.mockRestore(); h.mockRestore();
+  });
+});

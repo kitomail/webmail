@@ -8,6 +8,10 @@ import { useFilesSettings, type FilesSettings } from "@/components/files/files-s
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/browser-navigation";
 import { useConfig } from "@/hooks/use-config";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoCard } from "@/components/kitomail/kito-rows";
+import { KitoSelectRow } from "@/components/kitomail/kito-choice";
 
 interface SampleFile {
   name: string;
@@ -163,6 +167,48 @@ function FilesSettingsPreview({ settings }: { settings: FilesSettings }) {
 export function FilesSettingsComponent() {
   const t = useTranslations("settings.files");
   const [settings, update] = useFilesSettings();
+  // kitomail („gute Standardwerte statt Schalter“, 10.12.2026): only the sorting stays.
+  // List or grid is the Files toolbar's switch; symbols, previews and hidden files are fixed
+  // (KITO_FIXED_FILES_SETTINGS).
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
+  const sortOptions = (["name", "size", "modified"] as const).map((value) => ({ value, label: t(`default_sort.${value}`) }));
+  const dirOptions = [
+    { value: "asc", label: t("sort_direction.ascending") },
+    { value: "desc", label: t("sort_direction.descending") },
+  ];
+
+  if (kitoPhone) {
+    return (
+      <div data-kito-sec="" data-testid="kito-files-settings">
+        <KitoCard>
+          <KitoSelectRow label={t("default_sort.label")} value={settings.defaultSortKey} options={sortOptions} onChange={(v) => update({ defaultSortKey: v as FilesSettings["defaultSortKey"] })} testId="kito-files-sort" />
+          <KitoSelectRow label={t("sort_direction.label")} value={settings.defaultSortDir} options={dirOptions} onChange={(v) => update({ defaultSortDir: v as FilesSettings["defaultSortDir"] })} testId="kito-files-dir" />
+        </KitoCard>
+      </div>
+    );
+  }
+
+  if (few) {
+    return (
+      <SettingsSection id="display" title={t("display.title")} description={t("display.description")}>
+        <SettingItem label={t("default_sort.label")} description={t("default_sort.description")}>
+          <RadioGroup
+            value={settings.defaultSortKey}
+            onChange={(v) => update({ defaultSortKey: v as FilesSettings["defaultSortKey"] })}
+            options={sortOptions}
+          />
+        </SettingItem>
+        <SettingItem label={t("sort_direction.label")} description={t("sort_direction.description")}>
+          <RadioGroup
+            value={settings.defaultSortDir}
+            onChange={(v) => update({ defaultSortDir: v as FilesSettings["defaultSortDir"] })}
+            options={dirOptions}
+          />
+        </SettingItem>
+      </SettingsSection>
+    );
+  }
 
   return (
     <div>

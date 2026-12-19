@@ -8,9 +8,13 @@ import { formatShortcutCombo } from "@/lib/shortcut-keys";
 import { emailKeyFor, KEYWORD_PREFIX, KEYWORD_PREFIX_LEGACY } from "@/lib/thread-utils";
 import { announce } from "@/lib/announce";
 import { currentStoreEpoch } from "@/lib/store-epoch";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 
 /** How long a toast with Undo stays, so there is time to reach the button. */
 export const UNDO_TOAST_DURATION = 8000;
+/** kitomail: how long a notice after a mail action stays – phone (no Undo) and wider screens (with Undo). */
+export const KITO_PHONE_TOAST_MS = 2000;
+export const KITO_UNDO_TOAST_MS = 3000;
 
 /** The words the Undo action needs, from the `notifications` namespace. */
 export interface UndoLabels {
@@ -265,6 +269,12 @@ export function undoMoveAction(
  * the toast is gone or another one took its place.
  */
 export function toastWithUndo(title: string, undo: UndoToastAction | undefined, message?: string): void {
+  // kitomail: on a phone a short notice without Undo (one at a time, kitomail.css);
+  // on a wider screen Undo for a fixed 3 s.
+  if (isKitoPhone()) {
+    toast.success(title, { message, duration: KITO_PHONE_TOAST_MS, fixedDuration: true });
+    return;
+  }
   if (!undo) {
     toast.success(title, message);
     return;
@@ -274,7 +284,8 @@ export function toastWithUndo(title: string, undo: UndoToastAction | undefined, 
     message,
     // The toast closes itself after its action ran.
     action: { label: undo.label, onClick: () => { runUndo(entry.id); } },
-    duration: UNDO_TOAST_DURATION,
+    duration: KITO_UNDO_TOAST_MS,
+    fixedDuration: true,
     srHint: undo.hint,
   });
   linkUndoToast(entry.id, toastId);

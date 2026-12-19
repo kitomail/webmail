@@ -50,6 +50,7 @@ import { useStrictestDevices } from "@/hooks/use-device-policy";
 import { EmptySpaceContextMenu } from "@/components/calendar/empty-space-context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
+import { isKitoSwipe } from "@/lib/kito-phone-swipe";
 import { useCalendarPushRefresh } from "@/hooks/use-calendar-push-refresh";
 import { downloadEventICS } from "@/lib/calendar-ics-export";
 import { isForwardableMeeting } from "@/lib/calendar-forward";
@@ -66,6 +67,7 @@ import { SidebarAppsModal } from "@/components/layout/sidebar-apps-modal";
 import { InlineAppView } from "@/components/layout/inline-app-view";
 import { useSidebarApps } from "@/hooks/use-sidebar-apps";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useIsFocusedProTab, useIsPaneScoped } from "@/hooks/use-pane-context";
 import { useProMultiAccountCalendars } from "@/hooks/use-pro-multi-account-calendars";
 import { useEventUserEmails } from "@/hooks/use-event-user-emails";
@@ -771,16 +773,27 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
 
   const handleTouchEnd = useCallback((e: ReactTouchEvent) => {
     if (!touchStartRef.current || !isMobile) return;
-    // Week and day views scroll sideways themselves, skip swipe navigation
-    if (normalizedViewMode === 'week' || normalizedViewMode === 'day') { touchStartRef.current = null; return; }
     const touch = e.changedTouches[0];
     const dx = touch.clientX - touchStartRef.current.x;
     const dy = touch.clientY - touchStartRef.current.y;
     const elapsed = Date.now() - touchStartRef.current.time;
     touchStartRef.current = null;
+    const isSwipe = isKitoSwipe({ dx, dy, elapsedMs: elapsed });
+
+    // kitomail (12.12.2026): on a phone the Week scrolls sideways itself,
+    // as in Bulwark (iOS momentum and Bulwark's settling on a day), so no
+    // swipe here. Day only scrolls up and down (touch-action pan-y); a
+    // deliberate sideways swipe pages it by one day. No remount, so the hour
+    // in view stays.
+    if (normalizedViewMode === 'week') return;
+    if (normalizedViewMode === 'day') {
+      if (!isSwipe) return;
+      if (dx > 0) navigatePrev(); else navigateNext();
+      return;
+    }
 
     // Only trigger swipe if horizontal movement is dominant and fast enough
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && elapsed < 400) {
+    if (isSwipe) {
       if (dx > 0) {
         setSwipeDirection('right');
         navigatePrev();
@@ -1219,7 +1232,13 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   // The phone's full-screen task editor: Tab stays in it and the focus goes
   // back to the button that opened it. Escape is the editor's own (it asks
   // about unsaved changes).
-  const mobileTaskEditorRef = useFocusTrap({ isActive: showTaskModal && isMobile, restoreFocus: true });
+  // kitomail: on the phone the task editor is a Style Guide sheet with its own focus handling.
+  const kitoTaskSheet = useKitoPhone() && !isPaneScoped;
+  // kitomail: the event menu opened from the phone's event sheet leaves out Edit
+  // (the pencil beside ⋮ does that); opened anywhere else it keeps it.
+  const [eventMenuFromSheet, setEventMenuFromSheet] = useState(false);
+  if (eventMenuFromSheet && !eventContextMenu.isOpen && !showEventModal) setEventMenuFromSheet(false);
+  const mobileTaskEditorRef = useFocusTrap({ isActive: showTaskModal && isMobile && !kitoTaskSheet, restoreFocus: true });
   const calendarLinkPath = appPath(tasksSurface ? "/tasks" : buildCalendarPath({
     view: normalizedViewMode,
     date: selectedDate,
@@ -1398,7 +1417,9 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
     ]);
   }, [client, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsCalendarsFn, fetchCalendars, refetchCurrentRange, refreshAllSubscriptions]);
   const { indicator: refreshIndicator } = useRefreshGesture({
-    enabled: isAuthenticated && !!client,
+    // kitomail (12.12.2026): no pull to refresh in the phone's calendar; the
+    // content bounces there instead, and push keeps it up to date.
+    enabled: isAuthenticated && !!client && !isMobile,
     onRefresh: refreshCalendar,
   });
 
@@ -2979,6 +3000,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           onDelete={() => handleDeleteContextMenu(eventContextMenu.data!)}
           onPrint={printOff ? undefined : () => { void requestPrint({ kind: "calendar-event", event: eventContextMenu.data! }); }}
           editable={canEditEvent(eventContextMenu.data)}
+          showEdit={!eventMenuFromSheet}
           {...gridAnswerMenuProps(gridAnswerFor(eventContextMenu.data), handleRespondFromGrid)}
           answersOnly={answersOnlyMenu}
           overDialog={true}
@@ -3093,7 +3115,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           onDelete={handleDeleteEvent}
           onDuplicate={handleDuplicateEvent}
           onRsvp={handleRsvp}
-          onMore={editEvent ? (anchor) => openEventContextMenuFrom(anchor, editEvent, "end") : undefined}
+          onMore={editEvent ? (anchor) => { setEventMenuFromSheet(kitoTaskSheet); openEventContextMenuFrom(anchor, editEvent, "end"); } : undefined}
           onDirtyChange={setEventEditorDirty}
           onClose={closeEventEditor}
           currentUserEmails={userEmailsFor(editEvent ?? copySource)}
@@ -3104,8 +3126,25 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         />
       )}
 
+      {/* kitomail: on the phone the task editor is a sheet of its own (TaskModal draws it). */}
+      {showTaskModal && isMobile && kitoTaskSheet && (
+        <TaskModal
+          key={editTask?.id ?? (newTaskParent ? `new-subtask:${newTaskParent.id}` : 'new-task')}
+          task={editTask}
+          parentTask={newTaskParent}
+          onAddSubtask={openCreateSubtaskModal}
+          calendars={displayCalendars}
+          isSubscriptionCalendar={isSubscriptionCalendar}
+          onSave={handleSaveTask}
+          onDelete={handleDeleteTask}
+          onDirtyChange={setTaskEditorDirty}
+          onClose={() => { setShowTaskModal(false); setEditTask(null); }}
+          isMobile={true}
+        />
+      )}
+
       {/* Mobile task editor: full screen, like the event editor. */}
-      {showTaskModal && isMobile && (
+      {showTaskModal && isMobile && !kitoTaskSheet && (
         <div
           ref={mobileTaskEditorRef}
           role="dialog"

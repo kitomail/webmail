@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { ToolbarSearch } from "@/components/ui/toolbar";
 import { useContactStore } from "@/stores/contact-store";
@@ -27,6 +28,11 @@ interface SearchBoxProps {
   placeholder?: string;
   /** A control at the end of the field, after the clear button (the filter toggle). */
   trailing?: React.ReactNode;
+  /**
+   * kitomail (phone): the suggestions are drawn into this element as a list under the head
+   * pill (SearchSuggestions `kito`), not as a dropdown under the field.
+   */
+  suggestionsHost?: HTMLElement | null;
 }
 
 /**
@@ -36,7 +42,7 @@ interface SearchBoxProps {
  * reuses the composer's contact autocomplete lookup so directory principals,
  * address-book contacts and recent recipients all surface here too.
  */
-export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact, disabled = false, title, autoFocus, placeholder, trailing }: SearchBoxProps) {
+export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact, disabled = false, title, autoFocus, placeholder, trailing, suggestionsHost }: SearchBoxProps) {
   const t = useTranslations("sidebar");
   const listId = `search-suggestions-${useId().replace(/:/g, "")}`;
 
@@ -181,7 +187,23 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
           title={title}
         />
       </form>
-      {showDropdown && (
+      {showDropdown && suggestionsHost && createPortal(
+        <SearchSuggestions
+          kito
+          id={listId}
+          query={draft}
+          suggestions={suggestions}
+          selectedIndex={activeIndex}
+          onSelect={select}
+          onSelectContactTo={(contact) => {
+            close();
+            onSelectContact(contact, "to");
+          }}
+          onRemoveRecent={removeRecentSearch}
+        />,
+        suggestionsHost,
+      )}
+      {showDropdown && !suggestionsHost && (
         <SearchSuggestions
           id={listId}
           query={draft}

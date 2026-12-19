@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import en from '@/locales/en/common.json';
 import {
   type SettingsSearchTab,
@@ -11,6 +11,12 @@ import {
   tabSearchEntries,
   withAppName,
 } from '../settings-search';
+
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
 
 const labelsFor = (tab: SettingsSearchTab) => settingsSubResults(en, tab, 'Bulwark').map((r) => r.label);
 const resultsFor = (tab: SettingsSearchTab, query: string) =>
@@ -66,7 +72,7 @@ describe('settings search index (English messages)', () => {
     expect(resultsFor('message_list', 'inbox type').map((r) => r.label)).toEqual(['Inbox type']);
     expect(resultsFor('calendar', 'import calendar').map((r) => r.label)).toContain('Import calendar');
     expect(resultsFor('composing', 'mention').map((r) => r.label).slice(0, 2)).toEqual(['Mention recipients with @', 'Contacts in @ mentions']);
-    expect(resultsFor('security', 'two-factor').map((r) => r.label)).toContain('Two-step sign-in');
+    expect(resultsFor('security', 'two-factor').map((r) => r.label)).toContain('2FA - Two-step sign-in');
     expect(resultsFor('filters', 'new rule').map((r) => r.label)).toEqual(['New rule']);
     // "add rule" finds the Filters page itself.
     expect(matchesAllWords(tabKeywords.filters, 'add rule')).toBe(true);
@@ -123,15 +129,19 @@ describe('settings search: words, word starts and synonyms', () => {
     ['vacation', 'vacation: Reply automatically'],
     ['logout', 'account: Sign out'],
     ['sign out', 'account: Sign out'],
-    ['2fa', 'security: Two-step sign-in'],
-    ['two-factor', 'security: Two-step sign-in'],
+    ['2fa', 'security: 2FA - Two-step sign-in'],
+    ['two-factor', 'security: 2FA - Two-step sign-in'],
     ['password', 'security: Change password'],
     ['signature', 'composing: Signatures'],
     ['font size', 'accessibility: Text size'],
     ['outbox', 'offline: Outbox'],
-    ['s/mime', 'security: Encryption'],
   ])('finds "%s"', (query, row) => {
     expect(everywhere(query)).toContain(row);
+  });
+
+  // kitomail: Encryption is hidden (KITOMAIL_FEATURES.encryptionAtRest), so search doesn't offer it.
+  it('does not offer the hidden Encryption section for "s/mime"', () => {
+    expect(everywhere('s/mime')).not.toContain('security: Encryption');
   });
 
   it('finds the app lock for "pin", and nothing that only has "pin" inside a word', () => {

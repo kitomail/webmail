@@ -6,9 +6,12 @@ import { Button } from "@/components/ui/button";
 import { PreviewShell, type PreviewNeighbours } from "@/components/files/preview-shell";
 import { FileSize, ResourceIcon } from "@/components/files/file-item-parts";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { useKitoSwipe } from "@/components/files/kito-preview-swipe";
 import type { FileResource } from "@/stores/file-store";
 
 const ICON_OPTIONS = { showIcons: true, coloredIcons: true };
+/** kitomail (r5p): on the phone one colour, as the placeholder of a file sliding in. */
+const PHONE_ICON_OPTIONS = { showIcons: true, coloredIcons: false };
 
 /**
  * A file the app can't show and no office editor opens (a spreadsheet with
@@ -32,15 +35,19 @@ export function FileNoPreview({ resource, onClose, onDownload, onOpenInApp, appA
   const t = useTranslations("files");
   const tUx = useTranslations("ux_pim_files");
   useCloseOnBack({ onBack: onClose });
+  // kitomail (r5o, 17.12.2026): on the phone sideways to the folder's other files, like the photos.
+  const swipe = useKitoSwipe(resource.name, neighbours);
   return (
-    <PreviewShell name={resource.name} onClose={onClose} neighbours={neighbours}>
-      <div className="flex-1 min-h-0 flex items-center justify-center p-4">
+    // r5p (17.12.2026, variant A): on the phone Download sits at the top, as in every other
+    // preview, and the file shows like the placeholder of a file sliding in (one-colour icon, 47 px).
+    <PreviewShell name={resource.name} onClose={onClose} neighbours={swipe.neighbours} onDownload={swipe.phone ? onDownload : undefined}>
+      {swipe.render(<div className="flex-1 min-h-0 flex items-center justify-center p-4">
         <div
           data-testid="file-no-preview"
           className="bg-background rounded-lg p-8 max-w-sm w-full flex flex-col items-center gap-3 text-center"
           onClick={(e) => e.stopPropagation()}
         >
-          <ResourceIcon resource={resource} size="xl" options={ICON_OPTIONS} />
+          <ResourceIcon resource={resource} size={swipe.phone ? "lg" : "xl"} options={swipe.phone ? PHONE_ICON_OPTIONS : ICON_OPTIONS} />
           <p className="text-sm font-medium break-all" dir="auto">{resource.name}</p>
           <p className="text-xs text-muted-foreground"><FileSize bytes={resource.contentLength} /></p>
           <p className="text-sm text-muted-foreground">{tUx("no_preview")}</p>
@@ -56,7 +63,7 @@ export function FileNoPreview({ resource, onClose, onDownload, onOpenInApp, appA
                 {tUx("open_in_app")}
               </Button>
             )}
-            {onDownload && (
+            {onDownload && !swipe.phone && (
               <Button size="sm" variant={onOpenInApp || appAction ? "outline" : "default"} onClick={onDownload} className="gap-1.5">
                 <Download className="w-4 h-4" />
                 {t("download")}
@@ -64,7 +71,7 @@ export function FileNoPreview({ resource, onClose, onDownload, onOpenInApp, appA
             )}
           </div>
         </div>
-      </div>
+      </div>)}
     </PreviewShell>
   );
 }

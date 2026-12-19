@@ -10,6 +10,12 @@ import { FolderSettings } from '../folder-settings';
 import { CalendarManagementSettings } from '../calendar-management-settings';
 import { FilterSettings } from '../filter-settings';
 
+// kitomail: Bulwark's own behaviour under test (kitomail has no Sieve editor, see kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true } };
+});
+
 // R3: what can't be brought back (a folder, a calendar, its events, a
 // subscription, a script typed in the raw editor) is confirmed in one
 // ConfirmDialog: "Delete …?", Cancel first, the destructive verb last.

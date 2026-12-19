@@ -2,6 +2,7 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { EmailComposer } from '../email-composer';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 
 // Sending from a shared mailbox's address, the composer asks for that
@@ -178,6 +179,8 @@ let getAutocomplete: ReturnType<typeof vi.fn>;
 let searches: Array<{ args: unknown[]; gate: ReturnType<typeof deferred<Suggestion[]>> }>;
 
 beforeEach(() => {
+  // kitomail switches the Sent-folder search off (KITOMAIL_FEATURES.recipientServerSearch); these tests check Bulwark's search.
+  KITOMAIL_FEATURES.recipientServerSearch = true;
   vi.useFakeTimers();
   clients.clear();
   client = {
@@ -204,6 +207,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network in recipient test'); }));
 });
 afterEach(() => {
+  KITOMAIL_FEATURES.recipientServerSearch = false;
   expect(fetch).not.toHaveBeenCalled();
   vi.clearAllTimers();
   vi.useRealTimers();

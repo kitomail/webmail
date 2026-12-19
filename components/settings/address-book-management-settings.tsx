@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { jmapErrorType } from "@/lib/jmap/jmap-error";
+import { showKitomailLimit } from "@/components/kitomail/limit-dialog";
 import { Book, BookPlus, MoreVertical, Pencil, Share2, Star, Tag, Trash2, Users } from "@/components/icons";
 import { useContactStore } from "@/stores/contact-store";
 import { useAuthStore } from "@/stores/auth-store";
@@ -20,6 +22,10 @@ import { useDeleteCategory } from "@/hooks/use-delete-category";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { contactKeywordNames } from "@/lib/contacts/keywords";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { TRUSTED_SENDERS_BOOK_NAME } from "@/stores/contact-store";
+import { KitoAddressBooks } from "./kito-address-books";
 
 function AddressBookEditRow({
   initial,
@@ -94,6 +100,13 @@ export function AddressBookManagementSettings() {
   const [creating, setCreating] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { contextMenu, openContextMenu, openContextMenuFrom, closeContextMenu, menuRef } = useContextMenu<AddressBook>();
+  // kitomail (Style Guide, Kontakte, 10.12.2026): cards on the phone; no sharing, no categories,
+  // and no „Trusted Senders“ book - it is the list of senders whose images load, not people.
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
+  const trustedSendersBookId = useContactStore((s) => s.trustedSendersBookId);
+  const isTrustedSendersBook = (book: AddressBook) =>
+    !book.isDefault && (book.id === trustedSendersBookId || book.name === TRUSTED_SENDERS_BOOK_NAME);
 
   useEffect(() => {
     if (client && addressBooks.length === 0) {
@@ -108,8 +121,10 @@ export function AddressBookManagementSettings() {
       await createAddressBook(client, name);
       await fetchAddressBooks(client);
       toast.success(t("created"));
-    } catch {
-      toast.error(t("create_failed"));
+    } catch (err) {
+      // kitomail: the address book limit of the plan gets its own message.
+      if (jmapErrorType(err) === "overQuota") showKitomailLimit("address_books");
+      else toast.error(t("create_failed"));
     } finally {
       setIsLoading(false);
     }
@@ -176,7 +191,7 @@ export function AddressBookManagementSettings() {
   };
 
   // Group: personal first, then by shared account
-  const personal = addressBooks.filter((b) => !b.isShared);
+  const personal = addressBooks.filter((b) => !b.isShared && !(few && isTrustedSendersBook(b)));
   const sharedGroups = new Map<string, { accountName: string; books: AddressBook[] }>();
   for (const book of addressBooks) {
     if (!book.isShared || !book.accountId) continue;
@@ -199,7 +214,7 @@ export function AddressBookManagementSettings() {
     const actions: Array<{ id: string; label: string; icon: typeof Pencil; run: () => void; disabled?: boolean; destructive?: boolean }> = [];
     if (canRename) actions.push({ id: "rename", label: t("rename"), icon: Pencil, run: () => setEditingId(book.id) });
     if (canSetDefault) actions.push({ id: "default", label: t("set_default"), icon: Star, run: () => void handleSetDefault(book), disabled: isLoading });
-    if (!book.isShared && book.myRights?.mayShare) actions.push({ id: "share", label: t("share"), icon: Users, run: () => setSharingId(book.id) });
+    if (KITOMAIL_FEATURES.sharing && !book.isShared && book.myRights?.mayShare) actions.push({ id: "share", label: t("share"), icon: Users, run: () => setSharingId(book.id) });
     if (canDelete) actions.push({ id: "delete", label: t("delete"), icon: Trash2, run: () => void handleDelete(book), disabled: isLoading, destructive: true });
     return actions;
   };
@@ -324,6 +339,38 @@ export function AddressBookManagementSettings() {
     }
   };
 
+  if (kitoPhone && !managedAccountId) {
+    const canRenameBook = (book: AddressBook) => !book.isShared || book.myRights?.mayWrite !== false;
+    return (
+      <KitoAddressBooks
+        books={personal}
+        nameOf={bookName}
+        canCreate={!!client}
+        isLoading={isLoading}
+        canRename={canRenameBook}
+        canSetDefault={(book) => !!client && !book.isShared && !book.isDefault}
+        canDelete={(book) => !!client && !book.isDefault && book.myRights?.mayDelete !== false}
+        // Saved unchanged, the shown name keeps the server's own.
+        onRename={(book, name) => handleUpdate(book, name)}
+        onCreate={(name) => handleCreate(name)}
+        onSetDefault={(book) => handleSetDefault(book)}
+        // The action sheet has asked already.
+        onDelete={async (book) => {
+          if (!client) return;
+          setIsLoading(true);
+          try {
+            await removeAddressBook(client, book);
+            toast.success(t("deleted"));
+          } catch {
+            toast.error(t("delete_failed"));
+          } finally {
+            setIsLoading(false);
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <>
     <SettingsSection id="address-books" title={tSettings("manage_title")} description={tSettings("manage_description")}>
@@ -366,7 +413,7 @@ export function AddressBookManagementSettings() {
 
     {/* Contact categories come from the active account's contacts, not the
         shared account, so hide them while scoped to a shared account. */}
-    {!managedAccountId && (
+    {!managedAccountId && !few && (
     <div className="mt-8">
       <SettingsSection id="categories" title={tSettings("categories_title")} description={tSettings("categories_description")}>
         <div className="space-y-2">

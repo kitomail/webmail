@@ -8,6 +8,7 @@ import deCommon from '@/locales/de/common.json';
 import frCommon from '@/locales/fr/common.json';
 import enPlain from '@/locales/en/plain.json';
 import dePlain from '@/locales/de/plain.json';
+import { withKitomailBrand } from '@/i18n/kitomail-brand';
 import { addPlainLanguage } from '@/i18n/plain-language';
 
 // The plain wording in locales/<en|de|vi>/plain.json is the only wording
@@ -60,7 +61,8 @@ describe('plain wording', () => {
   it('adds the plain strings to a server catalog for German, not French', async () => {
     const de = (await addPlainLanguage('de', deCommon)) as typeof deCommon;
     expect(de.login.error.invalid_credentials).toBe(dePlain.login.error.invalid_credentials);
-    expect(await addPlainLanguage('fr', frCommon)).toBe(frCommon);
+    // kitomail: French gets no plain strings, only the kitomail name (i18n/kitomail-brand.ts).
+    expect(await addPlainLanguage('fr', frCommon)).toEqual(withKitomailBrand(frCommon));
   });
 
   it('uses the plain German string for a German UI', async () => {

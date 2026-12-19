@@ -15,6 +15,7 @@ import { useAccountStore } from "@/stores/account-store";
 import { useCollectionNames } from "@/hooks/use-collection-names";
 import { contactKeywordNames } from "@/lib/contacts/keywords";
 import { AccountScopeLabel } from "@/components/layout/account-scope-label";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 
 export type ContactCategory = "all" | "directory" | { groupId: string } | { addressBookId: string } | { keyword: string } | "uncategorized";
 
@@ -129,6 +130,7 @@ export function ContactsSidebar({
 }: ContactsSidebarProps) {
   const shownName = useCollectionNames();
   const t = useTranslations("contacts");
+  const kitoPhone = useKitoPhone();
   const tx = useTranslations("ux_pim_contact");
   const router = useRouter();
   const addressBooks = useMemo(() => allAddressBooks.filter(b => !isTrustedSendersBook(b)), [allAddressBooks]);
@@ -514,6 +516,8 @@ export function ContactsSidebar({
           </div>
         )}
 
+        {/* kitomail (12.12.2026): no categories on the phone; the form has none there. */}
+        {!kitoPhone && <>
         {/* Categories section (from contact keywords) */}
         <div className="mt-2">
           <button
@@ -568,6 +572,7 @@ export function ContactsSidebar({
             </>
           )}
         </div>
+        </>}
 
         {/* Shared accounts with address books - only when not already split
             into per-account groups above (multi-account Pro mode). */}

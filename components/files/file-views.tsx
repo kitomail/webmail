@@ -14,6 +14,8 @@ import { FilesSyncBadge } from "@/components/files-sync/files-sync-item";
 import type { SortDir, SortKey } from "@/components/files/files-header";
 import { TOUCH_HIT_AREA } from "@/components/ui/button";
 import { FILE_LIST_COLUMNS } from "./file-list-layout";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoTwoLineName } from "@/components/files/kito-two-line-name";
 
 export interface FileItemHandlers {
   /** Selection click (plain, Ctrl/Cmd, Shift) on the item body. */
@@ -47,6 +49,8 @@ export interface FileViewProps {
   handlers: FileItemHandlers;
   /** A line about an item, as its tooltip (where a deleted item came from). */
   itemNote?: (resource: FileResource) => string | undefined;
+  /** kitomail (r5r): the phone's selection mode - a round box at every item, a tap ticks. */
+  selectMode?: boolean;
 }
 
 const LONG_PRESS_MS = 450;
@@ -58,7 +62,11 @@ const LONG_PRESS_MS = 450;
 function useTouchPress(touch: boolean, selecting: boolean, resource: FileResource, handlers: FileItemHandlers) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressed = useRef(false);
+  const kitoPhone = useKitoPhone();
   if (!touch) return {};
+  // kitomail (r5t, 17.12.2026, variant B): on the phone, outside the selection mode, a long press
+  // on a picture is left to the system (Apple's menu: share, save to Photos, copy) instead of ticking.
+  const nativePicture = (target: EventTarget) => kitoPhone && !selecting && target instanceof HTMLImageElement;
   const cancel = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
@@ -68,6 +76,7 @@ function useTouchPress(touch: boolean, selecting: boolean, resource: FileResourc
       if (e.pointerType === "mouse") return;
       longPressed.current = false;
       cancel();
+      if (nativePicture(e.target)) return;
       timer.current = setTimeout(() => {
         longPressed.current = true;
         handlers.onToggleSelect(resource);
@@ -91,8 +100,11 @@ function useTouchPress(touch: boolean, selecting: boolean, resource: FileResourc
       if (selecting) handlers.onToggleSelect(resource);
       else handlers.onOpen(resource);
     },
+    // kitomail (r5u, 17.12.2026): on touch a tap already opens; Safari counts a long press and a quick
+    // tap after it as a double tap, which opened the file right after unticking it. Double taps do nothing.
+    onDoubleClick: (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); },
     // A long press also fires contextmenu on Android; it already selected.
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+    onContextMenu: (e: React.MouseEvent) => { if (!nativePicture(e.target)) e.preventDefault(); },
   };
 }
 
@@ -153,7 +165,7 @@ const LIST_COLUMNS = FILE_LIST_COLUMNS;
 
 export function FileListView({
   resources, selected, focusedName, tabStopName, dropTarget, cutNames, starredPaths, pathOf, touch, iconOptions, getImageUrl, handlers,
-  sortKey, sortDir, onSort, allSelected, someSelected, onToggleAll, itemNote, dateLabel,
+  sortKey, sortDir, onSort, allSelected, someSelected, onToggleAll, itemNote, dateLabel, selectMode,
 }: FileViewProps & {
   sortKey: SortKey;
   sortDir: SortDir;
@@ -165,10 +177,13 @@ export function FileListView({
   dateLabel?: string;
 }) {
   const t = useTranslations("files");
-  const selecting = selected.size > 0;
+  const selecting = selected.size > 0 || !!selectMode;
+  // kitomail (Style Guide, Files; 12.12.2026): on the phone no column row - a long press
+  // selects, "Sort by" is in the head's ⋮; the items stand in a card (kitomail.css).
+  const kitoPhone = useKitoPhone();
   return (
-    <div role="grid" aria-label={t("file_list")} aria-multiselectable className="text-sm">
-      <div
+    <div role="grid" aria-label={t("file_list")} aria-multiselectable className="text-sm" data-kito-file-list={kitoPhone ? "" : undefined}>
+      {!kitoPhone && <div
         role="row"
         className={cn(LIST_COLUMNS, "sticky top-0 z-10 bg-background/95 backdrop-blur border-b border-border px-4 h-9 text-xs font-medium text-muted-foreground")}
       >
@@ -185,7 +200,7 @@ export function FileListView({
         <SortHeader label={dateLabel ?? t("modified")} column="modified" sortKey={sortKey} sortDir={sortDir} onSort={onSort} className="hidden md:block" />
         <SortHeader label={t("size")} column="size" sortKey={sortKey} sortDir={sortDir} onSort={onSort} className="hidden sm:block text-end" />
         <div role="columnheader" className="w-[4.75rem]"><span className="sr-only">{t("context_menu")}</span></div>
-      </div>
+      </div>}
       {resources.map((resource) => (
         <FileListRow
           key={resource.id}
@@ -227,11 +242,16 @@ function FileListRow({ resource, isSelected, isFocused, isTabStop, isDropTarget,
   const tMenu = useTranslations("menuAudit");
   const touchProps = useTouchPress(touch, selecting, resource, handlers);
   const icon = <ResourceIcon resource={resource} size="sm" options={iconOptions} />;
+  // kitomail: on the phone a row as in Mail - no box in front, no ⋮; ticked, the picture is a
+  // check mark (as the avatar in Mail).
+  const kitoPhone = useKitoPhone();
   return (
     <div
       role="row"
       aria-selected={isSelected}
       data-resource={resource.name}
+      data-kito-file-row={kitoPhone ? "" : undefined}
+      data-checked={kitoPhone && isSelected ? "" : undefined}
       tabIndex={isTabStop ? 0 : -1}
       onFocus={(e) => { if (e.target === e.currentTarget) handlers.onFocusItem(resource); }}
       {...handlers.dragProps(resource)}
@@ -243,24 +263,34 @@ function FileListRow({ resource, isSelected, isFocused, isTabStop, isDropTarget,
         LIST_COLUMNS,
         "group px-4 border-b border-border/60 cursor-default select-none transition-colors outline-none",
         touch ? "min-h-[52px] py-1.5" : "h-10",
-        isSelected ? "bg-selection" : isDropTarget ? "bg-primary/10 ring-1 ring-inset ring-primary/50" : "hover:bg-muted/60",
-        isFocused && "ring-1 ring-inset ring-ring/60",
+        // kitomail: ticked as in Mail and Contacts on the phone.
+        isSelected ? (kitoPhone ? "bg-accent/40" : "bg-selection") : isDropTarget ? "bg-primary/10 ring-1 ring-inset ring-primary/50" : "hover:bg-muted/60",
+        // kitomail: no focus frame on the phone - a long press focuses the row; Mail shows the tint only.
+        isFocused && !kitoPhone && "ring-1 ring-inset ring-ring/60",
         isCut && "opacity-50",
       )}
     >
-      <div role="gridcell" className={cn("flex items-center", touch && !selecting && "hidden")}>
+      {!kitoPhone && <div role="gridcell" className={cn("flex items-center", touch && !selecting && "hidden")}>
         <SelectBox checked={isSelected} visible={selecting} onToggle={() => handlers.onToggleSelect(resource)} label={t("select_item", { name: resource.name })} />
-      </div>
-      <div role="gridcell" className={cn("flex items-center gap-3 min-w-0", touch && !selecting && "col-span-2")}>
+      </div>}
+      <div role="gridcell" className={cn("flex items-center gap-3 min-w-0", (kitoPhone || (touch && !selecting)) && "col-span-2")}>
+        {kitoPhone && selecting && (
+          // kitomail (r5r, 17.12.2026): in the selection mode a round box in front of the picture,
+          // as large as the grid's - the picture stays visible.
+          <span data-kito-tick="" aria-hidden="true" data-checked={isSelected ? "" : undefined} className={isSelected ? "bg-primary text-primary-foreground" : undefined}>{isSelected && <Check className="h-3.5 w-3.5" />}</span>
+        )}
+        <span data-kito-file-icon={kitoPhone ? "" : undefined} className={kitoPhone ? "relative flex-none" : "contents"}>
         {canShowThumbnail(resource, iconOptions) ? (
           <Thumbnail
             resource={resource}
             getImageUrl={getImageUrl}
-            wrapperClassName="w-6 h-6"
-            className="w-6 h-6 rounded object-cover"
+            wrapperClassName={kitoPhone ? "w-10 h-10" : "w-6 h-6"}
+            className={kitoPhone ? "w-10 h-10 rounded-lg object-cover" : "w-6 h-6 rounded object-cover"}
             fallback={icon}
           />
         ) : icon}
+
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 min-w-0">
             {/* Plain text, as in grid view and a file manager: a click selects
@@ -292,7 +322,7 @@ function FileListRow({ resource, isSelected, isFocused, isTabStop, isDropTarget,
       <div role="gridcell" className="hidden sm:block text-muted-foreground tabular-nums text-end">
         {!touch && (resource.isDirectory || resource.isSymlink ? "—" : <FileSize bytes={resource.contentLength} />)}
       </div>
-      <div role="gridcell" className="flex items-center justify-end gap-0.5 w-[4.75rem]">
+      {!kitoPhone && <div role="gridcell" className="flex items-center justify-end gap-0.5 w-[4.75rem]">
         {!touch && !resource.isDirectory && !resource.isSymlink && handlers.onDownload && (
           <RowAction icon={Download} label={t("download")} onClick={() => handlers.onDownload?.(resource)} />
         )}
@@ -309,7 +339,7 @@ function FileListRow({ resource, isSelected, isFocused, isTabStop, isDropTarget,
         >
           <MoreVertical />
         </IconButton>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -329,15 +359,17 @@ function RowAction({ icon: Icon, label, onClick }: { icon: React.ComponentType<{
 }
 
 export function FileGridView({
-  resources, selected, focusedName, tabStopName, dropTarget, cutNames, starredPaths, pathOf, touch, iconOptions, getImageUrl, handlers,
+  resources, selected, focusedName, tabStopName, dropTarget, cutNames, starredPaths, pathOf, touch, iconOptions, getImageUrl, handlers, selectMode,
 }: FileViewProps) {
   const t = useTranslations("files");
+  const kitoPhone = useKitoPhone();
   const folders = resources.filter((r) => r.isDirectory);
   const files = resources.filter((r) => !r.isDirectory);
-  const selecting = selected.size > 0;
+  const selecting = selected.size > 0 || !!selectMode;
   const common = { touch, iconOptions, getImageUrl, handlers, selecting };
   return (
-    <div role="grid" aria-label={t("file_list")} aria-multiselectable className="p-4 space-y-5">
+    // kitomail (r5q, 17.12.2026, variant B): on the phone the grid is laid out like Apple's Files (kitomail.css).
+    <div role="grid" aria-label={t("file_list")} aria-multiselectable className="p-4 space-y-5" data-kito-file-grid={kitoPhone ? "" : undefined}>
       {folders.length > 0 && (
         // A row group, not a <section>: a grid holds rows and row groups only.
         // The group carries the name, so the visible heading is hidden from
@@ -398,6 +430,7 @@ interface TileProps {
 
 function FolderTile({ resource, isSelected, isFocused, isTabStop, isDropTarget, isCut, isStarred, selecting, touch, iconOptions, handlers }: TileProps & { isDropTarget: boolean; isStarred: boolean }) {
   const t = useTranslations("files");
+  const kitoPhone = useKitoPhone();
   const touchProps = useTouchPress(touch, selecting, resource, handlers);
   return (
     <div
@@ -414,22 +447,34 @@ function FolderTile({ resource, isSelected, isFocused, isTabStop, isDropTarget, 
       className={cn(
         "group relative flex items-center gap-2.5 h-11 ps-3 pe-1 rounded-lg border cursor-default select-none transition-colors",
         isSelected ? "border-primary/60 bg-selection" : isDropTarget ? "border-primary bg-primary/10" : "border-border bg-background hover:bg-muted/60",
-        isFocused && "ring-2 ring-ring/50",
+        isFocused && !kitoPhone && "ring-2 ring-ring/50",
         isCut && "opacity-50",
       )}
     >
-      {(selecting || !touch) && (
+      {kitoPhone && selecting && (
+        // kitomail (r5r, 17.12.2026): in the selection mode a small round box at the bottom right
+        // of the picture, filled with a tick when ticked (as in Apple's Files).
+        <span data-kito-ring-wrap="" aria-hidden="true">
+          <span data-kito-ring="" data-checked={isSelected ? "" : undefined} className={isSelected ? "bg-primary text-primary-foreground" : undefined}>{isSelected && <Check className="h-3.5 w-3.5" />}</span>
+        </span>
+      )}
+      {(selecting || !touch) && !kitoPhone && (
         <span className={cn("absolute -top-1.5 -start-1.5", !(selecting || isSelected) && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100")}>
           <SelectBox checked={isSelected} visible onToggle={() => handlers.onToggleSelect(resource)} label={t("select_item", { name: resource.name })} />
         </span>
       )}
       <ResourceIcon resource={resource} size="sm" options={iconOptions} />
-      <span className="flex-1 min-w-0 truncate text-start text-sm font-medium" title={resource.name}>
-        {resource.name}
-      </span>
+      {kitoPhone ? (
+        <KitoTwoLineName name={resource.name} className="flex-1 min-w-0 truncate text-start text-sm font-medium" />
+      ) : (
+        <span className="flex-1 min-w-0 truncate text-start text-sm font-medium" title={resource.name}>
+          {resource.name}
+        </span>
+      )}
       {isStarred && <Star className="w-3.5 h-3.5 shrink-0 text-amber-400 fill-amber-400" aria-label={t("favorites")} />}
       <ShareBadge resource={resource} t={t} />
-      <IconButton
+      {/* kitomail: no ⋮ on the phone; a long press selects, the bar acts. */}
+      {!kitoPhone && <IconButton
         data-item-action
         label={t("more_actions", { name: resource.name })}
         onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
@@ -437,13 +482,14 @@ function FolderTile({ resource, isSelected, isFocused, isTabStop, isDropTarget, 
         className={cn("text-muted-foreground hover:text-foreground", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
       >
         <MoreVertical />
-      </IconButton>
+      </IconButton>}
     </div>
   );
 }
 
 function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting, touch, iconOptions, getImageUrl, handlers }: TileProps) {
   const t = useTranslations("files");
+  const kitoPhone = useKitoPhone();
   const touchProps = useTouchPress(touch, selecting, resource, handlers);
   const bigIcon = <ResourceIcon resource={resource} size="xl" options={iconOptions} />;
   return (
@@ -461,10 +507,17 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
       className={cn(
         "group relative flex flex-col rounded-lg border overflow-hidden cursor-default select-none transition-colors",
         isSelected ? "border-primary/60 bg-selection" : "border-border bg-background hover:bg-muted/60",
-        isFocused && "ring-2 ring-ring/50",
+        isFocused && !kitoPhone && "ring-2 ring-ring/50",
         isCut && "opacity-50",
       )}
     >
+      {kitoPhone && selecting && (
+        // kitomail (r5r, 17.12.2026): in the selection mode a small round box at the bottom right
+        // of the picture, filled with a tick when ticked (as in Apple's Files).
+        <span data-kito-ring-wrap="" aria-hidden="true">
+          <span data-kito-ring="" data-checked={isSelected ? "" : undefined} className={isSelected ? "bg-primary text-primary-foreground" : undefined}>{isSelected && <Check className="h-3.5 w-3.5" />}</span>
+        </span>
+      )}
       <div className="aspect-[4/3] bg-muted/50 flex items-center justify-center overflow-hidden border-b border-border/60">
         {canShowThumbnail(resource, iconOptions) ? (
           <Thumbnail
@@ -476,14 +529,16 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
           />
         ) : bigIcon}
       </div>
-      {(selecting || !touch) && (
+      {(selecting || !touch) && !kitoPhone && (
         <span className={cn("absolute top-2 start-2", !(selecting || isSelected) && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100")}>
           <SelectBox checked={isSelected} visible onToggle={() => handlers.onToggleSelect(resource)} label={t("select_item", { name: resource.name })} />
         </span>
       )}
       <div className="flex items-center gap-1 ps-2.5 pe-1 py-1.5 min-w-0">
         <div className="min-w-0 flex-1">
-          <MiddleCutName name={resource.name} className="w-full text-start text-sm" />
+          {kitoPhone
+            ? <KitoTwoLineName name={resource.name} className="flex min-w-0 w-full text-start text-sm" />
+            : <MiddleCutName name={resource.name} className="w-full text-start text-sm" />}
           <div className="flex items-center gap-1 text-xs text-muted-foreground min-w-0">
             <span className="truncate">
               {!resource.isSymlink && <><FileSize bytes={resource.contentLength} /> · </>}{formatShortDate(resource.lastModified)}
@@ -492,7 +547,7 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
             <FilesSyncBadge nodeId={resource.id} className="w-3 h-3" />
           </div>
         </div>
-        <IconButton
+        {!kitoPhone && <IconButton
           data-item-action
           label={t("more_actions", { name: resource.name })}
           onClick={(e) => { e.stopPropagation(); handlers.onContextMenu(e, resource); }}
@@ -500,7 +555,7 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
           className={cn("text-muted-foreground hover:text-foreground shrink-0", !touch && "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100")}
         >
           <MoreVertical />
-        </IconButton>
+        </IconButton>}
       </div>
     </div>
   );

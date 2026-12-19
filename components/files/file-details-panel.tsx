@@ -40,7 +40,7 @@ interface FileDetailsPanelProps {
   pluginFile?: FileResourceView | null;
 }
 
-function kindOf(resource: FileResource, t: (key: string, values?: Record<string, string>) => string): string {
+export function kindOf(resource: FileResource, t: (key: string, values?: Record<string, string>) => string): string {
   if (resource.isDirectory) return t("folder");
   if (resource.isSymlink) return t("symlink");
   const dot = resource.name.lastIndexOf(".");

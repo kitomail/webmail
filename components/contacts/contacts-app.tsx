@@ -53,6 +53,7 @@ import { useProMultiAccountContacts } from "@/hooks/use-pro-multi-account-contac
 import { ResizeHandle } from "@/components/layout/resize-handle";
 import { EdgeDrawer } from "@/components/layout/edge-drawer";
 import { useIsFullDesktop, useIsMobile } from "@/hooks/use-media-query";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
 import type { ContactCard, AddressBook, AddressBookRights } from "@/lib/jmap/types";
 import { ShareCollectionDialog } from "@/components/settings/share-collection-dialog";
@@ -68,7 +69,7 @@ import { ContactsSkeleton, ContactsSkeletonBody } from "@/components/boot-skelet
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
 import { useRegisterCommands } from "@/lib/command-registry";
 import { useAppCommands } from "@/lib/app-commands";
-import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { armCloseOnBackAhead, useCloseOnBack } from "@/hooks/use-close-on-back";
 import { useLeaveGuard } from "@/lib/leave-guard";
 import { useDeleteCategory } from "@/hooks/use-delete-category";
 import { MvTopBar } from "@/components/layout/mv-top-bar";
@@ -113,7 +114,6 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   // Organisation > Devices > No printing: no Print buttons (Ctrl+P prints a note).
   const printOff = useStrictestDevices().noPrint;
   const tSidebar = useTranslations("sidebar");
-  const tUxContact = useTranslations("ux_pim_contact");
   const tCommon = useTranslations("common");
   const tShell = useTranslations("shell");
   const tMerge = useTranslations("ux_pim_cimport");
@@ -198,6 +198,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   const hasFetched = useRef(false);
   const { dialogProps: confirmDialogProps, confirm: confirmDialog } = useConfirmDialog();
   const isMobile = useIsMobile();
+  // kitomail: the phone (under 768 px), where an open contact has its own head.
+  const kitoPhone = useKitoPhone();
   // Below the full desktop the sidebar opens over the page.
   const isFullDesktop = useIsFullDesktop();
   const locale = useLocale();
@@ -280,6 +282,27 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
       else backGuard.rearm();
     });
   } });
+  // kitomail (r4m, 13.12.2026): on the phone the back swipe goes one level back, as ←
+  // does - from a contact to the list, from its form to the contact (or the list). A contact
+  // opened from an email keeps Bulwark's way: Back goes to the email.
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const phoneLevelOpen = kitoPhone && !isEmbedded && !returnToEmail && (view === "detail" || view === "edit" || view === "create");
+  const levelBack = useCloseOnBack({ active: phoneLevelOpen, onBack: () => {
+    const was = viewRef.current;
+    if (was === "edit" || was === "create") {
+      handleCancelRef.current();
+      // Back from the form lands on the contact, which keeps its own step.
+      if (was === "edit") levelBack.rearm();
+    } else {
+      setView("list");
+      clearSelection();
+    }
+  } });
+  // The step is made on the tap, so iOS pictures the list, not the contact.
+  const armLevelAhead = () => {
+    if (kitoPhone && !isEmbedded && !returnToEmail && viewRef.current === "list") armCloseOnBackAhead();
+  };
   const routerBack = useCallback(() => {
     if (backGuard.armed()) leavingRef.current = true;
     router.back();
@@ -601,18 +624,26 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
     }
   }, [client, createAddressBook, refreshAddressBooks, t]);
 
-  const handleImportContacts = useCallback(async (importedContacts: ContactCard[], addressBookId?: string) => {
+  const handleImportContacts = useCallback(async (importedContacts: ContactCard[], addressBookId?: string, onProgress?: (done: number) => void, signal?: AbortSignal) => {
     return importContacts(
       supportsSync && client ? client : null,
       importedContacts,
       addressBookId,
+      onProgress,
+      signal,
     );
   }, [supportsSync, client, importContacts]);
   // "Update the existing contacts" in the import (pim-p3-15): what the file has is merged
   // into the card it matched, as Merge does, so nothing on that card is lost.
-  const handleUpdateFromImport = useCallback(async (pairs: Array<{ existingId: string; card: ContactCard }>) => {
+  const handleUpdateFromImport = useCallback(async (pairs: Array<{ existingId: string; card: ContactCard }>, onProgress?: (done: number) => void, signal?: AbortSignal) => {
     let updated = 0;
+    let done = 0;
     for (const { existingId, card } of pairs) {
+      // kitomail (r4u): stopped by hand; the cards already merged stay.
+      if (signal?.aborted) break;
+      // kitomail (r4t): each card counts once it is through, merged or not.
+      if (done > 0) onProgress?.(done);
+      done++;
       const existing = useContactStore.getState().contacts.find((c) => c.id === existingId);
       if (!existing || isContactReadOnly(existing)) continue;
       const { patch } = planMerge([existing, { ...card, updated: undefined } as ContactCard]);
@@ -622,6 +653,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
         : await updateLocalContact(existingId, patch);
       if (ok) updated++;
     }
+    onProgress?.(done);
     return updated;
   }, [isContactReadOnly, supportsSync, client, updateContact, updateLocalContact]);
 
@@ -642,6 +674,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   const openBookId = typeof activeCategory === "object" && "addressBookId" in activeCategory ? activeCategory.addressBookId : undefined;
 
   const handleSelectContact = (id: string) => {
+    armLevelAhead();
     setSelectedContact(id);
     clearSelection();
     setView("detail");
@@ -1155,7 +1188,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
         );
       }
     }
-    switch (view) {
+    switch (panelView) {
       case "create":
         return <ContactForm addressBooks={addressBooks} allKeywords={allKeywords} allOrganizations={allOrganizations} defaultAddressBookId={defaultBookIdForCreate} prefill={createPrefill} onSave={handleSaveNew} onCancel={guard(handleCancel)} onDirtyChange={setEditorDirty} />;
 
@@ -1290,6 +1323,14 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                 ? () => handleComposeContact(selectedContact)
                 : undefined
             }
+            onComposeAddress={
+              selectedContact
+                ? (address) => openComposeInApp([formatRecipient(getContactDisplayName(selectedContact), address)], "to")
+                : undefined
+            }
+            onBack={isMobile ? guard(mobileBackToList) : undefined}
+            backLabel={returnToEmail ? t("back_to_email") : t("back_to_contacts")}
+            headExtra={<AppSidePanelPhoneButton />}
             onAddToGroup={
               selectedContact
                 ? () => handleAddContactToGroup(selectedContact.id)
@@ -1324,8 +1365,13 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
     );
   }
 
-  const showListPanel = !isMobile || view === "list";
-  const showRightPanel = !isMobile || view !== "list";
+  // kitomail (Style Guide "Neuer Kontakt"): on the phone New/Edit contact is a sheet over
+  // the list (new) or the contact (edit), not a page of its own.
+  const kitoFormSheet = isMobile && (view === "create" || (view === "edit" && !!selectedContact));
+  const panelView: View = kitoFormSheet ? (view === "create" ? "list" : "detail") : view;
+  const kitoContactView = isMobile && kitoPhone && activeCategory !== "directory" && panelView === "detail" && !!selectedContact;
+  const showListPanel = !isMobile || panelView === "list";
+  const showRightPanel = !isMobile || panelView !== "list";
 
   // The print copy (Ctrl+P or Print): the contact, group or directory entry
   // that is open, else the list as it is on screen.
@@ -1375,7 +1421,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
       onCreateGroup={fromDrawer(guard(handleCreateGroup))}
       onCreateContact={fromDrawer(guard(handleCreateNew))}
       onCreateAddressBook={client ? fromDrawer(() => setCreatingAddressBook(true)) : undefined}
-      onImport={fromDrawer(() => setShowImportDialog(true))}
+      // kitomail (12.12.2026): no import on the phone.
+      onImport={isMobile ? undefined : fromDrawer(() => setShowImportDialog(true))}
       onEditGroup={fromDrawer(guard(handleEditGroupFromSidebar))}
       onDeleteGroup={fromDrawer(handleDeleteGroupFromSidebar)}
       onComposeGroup={fromDrawer(handleComposeGroupFromSidebar)}
@@ -1594,13 +1641,13 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                   ) : undefined}
                   onMoveContacts={canMoveContacts ? handleMoveContacts : undefined}
                   onMenuClick={isNarrow ? () => setNarrowSidebarOpen(true) : undefined}
+                  menuOpen={narrowSidebarOpen}
                   emptyView={activeCategory !== "all"}
-                  onImport={() => setShowImportDialog(true)}
+                  onImport={isMobile ? undefined : () => setShowImportDialog(true)}
                   phoneMenuItems={(close) => (
                     // On the phone these are otherwise only in the drawer's "+".
                     <>
                       <ContextMenuItem icon={UsersRound} label={t("groups.create")} onClick={() => { close(); guard(handleCreateGroup)(); }} />
-                      <ContextMenuItem icon={Upload} label={tUxContact("import_menu")} onClick={() => { close(); setShowImportDialog(true); }} />
                       <ContextMenuItem icon={Merge} label={tMerge("find_duplicates")} onClick={() => { close(); guard(() => setView("duplicates"))(); }} />
                       {!printOff && <ContextMenuItem icon={Printer} label={tCommon("print")} onClick={() => { close(); void requestPrint({ kind: "contact-list" }); }} />}
                     </>
@@ -1656,7 +1703,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                   {sidePanel.toggle}
                 </div>
               )}
-              {isMobile && (
+              {/* kitomail: an open contact on the phone has its own head with ← (Nachtrag Kontakte). */}
+              {isMobile && !kitoContactView && (
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
                   <Button
                     variant="ghost"
@@ -1693,6 +1741,20 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
         )}
       </div>
 
+      {kitoFormSheet && (view === "create" ? (
+        <ContactForm addressBooks={addressBooks} allKeywords={allKeywords} allOrganizations={allOrganizations} defaultAddressBookId={defaultBookIdForCreate} prefill={createPrefill} onSave={handleSaveNew} onCancel={guard(handleCancel)} onDirtyChange={setEditorDirty} />
+      ) : selectedContact && (
+        <ContactForm
+          contact={selectedContact}
+          addressBooks={addressBooks}
+          allKeywords={allKeywords}
+          allOrganizations={allOrganizations}
+          onSave={handleSaveEdit}
+          onCancel={guard(handleCancel)}
+          onDirtyChange={setEditorDirty}
+          loadCurrentMedia={supportsSync && client ? () => fetchContactFromServer(client, selectedContact.id) : undefined}
+        />
+      ))}
       <SidebarAppsModal isOpen={showAppsModal} onClose={closeAppsModal} />
       <ConfirmDialog {...confirmDialogProps} />
       <PromptDialog

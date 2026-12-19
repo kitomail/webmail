@@ -2,6 +2,7 @@ import { render, screen, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { EmailComposer } from '../email-composer';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import type { ContactCard } from '@/lib/jmap/types';
 import type { RecipientSuggestion } from '@/lib/plugin-types';
@@ -226,6 +227,8 @@ const startServer = () => fireEvent.mouseDown(screen.getByRole('button', { name:
 const seededData = { ...EMPTY_DATA, to: 'Seeded <seeded@example.test>' };
 
 beforeEach(() => {
+  // kitomail switches the Sent-folder search off (KITOMAIL_FEATURES.recipientServerSearch); these tests check Bulwark's search.
+  KITOMAIL_FEATURES.recipientServerSearch = true;
   vi.useFakeTimers();
   contactHooks.onProvideRecipientSuggestions.clear();
   clients.clear();
@@ -239,6 +242,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => { throw new Error('Unexpected network in recipient test'); }));
 });
 afterEach(() => {
+  KITOMAIL_FEATURES.recipientServerSearch = false;
   expect(fetch).not.toHaveBeenCalled();
   contactHooks.onProvideRecipientSuggestions.clear();
   vi.clearAllTimers();

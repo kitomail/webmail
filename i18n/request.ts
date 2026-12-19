@@ -5,6 +5,7 @@ import { localeFromAcceptLanguage } from './locale-matcher';
 import { routing, type Locale } from './routing';
 import { IS_LITE } from '@/lib/lite';
 import { addPlainLanguage } from './plain-language';
+import { withKitomailBrand } from './kitomail-brand';
 
 export default getRequestConfig(async ({ requestLocale }) => {
   let locale = await requestLocale;
@@ -37,6 +38,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
       break;
     case 'de':
       messages = (await import('../locales/de/common.json')).default;
+      break;
+    case 'de-formal':
+      messages = (await import('../locales/de-formal/common.json')).default;
       break;
     case 'el':
       messages = (await import('../locales/el/common.json')).default;
@@ -128,7 +132,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     messages = mergeMessages(enBase, messages as Record<string, unknown>);
   }
 
-  messages = await addPlainLanguage(locale, messages as Record<string, unknown>);
+  messages = withKitomailBrand(await addPlainLanguage(locale, messages as Record<string, unknown>));
 
   return {
     locale,

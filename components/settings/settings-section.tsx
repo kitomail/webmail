@@ -3,6 +3,7 @@
 import { ReactNode, createContext, useContext, useEffect, useId, useState, useCallback, useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { OrgLockedNote } from './org-locked-note';
+import { useKitoTitleRepeat } from '@/components/kitomail/kito-page-title';
 import { cn } from '@/lib/utils';
 import { Button, TOUCH_HIT_AREA } from '@/components/ui/button';
 import { TermInfo, type GlossaryId } from '@/components/ui/term';
@@ -281,10 +282,12 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ title, description, children, advanced, id, term }: SettingsSectionProps) {
   const { visible, marker } = useAdvancedVisibility(advanced);
+  // kitomail: on a phone settings page, a section title that repeats the page title keeps its space but is not shown.
+  const titleRepeat = useKitoTitleRepeat(title);
   if (!visible) return null;
   return (
     <div data-search-label={title} data-settings-section={id} {...marker} className="space-y-4 scroll-mt-4">
-      <div>
+      <div data-kito-title-repeat={titleRepeat ? '' : undefined} aria-hidden={titleRepeat || undefined}>
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
             {title}

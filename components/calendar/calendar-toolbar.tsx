@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { ToolbarButton } from "@/components/ui/toolbar";
@@ -10,6 +10,9 @@ import { ContextMenu, ContextMenuCheckItem, ContextMenuItem, ContextMenuSeparato
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { startOfWeek } from "date-fns";
 import { PhoneHeaderActions } from "@/components/layout/phone-header-actions";
+import { MobileHeader } from "@/components/layout/mobile-header";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoMyCalendarsSheet } from "@/components/calendar/kito-my-calendars-sheet";
 import { cn } from "@/lib/utils";
 import type { CalendarViewMode } from "@/stores/calendar-store";
 import type { Calendar } from "@/lib/jmap/types";
@@ -116,6 +119,9 @@ export function CalendarToolbar({
   actions,
 }: CalendarToolbarProps) {
   const shownName = useCollectionNames();
+  const kitoPhone = useKitoPhone();
+  const locale = useLocale();
+  const [myCalendarsOpen, setMyCalendarsOpen] = useState(false);
   const t = useTranslations("calendar");
   const paint = useCvdColor();
   const tCommon = useTranslations("common");
@@ -232,6 +238,193 @@ export function CalendarToolbar({
 
 
 
+  // The calendar filter: beside the view pills, or (kitomail, phone) at the end of the date row.
+  const calendarPicker = calendars && selectedCalendarIds && onToggleVisibility ? (
+    <div className="relative max-[22.5rem]:hidden" ref={dropdownRef}>
+      <IconButton
+        size="icon-lg"
+        variant="outline"
+        label={t("my_calendars")}
+        data-kito-cal-pick=""
+        aria-expanded={showCalendarDropdown}
+        onClick={() => setShowCalendarDropdown((v) => !v)}
+        className={cn("touch-manipulation", showCalendarDropdown && "bg-muted")}
+      >
+        <CalendarDays />
+      </IconButton>
+      {showCalendarDropdown && (
+        <div className="absolute top-full end-0 mt-1 z-50 bg-popover border border-border rounded-lg shadow-lg p-2 min-w-[180px]">
+          <h3 className="text-xs font-medium text-muted-foreground mb-2 px-1">
+            {t("my_calendars")}
+          </h3>
+          <div className="space-y-0.5">
+            {calendars.filter(c => !c.isShared).map((cal) => {
+              const isVisible = selectedCalendarIds.includes(cal.id);
+              const color = paint(cal.color || "#9B59EE");
+              return (
+                <button
+                  key={cal.id}
+                  onClick={() => onToggleVisibility(cal.id)}
+                  className={cn(
+                    "flex items-center gap-2 w-full px-2 min-h-11 rounded-md text-sm transition-colors duration-150 touch-manipulation",
+                    "hover:bg-muted"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "w-3.5 h-3.5 rounded-sm border-2 flex-shrink-0 transition-colors",
+                      isVisible ? "border-transparent" : "border-muted-foreground/40 bg-transparent"
+                    )}
+                    style={isVisible ? { backgroundColor: color, borderColor: color } : undefined}
+                  />
+                  <span className={cn("truncate", !isVisible && "text-muted-foreground")} title={shownName.calendar(cal)}>
+                    {shownName.calendar(cal)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const shared = calendars.filter(c => c.isShared);
+            const groups = new Map<string, { accountName: string; cals: typeof shared }>();
+            for (const c of shared) {
+              const key = c.accountId || c.accountName || c.id;
+              if (!groups.has(key)) groups.set(key, { accountName: c.accountName || key, cals: [] });
+              groups.get(key)!.cals.push(c);
+            }
+            return Array.from(groups.values()).map((group) => (
+              <div key={group.accountName} className="mt-2">
+                <h3 className="text-xs font-medium text-muted-foreground mb-1 px-1">
+                  {group.accountName}
+                </h3>
+                <div className="space-y-0.5">
+                  {group.cals.map((cal) => {
+                    const isVisible = selectedCalendarIds.includes(cal.id);
+                    const color = paint(cal.color || "#9B59EE");
+                    return (
+                      <button
+                        key={cal.id}
+                        onClick={() => onToggleVisibility(cal.id)}
+                        className={cn(
+                          "flex items-center gap-2 w-full px-2 min-h-11 rounded-md text-sm transition-colors duration-150 touch-manipulation",
+                          "hover:bg-muted"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "w-3.5 h-3.5 rounded-sm border-2 flex-shrink-0 transition-colors",
+                            isVisible ? "border-transparent" : "border-muted-foreground/40 bg-transparent"
+                          )}
+                          style={isVisible ? { backgroundColor: color, borderColor: color } : undefined}
+                        />
+                        <span className={cn("truncate", !isVisible && "text-muted-foreground")} title={shownName.calendar(cal)}>
+                          {shownName.calendar(cal)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ));
+          })()}
+        </div>
+      )}
+    </div>
+  ) : null;
+
+  // kitomail (10./11.12.2026, variant 2a): on the phone the calendar
+  // wears Mail's head pill - the same component, so it sits, reads and blurs
+  // exactly like Mail's. Below it the month in large type (the year grey; it
+  // follows what is on screen while scrolling), then the view as a white pill
+  // and ‹ Today › on the right. The calendar
+  // filter moved into ⋮ as „My calendars“, a sheet with New calendar. The view
+  // pill opens Apple's pop-up menu (a native select, 11.12.2026).
+  if (isMobile && kitoPhone) {
+    const headDate = viewMode === "week" ? (visibleDate ?? startOfWeek(selectedDate, { weekStartsOn })) : titleDate;
+    const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(headDate);
+    const yearName = new Intl.DateTimeFormat(locale, { year: "numeric" }).format(headDate);
+    const canPickCalendars = !!(calendars && selectedCalendarIds && onToggleVisibility);
+    const kitoMenuItems = canPickCalendars || phoneMenuItems ? (close: () => void) => (
+      <>
+        {canPickCalendars && (
+          <ContextMenuItem icon={CalendarDays} label={t("my_calendars")} onClick={() => { close(); setMyCalendarsOpen(true); }} />
+        )}
+        {phoneMenuItems?.(close)}
+      </>
+    ) : undefined;
+    const showNav = !mobileSearchField && (showViewSwitcher || hasDateNav || !!onNavigateBack);
+    return (
+      <div data-kito-cal-head="" data-kito-cal-searching={mobileSearchField ? "" : undefined}>
+        <MobileHeader
+          title={title ?? getDateLabel()}
+          onMenu={onMenuClick}
+          menuOpen={sidebarOpen}
+          onOpenSearch={!mobileSearchField ? onOpenSearch : undefined}
+          searchPlaceholder={t("search.title")}
+          searchBack={mobileSearchField && onCloseSearch ? { onBack: onCloseSearch, label: t("search.close") } : undefined}
+          searchField={mobileSearchField ?? undefined}
+          menuItems={kitoMenuItems}
+        />
+        {!mobileSearchField && hasDateNav && (
+          <div data-kito-cal-title-row="">
+            <span data-kito-cal-title="" title={viewMode === "day" ? formatFullDate(titleDate) : getDateLabel()}>
+              {monthName} <span data-kito-cal-year="">{yearName}</span>
+            </span>
+          </div>
+        )}
+        {showNav && (
+          <div data-kito-cal-nav="" className="flex items-center">
+            {onNavigateBack && (
+              <IconButton size="icon-lg" label={t("back_to_month")} onClick={onNavigateBack} className="touch-manipulation">
+                <ArrowLeft />
+              </IconButton>
+            )}
+            {showViewSwitcher && (
+              // Apple's own pop-up menu (11.12.2026): a native select over the pill.
+              <label data-kito-cal-view-btn="" className="relative touch-manipulation">
+                <span aria-hidden="true">{t(`views.${viewMode}`)}</span>
+                <ChevronDown aria-hidden="true" />
+                <select
+                  data-kito-cal-view-select=""
+                  value={viewMode}
+                  onChange={(e) => onViewModeChange(e.target.value as CalendarViewMode)}
+                  aria-label={t("toolbar.select_view", { view: t(`views.${viewMode}`) })}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                >
+                  {views.map((v) => (
+                    <option key={v} value={v}>{t(`views.${v}`)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {hasDateNav && (
+              <div data-kito-cal-steps="" className="ms-auto flex items-center">
+                <IconButton size="icon-lg" label={t("nav_prev")} onClick={onPrev} className="touch-manipulation">
+                  <ChevronLeft />
+                </IconButton>
+                <button type="button" onClick={onToday} data-kito-cal-today="" className="touch-manipulation">
+                  {t("views.today")}
+                </button>
+                <IconButton size="icon-lg" label={t("nav_next")} onClick={onNext} className="touch-manipulation">
+                  <ChevronRight />
+                </IconButton>
+              </div>
+            )}
+          </div>
+        )}
+        {canPickCalendars && (
+          <KitoMyCalendarsSheet
+            isOpen={myCalendarsOpen}
+            onClose={() => setMyCalendarsOpen(false)}
+            calendars={calendars!}
+            selectedCalendarIds={selectedCalendarIds!}
+            onToggleVisibility={onToggleVisibility!}
+          />
+        )}
+      </div>
+    );
+  }
+
   if (isMobile) {
     return (
       <div className="border-b border-border">
@@ -322,97 +515,7 @@ export function CalendarToolbar({
                 </IconButton>
               )}
               {/* On the smallest phones the view names need its room; the drawer lists the calendars too. */}
-              {calendars && selectedCalendarIds && onToggleVisibility && (
-                <div className="relative max-[22.5rem]:hidden" ref={dropdownRef}>
-                  <IconButton
-                    size="icon-lg"
-                    variant="outline"
-                    label={t("my_calendars")}
-                    aria-expanded={showCalendarDropdown}
-                    onClick={() => setShowCalendarDropdown((v) => !v)}
-                    className={cn("touch-manipulation", showCalendarDropdown && "bg-muted")}
-                  >
-                    <CalendarDays />
-                  </IconButton>
-                  {showCalendarDropdown && (
-                    <div className="absolute top-full end-0 mt-1 z-50 bg-popover border border-border rounded-lg shadow-lg p-2 min-w-[180px]">
-                      <h3 className="text-xs font-medium text-muted-foreground mb-2 px-1">
-                        {t("my_calendars")}
-                      </h3>
-                      <div className="space-y-0.5">
-                        {calendars.filter(c => !c.isShared).map((cal) => {
-                          const isVisible = selectedCalendarIds.includes(cal.id);
-                          const color = paint(cal.color || "#3b82f6");
-                          return (
-                            <button
-                              key={cal.id}
-                              onClick={() => onToggleVisibility(cal.id)}
-                              className={cn(
-                                "flex items-center gap-2 w-full px-2 min-h-11 rounded-md text-sm transition-colors duration-150 touch-manipulation",
-                                "hover:bg-muted"
-                              )}
-                            >
-                              <span
-                                className={cn(
-                                  "w-3.5 h-3.5 rounded-sm border-2 flex-shrink-0 transition-colors",
-                                  isVisible ? "border-transparent" : "border-muted-foreground/40 bg-transparent"
-                                )}
-                                style={isVisible ? { backgroundColor: color, borderColor: color } : undefined}
-                              />
-                              <span className={cn("truncate", !isVisible && "text-muted-foreground")} title={shownName.calendar(cal)}>
-                                {shownName.calendar(cal)}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                      {(() => {
-                        const shared = calendars.filter(c => c.isShared);
-                        const groups = new Map<string, { accountName: string; cals: typeof shared }>();
-                        for (const c of shared) {
-                          const key = c.accountId || c.accountName || c.id;
-                          if (!groups.has(key)) groups.set(key, { accountName: c.accountName || key, cals: [] });
-                          groups.get(key)!.cals.push(c);
-                        }
-                        return Array.from(groups.values()).map((group) => (
-                          <div key={group.accountName} className="mt-2">
-                            <h3 className="text-xs font-medium text-muted-foreground mb-1 px-1">
-                              {group.accountName}
-                            </h3>
-                            <div className="space-y-0.5">
-                              {group.cals.map((cal) => {
-                                const isVisible = selectedCalendarIds.includes(cal.id);
-                                const color = paint(cal.color || "#3b82f6");
-                                return (
-                                  <button
-                                    key={cal.id}
-                                    onClick={() => onToggleVisibility(cal.id)}
-                                    className={cn(
-                                      "flex items-center gap-2 w-full px-2 min-h-11 rounded-md text-sm transition-colors duration-150 touch-manipulation",
-                                      "hover:bg-muted"
-                                    )}
-                                  >
-                                    <span
-                                      className={cn(
-                                        "w-3.5 h-3.5 rounded-sm border-2 flex-shrink-0 transition-colors",
-                                        isVisible ? "border-transparent" : "border-muted-foreground/40 bg-transparent"
-                                      )}
-                                      style={isVisible ? { backgroundColor: color, borderColor: color } : undefined}
-                                    />
-                                    <span className={cn("truncate", !isVisible && "text-muted-foreground")} title={shownName.calendar(cal)}>
-                                      {shownName.calendar(cal)}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ));
-                      })()}
-                    </div>
-                  )}
-                </div>
-              )}
+              {calendarPicker}
             </div>
             )}
           </div>

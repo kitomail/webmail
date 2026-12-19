@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { LinkifiedText } from "@/components/ui/linkified-text";
-import { X, Trash2, Users, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
+import { X, Trash2, Users, Check, ChevronRight, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { findMeetingLink, locationAction, mapsUrl, primaryLocationName } from "@/lib/event-links";
 import { descriptionAsText, isHtmlDescription, plainDescriptionFields } from "@/lib/calendar-description";
@@ -77,6 +77,30 @@ import { formatDurationDisplay } from "./event-detail-popover";
 import { attachmentLink, eventAttachments, linksWithAttachmentChanges } from "@/lib/calendar-attachments";
 import { attachmentAccount, EventAttachmentList, EventAttachmentsRow, useEventAttachmentDownload, type PendingAttachment } from "./event-attachments";
 import { formatFileSize } from "@/lib/utils";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { usePolicyStore } from "@/stores/policy-store";
+import { FilePickerDialog } from "@/components/files/file-picker-dialog";
+import type { FileNode } from "@/lib/jmap/types";
+import type { IJMAPClient } from "@/lib/jmap/client-interface";
+import { KitoSwitchRow, KitoSelectRow } from "@/components/kitomail/kito-choice";
+import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { Dialog } from "@/components/ui/dialog";
+
+/**
+ * kitomail: the content of a file from the Files app, as a file to upload with the
+ * event. A shared file's id carries its account ("accountId:id"); an own one is in
+ * the login's files account.
+ */
+async function fileFromFiles(
+  client: IJMAPClient,
+  source: { blobId: string; nodeId: string },
+  info: { name: string; type: string },
+): Promise<File> {
+  const sep = source.nodeId.indexOf(":");
+  const accountId = sep > 0 ? source.nodeId.slice(0, sep) : client.getFilesAccountId();
+  const blob = await client.fetchBlob(source.blobId, info.name, info.type, accountId);
+  return new File([blob], info.name, { type: info.type || blob.type || "application/octet-stream" });
+}
 
 export interface PendingEventPreview {
   start: Date;
@@ -337,6 +361,8 @@ export function EventModal({
   const tCommon = useTranslations("common");
   const tEvent = useTranslations("ux_pim_event");
   const tDelegate = useTranslations("calendar_delegate");
+  const tShell = useTranslations("shell");
+  const tComposer = useTranslations("email_composer");
   const shownName = useCollectionNames();
   // The header's close goes to its start when the window's own close is at its end.
   const [header, setHeader] = useState<HTMLDivElement | null>(null);
@@ -674,6 +700,35 @@ export function EventModal({
   const attachTarget = attachmentAccount(authClient, event ?? targetCalendar);
   const canAttachFiles = !!attachTarget?.client.supportsCalendarBlobLinks?.(attachTarget.accountId);
   const attachInputRef = useRef<HTMLInputElement>(null);
+  // kitomail: on the phone the form is a sheet after the Style Guide (Formular-Blatt,
+  // Termin erstellen). Color is a sub-page in the same sheet; Add file offers Files
+  // when the account has them (kito plus, kito max), else it opens the device's picker.
+  const kitoPhone = useKitoPhone();
+  const kitoForm = kitoPhone && isMobile && !isPaneScoped;
+  const [kitoPage, setKitoPage] = useState<"form" | "color">("form");
+  const [kitoFilesPicker, setKitoFilesPicker] = useState(false);
+  const filesFeature = usePolicyStore((st) => st.isFeatureEnabled("filesEnabled"));
+  const kitoFilesClient = attachTarget?.client ?? null;
+  const canAttachFromFiles = kitoForm && filesFeature && !!kitoFilesClient?.supportsFiles?.();
+  const handleKitoFilesPicked = useCallback((nodes: FileNode[]) => {
+    setKitoFilesPicker(false);
+    const max = attachTarget?.client.getMaxSizeUpload() ?? 0;
+    const fitting = nodes.filter((node) => {
+      if (!node.blobId) return false;
+      if (max > 0 && node.size > max) {
+        toast.error(t("attachments.too_large", { name: node.name, max: formatFileSize(max) }));
+        return false;
+      }
+      return true;
+    });
+    if (fitting.length) {
+      setPendingAttachments((p) => [...p, ...fitting.map((node) => ({
+        id: generateUUID(),
+        file: { name: node.name, size: node.size, type: node.type || "application/octet-stream" },
+        fromFiles: { blobId: node.blobId!, nodeId: node.id },
+      }))]);
+    }
+  }, [attachTarget, t]);
   const handlePickAttachments = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
@@ -1216,8 +1271,11 @@ export function EventModal({
         if (pendingAttachments.length > 0) {
           try {
             if (!attachTarget) throw new Error("Not connected");
-            added = await Promise.all(pendingAttachments.map(async ({ file }) => attachmentLink(
-              await attachTarget.client.uploadBlob(file, { accountId: attachTarget.accountId, noHold: true }),
+            added = await Promise.all(pendingAttachments.map(async ({ file, fromFiles }) => attachmentLink(
+              await attachTarget.client.uploadBlob(
+                fromFiles ? await fileFromFiles(attachTarget.client, fromFiles, file) : (file as File),
+                { accountId: attachTarget.accountId, noHold: true },
+              ),
               file.name,
             )));
           } catch {
@@ -1269,7 +1327,7 @@ export function EventModal({
   // Full screen on the phone, or expanded on a wide screen: a modal that
   // holds the focus.
   const isModal = !!isMobile || expanded;
-  const modalRef = useFocusTrap({ isActive: isModal, initialFocus: initialFocusTarget });
+  const modalRef = useFocusTrap({ isActive: isModal && !kitoForm, initialFocus: initialFocusTarget });
 
   // Beside the grid on wide screens: the focus moves in on open and with
   // each switch between summary and form, and goes back on close.
@@ -1356,43 +1414,7 @@ export function EventModal({
     const zoned = eventZonedTimes(event, startD, endD);
     const zonedText = zoned ? zonedTimesText(zoned, startD, endD, timeDisplayFmt, locale) : null;
 
-    const viewClose = (
-      <IconButton label={tCommon("close")} onClick={onClose} className="flex-shrink-0 mt-0.5 text-muted-foreground">
-        <X />
-      </IconButton>
-    );
-    const viewExpand = expandButton && <span className="mt-0.5 flex-shrink-0">{expandButton}</span>;
-
-    return (
-      <div ref={modalRef} role="dialog" aria-modal={isModal || undefined} aria-label={event.title || t("events.no_title")} className={isMobile ? mobileRootClass : "flex flex-col h-full bg-background"}>
-        {/* Color accent bar */}
-        <div className="h-1 w-full flex-shrink-0" style={{ backgroundColor: color }} />
-
-        {/* Header */}
-        <div ref={setHeader} data-window-top-row="" className="flex items-start justify-between gap-2 px-6 py-4 border-b border-border flex-shrink-0">
-          {closeFirst && viewClose}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
-              <h2 className="text-lg font-semibold truncate" title={event.title || t("events.no_title")}>{event.title || t("events.no_title")}</h2>
-            </div>
-            {eventCalendar && (
-              <p className="text-xs text-muted-foreground mt-0.5 ps-[18px]">{shownName.calendar(eventCalendar)}</p>
-            )}
-          </div>
-          {onMore && (
-            <IconButton label={t("toolbar.more")} aria-haspopup="menu" className="flex-shrink-0 mt-0.5" onClick={(e) => onMore(e.currentTarget)}>
-              <MoreVertical />
-            </IconButton>
-          )}
-          {viewExpand}
-          {!closeFirst && viewClose}
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="px-6 py-4 space-y-3">
-            {rsvpMode && (
+    const secRsvp = rsvpMode && (
             <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
               <CalendarDays className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
               <div className="text-sm">
@@ -1404,10 +1426,9 @@ export function EventModal({
                 </p>
               </div>
             </div>
-            )}
-
-            {/* Date & Time */}
-            <div className="flex items-start gap-2.5">
+            );
+    const secDate = (
+<div className="flex items-start gap-2.5">
               <Clock className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
               <div className="text-sm">
                 {(() => {
@@ -1472,9 +1493,8 @@ export function EventModal({
                 })()}
               </div>
             </div>
-
-            {/* Location */}
-            {locationName && (
+);
+    const secLocation = locationName && (
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 {/* A URL opens as a link, a postal address in the maps, as on the card. */}
@@ -1484,20 +1504,16 @@ export function EventModal({
                     : locationName}
                 </a>
               </div>
-            )}
-
-            {/* Virtual Location */}
-            {virtualLoc && (
+            );
+    const secVirtual = virtualLoc && (
               <div className="flex items-start gap-2.5">
                 <Video className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <a href={virtualLoc} target="_blank" rel="noreferrer" onClick={gateLinkClick} onAuxClick={gateLinkClick} className="text-sm text-primary hover:underline truncate" title={virtualLoc}>
                   {(() => { try { return new URL(virtualLoc).hostname; } catch { return virtualLoc; } })()}
                 </a>
               </div>
-            )}
-
-            {/* Participants */}
-            {viewParticipants.length > 0 && (
+            );
+    const secPeople = viewParticipants.length > 0 && (
               <div className="flex items-start gap-2.5">
                 <Users className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <div className="text-sm min-w-0">
@@ -1522,18 +1538,14 @@ export function EventModal({
                   </div>
                 </div>
               </div>
-            )}
-
-            {/* Recurrence */}
-            {recurrenceLabel && (
+            );
+    const secRecurrence = recurrenceLabel && (
               <div className="flex items-start gap-2.5">
                 <Repeat className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <span className="text-sm text-foreground">{recurrenceLabel}</span>
               </div>
-            )}
-
-            {/* Show as free, private or hidden */}
-            {(event.freeBusyStatus === "free" || (event.privacy && event.privacy !== "public")) && (
+            );
+    const secShowAs = (event.freeBusyStatus === "free" || (event.privacy && event.privacy !== "public")) && (
               <div className="flex items-start gap-2.5" data-testid="event-visibility">
                 {event.privacy && event.privacy !== "public"
                   ? <Lock className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
@@ -1546,29 +1558,120 @@ export function EventModal({
                   ].filter(Boolean).join(" · ")}
                 </span>
               </div>
-            )}
-
-            {/* Reminder */}
-            {alertLabel && (
+            );
+    const secReminder = alertLabel && (
               <div className="flex items-start gap-2.5">
                 <Bell className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <span className="text-sm text-foreground">{alertLabel}</span>
               </div>
-            )}
-
-            {/* Description */}
-            {eventDescription && (
+            );
+    const secDescription = eventDescription && (
               <div className="flex items-start gap-2.5">
                 <AlignLeft className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 <p className="text-sm text-muted-foreground whitespace-pre-line break-words">
                   <LinkifiedText text={eventDescription} />
                 </p>
               </div>
+            );
+    const secAttachments = (
+<EventAttachmentsRow attachments={attachments} onDownload={downloadAttachment} />
+);
+    const secPlugin = eventDetailProps && <PluginSlot name="calendar-event-detail" className="w-full" extraProps={eventDetailProps} />;
+
+    const viewClose = (
+      <IconButton label={tCommon("close")} onClick={onClose} className="flex-shrink-0 mt-0.5 text-muted-foreground">
+        <X />
+      </IconButton>
+    );
+    const viewExpand = expandButton && <span className="mt-0.5 flex-shrink-0">{expandButton}</span>;
+
+    // kitomail: on the phone the event is a sheet after the Style Guide (Termin-Ansicht):
+    // X on the left, title with its colour dot and the calendar under it, ⋮ and the
+    // pencil on the right; the details in cards; no footer (Delete and Duplicate are in ⋮).
+    if (kitoForm) {
+      const viewTitle = event.title || t("events.no_title");
+      return (
+        <Dialog
+          isOpen
+          onClose={onClose}
+          title={<><span data-kito-ev-view-dot="" style={{ backgroundColor: color }} aria-hidden="true" />{viewTitle}</>}
+          description={eventCalendar ? shownName.calendar(eventCalendar) : undefined}
+          sheetView={{
+            actions: (
+              <>
+                {onMore && (
+                  <button type="button" data-kito-sheet-more="" aria-label={t("toolbar.more")} aria-haspopup="menu" onClick={(e) => onMore(e.currentTarget)} data-testid="kito-event-more">
+                    <MoreVertical aria-hidden="true" />
+                  </button>
+                )}
+                {canEditBody && (
+                  <button type="button" data-kito-sheet-save="" aria-label={t("events.edit")} onClick={() => setMode("edit")} data-testid="kito-event-edit">
+                    <Pencil aria-hidden="true" />
+                  </button>
+                )}
+              </>
+            ),
+          }}
+          testId="kito-event-view"
+        >
+          <div data-kito-page="" data-kito-event-view="">
+            {secRsvp && <div data-kito-ev-extra="">{secRsvp}</div>}
+            {/* Everything about the event in one card (11.12.2026). */}
+            <KitoCard>
+              <div data-kito-ev-view-card="">
+                {secDate}{secRecurrence}{secShowAs}{secReminder}
+                {secLocation}{secVirtual}{secPeople}
+                {secDescription}
+                {attachments.length > 0 && secAttachments}
+              </div>
+            </KitoCard>
+            {secPlugin}
+            {onRsvp && <AnswerBars view={answerView} className="empty:hidden" onRespond={handleAnswer} />}
+          </div>
+        </Dialog>
+      );
+    }
+
+    return (
+      <div ref={modalRef} role="dialog" aria-modal={isModal || undefined} aria-label={event.title || t("events.no_title")} className={isMobile ? mobileRootClass : "flex flex-col h-full bg-background"}>
+        {/* Color accent bar */}
+        <div className="h-1 w-full flex-shrink-0" style={{ backgroundColor: color }} />
+
+        {/* Header */}
+        <div ref={setHeader} data-window-top-row="" className="flex items-start justify-between gap-2 px-6 py-4 border-b border-border flex-shrink-0">
+          {closeFirst && viewClose}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: color }} />
+              <h2 className="text-lg font-semibold truncate" title={event.title || t("events.no_title")}>{event.title || t("events.no_title")}</h2>
+            </div>
+            {eventCalendar && (
+              <p className="text-xs text-muted-foreground mt-0.5 ps-[18px]">{shownName.calendar(eventCalendar)}</p>
             )}
+          </div>
+          {onMore && (
+            <IconButton label={t("toolbar.more")} aria-haspopup="menu" className="flex-shrink-0 mt-0.5" onClick={(e) => onMore(e.currentTarget)}>
+              <MoreVertical />
+            </IconButton>
+          )}
+          {viewExpand}
+          {!closeFirst && viewClose}
+        </div>
 
-            <EventAttachmentsRow attachments={attachments} onDownload={downloadAttachment} />
-
-            {eventDetailProps && <PluginSlot name="calendar-event-detail" className="w-full" extraProps={eventDetailProps} />}
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="px-6 py-4 space-y-3">
+            {secRsvp}
+            {secDate}
+            {secLocation}
+            {secVirtual}
+            {secPeople}
+            {secRecurrence}
+            {secShowAs}
+            {secReminder}
+            {secDescription}
+            {secAttachments}
+            {secPlugin}
           </div>
         </div>
 
@@ -1606,6 +1709,431 @@ export function EventModal({
           )}
         </div>
       </div>
+    );
+  }
+
+  if (kitoForm) {
+    const cancelForm = isEdit ? backToView : requestClose;
+    const calendarColor = paint(sanitizeColor(calendars.find((c) => c.id === calendarId)?.color));
+    const dot = (bg: string) => <span data-kito-cal-swatch="" style={{ backgroundColor: bg }} aria-hidden="true" />;
+    const chosenCalendar = selectableCalendars.find((c) => c.id === calendarId);
+    const recurrenceOptions = [
+      { value: "none", label: t("recurrence.none") },
+      { value: "daily", label: t("recurrence.daily") },
+      { value: "weekly", label: t("recurrence.weekly") },
+      { value: "monthly", label: t("recurrence.monthly") },
+      { value: "yearly", label: t("recurrence.yearly") },
+      { value: "custom", label: customRuleSummary || t("recurrence.custom") },
+    ];
+    const showAttachments = keptAttachments.length > 0 || pendingAttachments.length > 0 || (canAttachFiles && userIsOrganizer);
+    const pickFromDevice = () => attachInputRef.current?.click();
+    return (
+      <>
+        <Dialog
+          isOpen={kitoPage === "form"}
+          onClose={cancelForm}
+          title={isEdit ? t("events.edit") : t("events.create")}
+          sheetSave={{ onSave: () => { void handleSave(); }, disabled: isSaving, label: t("form.save") }}
+          // From the event sheet the form is one level down: ← goes back to it (Style Guide).
+          sheetBack={isEdit && !startInEditMode ? { onBack: backToView, label: tShell("back") } : undefined}
+          testId="kito-event-form"
+        >
+          <div data-kito-page="" data-kito-event-form="">
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <input
+                  data-kito-input=""
+                  ref={titleRef}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("form.title")}
+                  aria-label={t("form.title")}
+                  maxLength={500}
+                />
+              </div>
+              <KitoSwitchRow label={t("form.all_day_event")} checked={allDay} onChange={handleAllDayChange} testId="kito-event-allday" />
+              <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
+                <span data-kito-row-label="">{t("form.start_date")}</span>
+                <input type="date" value={startDate} onChange={(e) => handleStartDateChange(e.target.value)} aria-label={t("form.start_date")} />
+                {!allDay && <TimeField value={startTime} onChange={handleStartTimeChange} aria-label={t("form.start_time")} />}
+              </div>
+              <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
+                <span data-kito-row-label="">{t("form.end_date")}</span>
+                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-label={t("form.end_date")} />
+                {!allDay && <TimeField value={endTime} onChange={setEndTime} aria-label={t("form.end_time")} />}
+              </div>
+              {fieldZone && (
+                <KitoRowButton label={tEvent("time_zone")} value={timeZoneCity(fieldZone)} onClick={() => setShowZonePicker((v) => !v)} testId="kito-event-zone" />
+              )}
+              <KitoSelectRow
+                label={t("recurrence.title")}
+                value={recurrence}
+                options={recurrenceOptions}
+                onChange={(v) => {
+                  const value = v as RecurrenceOption;
+                  if (value === "custom") {
+                    recurrenceBeforeCustomRef.current = recurrence;
+                    setRecurrence("custom");
+                    setShowRecurrenceEditor(true);
+                  } else {
+                    setRecurrence(value);
+                    setShowRecurrenceEditor(false);
+                  }
+                }}
+                testId="kito-event-recurrence"
+              />
+              {recurrence === "custom" && !showRecurrenceEditor && (
+                <KitoRowButton label={t("recurrence.edit_custom")} tone="action" onClick={() => setShowRecurrenceEditor(true)} />
+              )}
+            </KitoCard>
+            {fieldZone && showZonePicker && (
+              <div data-kito-ev-extra="" data-testid="event-time-zone">
+                <TimeZonePicker value={fieldZone} onChange={setTimeZone} withAuto={false} label={tEvent("time_zone")} className="w-full" fullWidthMenu defaultOpen />
+              </div>
+            )}
+            {showRecurrenceEditor && (
+              <div data-kito-ev-extra="">
+                <RecurrenceEditor
+                  rule={customRule}
+                  eventStart={(() => {
+                    const d = new Date(`${startDate}T${allDay ? "00:00" : (startTime || "00:00")}:00`);
+                    return isNaN(d.getTime()) ? displayNow() : d;
+                  })()}
+                  onSave={handleRecurrenceEditorSave}
+                  onCancel={handleRecurrenceEditorCancel}
+                />
+              </div>
+            )}
+            {conflictWarnings.length > 0 && (
+              <div data-kito-ev-extra="" className="space-y-1.5" data-testid="event-conflict-warnings">
+                {conflictWarnings.map((w) => (
+                  <div
+                    key={w.key}
+                    className={w.severity === "error"
+                      ? "text-sm rounded-md border border-destructive/50 bg-destructive/10 text-destructive px-3 py-2"
+                      : w.severity === "info"
+                        ? "text-sm rounded-md border border-border bg-muted/40 text-muted-foreground px-3 py-2"
+                        : "text-sm rounded-md border border-warning/50 bg-warning/10 text-amber-600 dark:text-amber-400 px-3 py-2"}
+                  >
+                    {w.message}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <KitoCard>
+              {selectableCalendars.length > 1 && (
+                <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-kito-ev-calendar="">
+                  <span data-kito-row-label="">{t("form.calendar_select")}</span>
+                  <span data-kito-row-value="">{chosenCalendar ? shownName.calendar(chosenCalendar) : ""}</span>
+                  <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+                  <CalendarSelect calendars={selectableCalendars} value={calendarId} onChange={setCalendarId} aria-label={t("form.calendar_select")} />
+                </div>
+              )}
+              <KitoSelectRow
+                label={t("form.show_as")}
+                value={freeBusyStatus ?? "busy"}
+                options={[{ value: "busy", label: t("form.show_as_busy") }, { value: "free", label: t("form.show_as_free") }]}
+                onChange={(v) => { showAsPickedRef.current = true; setFreeBusyStatus(v as CalendarEvent["freeBusyStatus"]); }}
+              />
+              {privacyEditable && (
+                <KitoSelectRow
+                  label={t("form.visibility")}
+                  value={privacy ?? "public"}
+                  options={[
+                    { value: "public", label: t("form.visibility_public") },
+                    { value: "private", label: t("form.visibility_private") },
+                    { value: "secret", label: t("form.visibility_secret") },
+                  ]}
+                  onChange={(v) => setPrivacy(v as CalendarEvent["privacy"])}
+                />
+              )}
+              {userIsOrganizer && (
+                <KitoSelectRow
+                  label={t("form.status")}
+                  value={status ?? "confirmed"}
+                  options={[
+                    { value: "confirmed", label: t("form.status_confirmed") },
+                    { value: "tentative", label: t("form.status_tentative") },
+                    { value: "cancelled", label: t("form.status_cancelled") },
+                  ]}
+                  onChange={(v) => setStatus(v as CalendarEvent["status"])}
+                />
+              )}
+              <KitoRowButton
+                label={t("form.color")}
+                value={dot(color ?? calendarColor)}
+                onClick={() => setKitoPage("color")}
+                testId="kito-event-color"
+              />
+            </KitoCard>
+            {privacyEditable && (
+              <KitoHint>
+                {privacy === "secret" ? t("form.visibility_hint_secret")
+                  : privacy === "private" ? t("form.visibility_hint_private")
+                  : t("form.visibility_hint_public")}
+                {recurrence !== "none" && <> {t("form.visibility_series")}</>}
+              </KitoHint>
+            )}
+
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="" data-kito-row-with-icon="">
+                <span data-kito-row-icon="" aria-hidden="true"><MapPin /></span>
+                <input data-kito-input="" value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t("form.location")} aria-label={t("form.location")} maxLength={500} />
+              </div>
+              <div data-kito-row="" data-kito-row-static="" data-kito-row-with-icon="">
+                <span data-kito-row-icon="" aria-hidden="true"><Video /></span>
+                <input data-kito-input="" type="url" value={virtualLocation} onChange={(e) => setVirtualLocation(e.target.value)} placeholder={t("form.meeting_link")} aria-label={t("form.meeting_link")} maxLength={2000} />
+              </div>
+              <div data-kito-row="" data-kito-row-static="" data-kito-row-with-icon="" data-kito-ev-people="">
+                <span data-kito-row-icon="" aria-hidden="true"><Users /></span>
+                <ParticipantInput
+                  ref={participantInputRef}
+                  participants={attendees}
+                  onAdd={handleAddAttendee}
+                  onRemove={handleRemoveAttendee}
+                  onToggleOptional={handleToggleOptional}
+                  disabled={!userIsOrganizer}
+                  placeholder={t("participants.title")}
+                />
+              </div>
+            </KitoCard>
+            <div data-kito-ev-extra="">
+              <PluginSlot
+                name="calendar-event-actions"
+                className="flex flex-wrap gap-2 empty:hidden"
+                extraProps={{
+                  eventData: {
+                    title, description, start: startDate + "T" + startTime, end: endDate + "T" + endTime,
+                    isAllDay: allDay, location, virtualLocation, calendarId, uid: event?.uid,
+                    attendees: attendees.map((a) => a.email),
+                  },
+                  setVirtualLocation: linkCallback(setVirtualLocation, 2000),
+                }}
+              />
+              {offerOrganizerChoice && ownerOrganizer && (
+                <div className="mt-2">
+                  <label htmlFor={labelFor("organizer")} className="text-sm font-medium mb-1 block">{t("participants.organizer")}</label>
+                  <select
+                    id={labelFor("organizer")}
+                    value={organizeAsOwner ? "owner" : "me"}
+                    onChange={(e) => setOrganizeAsOwner(e.target.value === "owner")}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden"
+                  >
+                    <option value="owner">{ownerOrganizer.sentBy ? tDelegate("organizer_owner", { name: ownerOrganizer.name }) : ownerOrganizer.name}</option>
+                    <option value="me">{tDelegate("organizer_me")}</option>
+                  </select>
+                </div>
+              )}
+              {maxParticipants != null && attendees.length > 0 && attendees.length + 1 > maxParticipants && (
+                <p role="status" className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                  <AlertTriangle className="mt-px h-3.5 w-3.5 flex-shrink-0" />
+                  {t("participants.limit_warning", { max: maxParticipants })}
+                </p>
+              )}
+              <ParticipantAvailability attendees={attendees} start={availabilityWindow.start} end={availabilityWindow.end} />
+              {userIsOrganizer && !allDay && (
+                <FindATime attendees={attendees} start={availabilityWindow.start} end={availabilityWindow.end} onPick={handlePickSlot} savedWindow={savedWindow} />
+              )}
+              {userIsOrganizer && !allDay && (
+                <SchedulingAssistant attendees={attendees} start={availabilityWindow.start} end={availabilityWindow.end} onPick={handlePickSlot} savedWindow={savedWindow} />
+              )}
+              {isEdit && statusCounts && existingParticipants.length > 0 && (
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  {t("participants.status_summary", { accepted: statusCounts.accepted, pending: statusCounts.tentative + statusCounts["needs-action"] })}
+                </p>
+              )}
+            </div>
+            {attendees.length > 0 && userIsOrganizer && (
+              <KitoCard>
+                <KitoSwitchRow label={t("participants.send_invitations")} checked={sendInvitations} onChange={setSendInvitations} />
+              </KitoCard>
+            )}
+
+            <KitoCard testId="kito-event-reminders">
+              {useDefaultAlerts ? (
+                <>
+                  <div data-kito-row="" data-kito-row-static="" data-kito-ev-reminders="">
+                    <span data-kito-row-label="">
+                      {t("alerts.title")}
+                      <span data-kito-row-sub="">{t("alerts.calendar_defaults")}</span>
+                    </span>
+                    <span data-kito-row-value=""><AlertSummary alerts={defaultAlerts} /></span>
+                  </div>
+                  <KitoRowButton
+                    label={<>+ {t("alerts.add")}</>}
+                    tone="action"
+                    onClick={() => {
+                      const { rows, preserved } = alertRowsOf(defaultAlerts);
+                      setAlertRows([...rows, newAlertRow(10, "minutes")]);
+                      setPreservedAlerts(preserved);
+                      setUseDefaultAlerts(false);
+                    }}
+                    testId="kito-event-add-reminder"
+                  />
+                </>
+              ) : (
+                <>
+                  {/* kitomail (11.12.2026): own reminders in the card, two lines each:
+                      the amount on the left and the unit on the right, the kind under it
+                      on the right; "None" first among the units takes the reminder away. */}
+                  <div data-kito-row="" data-kito-row-static=""><span data-kito-row-label="">{t("alerts.title")}</span></div>
+                  {alertRows.length === 0 && Object.keys(preservedAlerts).length === 0 && (
+                    <div data-kito-row="" data-kito-row-static="" data-kito-alert-none=""><span data-kito-row-label="">{t("alerts.none")}</span></div>
+                  )}
+                  {alertRows.map((row) => {
+                    const unitLabel: Record<AlertUnit, string> = {
+                      at_time: t("alerts.at_time"),
+                      minutes: t("alerts.unit_minutes_before"),
+                      hours: t("alerts.unit_hours_before"),
+                      days: t("alerts.unit_days_before"),
+                      weeks: t("alerts.unit_weeks_before"),
+                    };
+                    const update = (patch: Partial<EditableAlertRow>) => setAlertRows((rows) => rows.map((r) => (r.id === row.id ? { ...r, ...patch } : r)));
+                    return (
+                      <div key={row.id} data-kito-alert-row="" data-testid="kito-alert-row">
+                        <div data-kito-alert-line="">
+                          {row.unit !== "at_time" && (
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              max={999}
+                              value={row.value}
+                              onChange={(e) => { const n = parseInt(e.target.value, 10); update({ value: Number.isFinite(n) ? Math.max(1, n) : 1 }); }}
+                              aria-label={t("alerts.amount")}
+                              data-kito-alert-num=""
+                            />
+                          )}
+                          <label data-kito-alert-pick="">
+                            <span>{unitLabel[row.unit]}</span>
+                            <Selector aria-hidden="true" />
+                            <select
+                              value={row.unit}
+                              aria-label={t("alerts.unit")}
+                              data-testid="kito-alert-unit"
+                              onChange={(e) => {
+                                const unit = e.target.value as AlertUnit | "none";
+                                if (unit === "none") { setAlertRows((rows) => rows.filter((r) => r.id !== row.id)); return; }
+                                update({ unit, value: unit === "at_time" ? 0 : (row.value || 1) });
+                              }}
+                            >
+                              <option value="none">{t("tasks.alert_none")}</option>
+                              <option value="at_time">{t("alerts.at_time")}</option>
+                              <option value="minutes">{t("alerts.unit_minutes_before")}</option>
+                              <option value="hours">{t("alerts.unit_hours_before")}</option>
+                              <option value="days">{t("alerts.unit_days_before")}</option>
+                              <option value="weeks">{t("alerts.unit_weeks_before")}</option>
+                            </select>
+                          </label>
+                        </div>
+                        <div data-kito-alert-line="" data-kito-alert-kind="">
+                          <label data-kito-alert-pick="">
+                            <span>{row.action === "email" ? t("alerts.action_email") : t("alerts.action_display")}</span>
+                            <Selector aria-hidden="true" />
+                            <select value={row.action} aria-label={t("alerts.action")} data-testid="kito-alert-action" onChange={(e) => update({ action: e.target.value as AlertAction })}>
+                              <option value="display">{t("alerts.action_display")}</option>
+                              <option value="email">{t("alerts.action_email")}</option>
+                            </select>
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {Object.keys(preservedAlerts).length > 0 && (
+                    <KitoHint>{t("alerts.kept", { count: Object.keys(preservedAlerts).length })}</KitoHint>
+                  )}
+                  <KitoRowButton label={<>+ {t("alerts.add")}</>} tone="action" onClick={() => setAlertRows((rows) => [...rows, newAlertRow(10, "minutes")])} testId="kito-event-add-reminder" />
+                  <KitoRowButton label={t("alerts.use_defaults")} tone="action" onClick={() => { setUseDefaultAlerts(true); setRefreshDefaults(true); }} testId="kito-event-use-defaults" />
+                </>
+              )}
+            </KitoCard>
+
+            <KitoCard>
+              <textarea
+                data-kito-ev-description=""
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t("form.description")}
+                aria-label={t("form.description")}
+                rows={5}
+                maxLength={10000}
+              />
+            </KitoCard>
+
+            {showAttachments && (
+              <KitoCard testId="kito-event-attachments">
+                <div data-kito-row="" data-kito-row-static="" data-kito-ev-attach="">
+                  <span data-kito-row-label="">{t("attachments.title")}</span>
+                </div>
+                <div data-kito-ev-attach-list="">
+                  <EventAttachmentList
+                    attachments={keptAttachments}
+                    onDownload={downloadAttachment}
+                    onRemove={userIsOrganizer ? (key) => setRemovedAttachments((r) => [...r, key]) : undefined}
+                    pending={pendingAttachments}
+                    onRemovePending={(id) => setPendingAttachments((p) => p.filter((x) => x.id !== id))}
+                  />
+                </div>
+                {/* kitomail r5k (17.12.2026, variant C): both ways as rows of the card, no menu in between -
+                    "Add file" opens the device's own picker, "Attach from Files" the Files sheet (kito plus, kito max). */}
+                {canAttachFiles && userIsOrganizer && (
+                  <>
+                    <KitoRowButton icon={<Paperclip />} label={t("attachments.add")} tone="action" onClick={pickFromDevice} testId="kito-event-add-file" />
+                    {canAttachFromFiles && (
+                      <KitoRowButton icon={<FolderOpen />} label={tComposer("attach_from_files")} tone="action" onClick={() => setKitoFilesPicker(true)} testId="kito-event-attach-files" />
+                    )}
+                  </>
+                )}
+                {canAttachFiles && userIsOrganizer && (
+                  <input ref={attachInputRef} type="file" multiple hidden onChange={handlePickAttachments} />
+                )}
+              </KitoCard>
+            )}
+
+            <PluginSlot name="calendar-event-form" className="w-full empty:hidden" extraProps={eventFormProps} />
+            {isEdit && onDelete && (
+              <KitoCard>
+                <KitoRowButton
+                  icon={<Trash2 />}
+                  label={t("events.delete")}
+                  tone="danger"
+                  onClick={() => onDelete(event!.id, hasParticipants || undefined)}
+                  testId="kito-event-delete"
+                />
+              </KitoCard>
+            )}
+          </div>
+        </Dialog>
+
+        <Dialog
+          isOpen={kitoPage === "color"}
+          onClose={() => setKitoPage("form")}
+          title={t("form.color")}
+          sheetBack={{ onBack: () => setKitoPage("form"), label: tShell("back"), onCloseAll: () => { setKitoPage("form"); cancelForm(); } }}
+          testId="kito-event-color-page"
+        >
+          <div data-kito-page="">
+            <KitoCard>
+              <button type="button" data-kito-row="" onClick={() => { setColor(null); setKitoPage("form"); }} aria-pressed={color === null} data-testid="event-color-calendar">
+                {dot(calendarColor)}
+                <span data-kito-row-label="">{t("form.color_calendar")}</span>
+                {color === null && <Check aria-hidden="true" data-kito-row-check="" />}
+              </button>
+            </KitoCard>
+            <KitoCard>
+              <div data-kito-cal-colors="">
+                <CalendarColorPicker value={color ?? ""} onChange={(c) => { setColor(c); setKitoPage("form"); }} allowCustom />
+              </div>
+            </KitoCard>
+          </div>
+        </Dialog>
+
+        {kitoFilesPicker && kitoFilesClient && (
+          <FilePickerDialog client={kitoFilesClient} onClose={() => setKitoFilesPicker(false)} onPick={handleKitoFilesPicked} overSheet />
+        )}
+        <ConfirmDialog {...discardDialogProps} />
+      </>
     );
   }
 

@@ -7,6 +7,8 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { firstStrongDirection } from "@/lib/bidi";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoCard } from "@/components/kitomail/kito-rows";
 
 interface PromptDialogProps {
   isOpen: boolean;
@@ -62,10 +64,16 @@ export function PromptDialog({
   const id = useId();
   const [value, setValue] = useState(defaultValue);
   const inputRef = useRef<HTMLInputElement>(null);
+  // kitomail (Style Guide "Formular-Blatt", 13.12.2026: every prompt on the phone): ✕
+  // cancels, the check mark confirms (dimmed while the name is empty or wrong), the field is a
+  // row without a frame, a problem stands in red under the card; it opens without the keyboard,
+  // as every sheet. Bulwark's line ("Gib einen Namen …") stays the sheet's hint under the head.
+  const kitoSheet = useKitoPhone();
 
   useEffect(() => {
     if (isOpen) {
       setValue(defaultValue);
+      if (kitoSheet) return;
       const t = setTimeout(() => {
         const input = inputRef.current;
         if (!input) return;
@@ -75,7 +83,7 @@ export function PromptDialog({
       }, 50);
       return () => clearTimeout(t);
     }
-  }, [isOpen, defaultValue, selectBaseName]);
+  }, [isOpen, defaultValue, selectBaseName, kitoSheet]);
 
   const resolvedConfirmText = confirmText || t("confirm");
   const resolvedCancelText = cancelText || t("cancel");
@@ -93,6 +101,40 @@ export function PromptDialog({
       onClose();
     }
   };
+
+  if (kitoSheet) {
+    return (
+      <Dialog
+        isOpen={isOpen}
+        onClose={onClose}
+        title={title}
+        description={message}
+        onSubmit={handleSubmit}
+        sheetSave={{ disabled: !canSubmit, label: resolvedConfirmText }}
+      >
+        <div data-kito-page="" data-testid="kito-prompt-sheet">
+          <KitoCard>
+            <div data-kito-row="" data-kito-row-static="">
+              <input
+                data-kito-input=""
+                ref={inputRef}
+                type="text"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+                placeholder={placeholder}
+                aria-label={title}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? errorId : undefined}
+                autoComplete="off"
+              />
+              {suffix && <span data-kito-row-value="" dir="auto">{suffix}</span>}
+            </div>
+          </KitoCard>
+          {error && <p id={errorId} data-kito-hint="" data-kito-error="" role="alert">{error}</p>}
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog

@@ -16,7 +16,13 @@ import type { Calendar, CalendarEvent } from "@/lib/jmap/types";
 /** A file picked in the editor, uploaded when the event is saved. */
 export interface PendingAttachment {
   id: string;
-  file: File;
+  /** A file from the device, or for one from Files only what the list shows. */
+  file: File | { name: string; size: number; type: string };
+  /**
+   * kitomail: a file from the Files app. The save fetches its blob and uploads
+   * it again, so the event keeps its own copy (the file can go, the event's stays).
+   */
+  fromFiles?: { blobId: string; nodeId: string };
 }
 
 type AccountRef = Pick<CalendarEvent, "accountId" | "isShared" | "localAccountId">;

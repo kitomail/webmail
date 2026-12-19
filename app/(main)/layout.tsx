@@ -22,6 +22,7 @@ import { locales, defaultLocale } from "@/i18n/routing";
 import { IS_LITE, LITE_MOUNT_GLOBAL } from "@/lib/lite";
 import { accessibilityBootScript } from "@/lib/accessibility-settings";
 import { bootSkeletonScript } from "@/lib/boot-skeleton/boot-script";
+import { KITO_BODY_SKIN_SCRIPT } from "@/lib/boot-skeleton/kito-body-skin";
 import { WindowControlsHost } from "@/components/layout/window-controls-host";
 import "../globals.css";
 import "../print.css";
@@ -378,7 +379,17 @@ export default async function RootLayout({
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${hankenGrotesk.variable} antialiased`}
+        // kitomail (r4v): the script below gives <body> the design's mark before React takes the page.
+        suppressHydrationWarning
       >
+        {/* kitomail (r4v): the design (data-theme-skin) is on <html> from the boot script; kitomail.css
+            styles a design through <body>, so the loading screen and the first frames already look like
+            it (Mizu's floating buttons, not Shimo's bar). lib/theme-loader.ts sets the same later. */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: KITO_BODY_SKIN_SCRIPT }}
+        />
         <ServiceWorkerRegistration />
         <WindowControlsHost />
         {!themeColorConfigured && <ThemeColorSync />}

@@ -1,4 +1,5 @@
 import { mergeMessages } from './merge-messages';
+import { withKitomailBrand } from './kitomail-brand';
 
 type Messages = Record<string, unknown>;
 
@@ -17,6 +18,7 @@ type Messages = Record<string, unknown>;
 export const PLAIN_LANGUAGE_LOADERS: Record<string, () => Promise<Messages>> = {
   en: () => import('@/locales/en/plain.json').then((m) => m.default as Messages),
   de: () => import('@/locales/de/plain.json').then((m) => m.default as Messages),
+  'de-formal': () => import('@/locales/de-formal/plain.json').then((m) => m.default as Messages),
   vi: () => import('@/locales/vi/plain.json').then((m) => m.default as Messages),
 };
 
@@ -26,7 +28,7 @@ export function hasPlainLanguage(locale: string): boolean {
 
 /** The catalog with the plain strings laid over it, or the catalog unchanged. */
 export function withPlainLanguage(messages: Messages, plain: Messages | undefined): Messages {
-  return plain ? mergeMessages(messages, plain) : messages;
+  return withKitomailBrand(plain ? mergeMessages(messages, plain) : messages);
 }
 
 /**
@@ -34,7 +36,7 @@ export function withPlainLanguage(messages: Messages, plain: Messages | undefine
  * plain strings, or one whose file fails to load, gets the catalog unchanged.
  */
 export async function addPlainLanguage(locale: string, messages: Messages): Promise<Messages> {
-  if (!hasPlainLanguage(locale)) return messages;
+  if (!hasPlainLanguage(locale)) return withKitomailBrand(messages);
   const plain = await PLAIN_LANGUAGE_LOADERS[locale]().catch(() => undefined);
   return withPlainLanguage(messages, plain);
 }

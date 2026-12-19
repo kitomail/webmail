@@ -1,5 +1,6 @@
 import { mergeMessages } from './merge-messages';
 import { withPlainLanguage } from './plain-language';
+import { withKitomailBrand } from './kitomail-brand';
 
 type Messages = Record<string, unknown>;
 
@@ -26,5 +27,5 @@ export function loadEnglishMessages(): Promise<Messages> {
 
 /** `messages` with English under it, for any string it hasn't translated. */
 export async function withEnglishFallback(messages: Messages): Promise<Messages> {
-  return mergeMessages(await loadEnglishMessages(), messages);
+  return withKitomailBrand(mergeMessages(await loadEnglishMessages(), messages));
 }

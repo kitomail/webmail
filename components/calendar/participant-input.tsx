@@ -27,6 +27,8 @@ interface ParticipantInputProps {
   disabled?: boolean;
   /** The field's id, for the label above it. */
   id?: string;
+  /** kitomail: the phone form shows only the field's name (Style Guide, Formular-Blatt). */
+  placeholder?: string;
 }
 
 export interface ParticipantInputHandle {
@@ -35,7 +37,7 @@ export interface ParticipantInputHandle {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id }, ref) {
+export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id, placeholder }, ref) {
   const t = useTranslations("calendar.participants");
   const tContacts = useTranslations("contacts");
   const [query, setQuery] = useState("");
@@ -173,7 +175,7 @@ export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantIn
           onKeyDown={handleKeyDown}
           onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
           onBlur={handleBlur}
-          placeholder={t("email_placeholder")}
+          placeholder={placeholder ?? t("email_placeholder")}
           disabled={disabled}
           role="combobox"
           aria-expanded={showSuggestions}

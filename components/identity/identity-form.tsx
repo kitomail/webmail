@@ -13,6 +13,8 @@ import { OrgLockedNote } from '@/components/settings/org-locked-note';
 import { toUnicodeEmail } from '@/lib/idn';
 import { useSettingsStore } from '@/stores/settings-store';
 import { SignatureEditor, SIGNATURE_MAX_BYTES, signatureBytes } from './signature-editor';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 
 interface IdentityFormData {
   name: string;
@@ -34,14 +36,19 @@ interface IdentityFormProps {
    * since it is edited there and copied here.
    */
   signatureFrom?: Identity | null;
+  /** kitomail: the form's id, so the sheet's check mark can submit it. */
+  formId?: string;
 }
 
-export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signatureFrom }: IdentityFormProps) {
+export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signatureFrom, formId }: IdentityFormProps) {
   const t = useTranslations('identities.form');
   const tValidation = useTranslations('identities.validation_errors');
   const tOrg = useTranslations('org_signature');
   const tName = useTranslations('uxs2_ident.your_name');
   const isEditing = !!identity;
+  // kitomail: on a phone the form is a form sheet (Style Guide): fields as rows in cards,
+  // hints under the card, Cancel and Save in the sheet's head.
+  const phone = useKitoPhone();
   // Composing > Plain text only: the signature is plain text too.
   const plainTextMode = useSettingsStore((s) => s.plainTextMode);
 
@@ -161,9 +168,10 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form id={formId} onSubmit={handleSubmit} className="space-y-4" data-kito-idf="">
+      <div className="space-y-4" data-kito-idf-card="">
       {/* Name */}
-      <div>
+      <div data-kito-idf-row="">
         {/* "Your name", like the Account page: the one name recipients see. */}
         <label htmlFor="identity-name" className="block text-sm font-medium mb-1">
           {tName('label')}
@@ -179,7 +187,7 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
           aria-describedby={errors.name ? 'name-error' : 'identity-name-hint'}
           aria-invalid={!!errors.name}
         />
-        <p id="identity-name-hint" className="text-xs text-muted-foreground mt-1">{tName('description')}</p>
+        {!phone && <p id="identity-name-hint" className="text-xs text-muted-foreground mt-1">{tName('description')}</p>}
         {errors.name && (
           <p
             id="name-error"
@@ -194,7 +202,7 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
       </div>
 
       {/* Email */}
-      <div>
+      <div data-kito-idf-row="">
         <label htmlFor="identity-email" className="block text-sm font-medium mb-1">
           {t('email_label')} <span className="text-destructive">*</span>
         </label>
@@ -210,7 +218,7 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
           aria-describedby={errors.email ? 'email-error' : undefined}
           aria-invalid={!!errors.email}
         />
-        {isEditing && (
+        {isEditing && !phone && (
           <p className="text-sm text-muted-foreground mt-1">
             {t('email_immutable')}
           </p>
@@ -228,8 +236,18 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
         )}
       </div>
 
+      </div>
+      {/* kitomail: on a phone the hints stand under the card. */}
+      {phone && (
+        <div data-kito-idf-hint="">
+          <p id="identity-name-hint">{tName('description')}</p>
+          {isEditing && <p>{t('email_immutable')}</p>}
+        </div>
+      )}
+
+      <div className="space-y-4" data-kito-idf-card="">
       {/* Reply-To */}
-      <div>
+      <div data-kito-idf-row="">
         <label htmlFor="identity-reply-to" className="block text-sm font-medium mb-1">
           {t('reply_to_label')}
         </label>
@@ -258,8 +276,9 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
         )}
       </div>
 
-      {/* BCC */}
-      <div>
+      {/* BCC - kitomail: hidden (KITOMAIL_FEATURES.autoBcc); a value set before stays. */}
+      {KITOMAIL_FEATURES.autoBcc && (
+      <div data-kito-idf-row="">
         <label htmlFor="identity-bcc" className="block text-sm font-medium mb-1">
           {t('bcc_label')}
         </label>
@@ -287,6 +306,8 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
           </p>
         )}
       </div>
+      )}
+      </div>
 
       {signatureLocked && (
         <LockedSignature
@@ -304,6 +325,7 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
       )}
 
       {signatureEditable && (
+        <div data-kito-idf-signature="">
         <SignatureEditor
           html={formData.htmlSignature ?? ''}
           text={formData.textSignature ?? ''}
@@ -316,9 +338,11 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
             </p>
           ) : null}
         />
+        </div>
       )}
 
-      {/* Actions */}
+      {/* Actions - kitomail: on a phone they are the sheet's X and check mark. */}
+      {!phone && (
       <div className="flex justify-end gap-2 pt-4">
         <Button
           type="button"
@@ -336,6 +360,7 @@ export function IdentityForm({ identity, onSave, onCancel, onDirtyChange, signat
             : t('save')}
         </Button>
       </div>
+      )}
     </form>
   );
 }

@@ -15,6 +15,10 @@ import { gateLinkClick } from "@/lib/plugin-hook-result";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
+import { KitoCard } from "@/components/kitomail/kito-rows";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   selectUnreadCount,
   useNotificationCenterStore,
@@ -180,6 +184,13 @@ function panelControls(panel: HTMLElement): HTMLElement[] {
 
 /** The phone version: the panel over the whole screen. */
 export function NotificationSheet({ onClose }: { onClose: () => void }) {
+  // kitomail (r5w, 18.12.2026): on the phone a sheet after the Style Guide (Mizu), like Settings.
+  const kitoPhone = useKitoPhone();
+  if (kitoPhone) return <KitoNotificationSheet onClose={onClose} />;
+  return <BulwarkNotificationSheet onClose={onClose} />;
+}
+
+function BulwarkNotificationSheet({ onClose }: { onClose: () => void }) {
   const t = useTranslations("notification_center");
   const ref = useFocusTrap({ isActive: true, onEscape: onClose, restoreFocus: true });
   return createPortal(
@@ -325,5 +336,103 @@ export function NotificationBell({ placement, className }: { placement: "side" |
         document.body,
       )}
     </>
+  );
+}
+
+/**
+ * kitomail (r5w, 18.12.2026): the bell's list on the phone as a Mizu sheet - Bulwark's title,
+ * ✓✓ (Mark all as read) and the bin (Clear) as round buttons before ✕ in the head, the entries as
+ * rows in a card (icon, title - bold while unread -, the message, time and source; ✕ dismisses one),
+ * an empty list as the Style Guide's empty state. Texts are Bulwark's; look: kitomail.css (1z-z132).
+ */
+function KitoNotificationSheet({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("notification_center");
+  const format = useFormatter();
+  const router = useRouter();
+  const { appName } = useConfig();
+  const entries = useNotificationCenterStore((s) => s.entries);
+  const unread = useNotificationCenterStore(selectUnreadCount);
+  const markRead = useNotificationCenterStore((s) => s.markRead);
+  const markAllRead = useNotificationCenterStore((s) => s.markAllRead);
+  const dismiss = useNotificationCenterStore((s) => s.dismiss);
+  const clear = useNotificationCenterStore((s) => s.clear);
+  const [now] = useState(() => Date.now());
+
+  const openEntry = (entry: CenterEntry) => {
+    markRead(entry.id);
+    if (entry.path) {
+      onClose();
+      const url = new URL(entry.path, "http://notification.local");
+      const [surface, ...segments] = url.pathname.split("/").filter(Boolean);
+      const mailLink = surface === "mail" ? parseMailPath(segments, url.searchParams) : null;
+      if (mailLink) openMailLink(mailLink, undefined, (home) => router.push(home));
+      else router.push(entry.path);
+      return;
+    }
+    if (!entry.pluginId) return;
+    onClose();
+    void toastHooks.onNotificationClick.emitTo(entry.pluginId, { tag: entry.tag ?? "" });
+  };
+
+  return (
+    <Dialog
+      isOpen
+      onClose={onClose}
+      title={t("title")}
+      testId="kito-notifications"
+      sheetActions={
+        <>
+          <button type="button" data-kito-sheet-more="" aria-label={t("mark_all_read")} onClick={markAllRead} disabled={unread === 0}>
+            <CheckCheck aria-hidden="true" />
+          </button>
+          <button type="button" data-kito-sheet-more="" aria-label={t("clear")} onClick={clear} disabled={entries.length === 0}>
+            <Trash2 aria-hidden="true" />
+          </button>
+        </>
+      }
+    >
+      <div data-kito-page="" data-kito-notifications="">
+        {entries.length === 0 ? (
+          <EmptyState icon={Bell} title={t("empty")} />
+        ) : (
+          <KitoCard>
+            {entries.map((entry) => (
+              <div key={entry.id} data-kito-row="" data-kito-row-with-icon="" data-kito-row-two="" data-kito-note-row="" data-unread={entry.read ? undefined : ""} data-entry-source={entry.pluginId ?? "app"}>
+                <span data-kito-row-icon="" data-kito-note-level={entry.level} aria-hidden="true"><EntryIcon entry={entry} /></span>
+                <button type="button" data-kito-note-open="" onClick={() => openEntry(entry)}>
+                  <span data-kito-row-label="">
+                    <span data-kito-note-title="">
+                      {entry.level !== "info" && <span className="sr-only">{t(entry.level === "error" ? "level_error" : "level_warning")}: </span>}
+                      {entry.title}
+                      {!entry.read && <span className="sr-only"> ({t("unread")})</span>}
+                    </span>
+                    {entry.body && <span data-kito-row-sub="">{entry.body}</span>}
+                    <span data-kito-row-sub="" data-kito-note-meta="">
+                      <time dateTime={new Date(entry.time).toISOString()}>{format.relativeTime(new Date(entry.time), now)}</time>
+                      {" · "}{entry.pluginName ?? appName}
+                    </span>
+                  </span>
+                </button>
+                {entry.action && (
+                  <a
+                    href={entry.action.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-kito-note-action=""
+                    onClick={(event) => { markRead(entry.id); gateLinkClick(event); }}
+                  >
+                    {entry.action.label}
+                    <ExternalLink aria-hidden="true" />
+                  </a>
+                )}
+                <button type="button" data-kito-note-dismiss="" aria-label={t("dismiss")} onClick={() => dismiss(entry.id)}>
+                  <X aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+          </KitoCard>
+        )}
+      </div>
+    </Dialog>
   );
 }

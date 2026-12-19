@@ -1,13 +1,15 @@
 "use client";
 
-import { useId, useRef, type ReactNode, type RefObject, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject, type FormEvent } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { IconButton } from "@/components/ui/icon-button";
-import { X } from "@/components/icons";
+import { ArrowLeft, Check, X } from "@/components/icons";
 import { DialogSurfacePortal, InDialogContext, useDialogSurface, useDialogSurfaceContext } from "@/components/ui/dialog-surface";
 import { cn } from "@/lib/utils";
+import { KitoPageTitleProvider } from "@/components/kitomail/kito-page-title";
 
 export type DialogSize = "sm" | "md" | "lg" | "full-on-phone";
 
@@ -49,6 +51,30 @@ export interface DialogProps {
    * what can't work in another window; say why where it's set.
    */
   inPage?: boolean;
+  /**
+   * kitomail: on a phone the sheet's header is a form's (Style Guide "Formular-Blatt"):
+   * X on the left cancels (onClose), the check mark on the right saves - onSave, else the
+   * form's submit (onSubmit). The footer is then not shown on a phone.
+   */
+  sheetSave?: { onSave?: () => void; disabled?: boolean; label?: string; /** kitomail: the check mark confirms something dangerous: #DC2626. */ danger?: boolean; /** kitomail: no X: the sheet shows a result, the check mark is the only way on. */ noCancel?: boolean };
+  /**
+   * kitomail: on a phone the sheet is a sub-page (Style Guide "Untermenü"): the arrow on the
+   * left goes back one level (onBack), the X on the right closes everything (onCloseAll, else
+   * onClose). With sheetSave (a form one level down, e.g. New calendar from My calendars) the
+   * arrow takes the X's place on the left and the check mark stays on the right.
+   */
+  sheetBack?: { onBack: () => void; label: string; onCloseAll?: () => void };
+  /**
+   * kitomail: on a phone a sheet that shows something (Style Guide "Termin-Ansicht"): X on the
+   * left closes (onClose), the title, the actions on the right (e.g. ⋮ and the pencil that
+   * edits); a small line under the head comes from `description`.
+   */
+  sheetView?: { actions?: ReactNode };
+  /**
+   * kitomail: on a phone, round buttons in a menu sheet's header just before the X on the
+   * right (e.g. Copy in "E-Mail-Quelltext"). Not with sheetSave.
+   */
+  sheetActions?: ReactNode;
 }
 
 const SIZES: Record<DialogSize, string> = {
@@ -99,28 +125,55 @@ export function Dialog({
   bodyClassName,
   testId,
   inPage = false,
+  sheetSave,
+  sheetBack,
+  sheetView,
+  sheetActions,
 }: DialogProps) {
   const tCommon = useTranslations("common");
   const id = useId();
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
   const parentSurface = useDialogSurfaceContext();
-  const surface = useDialogSurface(isOpen, { title: typeof title === "string" ? title : "", onClose, inPage });
+  // kitomail: on a phone the sheet slides down before it goes (data-closing, kitomail.css,
+  // 0.25 s), like the menu and action sheets; at once with reduced motion.
+  const phoneForClosing = useKitoPhone();
+  const [closing, setClosing] = useState(false);
+  const wasOpen = useRef(isOpen);
+  useEffect(() => {
+    const was = wasOpen.current;
+    wasOpen.current = isOpen;
+    if (isOpen) { setClosing(false); return; }
+    if (!was || !phoneForClosing || role !== "dialog") return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    setClosing(true);
+    const timer = window.setTimeout(() => setClosing(false), 250);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, phoneForClosing, role]);
+  const shown = isOpen || closing;
+  const surface = useDialogSurface(shown, { title: typeof title === "string" ? title : "", onClose, inPage });
   // The focus starts on an explicit target, else the first field, else
   // the first control.
+  // kitomail: on a phone a dialog is a sheet from the bottom (Style Guide "Blatt"); a
+  // short question (alertdialog) is an action sheet (confirm-dialog.tsx). The window's
+  // width decides, not a Pro pane's.
+  const phone = useKitoPhone();
   const panelRef = useFocusTrap({
     isActive: isOpen && surface.mode !== "pending",
     openerDocument: parentSurface?.doc,
     onEscape: onClose,
     restoreFocus: true,
-    initialFocus: () => initialFocus?.current ?? panelRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR),
+    // kitomail: a sheet opens without the keyboard; it comes when a field is tapped.
+    initialFocus: () => (phone && role === "dialog" ? panelRef.current : initialFocus?.current ?? panelRef.current?.querySelector<HTMLElement>(FIELD_SELECTOR)),
   });
   // A press that started on the backdrop, so a text selection dragged out of
   // a field and released outside doesn't count as an outside click.
   const pressedOnBackdrop = useRef(false);
+  const formId = `${id}-form`;
 
-  if (!isOpen || typeof document === "undefined" || surface.mode === "pending") return null;
+  if (!shown || typeof document === "undefined" || surface.mode === "pending") return null;
   const inWindow = surface.mode === "window";
+  const asSheet = phone && !inWindow && role === "dialog";
 
   const blockOutside = preventOutsideClose || dirty;
 
@@ -139,13 +192,71 @@ export function Dialog({
   );
 
   const footerRow = footer && (
-    <div className="flex flex-wrap items-center justify-end gap-3 px-6 pb-6 shrink-0">{footer}</div>
+    <div data-kito-sheet-foot={asSheet ? "" : undefined} className="flex flex-wrap items-center justify-end gap-3 px-6 pb-6 shrink-0">{footer}</div>
   );
 
   // With an icon the title, text and body sit in one column beside it (a
   // destructive confirm). Without one, the title stays put while a long
   // body scrolls under it. The spacing is the same either way.
-  const body = icon ? (
+  // kitomail: the sheet's header (Style Guide "Kopf"): title on the left; a menu has the X on
+  // the right, a form the X (Cancel) on the left and the check mark (Save) on the right.
+  const sheetHead = asSheet && sheetView ? (
+    <div data-kito-sheet-head="" data-kito-sheet-view-head="">
+      <button type="button" onClick={onClose} aria-label={tCommon("close")} data-kito-sheet-cancel="">
+        <X aria-hidden="true" />
+      </button>
+      <h2 id={titleId} data-kito-sheet-title="">{title}</h2>
+      {sheetView.actions}
+    </div>
+  ) : asSheet && (
+    <div data-kito-sheet-head="">
+      {sheetBack && (
+        <button type="button" onClick={sheetBack.onBack} aria-label={sheetBack.label} data-kito-sheet-back="">
+          <ArrowLeft aria-hidden="true" />
+        </button>
+      )}
+      {sheetSave && !sheetSave.noCancel && !sheetBack && (
+        <button type="button" onClick={onClose} aria-label={tCommon("cancel")} data-kito-sheet-cancel="">
+          <X aria-hidden="true" />
+        </button>
+      )}
+      <h2 id={titleId} data-kito-sheet-title="">{title}</h2>
+      {sheetSave ? (
+        <button
+          type={sheetSave.onSave ? "button" : "submit"}
+          form={sheetSave.onSave ? undefined : formId}
+          onClick={sheetSave.onSave}
+          disabled={sheetSave.disabled}
+          aria-label={sheetSave.label ?? tCommon("save")}
+          data-kito-sheet-save=""
+          data-kito-sheet-danger={sheetSave.danger ? "" : undefined}
+        >
+          <Check aria-hidden="true" />
+        </button>
+      ) : (
+        <>
+          {sheetActions}
+          <button type="button" onClick={sheetBack?.onCloseAll ?? onClose} aria-label={tCommon("close")} data-kito-sheet-close="">
+            <X aria-hidden="true" />
+          </button>
+        </>
+      )}
+    </div>
+  );
+
+  const body = asSheet ? (
+    <>
+      {description && (
+        <p id={descriptionId} data-kito-sheet-hint="">
+          {description}
+        </p>
+      )}
+      <div data-kito-sheet-content="" className={cn("flex-1 min-h-0 overflow-y-auto", bodyClassName)}>
+        {children}
+      </div>
+      {!sheetSave && footerRow}
+    </>
+  ) : icon ? (
     <>
       <div className={cn("p-6 overflow-y-auto min-h-0", size === "full-on-phone" && "max-sm:flex-1", bodyClassName)}>
         <div className="flex items-start gap-4">
@@ -177,25 +288,32 @@ export function Dialog({
       aria-describedby={description ? descriptionId : undefined}
       data-testid={testId}
       data-dialog-window={inWindow ? "" : undefined}
+      data-kito-dialog-sheet={asSheet ? "" : undefined}
+      data-closing={closing ? "" : undefined}
+      inert={closing || undefined}
       className={cn(
-        "relative flex flex-col max-h-full bg-background border border-border rounded-lg shadow-xl w-full outline-none animate-in zoom-in-95 duration-200",
-        SIZES[size],
+        asSheet
+          ? "relative flex flex-col w-full h-[calc(100dvh-56px)] outline-none animate-in slide-in-from-bottom duration-200"
+          : "relative flex flex-col max-h-full bg-background border border-border rounded-lg shadow-xl w-full outline-none animate-in zoom-in-95 duration-200",
+        !asSheet && SIZES[size],
         className
       )}
     >
       {/* The strip above the title moves the window too. */}
       {inWindow && <div data-dialog-drag="" aria-hidden="true" className="absolute inset-x-0 top-0 h-6" />}
       {/* Menus opened in it are drawn above it (context-menu.tsx). */}
+      {sheetHead}
       <InDialogContext.Provider value={true}>
         {onSubmit ? (
-          <form onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
-            {body}
+          <form id={formId} onSubmit={onSubmit} className="flex flex-col min-h-0 flex-1">
+            {/* kitomail: a dialog is its own page; labels inside it are never a repeat of the settings page title. */}
+            <KitoPageTitleProvider value={null}>{body}</KitoPageTitleProvider>
           </form>
         ) : (
           body
         )}
       </InDialogContext.Provider>
-      {showClose && (
+      {!asSheet && showClose && (
         // Last in the tab order, so the focus starts in the content.
         <IconButton label={tCommon("close")} onClick={onClose} className="absolute top-3 end-3">
           <X className="w-4 h-4" />
@@ -230,9 +348,13 @@ export function Dialog({
 
   return createPortal(
     <div
+      data-kito-sheet-backdrop={asSheet ? "" : undefined}
+      data-closing={closing ? "" : undefined}
       className={cn(
-        "fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center z-[60] p-4 pt-[calc(1rem+var(--titlebar-row-height))] animate-in fade-in duration-150",
-        size === "full-on-phone" && "max-sm:p-0 max-sm:pt-[var(--titlebar-row-height)]"
+        asSheet
+          ? "fixed inset-0 flex items-end justify-center z-[60] animate-in fade-in duration-150"
+          : "fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-center justify-center z-[60] p-4 pt-[calc(1rem+var(--titlebar-row-height))] animate-in fade-in duration-150",
+        !asSheet && size === "full-on-phone" && "max-sm:p-0 max-sm:pt-[var(--titlebar-row-height)]"
       )}
       onMouseDown={(e) => {
         pressedOnBackdrop.current = e.target === e.currentTarget;
@@ -240,7 +362,7 @@ export function Dialog({
       onClick={(e) => {
         const outside = pressedOnBackdrop.current && e.target === e.currentTarget;
         pressedOnBackdrop.current = false;
-        if (outside && !blockOutside) onClose();
+        if (outside && !blockOutside && !closing) onClose();
       }}
     >
       {panel}

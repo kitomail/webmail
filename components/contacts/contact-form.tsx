@@ -3,16 +3,20 @@
 import { useState, useMemo, useCallback, useRef, useEffect, useId } from "react";
 import { useCloseBesideControls } from "@/hooks/use-close-beside-controls";
 import { useLocale, useTranslations } from "next-intl";
-import { X, Plus, ChevronDown, ChevronRight, User, Building, MapPin, Globe, Cake, Heart, Tag, StickyNote, Mail, Phone, Calendar, UserCircle, Book, Camera, Trash2, MoreHorizontal } from "@/components/icons";
+import { X, Plus, ChevronDown, ChevronRight, User, Building, MapPin, Globe, Cake, Heart, Tag, StickyNote, Mail, Phone, Calendar, UserCircle, Book, Camera, Trash2, MoreHorizontal, Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { Avatar } from "@/components/ui/avatar";
-import { findContactPhotoEntry, getContactPhotoRef, type ContactPhotoRef } from "@/stores/contact-store";
+import { findContactPhotoEntry, getContactPhotoRef, useContactStore, type ContactPhotoRef } from "@/stores/contact-store";
 import type { ContactSaveOptions } from "@/lib/contact-media";
 import { cn } from "@/lib/utils";
+import { shrinkPhotoFile } from "@/lib/contact-photo";
 import { addressStyle, addressToParts, countryCodeFromName, partsToComponents, type AddressStyle } from "@/lib/address-format";
 import { useBottomControls } from "@/hooks/use-bottom-controls";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { Dialog } from "@/components/ui/dialog";
+import { KitoCard } from "@/components/kitomail/kito-rows";
 import type { ContactCard, ContactOnlineService, ContactAnniversary, ContactPersonalInfo, AddressBook, AnniversaryDate, PartialDate, ContactAddress, ContactMedia } from "@/lib/jmap/types";
 import { useCollectionNames } from "@/hooks/use-collection-names";
 import { AccountGroupedOptions } from "@/components/calendar/calendar-select";
@@ -276,38 +280,6 @@ function FormSection({ icon: Icon, title, children, collapsible, defaultOpen = t
   );
 }
 
-const MAX_PHOTO_DIM = 512;
-const PHOTO_QUALITY = 0.85;
-
-async function processImageFile(file: File): Promise<{ uri: string; mediaType: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const ratio = Math.min(1, MAX_PHOTO_DIM / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * ratio));
-        const h = Math.max(1, Math.round(img.height * ratio));
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("canvas-unsupported"));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        const uri = canvas.toDataURL("image/jpeg", PHOTO_QUALITY);
-        resolve({ uri, mediaType: "image/jpeg" });
-      };
-      img.onerror = () => reject(new Error("invalid-image"));
-      img.src = reader.result as string;
-    };
-    reader.onerror = () => reject(new Error("read-failed"));
-    reader.readAsDataURL(file);
-  });
-}
-
 function Select({ value, onChange, children, className, id, "aria-label": ariaLabel }: {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
@@ -338,6 +310,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
   const shownName = useCollectionNames();
   const t = useTranslations("contacts.form");
   const tx = useTranslations("ux_pim_contact");
+  const tShell = useTranslations("shell");
   const locale = useLocale();
   const isEditing = !!contact;
   // The header's close goes to its start when the window's own close is at its end.
@@ -614,6 +587,30 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
   const dirty = fields !== initialFields || photoEdit.kind !== "unchanged";
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   const footerRef = useBottomControls();
+  // kitomail (Style Guide "Neuer Kontakt", 03./12.12.2026): on the phone the form is a
+  // sheet with the head card (photo, Person/Organization, names), one card with phone,
+  // email, address and notes, and the address book last. The other sections are hidden;
+  // their values stay in the state and are saved unchanged.
+  const kitoPhone = useKitoPhone();
+  const [kitoTypePage, setKitoTypePage] = useState<{ kind: "phone" | "email" | "book"; index: number } | null>(null);
+  // Bulwark's "Trusted Senders" book (external images load for its senders) is no place
+  // for a new contact on the phone; it stays in the picker when the contact is in it.
+  const trustedSendersBookId = useContactStore((s) => s.trustedSendersBookId);
+  // Phone numbers are grouped as they are typed (+49 174 9938…), as in Apple Contacts.
+  // The formatter loads only with the phone's form.
+  const phoneFormatter = useRef<((value: string) => string) | null>(null);
+  useEffect(() => {
+    if (!kitoPhone) return;
+    let alive = true;
+    void import("libphonenumber-js/min").then(({ AsYouType }) => {
+      if (alive) phoneFormatter.current = (value) => new AsYouType("DE").input(value);
+    }).catch(() => { /* typed as is */ });
+    return () => { alive = false; };
+  }, [kitoPhone]);
+  const [kitoAddressOpen, setKitoAddressOpen] = useState(() => addresses.length > 0);
+  const [kitoNoteOpen, setKitoNoteOpen] = useState(() => !!note);
+  // kitomail (13.12.2026): "Online" (Bulwark's online services) folds like the address.
+  const [kitoOnlineOpen, setKitoOnlineOpen] = useState(() => onlineServices.length > 0);
   const [hasMoreFields] = useState(() => onlineServices.length > 0 || personalInfoEntries.length > 0
     || !!(genderSex || genderIdentity) || !!(calendarUri || schedulingUri || freeBusyUri));
 
@@ -632,7 +629,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
     setPhotoError(null);
     setPhotoUploading(true);
     try {
-      const { uri, mediaType } = await processImageFile(file);
+      const { uri, mediaType } = await shrinkPhotoFile(file);
       setPhotoEdit({ kind: "new", uri, mediaType });
     } catch {
       setPhotoError(t("photo_invalid"));
@@ -879,6 +876,265 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
     </IconButton>
   );
 
+  if (kitoPhone) {
+    // New rows type in place: the last row of each list is always an empty one.
+    const blankPhone: PhoneEntry = { number: "", context: "", feature: "mobile", label: "" };
+    // kitomail (13.12.2026): first address "Private", the next new one "Work".
+    const blankEmail: EmailEntry = { address: "", context: emails.some((e) => e.address.trim() && e.context === "private") ? "work" : "private" };
+    const phoneRows = phones.length > 0 && !phones[phones.length - 1].number.trim() ? phones : [...phones, blankPhone];
+    const emailRows = emails.length > 0 && !emails[emails.length - 1].address.trim() ? emails : [...emails, blankEmail];
+    const setPhoneAt = (i: number, patch: Partial<PhoneEntry>) => {
+      const next = [...phones];
+      next[i] = { ...(next[i] ?? blankPhone), ...patch };
+      setPhones(next);
+    };
+    const setEmailAt = (i: number, patch: Partial<EmailEntry>) => {
+      const next = [...emails];
+      next[i] = { ...(next[i] ?? blankEmail), ...patch };
+      // A new row without a type is "Private", as its label says.
+      if (!next[i].key && !next[i].context) next[i] = { ...next[i], context: "private" };
+      setEmails(next);
+      if (emailErrors[i]) setEmailErrors(prev => { const n = { ...prev }; delete n[i]; return n; });
+    };
+    // kitomail: "Online" as rows - service and address; a new empty row after each filled one.
+    const onlineRows = onlineServices.length > 0 && !onlineServices[onlineServices.length - 1].uri.trim() && !onlineServices[onlineServices.length - 1].service.trim()
+      ? onlineServices : [...onlineServices, { uri: "", service: "", label: "" }];
+    const setOnlineAt = (i: number, patch: Partial<OnlineServiceEntry>) => {
+      const next = [...onlineServices];
+      next[i] = { ...(next[i] ?? { uri: "", service: "", label: "" }), ...patch };
+      setOnlineServices(next);
+    };
+    // The birthday: the first "birth" anniversary; others (wedding, ...) stay as they are.
+    const birthIndex = anniversaries.findIndex((a) => a.kind === "birth");
+    const birthday = birthIndex >= 0 ? anniversaries[birthIndex].date : "";
+    const birthdayText = (date: string) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+      return m ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))) : date;
+    };
+    const setBirthday = (date: string) => {
+      if (birthIndex >= 0) {
+        const next = [...anniversaries];
+        next[birthIndex] = { ...next[birthIndex], date };
+        setAnniversaries(next);
+      } else if (date) {
+        setAnniversaries([...anniversaries, { date, kind: "birth" }]);
+      }
+    };
+    const phoneTypeLabel = (entry: PhoneEntry) => {
+      switch (entry.feature) {
+        case "voice": return tx("phone_voice");
+        case "mobile": return t("phone_cell");
+        case "fax": return t("phone_fax");
+        case "pager": return t("phone_pager");
+        case "video": return t("phone_video");
+        case "text": return t("phone_text");
+        case PHONE_LABEL: return entry.label.trim() || t("phone_custom_label");
+        case "": return tx("phone_voice");
+        default: return entry.feature;
+      }
+    };
+    const emailTypeLabel = (entry: EmailEntry) =>
+      entry.context === "work" ? t("context_work")
+        : entry.context === "private" || (!entry.key && !entry.context) ? tx("context_private")
+        : entry.context || t("email");
+    const typePhone = (i: number, e: React.ChangeEvent<HTMLInputElement>) => {
+      const el = e.target;
+      const before = phoneRows[i]?.number ?? "";
+      let value = el.value;
+      // Only while typing at the end: no jumping cursor, no fight with Backspace.
+      if (phoneFormatter.current && value.length > before.length && el.selectionStart === value.length) {
+        value = phoneFormatter.current(value);
+      }
+      setPhoneAt(i, { number: value });
+    };
+    // The address the phone shows: the first; others stay as they are.
+    const address = addresses[0] ?? { street: "", locality: "", region: "", postcode: "", country: "", context: "" };
+    const setAddressField = (name: "street" | "locality" | "postcode" | "country", value: string) => {
+      const next = addresses.length > 0 ? [...addresses] : [address];
+      next[0] = { ...next[0], [name]: value };
+      setAddresses(next);
+    };
+    const addressStyleNow: AddressStyle = addressStyle(
+      address.country,
+      address.key && initialRows.addresses.find(a => a.key === address.key)?.country === address.country ? contact?.addresses?.[address.key]?.countryCode : null,
+      locale,
+    );
+    const addressRow = (name: "street" | "locality" | "postcode" | "country", label: string) => (
+      <div key={name} data-kito-row="" data-kito-row-static="" data-kito-contact-indent="">
+        <input data-kito-input="" value={address[name]} onChange={(e) => setAddressField(name, e.target.value)} placeholder={label} aria-label={label} />
+      </div>
+    );
+    const typePage = kitoTypePage;
+    const typeEntry = typePage?.kind === "phone" ? phoneRows[typePage.index] : typePage?.kind === "email" ? emailRows[typePage.index] : undefined;
+    const typeValue = typePage?.kind === "phone" ? (typeEntry as PhoneEntry | undefined)?.feature
+      : typePage?.kind === "email" ? (typeEntry as EmailEntry | undefined)?.context
+      : selectedBookId;
+    const pickType = (value: string) => {
+      if (!typePage) return;
+      if (typePage.kind === "book") { setSelectedBookId(value); setKitoTypePage(null); return; }
+      if (typePage.kind === "phone") setPhoneAt(typePage.index, { feature: value });
+      else setEmailAt(typePage.index, { context: value });
+      // A custom type stays on the page for its name; any other goes back.
+      if (!(typePage.kind === "phone" && value === PHONE_LABEL)) setKitoTypePage(null);
+    };
+    const bookOptions = (addressBooks ?? []).filter((book) => book.id !== trustedSendersBookId || book.id === selectedBookId).map((book) => ({
+      value: book.id,
+      label: book.isShared && book.accountName && !shownName.addressBook(book).includes(book.accountName)
+        ? `${shownName.addressBook(book)} (${book.accountName})`
+        : shownName.addressBook(book),
+    }));
+    const typeOptions: { value: string; label: string }[] = typePage?.kind === "book" ? bookOptions : typePage?.kind === "phone"
+      ? [
+        { value: "voice", label: tx("phone_voice") },
+        { value: "mobile", label: t("phone_cell") },
+        { value: "fax", label: t("phone_fax") },
+        { value: "pager", label: t("phone_pager") },
+        { value: "video", label: t("phone_video") },
+        { value: "text", label: t("phone_text") },
+        { value: PHONE_LABEL, label: t("phone_custom") },
+      ]
+      : [
+        { value: "work", label: t("context_work") },
+        { value: "private", label: tx("context_private") },
+      ];
+    const submit = () => { void handleSubmit({ preventDefault: () => {} } as React.FormEvent); };
+    return (
+      <>
+        <Dialog
+          isOpen={!typePage}
+          onClose={onCancel}
+          title={isEditing ? t("edit_title") : t("create_title")}
+          sheetSave={{ onSave: submit, disabled: isSaving || photoUploading, label: t("save") }}
+          testId="kito-contact-form"
+        >
+          <fieldset disabled={isSaving} data-kito-page="" data-kito-contact-form="" className="min-w-0">
+            {(error || photoError) && <p data-kito-error="" role="alert">{error || photoError}</p>}
+            <KitoCard testId="kito-contact-head">
+              <div data-kito-contact-photo-wrap="">
+                <button
+                  type="button"
+                  data-kito-contact-photo=""
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={photoUploading}
+                  aria-label={t("upload_photo")}
+                >
+                  {previewPhoto
+                    ? <Avatar name={previewName || undefined} email={previewEmail || undefined} contactPhoto={previewPhoto} size="lg" className="!w-full !h-full" />
+                    : <Camera aria-hidden="true" />}
+                  <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoSelect} />
+                </button>
+              </div>
+              {/* kitomail (13.12.2026): no Person/Organization switch on the phone; the company
+                  below the surname. An organization card keeps its kind. */}
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={givenName} onChange={(e) => setGivenName(e.target.value)} placeholder={t("given_name")} aria-label={t("given_name")} data-testid="kito-contact-given" />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={surname} onChange={(e) => setSurname(e.target.value)} placeholder={t("surname")} aria-label={t("surname")} />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder={t("organization_placeholder")} aria-label={t("organization")} data-testid="kito-contact-org" />
+              </div>
+            </KitoCard>
+
+            <KitoCard testId="kito-contact-details">
+              {phoneRows.map((entry, i) => (
+                <div key={`p${i}`} data-kito-row="" data-kito-row-static="" data-kito-contact-typed="">
+                  <button type="button" data-kito-contact-type="" onClick={() => setKitoTypePage({ kind: "phone", index: i })} aria-label={`${t("phone_type")}: ${phoneTypeLabel(entry)}`}>
+                    <span>{phoneTypeLabel(entry)}</span><ChevronRight aria-hidden="true" />
+                  </button>
+                  <input data-kito-input="" type="tel" inputMode="tel" autoComplete="off" value={entry.number} onChange={(e) => typePhone(i, e)} placeholder={t("phone")} aria-label={t("phone")} data-testid={`kito-contact-phone-${i}`} />
+                </div>
+              ))}
+              {emailRows.map((entry, i) => (
+                <div key={`e${i}`} data-kito-row="" data-kito-row-static="" data-kito-contact-typed="">
+                  <button type="button" data-kito-contact-type="" onClick={() => setKitoTypePage({ kind: "email", index: i })} aria-label={`${t("context_label")}: ${emailTypeLabel(entry)}`}>
+                    <span>{emailTypeLabel(entry)}</span><ChevronRight aria-hidden="true" />
+                  </button>
+                  <input data-kito-input="" type="email" inputMode="email" autoComplete="off" value={entry.address} onChange={(e) => setEmailAt(i, { address: e.target.value })} onBlur={() => handleEmailBlur(i, entry.address)} placeholder={t("email")} aria-label={t("email")} aria-invalid={emailErrors[i] ? true : undefined} data-testid={`kito-contact-email-${i}`} />
+                </div>
+              ))}
+              <button type="button" data-kito-row="" onClick={() => setKitoAddressOpen((o) => !o)} aria-expanded={kitoAddressOpen} data-testid="kito-contact-address-toggle">
+                <span data-kito-row-label="">{t("addresses")}</span>
+                {kitoAddressOpen ? <ChevronDown aria-hidden="true" data-kito-row-chevron="" /> : <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
+              </button>
+              {kitoAddressOpen && (
+                <>
+                  {addressRow("street", t("street"))}
+                  {addressStyleNow.town === "postcode-city"
+                    ? <>{addressRow("postcode", t("postcode"))}{addressRow("locality", t("city"))}</>
+                    : <>{addressRow("locality", t("city"))}{addressRow("postcode", t("postcode"))}</>}
+                  {addressRow("country", t("country"))}
+                </>
+              )}
+              <button type="button" data-kito-row="" onClick={() => setKitoOnlineOpen((o) => !o)} aria-expanded={kitoOnlineOpen} data-testid="kito-contact-online-toggle">
+                <span data-kito-row-label="">{t("kito_online")}</span>
+                {kitoOnlineOpen ? <ChevronDown aria-hidden="true" data-kito-row-chevron="" /> : <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
+              </button>
+              {kitoOnlineOpen && onlineRows.map((svc, i) => (
+                <div key={`os${i}`} data-kito-row="" data-kito-row-static="" data-kito-contact-indent="" data-kito-contact-online="">
+                  <input data-kito-input="" data-kito-online-service="" value={svc.service} onChange={(e) => setOnlineAt(i, { service: e.target.value })} placeholder={t("service_placeholder")} aria-label={t("service_placeholder")} autoComplete="off" />
+                  <input data-kito-input="" type="url" inputMode="url" autoComplete="off" autoCapitalize="none" value={svc.uri} onChange={(e) => setOnlineAt(i, { uri: e.target.value })} placeholder={t("url_placeholder")} aria-label={t("online_service_url")} data-testid={`kito-contact-online-${i}`} />
+                </div>
+              ))}
+              {/* The iOS date picker opens from the whole row; the value shows as text on the right. */}
+              <label data-kito-row="" data-kito-contact-birthday="">
+                <span data-kito-row-label="">{t("anniversary_birth")}</span>
+                <span data-kito-row-value="" data-empty={birthday ? undefined : ""}>{birthday ? birthdayText(birthday) : t("anniversary_date")}</span>
+                <input type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(e) => setBirthday(e.target.value)} aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
+              </label>
+              <button type="button" data-kito-row="" onClick={() => setKitoNoteOpen((o) => !o)} aria-expanded={kitoNoteOpen} data-testid="kito-contact-note-toggle">
+                <span data-kito-row-label="">{t("note")}</span>
+                {kitoNoteOpen ? <ChevronDown aria-hidden="true" data-kito-row-chevron="" /> : <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
+              </button>
+              {kitoNoteOpen && (
+                <div data-kito-row="" data-kito-row-static="" data-kito-contact-note="">
+                  <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("note_placeholder")} aria-label={t("note")} rows={4} />
+                </div>
+              )}
+            </KitoCard>
+
+            {bookOptions.length > 1 && (
+              <KitoCard>
+                {/* A page in the sheet, not the iOS menu: that menu stayed where the row was
+                    when the keyboard closed under it. */}
+                <button type="button" data-kito-row="" data-kito-contact-book="" onClick={() => setKitoTypePage({ kind: "book", index: 0 })} data-testid="kito-contact-book">
+                  <span data-kito-row-label="">{t("section_address_book")}</span>
+                  <span data-kito-row-value="">{bookOptions.find((o) => o.value === selectedBookId)?.label ?? t("select_address_book")}</span>
+                  <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+                </button>
+              </KitoCard>
+            )}
+          </fieldset>
+        </Dialog>
+
+        <Dialog
+          isOpen={!!typePage}
+          onClose={() => setKitoTypePage(null)}
+          title={typePage?.kind === "book" ? t("section_address_book") : t("phone_type")}
+          sheetBack={{ onBack: () => setKitoTypePage(null), label: tShell("back"), onCloseAll: () => { setKitoTypePage(null); onCancel(); } }}
+          testId="kito-contact-type-page"
+        >
+          <div data-kito-page="">
+            <KitoCard>
+              {typeOptions.map((option) => (
+                <button key={option.value} type="button" data-kito-row="" onClick={() => pickType(option.value)} aria-pressed={typeValue === option.value}>
+                  <span data-kito-row-label="">{option.label}</span>
+                  {typeValue === option.value && <Check aria-hidden="true" data-kito-row-check="" />}
+                </button>
+              ))}
+              {typePage?.kind === "phone" && typeValue === PHONE_LABEL && (
+                <div data-kito-row="" data-kito-row-static="">
+                  <input data-kito-input="" value={(typeEntry as PhoneEntry | undefined)?.label ?? ""} onChange={(e) => setPhoneAt(typePage.index, { label: e.target.value })} placeholder={t("phone_custom_placeholder")} aria-label={t("phone_custom_label")} />
+                </div>
+              )}
+            </KitoCard>
+          </div>
+        </Dialog>
+      </>
+    );
+  }
+
   return (
     // The app checks the fields itself and says what is wrong inline; the
     // browser's own bubble covered that message.
@@ -1004,7 +1260,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
                   <label htmlFor={fieldId("organization-required")} className="text-xs text-muted-foreground mb-1 block">
                     {t("organization")} <span className="text-destructive" aria-hidden="true">*</span>
                   </label>
-                  <Input id={fieldId("organization-required")} aria-required value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder={t("organization_placeholder")} autoFocus />
+                  <Input id={fieldId("organization-required")} aria-required value={organization} onChange={(e) => setOrganization(e.target.value)} placeholder={t("organization_placeholder")} autoFocus={!kitoPhone} />
                 </div>
                 <div>
                   <label htmlFor={fieldId("nickname")} className="text-xs text-muted-foreground mb-1 block">{t("nickname")}</label>
@@ -1022,7 +1278,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
                   </div>
                   <div>
                     <label htmlFor={fieldId("given_name")} className="text-xs text-muted-foreground mb-1 block">{t("given_name")}</label>
-                    <Input id={fieldId("given_name")} value={givenName} onChange={(e) => setGivenName(e.target.value)} placeholder={t("given_name")} autoFocus />
+                    <Input id={fieldId("given_name")} value={givenName} onChange={(e) => setGivenName(e.target.value)} placeholder={t("given_name")} autoFocus={!kitoPhone} />
                   </div>
                   <div>
                     <label htmlFor={fieldId("surname")} className="text-xs text-muted-foreground mb-1 block">{t("surname")}</label>

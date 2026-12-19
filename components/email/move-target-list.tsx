@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useLocale, useTranslations } from "next-intl";
-import { Archive, Ban, Clock, File, Folder, FolderSearch, Inbox, Search, Send, Trash2, Users, type AppIcon } from "@/components/icons";
+import { Archive, Ban, Clock, File, Folder, FolderPlus, FolderSearch, Inbox, Search, Send, Trash2, Users, type AppIcon } from "@/components/icons";
 import { ContextMenuHeader, ContextMenuItem, ContextMenuSeparator, ContextMenuSubMenu } from "@/components/ui/context-menu";
 import { localizeMailboxName } from "@/lib/mailbox-label";
 import type { Email, Mailbox } from "@/lib/jmap/types";
@@ -78,6 +79,11 @@ interface MoveFolderListProps {
   testIdPrefix?: string;
   /** Don't keep the pick as a recent folder (a copy, not a move). */
   noRecent?: boolean;
+  /**
+   * kitomail: "New folder…" at the end of the list, on a phone only (the
+   * Move sheet). The caller closes the sheet and moves into the new folder.
+   */
+  onNewFolder?: () => void;
 }
 
 /**
@@ -97,8 +103,12 @@ export function MoveFolderList({
   alwaysFilter = false,
   testIdPrefix = "move-to:",
   noRecent = false,
+  onNewFolder,
 }: MoveFolderListProps) {
   const t = useTranslations("menuMove");
+  const tMenu = useTranslations("mailbox_context_menu");
+  // The window's width, not a Pro pane's: the sheet is the phone's.
+  const phone = useKitoPhone();
   const tSidebar = useTranslations("sidebar");
   const locale = useLocale();
   const [query, setQuery] = useState("");
@@ -296,6 +306,26 @@ export function MoveFolderList({
           ) : (
             <ContextMenuItem icon={FolderSearch} label={t("choose_folder")} onClick={onChooseFolder} testId="move-choose-folder" />
           )}
+        </>
+      )}
+
+      {onNewFolder && phone && !filtering && (
+        <>
+          {separator}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={onNewFolder}
+            data-testid="move-new-folder"
+            data-kito-new-folder=""
+            className={cn(
+              "w-full text-start flex items-center font-medium text-[#534474] dark:text-[#E3DDF3] hover:bg-muted",
+              panel ? "px-4 py-2.5 min-h-[44px] text-sm gap-3" : "px-3 py-1.5 text-sm gap-2 pointer-coarse:min-h-11",
+            )}
+          >
+            <FolderPlus className={cn("flex-shrink-0", panel ? "w-5 h-5" : "w-4 h-4")} />
+            <span data-menu-label="">{tMenu("new_folder")}</span>
+          </button>
         </>
       )}
     </div>

@@ -11,7 +11,11 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useEmailStore } from '@/stores/email-store';
 import { cn } from '@/lib/utils';
 import { SettingsSection, SettingItem, Select, ToggleSwitch } from './settings-section';
-import { MessageListOrderSettings } from './message-list-order-settings';
+import { KitoMessageListOrderRow, MessageListOrderSettings } from './message-list-order-settings';
+import { KitoCard, KitoGroupLabel } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { withoutTrailingNote } from '@/lib/kito-label';
 import { PrivacyLinkRow } from './privacy-settings';
 import { AlertTriangle, FolderSync, Loader2 } from '@/components/icons';
 import { usePolicyStore } from '@/stores/policy-store';
@@ -30,6 +34,8 @@ export function MessageListSettings() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.message_list');
   const tAppearance = useTranslations('settings.appearance');
+  const tA11y = useTranslations('settings.accessibility');
+  const phone = useKitoPhone();
   const [isReorganizing, setIsReorganizing] = useState(false);
   const [reorganizeResult, setReorganizeResult] = useState<string | null>(null);
   const { isSettingLocked, isSettingHidden, isFeatureEnabled } = usePolicyStore();
@@ -52,6 +58,7 @@ export function MessageListSettings() {
     deleteAction,
     permanentlyDeleteJunk,
     confirmBulkDelete,
+    confirmDelete,
     swipeRightAction,
     swipeLeftAction,
     clearSearchOnFolderChange,
@@ -78,6 +85,66 @@ export function MessageListSettings() {
 
   const isFocusedLayout = useEffectiveMailLayout() === 'focus';
   const mountainView = interfaceLayout === 'mountain-view';
+
+  if (phone) {
+    // kitomail (Style Guide, Nachrichtenliste, phone; decided 09.12.2026): three groups with
+    // cards, switches and iOS-menu rows, no jump row and no hints. Kept off the phone, their
+    // stored values still apply: inbox type, tinted rows, attachments in the list, the sender
+    // pictures link, archive folders, deleting junk for good, loading & search, sort levels.
+    // "Delete permanently" is not offered (no way back); a value set on the computer still shows.
+    // The swipe labels drop their "(mobile)" note, which says nothing on a phone.
+    const deleteOptions = [
+      { value: 'trash', label: t('delete_action.trash') },
+      { value: 'trash-and-read', label: t('delete_action.trash_and_read') },
+      ...(deleteAction === 'permanent' ? [{ value: 'permanent', label: t('delete_action.permanent') }] : []),
+    ];
+    return (
+      <div data-kito-sec="" data-testid="kito-message-list">
+        <KitoGroupLabel>{tPage('title')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSwitchRow label={t('group_conversations.label')} checked={!disableThreading}
+            onChange={(checked) => updateSetting('disableThreading', !checked)} testId="kito-list-threads" />
+          {!isSettingHidden('groupListByDate') && (
+            <KitoSwitchRow label={t('group_by_date.label')} checked={groupListByDate} disabled={isSettingLocked('groupListByDate')}
+              onChange={(checked) => updateSetting('groupListByDate', checked)} testId="kito-list-by-date" />
+          )}
+          {!isSettingHidden('showPreview') && (
+            <KitoSwitchRow label={t('show_preview.label')} checked={showPreview} disabled={isSettingLocked('showPreview')}
+              onChange={(checked) => updateSetting('showPreview', checked)} testId="kito-list-preview" />
+          )}
+          <KitoMessageListOrderRow />
+          <KitoSwitchRow label={t('show_verification_codes.label')} checked={showVerificationCodes}
+            onChange={(checked) => updateSetting('showVerificationCodes', checked)} testId="kito-list-codes" />
+          {!isSettingHidden('showTagChips') && (
+            <KitoSwitchRow label={t('show_tag_chips.label')} checked={showTagChips} disabled={isSettingLocked('showTagChips')}
+              onChange={(checked) => updateSetting('showTagChips', checked)} testId="kito-list-tags" />
+          )}
+        </KitoCard>
+
+        <KitoGroupLabel>{tPage('sections.actions')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={withoutTrailingNote(t('swipe_right_action.label'))} value={swipeShown(swipeRightAction)} options={swipeOptions}
+            onChange={(value) => updateSetting('swipeRightAction', value as SwipeAction)} testId="kito-list-swipe-right" />
+          <KitoSelectRow label={withoutTrailingNote(t('swipe_left_action.label'))} value={swipeShown(swipeLeftAction)} options={swipeOptions}
+            onChange={(value) => updateSetting('swipeLeftAction', value as SwipeAction)} testId="kito-list-swipe-left" />
+        </KitoCard>
+
+        <KitoGroupLabel>{tPage('sections.delete')}</KitoGroupLabel>
+        <KitoCard>
+          {!isSettingHidden('deleteAction') && (
+            <KitoSelectRow label={t('delete_action.label')} value={deleteAction} options={deleteOptions} disabled={isSettingLocked('deleteAction')}
+              onChange={(value) => updateSetting('deleteAction', value as 'trash' | 'trash-and-read' | 'permanent')} testId="kito-list-delete-action" />
+          )}
+          <KitoSwitchRow label={t('confirm_bulk_delete.label')} checked={confirmBulkDelete}
+            onChange={(checked) => updateSetting('confirmBulkDelete', checked)} testId="kito-list-confirm-bulk" />
+          {!isSettingHidden('confirmDelete') && (
+            <KitoSwitchRow label={tA11y('confirm_delete.label')} checked={confirmDelete} disabled={isSettingLocked('confirmDelete')}
+              onChange={(checked) => updateSetting('confirmDelete', checked)} testId="kito-list-confirm-delete" />
+          )}
+        </KitoCard>
+      </div>
+    );
+  }
 
   const handleReorganizeArchive = async () => {
     const { client } = useAuthStore.getState();

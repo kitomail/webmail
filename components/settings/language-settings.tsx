@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/ui/language-switcher';
 import { useLocaleStore } from '@/stores/locale-store';
@@ -12,12 +12,28 @@ import { getEffectiveTimeZone } from '@/lib/timezone';
 import { useIsDesktopApp } from '@/hooks/use-is-desktop-app';
 import { SettingsSection, SettingItem, Select, RadioGroup } from './settings-section';
 import { TimeZonePicker } from './time-zone-picker';
+import { useLanguageOptions } from '@/components/ui/language-switcher';
+import { AUTO_TIME_ZONE, getBrowserTimeZone, listTimeZones } from '@/lib/timezone';
+import { timeZoneChoices, timeZoneCity } from '@/lib/time-zone-choices';
+import { KitoCard, KitoGroupLabel } from '@/components/kitomail/kito-rows';
+import { KitoChoicePage, KitoSelectRow } from '@/components/kitomail/kito-choice';
+import { KitoRowButton } from '@/components/kitomail/kito-rows';
 
-export function LanguageSettings() {
+export function LanguageSettings({ phone }: { phone?: boolean } = {}) {
   const t = useTranslations('settings.language_region');
   const tDays = useTranslations('calendar.days');
   const tGeneral = useTranslations('uxs_general');
   const desktop = useIsDesktopApp();
+  const tz = useTranslations('uxs_general');
+  const languageOptions = useLanguageOptions();
+  const setLocale = useLocaleStore((state) => state.setLocale);
+  const localeChoice = useLocaleStore((state) => state.locale) || 'auto';
+  // The zone list and browser zone are read after mount (as in TimeZonePicker).
+  const [zones, setZones] = useState<string[]>([]);
+  const [browserTimeZone, setBrowserTimeZone] = useState('UTC');
+  const [zonePageOpen, setZonePageOpen] = useState(false);
+  const tCommon = useTranslations('common');
+  useEffect(() => { if (phone) { setZones(listTimeZones()); setBrowserTimeZone(getBrowserTimeZone()); } }, [phone]);
 
   const { dateFormat, dateLocale, timeFormat, firstDayOfWeek, timeZone, updateSetting } = useSettingsStore();
 
@@ -84,6 +100,58 @@ export function LanguageSettings() {
       return '';
     }
   }, [timeZone, timeFormat, locale]);
+
+  if (phone) {
+    // kitomail (Style Guide, General, phone; decided 08.12.2026): one card, five rows; each
+    // a short choice in the phone's own menu. No date order (follows the language).
+    const extra = timeZone !== AUTO_TIME_ZONE ? [timeZone] : [];
+    const { common, all } = timeZoneChoices(zones, { locale: getEffectiveLocale(), extra });
+    const zoneOption = (choice: { value: string; city: string; offset: string; name?: string }) => ({
+      value: choice.value, label: choice.city, hint: choice.offset,
+      keywords: [choice.value.replace(/_/g, ' '), choice.name ?? '', choice.offset.replace('GMT', 'UTC')].join(' '),
+    });
+    const autoLabel = t('time_zone.auto', { zone: timeZoneCity(browserTimeZone) });
+    const zoneGroups = [
+      { options: [{ value: AUTO_TIME_ZONE, label: autoLabel }] },
+      { label: tz('time_zone_common'), options: common.map(zoneOption) },
+      { label: tz('time_zone_all'), options: all.map(zoneOption) },
+    ];
+    const zoneLabel = timeZone === AUTO_TIME_ZONE ? autoLabel : timeZoneCity(timeZone);
+    return (
+      <>
+        <KitoGroupLabel>{t('title')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={t('language.label')} value={localeChoice} testId="kito-general-language"
+            options={languageOptions.map((o) => ({ value: o.value, label: o.label }))} onChange={setLocale} />
+          <KitoSelectRow label={t('date_format.label')} value={dateFormat} testId="kito-general-date-format"
+            options={[
+              { value: 'smart', label: withExample(t('date_format.smart'), preview.dateFormat.smart) },
+              { value: 'relative', label: withExample(t('date_format.relative'), preview.dateFormat.relative) },
+              { value: 'full', label: withExample(t('date_format.full'), preview.dateFormat.full) },
+            ]}
+            onChange={(value) => updateSetting('dateFormat', value as DateFormat)} />
+          <KitoSelectRow label={t('time_format.label')} value={timeFormat} testId="kito-general-time-format"
+            options={[{ value: '12h', label: t('time_format.12h') }, { value: '24h', label: t('time_format.24h') }]}
+            onChange={(value) => updateSetting('timeFormat', value as TimeFormat)} />
+          {/* A long list: a sub-page with a search on top (decided 08.12.2026). */}
+          <KitoRowButton label={t('time_zone.label')} value={zoneLabel} onClick={() => setZonePageOpen(true)} testId="kito-general-time-zone" />
+          <KitoSelectRow label={t('first_day.label')} value={firstDayOfWeek.toString()} testId="kito-general-first-day"
+            options={[{ value: '1', label: tDays('monday') }, { value: '6', label: tDays('saturday') }, { value: '0', label: tDays('sunday') }]}
+            onChange={(value) => updateSetting('firstDayOfWeek', parseInt(value) as FirstDayOfWeek)} />
+        </KitoCard>
+        <KitoChoicePage
+          isOpen={zonePageOpen}
+          title={t('time_zone.label')}
+          groups={zoneGroups}
+          searchLabel={tCommon('search')}
+          value={timeZone}
+          onSelect={(value) => updateSetting('timeZone', value)}
+          onBack={() => setZonePageOpen(false)}
+          testId="kito-general-time-zone-page"
+        />
+      </>
+    );
+  }
 
   return (
     <SettingsSection id="language" title={t('title')} description={t('description')}>

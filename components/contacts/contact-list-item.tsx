@@ -9,6 +9,8 @@ import type { ContactCard } from "@/lib/jmap/types";
 import { getContactDisplayName, getContactPhotoRef, getContactPrimaryEmail } from "@/stores/contact-store";
 import { CheckSquare, Square } from "@/components/icons";
 import { densityShowsAvatar, type Density } from "@/lib/density";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { SelectableAvatar } from "@/components/email/selectable-avatar";
 
 interface ContactListItemProps {
   contact: ContactCard;
@@ -35,6 +37,9 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
     if (rowRef.current) onLongPress?.(rowRef.current);
   }, !!onLongPress);
   const t = useTranslations("contacts");
+  // kitomail (12.12.2026): selecting on the phone looks as in Mail - the avatar turns
+  // into a check mark, the row is tinted; no checkbox in front.
+  const kitoPhone = useKitoPhone();
   const name = getContactDisplayName(contact);
   const email = getContactPrimaryEmail(contact);
   const org = contact.organizations
@@ -75,6 +80,10 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
       tabIndex={isFocused ? 0 : -1}
       data-contact-id={contact.id}
       data-menu-open={isMenuTarget || undefined}
+      data-checked={isChecked ? "" : undefined}
+      // kitomail (13.12.2026): on the phone the open contact shows only by its avatar.
+      data-kito-contact-row={kitoPhone ? "" : undefined}
+      data-kito-active={kitoPhone && isSelected ? "" : undefined}
       onFocus={onFocus}
       draggable
       onDragStart={handleDragStart}
@@ -82,14 +91,16 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, contact) : undefined}
       className={cn(
         "w-full flex items-center cursor-pointer select-none transition-all duration-200 border-b border-border outline-none focus-inset",
-        isSelected
-          ? "bg-selection shadow-sm"
-          : isMenuTarget ? "bg-muted shadow-sm" : "bg-background hover:bg-muted hover:shadow-sm",
-        isChecked && !isSelected && "ring-2 ring-primary/20 bg-selection/60",
+        kitoPhone
+          ? "bg-background"
+          : isSelected
+            ? "bg-selection shadow-sm"
+            : isMenuTarget ? "bg-muted shadow-sm" : "bg-background hover:bg-muted hover:shadow-sm",
+        isChecked && !isSelected && (kitoPhone ? "ring-2 ring-primary/20 bg-accent/40" : "ring-2 ring-primary/20 bg-selection/60"),
       )}
       style={{ gap: 'var(--density-item-gap)', paddingInline: '16px', paddingBlock: 'var(--density-item-py)' }}
     >
-      {hasSelection && (
+      {hasSelection && !(kitoPhone && densityShowsAvatar(density)) && (
         <button
           type="button"
           role="checkbox"
@@ -112,9 +123,19 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
         </button>
       )}
 
-      {densityShowsAvatar(density) && (
+      {densityShowsAvatar(density) && (kitoPhone ? (
+        <SelectableAvatar
+          name={name}
+          email={email}
+          contactPhoto={getContactPhotoRef(contact) ?? null}
+          size="sm"
+          checked={isChecked}
+          onToggle={onCheckboxClick}
+          selectLabel={t("select_contact", { name: name || email || "-" })}
+        />
+      ) : (
         <Avatar name={name} email={email} contactPhoto={getContactPhotoRef(contact) ?? null} size="sm" className="flex-shrink-0" />
-      )}
+      ))}
 
       <div className="flex-1 min-w-0">
         <div className="text-sm font-medium truncate">

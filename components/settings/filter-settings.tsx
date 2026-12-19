@@ -29,6 +29,9 @@ import { useManagedAccountStore } from "@/stores/managed-account-store";
 import { runRuleOnScope, type ApplyScope } from "@/lib/filters/rule-scope";
 import { resolveMailboxRuleTarget } from "@/lib/filters/quick-rule-target";
 import { localizeMailboxName } from "@/lib/mailbox-label";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoFilterList } from "./kito-filter-settings";
 import {
   Plus,
   GripVertical,
@@ -224,7 +227,9 @@ export function FilterSettings() {
   const { client } = useAuthStore();
   const storeMailboxes = useEmailStore((s) => s.mailboxes);
   const fetchMailboxes = useEmailStore((s) => s.fetchMailboxes);
-  const expandedFilterView = useSettingsStore((s) => s.expandedFilterView);
+  // kitomail: no expanded view (Bulwark's coloured if/then chips); one summary line.
+  const expandedFilterView = useSettingsStore((s) => s.expandedFilterView) && !KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && KITOMAIL_FEATURES.fewSettings;
   const updateSetting = useSettingsStore((s) => s.updateSetting);
 
   const {
@@ -453,10 +458,22 @@ export function FilterSettings() {
   );
 
   const { dialogProps: confirmProps, confirm } = useConfirmDialog();
+  const performReset = useCallback(async () => {
+    resetToVisualBuilder();
+    if (client) {
+      try {
+        await saveFilters(client);
+        toast.success(tNotifications("filters_saved"));
+      } catch {
+        toast.error(tNotifications("filters_save_failed"));
+      }
+    }
+  }, [resetToVisualBuilder, client, saveFilters, tNotifications]);
   // The script typed in the raw editor is thrown away, so it asks first (R3).
   const handleResetToVisual = useCallback(async () => {
     const ok = await confirm({
-      title: t("reset_title"),
+      // kitomail (10.12.2026, variant b): without the Sieve editor, no title about a „visual editor“.
+      title: KITOMAIL_FEATURES.sieveEditor ? t("reset_title") : "",
       message: t("reset_warning"),
       confirmText: t("confirm_reset"),
       variant: "destructive",
@@ -537,6 +554,58 @@ export function FilterSettings() {
     setDragOverIndex(null);
   }, []);
 
+  const ruleEditor = showRuleModal && (
+    <RuleEditor
+      rule={editingRule}
+      previewMatches={inboxOffer ? (r, o) => previewRule(inboxOffer.target, r, { ...o, folderId: inboxOffer.inbox.id }) : undefined}
+      onDelete={editingRule ? () => {
+        const id = editingRule.id;
+        setShowRuleModal(false);
+        setEditingRule(undefined);
+        void handleDelete(id);
+      } : undefined}
+      mailboxes={mailboxes}
+      maxRedirects={sieveCapabilities?.maxNumberRedirects}
+      periodsSupported={supportsPeriods(sieveCapabilities?.sieveExtensions)}
+      regexSupported={supportsRegex(sieveCapabilities?.sieveExtensions)}
+      forwardsBefore={forwardsOfEdited.before}
+      forwardsAfter={forwardsOfEdited.after}
+      offerApplyToExisting={!!inboxOffer}
+      applyExistingFolder={inboxOffer?.folder}
+      onSave={handleSaveRule}
+      onClose={() => {
+        setShowRuleModal(false);
+        setEditingRule(undefined);
+      }}
+    />
+  );
+
+  // kitomail (10.12.2026; Style Guide „Filter“): the phone's own page.
+  if (kitoPhone) {
+    const busy = showRuleModal;
+    const state = !isSupported ? "unsupported" : isLoading && !busy ? "loading" : error && !busy ? "error" : isOpaque ? "opaque" : "ready";
+    return (
+      <>
+        <KitoFilterList
+          rules={rules}
+          mailboxes={mailboxes}
+          state={state}
+          vacationEnabled={!!vacationEnabled}
+          forwardsIgnored={forwardsIgnored}
+          onNew={() => { setEditingRule(undefined); setShowRuleModal(true); }}
+          onOpen={(rule) => { setEditingRule(rule); setShowRuleModal(true); }}
+          onMove={(from, to) => void moveRule(from, to)}
+          onReset={() => void performReset()}
+          onVacation={() => {
+            try { localStorage.setItem('settings-active-tab', 'vacation'); } catch { /* ignore */ }
+            window.dispatchEvent(new CustomEvent('settings-tab-change', { detail: 'vacation' }));
+          }}
+        />
+        {ruleEditor}
+      </>
+    );
+  }
+
   if (!isSupported) {
     return (
       <SettingsSection title={t("title")} description={t("description")}>
@@ -582,20 +651,20 @@ export function FilterSettings() {
             <div className="flex-1">
               <p>{t("opaque_warning")}</p>
               <div className="flex gap-3 mt-2">
-                <button
+                {KITOMAIL_FEATURES.sieveEditor && <button
                   type="button"
                   onClick={() => setShowSieveEditor(true)}
                   className="text-primary hover:underline font-medium"
                 >
                   {t("open_sieve_editor")}
-                </button>
+                </button>}
                 <button
                   type="button"
                   onClick={() => void handleResetToVisual()}
                   className="text-red-600 dark:text-red-400 hover:underline font-medium flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  {t("reset_to_visual")}
+                  {KITOMAIL_FEATURES.sieveEditor ? t("reset_to_visual") : t("confirm_reset")}
                 </button>
               </div>
             </div>
@@ -809,7 +878,7 @@ export function FilterSettings() {
               {t("add_rule")}
             </Button>
           )}
-          {(showRawEditor || isOpaque) && (
+          {KITOMAIL_FEATURES.sieveEditor && (showRawEditor || isOpaque) && (
             <>
               <Button
                 variant="outline"
@@ -833,7 +902,7 @@ export function FilterSettings() {
               {t("saving")}
             </div>
           )}
-          {!isOpaque && rules.length > 0 && (
+          {!isOpaque && rules.length > 0 && !KITOMAIL_FEATURES.fewSettings && (
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{t("show_rule_details")}</span>
               <ToggleSwitch
@@ -846,33 +915,9 @@ export function FilterSettings() {
         </div>
       </div>
 
-      {showRuleModal && (
-        <RuleEditor
-          rule={editingRule}
-          previewMatches={inboxOffer ? (r, o) => previewRule(inboxOffer.target, r, { ...o, folderId: inboxOffer.inbox.id }) : undefined}
-          onDelete={editingRule ? () => {
-            const id = editingRule.id;
-            setShowRuleModal(false);
-            setEditingRule(undefined);
-            void handleDelete(id);
-          } : undefined}
-          mailboxes={mailboxes}
-          maxRedirects={sieveCapabilities?.maxNumberRedirects}
-          periodsSupported={supportsPeriods(sieveCapabilities?.sieveExtensions)}
-          regexSupported={supportsRegex(sieveCapabilities?.sieveExtensions)}
-          forwardsBefore={forwardsOfEdited.before}
-          forwardsAfter={forwardsOfEdited.after}
-          offerApplyToExisting={!!inboxOffer}
-          applyExistingFolder={inboxOffer?.folder}
-          onSave={handleSaveRule}
-          onClose={() => {
-            setShowRuleModal(false);
-            setEditingRule(undefined);
-          }}
-        />
-      )}
+      {ruleEditor}
 
-      {showSieveEditor && (
+      {KITOMAIL_FEATURES.sieveEditor && showSieveEditor && (
         <SieveEditorModal
           content={rawScript}
           onSave={handleSaveSieve}

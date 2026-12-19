@@ -208,6 +208,8 @@ interface RichTextEditorProps {
    * pasted or dropped still need onImageUpload.
    */
   pictureFromWeb?: boolean;
+  /** kitomail: false leaves out the numbered list (the signature's short toolbar, 09.12.2026). */
+  orderedList?: boolean;
   /** The editing area's accessible name ("Message"). */
   ariaLabel?: string;
   /** The body failed validation: exposed as aria-invalid on the editing area. */
@@ -531,6 +533,7 @@ export function RichTextEditor({
   onChange,
   onImageUpload,
   pictureFromWeb = false,
+  orderedList = true,
   placeholder,
   className,
   hasError,
@@ -1470,6 +1473,7 @@ export function RichTextEditor({
         >
           <List className="w-4 h-4" />
         </ToolbarButton>
+        {orderedList && (
         <ToolbarButton
           item="ordered-list"
           pressed={editor.isActive("orderedList")}
@@ -1478,6 +1482,7 @@ export function RichTextEditor({
         >
           <ListOrdered className="w-4 h-4" />
         </ToolbarButton>
+        )}
         {place("blocks", <>
         <ToolbarButton
           item="quote"

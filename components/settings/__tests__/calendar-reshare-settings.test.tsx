@@ -5,6 +5,12 @@ import { useCalendarStore } from '@/stores/calendar-store';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Calendar } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's behaviour (sharing, all settings) is what these tests check.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true } };
+});
+
 // #1939: Settings > Calendar management offers Share for a calendar someone
 // shared with the user when the owner gave them the share right. The dialog
 // works on the owner's calendar: the owner is not offered as a new sharee.

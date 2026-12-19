@@ -7,6 +7,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useToastStore } from '@/stores/toast-store';
 import type { Calendar } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's behaviour (sharing, all settings) is what these tests check.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true } };
+});
+
 // #1731: Calendar management offers to hide the shared calendars the user
 // hasn't subscribed to, and then a subscribe button on each shared one,
 // which sets isSubscribed on the server.

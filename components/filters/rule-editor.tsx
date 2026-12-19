@@ -38,6 +38,10 @@ import type { RulePreview } from "@/lib/filters/rule-preview";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useKeywordFormat } from "@/hooks/use-keyword-format";
 import { RuleFolderPicker } from "./rule-folder-picker";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { KITO_FILTER_COMPARATORS, KITO_FILTER_KINDS, kitoRule } from "@/lib/kito-filter-options";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoRuleEditor } from "./kito-rule-editor";
 
 export interface RuleEditorProps {
   rule?: FilterRule;
@@ -57,7 +61,7 @@ export interface RuleEditorProps {
   onClose: () => void;
 }
 
-type ConditionKind = Exclude<FilterConditionField, "attachment"> | "attachment_any" | "attachment_type";
+export type ConditionKind = Exclude<FilterConditionField, "attachment"> | "attachment_any" | "attachment_type";
 
 const KINDS: ConditionKind[] = [
   "from", "to", "cc", "delivered_to", "subject", "body", "header", "size", "attachment_any", "attachment_type", "all",
@@ -73,7 +77,7 @@ const BODY_COMPARATORS: FilterComparator[] = ["contains", "not_contains"];
 const DELIVERED_COMPARATORS: FilterComparator[] = ["address_is", "domain_is", "contains"];
 const PLAIN_COMPARATORS = new Set<FilterComparator>(["contains", "is", "address_is", "domain_is"]);
 
-function kindOf(c: FilterCondition): ConditionKind {
+export function kindOf(c: FilterCondition): ConditionKind {
   if (c.field === "attachment") return c.comparator === "has_type" ? "attachment_type" : "attachment_any";
   return c.field;
 }
@@ -86,7 +90,7 @@ function comparatorsFor(kind: ConditionKind, regex: boolean): FilterComparator[]
   return regex && REGEX_FIELDS.has(kind) ? [...base, "regex"] : base;
 }
 
-function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): FilterCondition {
+export function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): FilterCondition {
   if (kind === "attachment_any") return { field: "attachment", comparator: "has_any", value: "" };
   if (kind === "attachment_type") {
     return { field: "attachment", comparator: "has_type", value: c.field === "attachment" ? c.value : "" };
@@ -100,21 +104,21 @@ function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): Filt
   return next;
 }
 
-function takesNoValue(c: Pick<FilterCondition, "field" | "comparator">): boolean {
+export function takesNoValue(c: Pick<FilterCondition, "field" | "comparator">): boolean {
   return c.field === "all" || (c.field === "attachment" && c.comparator === "has_any");
 }
 
-function valueToInput(v: string | string[]): string {
+export function valueToInput(v: string | string[]): string {
   return Array.isArray(v) ? v.join(", ") : v;
 }
 
-function inputToValue(s: string): string | string[] {
+export function inputToValue(s: string): string | string[] {
   const parts = s.split(",").map((p) => p.trim()).filter((p) => p.length > 0);
   if (parts.length === 0) return "";
   return parts.length === 1 ? parts[0] : parts;
 }
 
-function isEmptyValue(v: string | string[]): boolean {
+export function isEmptyValue(v: string | string[]): boolean {
   return Array.isArray(v) ? v.every((x) => !x.trim()) : !v.trim();
 }
 
@@ -153,7 +157,22 @@ const fieldClass =
   "px-2.5 py-1.5 text-sm rounded-md bg-muted border border-border text-foreground focus:outline-hidden transition-colors duration-150 hover:border-muted-foreground";
 const selectClass = cn(fieldClass, "cursor-pointer");
 
-export function RuleEditor({
+/**
+ * kitomail (10.12.2026): on the phone the rule is a form sheet after the Style Guide
+ * (KitoRuleEditor); on the desktop Bulwark's dialog with the same choice (see
+ * lib/kito-filter-options.ts). Both save the rule so the first match ends the run.
+ */
+export function RuleEditor(props: RuleEditorProps) {
+  const phone = useKitoPhone();
+  if (!KITOMAIL_FEATURES.fewSettings) return <BulwarkRuleEditor {...props} />;
+  const onSave: RuleEditorProps["onSave"] = (rule, options) => props.onSave(kitoRule(rule), options);
+  return phone ? <KitoRuleEditor {...props} onSave={onSave} /> : <BulwarkRuleEditor {...props} onSave={onSave} />;
+}
+
+/** kitomail: a kind or comparison not offered stays in the list while the rule uses it. */
+const kitoFew = KITOMAIL_FEATURES.fewSettings;
+
+function BulwarkRuleEditor({
   rule,
   initialRule,
   suggestions = [],
@@ -177,7 +196,7 @@ export function RuleEditor({
   const isEdit = !!rule;
   const emailKeywords = useSettingsStore((state) => state.emailKeywords);
   const showAdvanced = useSettingsStore((state) => state.showAdvancedSettings);
-  const regexOffered = regexSupported && showAdvanced;
+  const regexOffered = regexSupported && showAdvanced && !kitoFew;
   const { tagName } = useKeywordFormat();
 
   const start = rule ?? initialRule;
@@ -414,7 +433,9 @@ export function RuleEditor({
     }, { applyTo: effectiveApply });
   };
 
-  const visibleSuggestions = suggestions.filter((s) => !conditions.some((c) => sameCondition(c, s.condition)));
+  const visibleSuggestions = suggestions
+    .filter((s) => !conditions.some((c) => sameCondition(c, s.condition)))
+    .filter((s) => !kitoFew || (KITO_FILTER_KINDS as readonly string[]).includes(kindOf(s.condition)));
   const applySuggestion = (suggestion: RuleSuggestion) => {
     setConditions((prev) => {
       const kept = prev.filter((c) => takesNoValue(c) || !isEmptyValue(c.value));
@@ -539,7 +560,7 @@ export function RuleEditor({
             <ol className="space-y-2">
               {conditions.map((condition, index) => {
                 const kind = kindOf(condition);
-                const offered = comparatorsFor(kind, regexOffered || condition.comparator === "regex");
+                const offered = kitoFew ? (KITO_FILTER_COMPARATORS[kind] ?? comparatorsFor(kind, false)) : comparatorsFor(kind, regexOffered || condition.comparator === "regex");
                 const comparators = offered.length > 0 && !offered.includes(condition.comparator) ? [...offered, condition.comparator] : offered;
                 const invalid = valueMissing(condition) || regexShown(condition);
                 const size = condition.field === "size" ? parseSize(valueToInput(condition.value)) : null;
@@ -553,7 +574,7 @@ export function RuleEditor({
                         className={selectClass}
                         aria-label={tEditor("condition_number", { number: index + 1 })}
                       >
-                        {KINDS.map((k) => (
+                        {(kitoFew ? [...KITO_FILTER_KINDS, ...(KITO_FILTER_KINDS as readonly string[]).includes(kind) ? [] : [kind]] as ConditionKind[] : KINDS).map((k) => (
                           <option key={k} value={k}>
                             {k === "attachment_any" ? tEditor("has_attachment") : k === "attachment_type" ? tEditor("attachment_type") : t(`condition_fields.${k}`)}
                           </option>
@@ -751,7 +772,7 @@ export function RuleEditor({
                   className="w-full"
                 />,
               )}
-              {thenRow(
+              {(!kitoFew || checklist.copy.on) && thenRow(
                 "copy",
                 checklist.copy.on,
                 (on) => update({ copy: { ...checklist.copy, on } }),
@@ -763,7 +784,7 @@ export function RuleEditor({
                   invalid={actionInvalid("copy")}
                   className="w-full"
                 />,
-                filing && (
+                filing && !kitoFew && (
                   <label className="flex items-center gap-2.5 mt-1.5 text-sm text-muted-foreground cursor-pointer">
                     <input
                       type="checkbox"
@@ -775,7 +796,7 @@ export function RuleEditor({
                   </label>
                 ),
               )}
-              {(!forwardUnavailable || checklist.forward.on) && thenRow(
+              {((!forwardUnavailable && !kitoFew) || checklist.forward.on) && thenRow(
                 "forward",
                 checklist.forward.on,
                 (on) => update({ forward: { ...checklist.forward, on } }),
@@ -807,7 +828,7 @@ export function RuleEditor({
                 ),
               )}
               {(folded.actions.some((a) => a.type === "keep") || checklist.keep) && thenRow("keep", checklist.keep, (on) => update({ keep: on }))}
-              {thenRow(
+              {(!kitoFew || checklist.reject.on) && thenRow(
                 "reject",
                 checklist.reject.on,
                 (on) => update({ reject: { ...checklist.reject, on } }),
@@ -822,8 +843,9 @@ export function RuleEditor({
                   className={cn("w-full", actionInvalid("reject") && "border-destructive")}
                 />,
               )}
-              {thenRow("discard", checklist.discard, (on) => update({ discard: on }))}
-              <div className="py-1">
+              {(!kitoFew || checklist.discard) && thenRow("discard", checklist.discard, (on) => update({ discard: on }))}
+              {/* kitomail: the first matching rule ends the run, always. */}
+              {!kitoFew && <div className="py-1">
                 <label className="flex items-center gap-2.5 min-h-9 text-sm text-foreground cursor-pointer">
                   <input
                     type="checkbox"
@@ -833,7 +855,7 @@ export function RuleEditor({
                   />
                   {tEditor("continue_rules")}
                 </label>
-              </div>
+              </div>}
             </div>
             <FieldError id="rule-actions-error" text={shown(errors.actions)} />
           </section>
@@ -850,7 +872,7 @@ export function RuleEditor({
               />
             </div>
 
-            {(periodsSupported || hadPeriod) && (
+            {((periodsSupported && !kitoFew) || hadPeriod) && (
               <div>
                 <label className="flex items-center gap-2.5 text-sm text-foreground cursor-pointer">
                   <input

@@ -1,6 +1,8 @@
 "use client";
 
 import { AppMain, SkipLink } from "@/components/layout/app-landmarks";
+import { peekKitoReturn } from '@/lib/kito-return';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { LEGACY_TAB_MAP, MOVED_SECTIONS } from "@/lib/settings-tabs";
 import { useState, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -69,6 +71,10 @@ import { useManagedAccountStore } from '@/stores/managed-account-store';
 import { useIsDesktop } from '@/hooks/use-media-query';
 import { NavigationRail } from '@/components/layout/navigation-rail';
 import { PhoneHeaderActions } from '@/components/layout/phone-header-actions';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoPageTitleProvider } from '@/components/kitomail/kito-page-title';
+import { Dialog } from '@/components/ui/dialog';
+import { KITO_CLOSE_SETTINGS_SHEET } from '@/components/identity/identity-manager-modal';
 import { useAppSidePanel } from '@/components/plugins/app-side-panel';
 import { SidebarAppsModal } from '@/components/layout/sidebar-apps-modal';
 import { InlineAppView } from '@/components/layout/inline-app-view';
@@ -256,6 +262,15 @@ function isTypingTarget(target: EventTarget | null): boolean {
 /** Settings pages that share their name with an app in the palette's Go to group. */
 const APP_SETTINGS_TABS = new Set(['calendar', 'contacts', 'files']);
 
+/**
+ * Pages listed only with „Show advanced settings“ on: Bulwark's (Troubleshooting), and for
+ * kitomail Reading, which holds only the advanced Downloads (variant A, 09.12.2026).
+ * A search or link still opens them, as Bulwark does for Troubleshooting.
+ */
+function kitoAdvancedOnly(tabId: string): boolean {
+  return ADVANCED_ONLY_TABS.has(tabId as Tab) || (KITOMAIL_FEATURES.fewSettings && tabId === 'reading');
+}
+
 /** A search result for a row the page shows only with Advanced on: opening it shows the row anyway. */
 function SearchResultAdvancedBadge({ label }: { label: string }) {
   return (
@@ -351,6 +366,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   const [searchQuery, setSearchQuery] = useState('');
   const [pendingHighlight, setPendingHighlight] = useState<{ tab: SettingsTabId; label: string; pluginId?: string; advanced?: boolean } | null>(null);
   const isDesktop = useIsDesktop();
+  // kitomail: on the phone the list's search sits in the head pill (Style Guide).
+  const kitoPhone = useKitoPhone();
   // Narrowing the window (or turning a tablet) keeps the page that was open
   // instead of dropping back to the page list.
   const wasDesktop = useRef(isDesktop);
@@ -584,6 +601,14 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     return () => window.removeEventListener('popstate', handlePop);
   }, [isDesktop, isEmbedded, mobileShowContent]);
 
+  // kitomail: a sub-page of the phone sheet (Your email addresses) closes the sheet with its X.
+  const closeSheetRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const handler = () => closeSheetRef.current();
+    window.addEventListener(KITO_CLOSE_SETTINGS_SHEET, handler);
+    return () => window.removeEventListener(KITO_CLOSE_SETTINGS_SHEET, handler);
+  }, []);
+
   // After clicking a search sub-result, scroll the matching setting into view
   // and add a temporary highlight class. Some tabs fetch data and render
   // their SettingItems only after a loading state, so retry until the element
@@ -767,7 +792,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
 
     // Mail
     { id: 'message_list', label: t('tabs.message_list'), icon: tabIcons.message_list, group: 'mail' },
-    { id: 'reading', label: t('tabs.reading'), icon: tabIcons.reading, group: 'mail' },
+    // kitomail (09.12.2026): Reading holds only Downloads now - not on the phone at all.
+    ...(KITOMAIL_FEATURES.fewSettings && kitoPhone ? [] : [{ id: 'reading' as Tab, label: t('tabs.reading'), icon: tabIcons.reading, group: 'mail' as TabGroup }]),
     { id: 'composing', label: t('tabs.composing'), icon: tabIcons.composing, group: 'mail' },
     { id: 'organize', label: isFeatureEnabled('customKeywordsEnabled') ? t('tabs.organize') : t('tabs.folders'), icon: tabIcons.organize, group: 'mail' },
     ...(supportsSieve ? [{ id: 'filters' as Tab, label: t('tabs.filters'), icon: tabIcons.filters, group: 'mail' as TabGroup }] : []),
@@ -800,7 +826,9 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     })),
 
     // After a rule at the end, with no heading.
-    { id: 'backup', label: tRoot(settingsTabLabelKey('backup')), icon: tabIcons.backup, group: 'bottom' },
+    // kitomail (10.12.2026, variant A): no Backup & import on the phone - mail archives of
+    // several GB don't belong in a phone browser; the desktop and IMAP stay for taking mail along.
+    ...(KITOMAIL_FEATURES.fewSettings && kitoPhone ? [] : [{ id: 'backup' as Tab, label: tRoot(settingsTabLabelKey('backup')), icon: tabIcons.backup, group: 'bottom' as TabGroup }]),
     // Listed only with advanced settings on (ADVANCED_ONLY_TABS); search and links open it anyway.
     { id: 'troubleshooting', label: tRoot(settingsTabLabelKey('troubleshooting')), icon: tabIcons.troubleshooting, group: 'bottom' },
     { id: 'about', label: tRoot(settingsTabLabelKey('about', inDesktopApp)), icon: tabIcons.about, group: 'bottom' },
@@ -830,7 +858,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   // Troubleshooting is in the list only with "Show advanced settings" on, while
   // it is open, or when a search finds it: its rows are for when something
   // goes wrong, and a result or link still opens them.
-  const listedTabs = visibleTabs.filter((tab) => !ADVANCED_ONLY_TABS.has(tab.id as Tab)
+  const listedTabs = visibleTabs.filter((tab) => !kitoAdvancedOnly(tab.id)
     || showAdvancedSettings || !!trimmedQuery || tab.id === activeTab);
 
   // Group tabs by category. Only Mail and Apps carry a heading.
@@ -936,7 +964,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   // capabilities are known; plugin entries are left out.
   const hintedTabs = client && !managedAccountId
     ? visibleTabs
-        .filter((tab) => !tab.id.includes(':') && (!ADVANCED_ONLY_TABS.has(tab.id as Tab) || showAdvancedSettings))
+        .filter((tab) => !tab.id.includes(':') && (!kitoAdvancedOnly(tab.id) || showAdvancedSettings))
         .map((tab) => tab.id).join(' ')
     : null;
   useEffect(() => {
@@ -989,12 +1017,17 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       {effectiveActiveTab === 'calendar' && (
         managedAccountId
           ? <CalendarManagementSettings />
-          : <><CalendarSettings /><div className="mt-8"><CalendarManagementSettings /></div></>
+          // kitomail: on the phone one page of cards, no gap of Bulwark's between the parts.
+          : kitoPhone && KITOMAIL_FEATURES.fewSettings
+            ? <><CalendarSettings /><CalendarManagementSettings /></>
+            : <><CalendarSettings /><div className="mt-8"><CalendarManagementSettings /></div></>
       )}
       {effectiveActiveTab === 'contacts' && (
         managedAccountId
           ? <AddressBookManagementSettings />
-          : <><ContactsSettings /><div className="mt-8"><AddressBookManagementSettings /></div></>
+          : kitoPhone && KITOMAIL_FEATURES.fewSettings
+            ? <><ContactsSettings /><AddressBookManagementSettings /></>
+            : <><ContactsSettings /><div className="mt-8"><AddressBookManagementSettings /></div></>
       )}
       {effectiveActiveTab === 'files' && <FilesSettingsComponent />}
       {effectiveActiveTab === 'files_sync' && <DesktopFilesSettings />}
@@ -1037,14 +1070,27 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     </AdvancedSettingsProvider>
   );
 
+  // Leaving a page on the phone: back to where it was opened from.
+  const closeMobilePage = () => {
+    // kitomail: opened from a phone sheet (Rules › Manage rules): back to that message.
+    const back = effectiveActiveTab === 'filters' ? peekKitoReturn() : null;
+    if (back) { router.push(back.path); return; }
+    window.history.back();
+  };
+  // kitomail (Style Guide, Einstellungen): on the phone a page opens as a sheet from the
+  // bottom over the list, like the mail's menu sheets; the X closes it. Same history
+  // entry as Bulwark's page, so the system back gesture still closes it.
+  const kitoSheetPages = kitoPhone && !isEmbedded;
+  closeSheetRef.current = () => { if (kitoSheetPages && mobileShowContent) closeMobilePage(); };
+
   // Mobile layout
   if (!isDesktop) {
-    if (mobileShowContent) {
+    if (mobileShowContent && !kitoSheetPages) {
       return (
         <div className={cn("flex flex-col bg-background pt-[var(--app-top-inset)]", isEmbedded ? "h-full" : "h-dvh")}>
           <AppTopBannerSlot />
           <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-background shrink-0">
-            <IconButton label={t('back_to_settings')} size="icon-lg" onClick={() => window.history.back()}>
+            <IconButton label={t('back_to_settings')} size="icon-lg" onClick={closeMobilePage}>
               <ArrowLeft />
             </IconButton>
             <h1 className="font-semibold text-lg truncate">{activeTabLabel}</h1>
@@ -1073,16 +1119,38 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     return (
       <div className={cn("flex flex-col bg-background pt-[var(--app-top-inset)]", isEmbedded ? "h-full" : "h-dvh")}>
         <AppTopBannerSlot />
-        <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-background shrink-0">
-          <IconButton label={t('back_to_mail')} size="icon-lg" onClick={() => router.push('/')}>
-            <ArrowLeft />
-          </IconButton>
-          <div className="flex items-center gap-2">
-            <SettingsIcon className="w-5 h-5 text-muted-foreground" />
-            <h1 className="font-semibold text-lg">{t('title')}</h1>
+        {kitoPhone ? (
+          // kitomail: the head pill holds the search, then ⋮ and the avatar; no back to mail
+          // (the navigation bar is the way there), no gear, the title stays for screen readers.
+          <div className="flex items-center gap-2 shrink-0" data-kito-settings-head="">
+            <h1 className="sr-only">{t('title')}</h1>
+            <div className="flex-1 min-w-0" data-kito-settings-search="">
+              <ToolbarSearch
+                ref={searchFieldRef}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery('')}
+                clearLabel={t('search_clear')}
+                placeholder={t('search_placeholder')}
+                aria-label={t('search_placeholder')}
+                aria-keyshortcuts="/ Control+F"
+                autoComplete="off"
+              />
+            </div>
+            <PhoneHeaderActions />
           </div>
-          <PhoneHeaderActions />
-        </div>
+        ) : (
+          <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-background shrink-0">
+            <IconButton label={t('back_to_mail')} size="icon-lg" onClick={() => router.push('/')}>
+              <ArrowLeft />
+            </IconButton>
+            <div className="flex items-center gap-2">
+              <SettingsIcon className="w-5 h-5 text-muted-foreground" />
+              <h1 className="font-semibold text-lg">{t('title')}</h1>
+            </div>
+            <PhoneHeaderActions />
+          </div>
+        )}
 
         <AppMain
           key="settings-page-list"
@@ -1093,76 +1161,80 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
           className="relative flex-1 overflow-y-auto"
           data-tour="settings-tabs"
         >
-          <div className="px-4 pt-3 pb-1">
-            <ToolbarSearch
-              ref={searchFieldRef}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onClear={() => setSearchQuery('')}
-              clearLabel={t('search_clear')}
-              placeholder={t('search_placeholder')}
-              aria-label={t('search_placeholder')}
-              aria-keyshortcuts="/ Control+F"
-              autoComplete="off"
-            />
-          </div>
-          <div className="py-2">
+          {!kitoPhone && (
+            <div className="px-4 pt-3 pb-1">
+              <ToolbarSearch
+                ref={searchFieldRef}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery('')}
+                clearLabel={t('search_clear')}
+                placeholder={t('search_placeholder')}
+                aria-label={t('search_placeholder')}
+                aria-keyshortcuts="/ Control+F"
+                autoComplete="off"
+              />
+            </div>
+          )}
+          <div className="py-2" data-kito-settings-groups="">
             {filteredGroupedTabs.length === 0 && (
               <div className="px-5 py-6 text-sm text-muted-foreground text-center">
                 {t('search_no_results')}
               </div>
             )}
             {filteredGroupedTabs.map((group, groupIndex) => (
-              <div key={group.group}>
-                {groupIndex > 0 && <div className="mx-5 my-2 border-t border-border" />}
+              <div key={group.group} data-kito-settings-group="">
+                {groupIndex > 0 && <div className="mx-5 my-2 border-t border-border" data-kito-settings-rule="" />}
                 {group.label && (
-                  <div className="px-5 pt-3 pb-1.5">
+                  <div className="px-5 pt-3 pb-1.5" data-kito-settings-group-label="">
                     <span className="text-xs font-semibold text-muted-foreground">
                       {group.label}
                     </span>
                   </div>
                 )}
-                {group.items.map((tab) => {
-                  const Icon = tab.icon;
-                  const subs = subResultsForTab(tab.id);
-                  return (
-                    <div key={tab.id}>
-                      <button
-                        data-testid={`settings-tab-${tab.id}`}
-                        onClick={() => handleTabSelect(tab.id)}
-                        className={cn(
-                          'w-full flex items-center justify-between py-3.5 pe-5 text-sm text-foreground hover:bg-muted transition-colors duration-150',
-                          tab.sub ? 'ps-12' : 'ps-5',
-                        )}
-                      >
-                        <span className="flex items-center gap-3">
-                          <Icon className="w-4 h-4 text-muted-foreground" />
-                          {tab.label}
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                      </button>
-                      {subs.map((sub) => (
+                <div data-kito-settings-card="">
+                  {group.items.map((tab) => {
+                    const Icon = tab.icon;
+                    const subs = subResultsForTab(tab.id);
+                    return (
+                      <div key={tab.id}>
                         <button
-                          key={`${tab.id}:${sub.label}`}
-                          onClick={() => handleSubResultSelect(tab.id, sub)}
-                          className="w-full flex items-center gap-2 ps-12 pe-5 py-2 pointer-coarse:min-h-11 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 text-start"
+                          data-testid={`settings-tab-${tab.id}`}
+                          onClick={() => handleTabSelect(tab.id)}
+                          className={cn(
+                            'w-full flex items-center justify-between py-3.5 pe-5 text-sm text-foreground hover:bg-muted transition-colors duration-150',
+                            tab.sub ? 'ps-12' : 'ps-5',
+                          )}
                         >
-                          <span className="truncate" title={sub.label}>{sub.label}</span>
-                          {sub.advanced && <SearchResultAdvancedBadge label={t('advanced_switch.badge')} />}
+                          <span className="flex items-center gap-3">
+                            <Icon className="w-4 h-4 text-muted-foreground" />
+                            {tab.label}
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground" />
                         </button>
-                      ))}
-                    </div>
-                  );
-                })}
+                        {subs.map((sub) => (
+                          <button
+                            key={`${tab.id}:${sub.label}`}
+                            onClick={() => handleSubResultSelect(tab.id, sub)}
+                            className="w-full flex items-center gap-2 ps-12 pe-5 py-2 pointer-coarse:min-h-11 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-150 text-start"
+                          >
+                            <span className="truncate" title={sub.label}>{sub.label}</span>
+                            {sub.advanced && <SearchResultAdvancedBadge label={t('advanced_switch.badge')} />}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-border px-2 py-2">
+          <div className="border-t border-border px-2 py-2" data-kito-settings-extras="">
             <HelpLinks className="px-3 py-2" />
             <AdvancedSettingsSwitch />
           </div>
-          <div className="border-t border-border px-5 py-3">
+          <div className="border-t border-border px-5 py-3" data-kito-settings-signout="">
             <button
               onClick={() => logout()}
               className="w-full flex items-center gap-3 py-2.5 text-sm text-destructive hover:bg-muted rounded-md px-2 transition-colors duration-150"
@@ -1183,6 +1255,22 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
           />
         )}
         <SidebarAppsModal isOpen={showAppsModal} onClose={closeAppsModal} />
+        {kitoSheetPages && (
+          <Dialog
+            isOpen={mobileShowContent}
+            onClose={closeMobilePage}
+            title={activeTabLabel}
+            testId="kito-settings-sheet"
+            bodyClassName="px-0 pb-16"
+          >
+            {/* A key per page: a page opens at its top, not at the scroll offset of the one before. */}
+            <div key={effectiveActiveTab} data-kito-settings-page={effectiveActiveTab}>
+              <KitoPageTitleProvider value={activeTabLabel || null}>
+                {renderTabContent()}
+              </KitoPageTitleProvider>
+            </div>
+          </Dialog>
+        )}
       </div>
     );
   }

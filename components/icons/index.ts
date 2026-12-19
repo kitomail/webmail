@@ -6,6 +6,10 @@
 // BookPlus (book-2), FolderSync (folders), HardDrive (server-2), Mails (inbox),
 // PowerOff (power), PlayCircle (player-play), ScrollText (file-text).
 //
+// kitomail r5u (17.12.2026): MoveTo (file-arrow-right) is "Move to" everywhere - the folder
+// with the arrow down (FolderInput) looked like Download next to it. No comments inside the
+// export list below: scripts/build-plugin-sandbox.mjs splits it at every comma.
+//
 // Icons chosen by name at runtime (sidebar apps, message-list tabs) resolve
 // through ./named instead.
 
@@ -114,6 +118,7 @@ export {
   IconFold as FoldVertical,
   IconFolder as Folder,
   IconFolderDown as FolderInput,
+  IconFileArrowRight as MoveTo,
   IconFolderOpen as FolderOpen,
   IconFolderPlus as FolderPlus,
   IconFolderSearch as FolderSearch,
@@ -162,6 +167,7 @@ export {
   IconLogin as LogIn,
   IconLogout as LogOut,
   IconMail as Mail,
+  IconMailFast as MailFast,
   IconMailCheck as MailCheck,
   IconMailOpened as MailOpen,
   IconMailX as MailX,
@@ -175,6 +181,7 @@ export {
   IconMinimize as Minimize2,
   IconMinus as Minus,
   IconDeviceDesktop as Monitor,
+  IconMask as Mask,
   IconMoon as Moon,
   IconDots as MoreHorizontal,
   IconDotsVertical as MoreVertical,
@@ -228,6 +235,7 @@ export {
   IconFileText as ScrollText,
   IconSearch as Search,
   IconZoomCancel as SearchX,
+  IconSelector as Selector,
   IconSend as Send,
   IconServer as Server,
   IconSettings as Settings,

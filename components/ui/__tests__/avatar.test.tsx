@@ -127,15 +127,20 @@ describe('Avatar', () => {
       const named = look(render(<Avatar name="Xaver Litzlbauer" email="xaver@litzlbauer.de" disableImages />).container);
       const bare = look(render(<Avatar email="Xaver@litzlbauer.de" disableImages />).container);
       expect(named.color).toBe(bare.color);
-      // Another address does get another colour.
+      // kitomail (variant D): everyone else is the same grey, as in Apple Mail.
       const other = look(render(<Avatar email="bob@example.com" disableImages />).container);
-      expect(other.color).not.toBe(bare.color);
+      expect(other.color).toBe(bare.color);
+      expect(bare.color).toBe('rgb(227, 226, 230)');
     });
 
     it('gives a signed-in account its account colour everywhere', () => {
       useAccountStore.setState({ accounts: [{ email: 'me@example.com', username: 'me', avatarColor: '#0d9488' } as never] });
       const { container } = render(<Avatar name="Me" email="ME@example.com" disableImages />);
-      expect((container.firstElementChild as HTMLElement).style.backgroundColor).toBe('rgb(13, 148, 136)');
+      // kitomail (variant E): one of the five lilacs, picked by the account's colour.
+      const div = container.firstElementChild as HTMLElement;
+      expect(['rgb(227, 221, 243)', 'rgb(211, 201, 236)', 'rgb(234, 220, 240)', 'rgb(220, 220, 243)', 'rgb(201, 189, 230)']).toContain(div.style.backgroundColor);
+      const again = render(<Avatar email="me@example.com" disableImages />).container.firstElementChild as HTMLElement;
+      expect(again.style.backgroundColor).toBe(div.style.backgroundColor);
     });
   });
 

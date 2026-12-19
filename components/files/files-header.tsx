@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { MobileHeader } from "@/components/layout/mobile-header";
 import { useTranslations } from "next-intl";
 import {
   Menu, ChevronRight, Search, X, ArrowUpDown, LayoutGrid, LayoutList,
   PanelRight, Download, Trash2, Scissors, Copy, Pencil, Share2, Clipboard,
-  MoreHorizontal, FolderOpen, Folder, ArrowUp, ArrowDown, RefreshCw, RotateCcw, FolderInput,
+  MoreHorizontal, FolderOpen, Folder, ArrowUp, ArrowDown, RefreshCw, RotateCcw, MoveTo, CheckCircle, Info,
 } from "@/components/icons";
 import { Button, TOUCH_HIT_AREA } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -13,7 +16,7 @@ import { ToolbarButton, ToolbarSearch, TOOLBAR_ACTIVE } from "@/components/ui/to
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator, ContextMenuCheckItem } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { PhoneHeaderActions } from "@/components/layout/phone-header-actions";
+import { PhoneHeaderActions, PhoneHeaderMenu } from "@/components/layout/phone-header-actions";
 import { cn } from "@/lib/utils";
 import { isInternalDrag, readDraggedNames } from "@/components/files/file-item-parts";
 import { PluginActions } from "@/components/plugins/plugin-actions";
@@ -49,6 +52,8 @@ interface SelectionActions {
   onCopy: () => void;
   onDelete: () => void;
   onClear: () => void;
+  /** kitomail: ticks every item shown; undefined once all are. */
+  onSelectAll?: () => void;
   /** The selection as plugins see it (file-actions). */
   pluginFiles: FileResourceView[];
   /** The one selected item's type, so plugins can offer type-specific actions; undefined for several. */
@@ -56,9 +61,13 @@ interface SelectionActions {
   /** Items in the trash: Restore and Delete permanently, nothing else. */
   trash?: boolean;
   onRestore?: () => void;
+  /** kitomail (r5u, 17.12.2026): the phone's ⓘ in the bar opens the details of the one ticked item. */
+  onDetails?: () => void;
 }
 
 interface FilesHeaderProps {
+  /** kitomail (r5r): "Select" in ⋮ on the phone - starts the selection mode. */
+  onKitoSelect?: () => void;
   crumbs: Crumb[];
   /** Pro shell: a label between the root and the account's folders. */
   accountLabel?: string | null;
@@ -94,6 +103,7 @@ interface FilesHeaderProps {
 const MAX_VISIBLE_CRUMBS = 3;
 
 export function FilesHeader({
+  onKitoSelect,
   crumbs,
   accountLabel,
   onNavigateCrumb,
@@ -130,6 +140,14 @@ export function FilesHeader({
   // A phone's row has no room for the path next to every tool: sort, view and details go in the ⋮.
   const narrow = useMediaQuery("(max-width: 30rem)") && compact;
   const toolsRef = useRef<HTMLDivElement>(null);
+  // kitomail (Style Guide, Files; 12.12.2026): selecting on the phone looks as in Mail and
+  // Contacts - the pill holds ✕, the count and Select all; the actions float at the bottom,
+  // the rest of them under ⋯ in a sheet. The search gets ← as a round button.
+  const kitoPhone = useKitoPhone();
+  const selectionMoreMenu = useContextMenu<null>();
+  const barMoreRef = useRef<HTMLSpanElement>(null);
+  const tTopBar = useTranslations("top_bar");
+  const tContacts = useTranslations("contacts");
 
   const headerClass = "flex items-center gap-1 px-3 h-14 box-content border-b border-border min-w-0 flex-shrink-0";
   // The row is px-3; the margin puts the button where the reader has it (px-4, lg:px-6).
@@ -207,6 +225,47 @@ export function FilesHeader({
     </ToolbarButton>
   );
 
+  if (selection && kitoPhone && !selection.trash) {
+    return (
+      <>
+        <MobileHeader
+          title={t("selected_count", { count: selection.count })}
+          selection={{
+            label: t("selected_count", { count: selection.count }),
+            clearLabel: t("clear_selection"),
+            selectAllLabel: t("select_all"),
+            onClear: selection.onClear,
+            onSelectAll: selection.onSelectAll,
+          }}
+        />
+        {selection.count > 0 && typeof document !== "undefined" && createPortal(
+          <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+            {/* kitomail: two layers as in Mail and Contacts - kitomail.css puts the glass on the outer one. */}
+            <div className="pointer-events-auto rounded-full border border-border bg-background shadow-lg">
+            <div data-kito-select-bar-inner="" data-testid="kito-files-select-bar" className="flex items-center gap-1 px-2 py-1.5">
+              {selection.canShare && <ToolButton icon={Share2} label={tMenu("files_share_button")} onClick={selection.onShare} compact />}
+              {selection.onMoveTo && <ToolButton icon={MoveTo} label={t("move_to")} onClick={selection.onMoveTo} compact />}
+              {selection.fileCount > 0 && <ToolButton icon={Download} label={t("download")} onClick={selection.onDownload} compact />}
+              {/* kitomail (r5u, 17.12.2026): ⓘ between Download and Delete; greyed out unless exactly one item is ticked. */}
+              {kitoPhone && selection.onDetails && <ToolButton icon={Info} label={t("details")} onClick={selection.onDetails} disabled={selection.count !== 1} compact />}
+              <ToolButton icon={Trash2} label={t("delete")} onClick={selection.onDelete} compact destructive />
+              <ToolButton icon={MoreHorizontal} label={tTopBar("more")} onClick={() => { if (barMoreRef.current) selectionMoreMenu.openContextMenuFrom(barMoreRef.current, null, "end"); }} compact />
+              <span ref={barMoreRef} aria-hidden="true" />
+            </div>
+            </div>
+          </div>,
+          document.body,
+        )}
+        <ContextMenu ref={selectionMoreMenu.menuRef} isOpen={selectionMoreMenu.contextMenu.isOpen} position={selectionMoreMenu.contextMenu.position} onClose={selectionMoreMenu.closeContextMenu} label={tTopBar("more")} sheet>
+          {selection.canOpen && <ContextMenuItem icon={FolderOpen} label={t("open")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onOpen(); }} />}
+          {selection.canRename && <ContextMenuItem icon={Pencil} label={t("rename")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onRename(); }} />}
+          <ContextMenuItem icon={Copy} label={t("copy")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onCopy(); }} />
+          <ContextMenuItem icon={Scissors} label={t("cut")} onClick={() => { selectionMoreMenu.closeContextMenu(); selection.onCut(); }} />
+        </ContextMenu>
+      </>
+    );
+  }
+
   if (selection) {
     return (
       <div role="toolbar" aria-label={t("selection_actions")} className={cn(headerClass, "bg-accent/40")}>
@@ -261,7 +320,7 @@ export function FilesHeader({
             <ToolButton icon={Pencil} label={t("rename")} onClick={selection.onRename} compact />
           )}
           {selection.onMoveTo && (
-            <ToolButton icon={FolderInput} label={t("move_to")} onClick={selection.onMoveTo} compact />
+            <ToolButton icon={MoveTo} label={t("move_to")} onClick={selection.onMoveTo} compact />
           )}
           <ToolButton icon={Scissors} label={t("cut")} onClick={selection.onCut} compact />
           <ToolButton icon={Copy} label={t("copy")} onClick={selection.onCopy} compact />
@@ -280,6 +339,21 @@ export function FilesHeader({
       </div>
     );
   }
+
+  const phoneMenuItems = (close: () => void) => (
+    <>
+      {/* kitomail (r5s, 17.12.2026): "Select" first in the phone's ⋮. */}
+      {kitoPhone && onKitoSelect && <ContextMenuItem icon={CheckCircle} label={tContacts("filters.select")} onClick={() => { close(); onKitoSelect(); }} />}
+      {narrow && <ContextMenuItem icon={ArrowUpDown} label={t("sort_by")} onClick={() => { close(); if (toolsRef.current) sortMenu.openContextMenuFrom(toolsRef.current, null, "end"); }} />}
+      {narrow && (viewMode === "list"
+        ? <ContextMenuItem icon={LayoutGrid} label={t("grid_view")} onClick={() => { close(); onViewModeChange("grid"); }} />
+        : <ContextMenuItem icon={LayoutList} label={t("list_view")} onClick={() => { close(); onViewModeChange("list"); }} />)}
+      {/* kitomail (r5u): no folder summary on the phone; a ticked item's ⓘ in the bar shows its details. */}
+      {narrow && !kitoPhone && <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />}
+      {/* The phone header has no room for Refresh as a button. */}
+      <ContextMenuItem icon={RefreshCw} label={t("refresh")} onClick={() => { close(); onRefresh(); }} disabled={isLoading} />
+    </>
+  );
 
   const searchField = (
     <ToolbarSearch
@@ -307,6 +381,19 @@ export function FilesHeader({
   );
 
 
+  // kitomail (13.12.2026, variant B): on the phone the search opens in the same pill - same
+  // size and shape, no ← (we stay on the same level): ☰, the field, ⋮; title, magnifier and
+  // avatar make room. ✕ empties and closes the search.
+  if (kitoPhone && compact && searchOpen && !toolsHidden) {
+    return (
+      <div role="toolbar" aria-label={t("toolbar")} className={headerClass} data-kito-files-head="" data-kito-files-searching="">
+        {treeButton}
+        {searchField}
+        <PhoneHeaderMenu menuItems={phoneMenuItems} />
+      </div>
+    );
+  }
+
   if (compact && searchOpen && !toolsHidden) {
     return (
       <div className={headerClass}>
@@ -316,7 +403,7 @@ export function FilesHeader({
   }
 
   return (
-    <div role="toolbar" aria-label={t("toolbar")} className={headerClass}>
+    <div role="toolbar" aria-label={t("toolbar")} className={headerClass} data-kito-files-head={kitoPhone ? "" : undefined}>
       {treeButton}
 
       <nav aria-label={t("breadcrumbs")} className="flex-1 min-w-0">
@@ -420,20 +507,7 @@ export function FilesHeader({
           {!compact && !toolsHidden && <ShowFolderOnScreen />}
           {!narrow && <DetailsToggle showDetails={showDetails} onToggle={onToggleDetails} label={t("details")} />}
           {toggleSlot}
-          <PhoneHeaderActions
-            below="md"
-            menuItems={(close) => (
-              <>
-                {narrow && <ContextMenuItem icon={ArrowUpDown} label={t("sort_by")} onClick={() => { close(); if (toolsRef.current) sortMenu.openContextMenuFrom(toolsRef.current, null, "end"); }} />}
-                {narrow && (viewMode === "list"
-                  ? <ContextMenuItem icon={LayoutGrid} label={t("grid_view")} onClick={() => { close(); onViewModeChange("grid"); }} />
-                  : <ContextMenuItem icon={LayoutList} label={t("list_view")} onClick={() => { close(); onViewModeChange("list"); }} />)}
-                {narrow && <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />}
-                {/* The phone header has no room for Refresh as a button. */}
-                <ContextMenuItem icon={RefreshCw} label={t("refresh")} onClick={() => { close(); onRefresh(); }} disabled={isLoading} />
-              </>
-            )}
-          />
+          <PhoneHeaderActions below="md" menuItems={phoneMenuItems} />
         </div>
       )}
 
@@ -466,12 +540,13 @@ export function FilesHeader({
   );
 }
 
-function ToolButton({ icon: Icon, label, onClick, compact, destructive }: {
+function ToolButton({ icon: Icon, label, onClick, compact, destructive, disabled }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   onClick: () => void;
   compact?: boolean;
   destructive?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Button
@@ -479,6 +554,7 @@ function ToolButton({ icon: Icon, label, onClick, compact, destructive }: {
       size={compact ? "icon-sm" : "xs"}
       className={cn("shrink-0", !compact && "gap-1.5", destructive && "text-destructive hover:text-destructive hover:bg-destructive/10")}
       onClick={onClick}
+      disabled={disabled}
       aria-label={label}
       title={label}
     >

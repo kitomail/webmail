@@ -2,6 +2,8 @@
 // renders, extra keywords per tab, and the walker that turns those subtrees
 // into clickable sub-results. Kept free of React so it can be unit-tested.
 
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+
 export type SettingsSearchTab =
   | 'account'
   | 'general'
@@ -90,12 +92,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
   account: [
     { label: 'uxs2_ident.your_name.label', synonyms: 'uxs2_ident.search.your_name' },
     { label: 'settings.account.email.label' },
-    { label: 'settings.account.auth_method_label' },
-    { label: 'settings.account.server.label', advanced: true },
     { label: 'settings.account.sections.addresses', synonyms: 'uxs2_ident.search.addresses' },
     { label: 'uxs2_ident.addresses.label' },
-    { label: 'settings.identities.sub_addressing.label' },
-    { label: 'settings.email_behavior.sub_address_delimiter.label', advanced: true },
     { label: 'settings.account.accounts.title', when: 'multiAccount' },
     { label: 'sidebar.sign_out', synonyms: syn('sign_out') },
   ],
@@ -159,6 +157,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
   ],
   appearance: [
     { label: 'settings.appearance.theme.label', synonyms: syn2('dark_mode') },
+    // kitomail (09.12.2026): moved here from Reading.
+    ...(KITOMAIL_FEATURES.fewSettings ? [{ label: 'settings.email_behavior.always_light_mode.label' }] : []),
     { label: 'settings.themes.title' },
     { label: 'settings.appearance.sections.text' },
     { label: 'settings.appearance.list_density.label' },
@@ -169,7 +169,6 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.appearance.toolbar_labels.label', when: 'notMountainView' },
     { label: 'settings.appearance.sections.sidebar' },
     { label: 'settings.appearance.compose_placement.label', when: 'notMountainView' },
-    { label: 'settings.appearance.colorful_sidebar_icons.label' },
     { label: 'settings.appearance.show_folder_total_count.label', when: 'notMountainView' },
     { label: 'print_styles.title' },
     { label: 'print_styles.style_label' },
@@ -227,7 +226,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.accessibility.confirm_send.label' },
     { label: 'settings.accessibility.confirm_delete.label' },
     { label: 'settings.accessibility.confirm_archive.label' },
-    { label: 'settings.accessibility.send_warnings_link.label' },
+    // kitomail (09.12.2026): the warnings are fixed; the link is not on the page.
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.accessibility.send_warnings_link.label' }]),
     { label: 'settings.accessibility.sections.alerts' },
     { label: 'settings.accessibility.visual_alerts.label' },
     { label: 'settings.accessibility.unread_counts.label' },
@@ -265,6 +265,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.email_behavior.unread_section_size.label', when: 'mountainView' },
   ],
   reading: [
+    // kitomail (09.12.2026): Reading keeps only Downloads; the other rows are fixed.
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
     { label: 'settings.email_behavior.mark_read.label' },
     { label: 'settings.email_behavior.mark_read_on_reply.label' },
     { label: 'settings.email_behavior.message_double_click.label', when: 'messagePopouts' },
@@ -277,6 +279,7 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.email_behavior.attachment_click_action.label' },
     { label: 'settings.email_behavior.attachment_image_previews.label' },
     { label: 'settings.email_behavior.hide_inline_image_attachments.label' },
+    ] as SettingsSearchEntry[]),
     { label: 'settings.downloads.title', advanced: true },
     { label: 'settings.downloads.email_template.label', advanced: true },
     { label: 'settings.downloads.attachment_template.label', advanced: true },
@@ -288,6 +291,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.downloads.after_export.label', advanced: true },
   ],
   composing: [
+    // kitomail (09.12.2026): Composing shows only the signature and Undo send.
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
     { label: 'settings.email_behavior.plain_text_mode.label' },
     { label: 'settings.email_behavior.recipient_mentions.label' },
     { label: 'settings.email_behavior.mention_adds_recipient.label' },
@@ -305,12 +310,15 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.email_behavior.signature_new_mail.label' },
     { label: 'settings.email_behavior.signature_reply_forward.label' },
     { label: 'settings.email_behavior.signature_separator.label', advanced: true },
+    ] as SettingsSearchEntry[]),
     { label: 'settings.composing_page.sections.sending' },
     { label: 'compose_words.undo_send.label' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
     { label: 'settings.email_behavior.attachment_reminder.label' },
     { label: 'settings.email_behavior.empty_subject_warning.label' },
     { label: 'settings.email_behavior.placeholder_warning.label' },
     { label: 'settings.email_behavior.archive_after_reply.label' },
+    ] as SettingsSearchEntry[]),
     { label: 'settings.templates.title' },
     { label: 'settings.templates.export_import', advanced: true },
     { label: 'uxs2_ident.signatures.title', synonyms: 'uxs2_ident.search.signatures' },
@@ -322,16 +330,22 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.vacation.status.label', synonyms: syn('vacation') },
     { label: 'settings.vacation.message.subject_label' },
     { label: 'uxs_vacation.message_label' },
-    { label: 'settings.vacation.forward.title' },
-    { label: 'settings.vacation.forward.enabled_label' },
+    // kitomail (10.12.2026): no forwarding in the out of office reply.
+    ...(KITOMAIL_FEATURES.vacationForward ? [
+      { label: 'settings.vacation.forward.title' },
+      { label: 'settings.vacation.forward.enabled_label' },
+    ] as SettingsSearchEntry[] : []),
   ],
   filters: [
     { label: 'settings.filters.title' },
     { label: 'settings.filters.add_rule' },
-    { label: 'settings.filters.raw_editor', advanced: true },
+    // kitomail (10.12.2026): no Sieve editor.
+    ...(KITOMAIL_FEATURES.sieveEditor ? [{ label: 'settings.filters.raw_editor', advanced: true }] as SettingsSearchEntry[] : []),
   ],
   organize: [
     { label: 'settings.folders.folder_list' },
+    // kitomail (09.12.2026): no subscriptions, roles or nested tags on the page.
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
     { label: 'settings.folders.hide_unsubscribed.label' },
     { label: 'settings.folders.standard_roles', advanced: true },
     { label: 'settings.folders.role_inbox', advanced: true },
@@ -340,20 +354,19 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.folders.role_trash', advanced: true },
     { label: 'settings.folders.role_junk', advanced: true },
     { label: 'settings.folders.role_archive', advanced: true },
+    ] as SettingsSearchEntry[]),
     { label: 'settings.keywords.title' },
-    { label: 'settings.keywords.nesting.label' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.keywords.nesting.label' }]),
   ],
   security: [
     { label: 'settings.security.title' },
     { label: 'settings.security.totp.label', synonyms: syn('two_factor') },
     { label: 'settings.security.sections.devices' },
-    { label: 'settings.security.sections.encryption', advanced: true, synonyms: syn('encryption') },
+    // kitomail: no Encryption section and no API keys (KITOMAIL_FEATURES).
     { label: 'settings.security.password.title', synonyms: syn('password') },
     { label: 'settings.security.app_passwords.title' },
-    { label: 'settings.security.api_keys.title', advanced: true },
-    { label: 'settings.security.encryption.section_title', advanced: true },
     { label: 'settings.security.email_client.title' },
-    { label: 'settings.security.link_device.title' },
+    // kitomail: no "Link mobile app" (KITOMAIL_FEATURES.linkMobileApp).
   ],
   sharing: [
     { label: 'delegates.title' },
@@ -365,44 +378,53 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'calendar.settings.title' },
     { label: 'calendar.settings.default_view' },
     { label: 'calendar.settings.default_event_length' },
-    { label: 'calendar.settings.invitation_parsing' },
-    { label: 'calendar.settings.show_time_in_month_view' },
-    { label: 'calendar.settings.tinted_events' },
-    { label: 'calendar.settings.month_timed_events' },
+    // kitomail (10.12.2026): the rest is fixed in policy.json (fewSettings).
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
+      { label: 'calendar.settings.invitation_parsing' },
+      { label: 'calendar.settings.show_time_in_month_view' },
+      { label: 'calendar.settings.tinted_events' },
+      { label: 'calendar.settings.month_timed_events' },
+    ]),
     { label: 'calendar.settings.show_week_numbers' },
-    { label: 'calendar.settings.limit_hours' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'calendar.settings.limit_hours' }]),
     { label: 'calendar.settings.visible_hours' },
-    { label: 'calendar.settings.hide_non_working_days' },
-    { label: 'calendar.settings.calendar_free_scroll' },
-    { label: 'calendar.settings.hover_preview' },
-    { label: 'calendar.settings.show_birthday_calendar' },
-    { label: 'calendar.settings.enable_tasks' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
+      { label: 'calendar.settings.hide_non_working_days' },
+      { label: 'calendar.settings.calendar_free_scroll' },
+      { label: 'calendar.settings.hover_preview' },
+      { label: 'calendar.settings.show_birthday_calendar' },
+      { label: 'calendar.settings.enable_tasks' },
+    ]),
     { label: 'calendar.management.title' },
-    { label: 'calendar.management.hide_unsubscribed.label' },
+    ...(KITOMAIL_FEATURES.sharing ? [{ label: 'calendar.management.hide_unsubscribed.label' }] : []),
     { label: 'calendar.import.title' },
     { label: 'calendar.subscription.title' },
   ],
   contacts: [
     { label: 'settings.contacts.title' },
-    { label: 'settings.contacts.group_by_letter_label' },
+    // kitomail (10.12.2026): grouping and directory fixed in policy.json, no categories (fewSettings).
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.contacts.group_by_letter_label' }]),
     { label: 'settings.contacts.sort_by_last_name_label' },
-    { label: 'settings.contacts.show_directory_label' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.contacts.show_directory_label' }]),
     { label: 'settings.contacts.import_label' },
     { label: 'settings.contacts.export_label' },
     { label: 'settings.contacts.manage_title' },
-    { label: 'settings.contacts.categories_title' },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.contacts.categories_title' }]),
   ],
   files: [
     { label: 'settings.files.display.title' },
-    { label: 'settings.files.default_view.label' },
+    // kitomail (10.12.2026): list or grid in the Files toolbar, the rest fixed (fewSettings).
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'settings.files.default_view.label' }]),
     { label: 'settings.files.default_sort.label' },
     { label: 'settings.files.sort_direction.label' },
-    { label: 'settings.files.icons.title' },
-    { label: 'settings.files.show_icons.label' },
-    { label: 'settings.files.colored_icons.label' },
-    { label: 'settings.files.show_thumbnails.label' },
-    { label: 'settings.files.behavior.title', advanced: true },
-    { label: 'settings.files.show_hidden.label', advanced: true },
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [
+      { label: 'settings.files.icons.title' },
+      { label: 'settings.files.show_icons.label' },
+      { label: 'settings.files.colored_icons.label' },
+      { label: 'settings.files.show_thumbnails.label' },
+      { label: 'settings.files.behavior.title', advanced: true },
+      { label: 'settings.files.show_hidden.label', advanced: true },
+    ] as SettingsSearchEntry[]),
   ],
   // Desktop app only; the page is in the nav only while the sync engine runs.
   files_sync: [
@@ -462,7 +484,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'ux_p3_search.devtools_label', when: 'desktop', advanced: true, synonyms: syn2('devtools') },
   ],
   about: [
-    { label: 'uxs_structure.about.title', synonyms: syn('version') },
+    // kitomail (10.12.2026): no heading „About …“ any more, the page itself is found by its name.
+    ...(KITOMAIL_FEATURES.fewSettings ? [] : [{ label: 'uxs_structure.about.title', synonyms: syn('version') }]),
     // The desktop app's updates (settings reorg 2026-11-05). Results name the row, not its section (settings-p3-7).
     { label: 'desktop_updates.title', when: 'desktop' },
     { label: 'ux_p3_search.updates_label', when: 'desktop', synonyms: syn2('updates') },

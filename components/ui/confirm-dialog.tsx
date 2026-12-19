@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useDialogSurfaceContext } from "@/components/ui/dialog-surface";
 import { AlertTriangle } from "@/components/icons";
+import { KitoActionSheet } from "@/components/kitomail/action-sheet";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
@@ -20,6 +22,8 @@ interface ConfirmDialogProps {
   confirmText?: string;
   cancelText?: string;
   variant?: "default" | "destructive";
+  /** kitomail: an icon beside the question instead of the warning sign (a calm question). */
+  icon?: React.ReactNode;
 }
 
 const noChanges = () => () => {};
@@ -111,6 +115,7 @@ export function ConfirmDialog({
   confirmText,
   cancelText,
   variant = "default",
+  icon,
 }: ConfirmDialogProps) {
   const t = useTranslations("confirm_dialog");
 
@@ -128,7 +133,35 @@ export function ConfirmDialog({
     onConfirm,
     onClose,
   });
+  // kitomail: on a phone every question is an action sheet at the bottom (Style Guide "Rückfrage").
+  const phone = useKitoPhone();
   if (inWindow) return null;
+
+  if (phone) {
+    return (
+      <KitoActionSheet
+        isOpen={isOpen}
+        onClose={onClose}
+        title={title}
+        message={message}
+        details={details}
+        cancelText={resolvedCancelText}
+        actions={[
+          {
+            label: resolvedConfirmText,
+            destructive: variant === "destructive",
+            onSelect: () => {
+              try {
+                onConfirm();
+              } finally {
+                onClose();
+              }
+            },
+          },
+        ]}
+      />
+    );
+  }
 
   return (
     <Dialog
@@ -139,11 +172,11 @@ export function ConfirmDialog({
       description={message}
       showClose={false}
       icon={
-        variant === "destructive" ? (
+        icon ?? (variant === "destructive" ? (
           <div className="flex-shrink-0 w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
             <AlertTriangle className="w-5 h-5 text-destructive" />
           </div>
-        ) : undefined
+        ) : undefined)
       }
       footer={
         <>

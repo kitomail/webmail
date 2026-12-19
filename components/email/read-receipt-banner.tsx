@@ -37,14 +37,13 @@ export function ReadReceiptBanner({ requestedBy, onSend, onIgnore }: ReadReceipt
       </div>
       <div className="flex-1 min-w-0 space-y-2">
         <div>
-          <div className="text-[0.6875rem] font-semibold text-muted-foreground">
-            Read receipt
-          </div>
+          {/* kitomail: no fixed English label ("Read receipt", "Requested by"):
+              the prompt names the request, the address follows it. */}
           <div className="text-sm font-medium text-foreground break-words">
             {t('prompt')}
           </div>
           <div className="text-xs text-muted-foreground break-all">
-            Requested by <span className="text-foreground">{requestedBy}</span>
+            {requestedBy}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">

@@ -1,0 +1,62 @@
+/**
+ * kitomail: features the service doesn't offer, switched off in one place.
+ *
+ * - subAddressing: Stalwart has sub-addressing disabled for kitomail.com
+ *   (name+tag@ is refused), so the composer's plus-address helper and the
+ *   settings rows about it stay hidden.
+ * - serverDetails: every kitomail account signs in with a password on the
+ *   same server; the "How you sign in" and "Mail server address" rows
+ *   tell customers nothing they need.
+ * - autoBcc: "Auto BCC" on an address is hard to understand for private
+ *   customers (08.12.2026); the field is hidden, a value already set
+ *   stays as it is.
+ * - apiKeys: API keys are not for private customers, and every key is one
+ *   more way in (08.12.2026).
+ * - encryptionAtRest: the "Encryption" section (Stalwart's encryption at rest
+ *   with the customer's own key) is not offered (08.12.2026); switched
+ *   off for the customer roles in Stalwart as well.
+ */
+export const KITOMAIL_FEATURES: {
+  subAddressing: boolean; serverDetails: boolean; autoBcc: boolean; apiKeys: boolean; encryptionAtRest: boolean;
+  linkMobileApp: boolean; recipientServerSearch: boolean; fewSettings: boolean; signatureSources: boolean;
+  sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
+} = {
+  subAddressing: false,
+  serverDetails: false,
+  autoBcc: false,
+  apiKeys: false,
+  encryptionAtRest: false,
+  // kitomail (09.12.2026): no "Link mobile app" – it signs customers into the
+  // Bulwark Mail app, another project's app; mail apps use app passwords.
+  linkMobileApp: false,
+  // kitomail (09.12.2026, variant C): no "Search the server" under the recipient
+  // suggestions - it searched only the user's own Sent folder, but read as if all
+  // kitomail customers were searched. Contacts and recent recipients stay.
+  recipientServerSearch: false,
+  // kitomail (09.12.2026, „gute Standardwerte statt Schalter“, Apple Mail as the benchmark):
+  // Composing shows only the signature and Undo send, Reading only Downloads (desktop,
+  // advanced); „Always show emails in light mode“ moves to Appearance. The other values
+  // are fixed by policy.json (restrictions, locked) - see the kitomail register.
+  fewSettings: true,
+  // kitomail (09.12.2026): no „Use the signature of another address“ - hard to
+  // understand, and in the beta nearly everyone has one address. A choice already
+  // made stays as it is.
+  signatureSources: false,
+  // kitomail (10.12.2026): no „Edit rules as code (Sieve)“ on phone and desktop -
+  // filters are made with the rule form only. A script changed in another app can only be
+  // started over (Reset). The server refuses forwarding and rejecting either way.
+  sieveEditor: false,
+  // kitomail (10.12.2026): no command palette (phone menu entry, Ctrl/⌘+K). The
+  // keyboard shortcuts help (`?`) and the global search stay.
+  commandPalette: false,
+  // kitomail (10.12.2026): no forwarding in the out of office reply. mx1 refuses
+  // redirects anyway (Sieve: 0 redirects); hidden here too, should that ever change.
+  vacationForward: false,
+  // kitomail (10.12.2026): no sharing of calendars and address books (Share…, Free/busy,
+  // Hide shared calendars). Typing an address to share with would tell whether that customer
+  // exists - customers must never learn about each other.
+  sharing: false,
+  // kitomail (10.12.2026): three taps on the logo under About no longer open Bulwark's
+  // game „Spam Siege“ - no use for customers, and English only.
+  spamSiege: false,
+};

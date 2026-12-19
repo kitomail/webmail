@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSettingsStore } from '@/stores/settings-store';
 import { usePolicyStore } from '@/stores/policy-store';
 import { SettingsSection, SettingItem, RadioGroup, Select, ToggleSwitch } from './settings-section';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, Keyboard } from '@/components/icons';
+import { ChevronRight, Keyboard, X } from '@/components/icons';
 import { useAuthStore } from '@/stores/auth-store';
 import { openKeyboardShortcuts } from '@/lib/app-commands';
 import { voicesForLocale } from '@/lib/read-aloud';
@@ -32,6 +33,10 @@ import {
 } from '@/lib/accessibility-presets';
 import { AccessibilityPresetPreview } from './accessibility-preset-preview';
 import { FONT_SIZES as COMPOSE_FONT_SIZES } from '@/components/email/font-size';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 type SettingKey = Parameters<ReturnType<typeof useSettingsStore.getState>['updateSetting']>[0];
 
@@ -72,6 +77,23 @@ export function AccessibilitySettings() {
   const [resetDone, setResetDone] = useState(false);
   const locale = useLocale();
   const speechVoices = useSpeechVoices();
+  const phone = useKitoPhone();
+  const phoneRoot = useRef<HTMLDivElement>(null);
+  const [pillHost, setPillHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (phone) setPillHost(phoneRoot.current?.closest<HTMLElement>('[role="dialog"]') ?? null);
+  }, [phone]);
+  // kitomail (phone): the glass pill after a preset or Reset, as long as notices stay.
+  const [pillOpen, setPillOpen] = useState(false);
+  const pillKey = applied ? `${applied.id}:${applied.changes.length}` : resetDone ? 'reset' : '';
+  useEffect(() => {
+    if (!pillKey) { setPillOpen(false); return; }
+    setPillOpen(true);
+    const seconds = useSettingsStore.getState().toastDuration;
+    if (!seconds) return;
+    const timer = window.setTimeout(() => setPillOpen(false), seconds * 1000);
+    return () => window.clearTimeout(timer);
+  }, [pillKey, applied]);
 
   const toastMin = getRestriction('toastDuration')?.min;
   const allowsValue = (key: string, value: unknown) =>
@@ -129,6 +151,113 @@ export function AccessibilitySettings() {
       value: String(value),
       label: value === 0 ? t('toast_duration.until_closed') : t('toast_duration.seconds', { seconds: value }),
     }));
+
+  if (phone) {
+    // kitomail (Style Guide, Accessibility, phone; decided 09.12.2026, variant C): presets and
+    // a few settings that matter on a phone, like Proton's short list. Settings left out still
+    // apply when a preset or the computer sets them, and Reset still resets them. A preset
+    // answers with a glass pill with Undo, without the list (it names settings not shown here).
+    const systemOptions = (['system', 'on', 'off'] as const).map((value) => ({ value, label: t(value) }));
+    // In the sheet, not in its scrolling content: Safari doesn't blur behind an element in
+    // the rounded, clipped content window.
+    const pillSlot = (
+      <div data-kito-pill-slot="" role="status" aria-live="polite">
+        {applied && pillOpen && (
+          <div data-kito-pill="" data-testid="kito-a11y-pill">
+            <span>
+              {applied.changes.length === 0
+                ? t('presets.nothing_changed', { name: t(`presets.${applied.id}.label`) })
+                : t('presets.applied', { name: t(`presets.${applied.id}.label`), count: applied.changes.length }).replace(/:\s*$/, '')}
+            </span>
+            {applied.changes.length > 0 && (
+              <button type="button" data-kito-pill-action="" onClick={undoPreset} data-testid="kito-a11y-undo">{t('presets.undo')}</button>
+            )}
+            <button type="button" data-kito-pill-close="" aria-label={tRoot('common.close')} onClick={() => setPillOpen(false)} data-testid="kito-a11y-pill-close">
+              <X aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        {!applied && resetDone && pillOpen && (
+          <div data-kito-pill="" data-testid="kito-a11y-pill">
+            <span>{t('reset.done')}</span>
+            <button type="button" data-kito-pill-close="" aria-label={tRoot('common.close')} onClick={() => setPillOpen(false)} data-testid="kito-a11y-pill-close">
+              <X aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+    return (
+      <div data-kito-sec="" data-testid="kito-accessibility" ref={phoneRoot}>
+        <KitoGroupLabel>{t('presets.title')}</KitoGroupLabel>
+        <KitoCard testId="kito-a11y-presets">
+          {ACCESSIBILITY_PRESET_IDS.map((id) => (
+            <KitoRowButton key={id} label={t(`presets.${id}.label`)} chevron={false} onClick={() => applyPreset(id)} testId={`kito-a11y-preset-${id}`} />
+          ))}
+        </KitoCard>
+        <KitoHint>{t('presets.description')}</KitoHint>
+
+        <KitoGroupLabel>{t('sections.text')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={t('text_size.label')} value={settings.fontSize} disabled={isSettingLocked('fontSize')}
+            onChange={(value) => set('fontSize', value as FontSize)}
+            options={FONT_SIZES.map((size) => ({ value: size, label: t(`text_size.${size}`) }))} testId="kito-a11y-font-size" />
+          <KitoSelectRow label={t('font.label')} value={settings.appFont} disabled={isSettingLocked('appFont')}
+            onChange={(value) => set('appFont', value)}
+            options={[
+              { value: 'default', label: t('font.default') },
+              { value: 'atkinson', label: 'Atkinson Hyperlegible' },
+              { value: 'lexend', label: 'Lexend' },
+              { value: 'opendyslexic', label: 'OpenDyslexic' },
+            ]} testId="kito-a11y-font" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('sections.contrast')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={t('contrast.label')} value={settings.contrast} disabled={isSettingLocked('contrast')}
+            onChange={(value) => set('contrast', value)}
+            options={[
+              { value: 'system', label: t('system') },
+              { value: 'more', label: t('contrast.more') },
+              { value: 'normal', label: t('contrast.normal') },
+            ]} testId="kito-a11y-contrast" />
+          <KitoSwitchRow label={t('underline_links.label')} checked={settings.underlineLinks} disabled={isSettingLocked('underlineLinks')}
+            onChange={(checked) => set('underlineLinks', checked)} testId="kito-a11y-underline" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('sections.motion')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={t('reduce_motion.label')} value={settings.reduceMotion} disabled={isSettingLocked('reduceMotion')}
+            onChange={(value) => set('reduceMotion', value)} options={systemOptions} testId="kito-a11y-motion" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('sections.mail')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSelectRow label={t('mail_text_size.label')} value={String(settings.mailTextScale)} disabled={isSettingLocked('mailTextScale')}
+            onChange={(value) => set('mailTextScale', Number(value))}
+            options={MAIL_TEXT_SCALES.map((scale) => ({ value: String(scale), label: scale === 0 ? t('mail_text_size.follow') : percentLabel(scale, locale) }))}
+            testId="kito-a11y-mail-size" />
+          <KitoSelectRow label={t('read_aloud_voice.label')} value={settings.readAloudVoice} disabled={isSettingLocked('readAloudVoice')}
+            onChange={(value) => set('readAloudVoice', value)}
+            options={readAloudVoiceOptions.map((option) => (option.value === '' ? { ...option, label: t('compose_font.default') } : option))}
+            testId="kito-a11y-voice" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('sections.screen_readers')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoSwitchRow label={t('announce_new_mail.label')} checked={settings.announceNewMail} disabled={isSettingLocked('announceNewMail')}
+            onChange={(checked) => set('announceNewMail', checked)} testId="kito-a11y-announce" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('reset.title')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoRowButton label={t('reset.label')} tone="action" onClick={resetAll} testId="kito-a11y-reset" />
+        </KitoCard>
+
+        {pillHost ? createPortal(pillSlot, pillHost) : pillSlot}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -300,9 +429,12 @@ export function AccessibilitySettings() {
         <SettingItem label={t('theme_link.label')} description={t('theme_link.description')}>
           <LinkButton label={t('theme_link.button')} onClick={() => goToSettings('appearance', 'theme')} />
         </SettingItem>
+        {/* kitomail (09.12.2026): the switch is on Appearance now, Reading holds only Downloads. */}
+        {!KITOMAIL_FEATURES.fewSettings && (
         <SettingItem label={tLinks('light_mode.label')} description={tLinks('light_mode.description')}>
           <LinkButton label={tRoot('settings.tabs.reading')} onClick={() => goToSettings('reading', 'display')} />
         </SettingItem>
+        )}
       </SettingsSection>
 
       <SettingsSection id="motion" title={t('sections.motion')}>
@@ -455,9 +587,12 @@ export function AccessibilitySettings() {
         <SettingItem label={tLinks('list.label')} description={tLinks('list.description')}>
           <LinkButton label={tRoot('settings.tabs.message_list')} onClick={() => goToSettings('message_list', 'display')} />
         </SettingItem>
+        {/* kitomail (09.12.2026): marking as read is fixed, Reading holds only Downloads. */}
+        {!KITOMAIL_FEATURES.fewSettings && (
         <SettingItem label={tLinks('reading.label')} description={tLinks('reading.description')}>
           <LinkButton label={tRoot('settings.tabs.reading')} onClick={() => goToSettings('reading', 'opening')} />
         </SettingItem>
+        )}
       </SettingsSection>
 
       <SettingsSection id="timing" title={t('sections.timing')}>
@@ -479,9 +614,12 @@ export function AccessibilitySettings() {
         <SettingItem label={t('confirm_archive.label')} description={t('confirm_archive.description')}>
           <ToggleSwitch checked={settings.confirmArchive} onChange={(checked) => set('confirmArchive', checked)} />
         </SettingItem>
+        {/* kitomail (09.12.2026): the warnings are fixed; only Undo send is left on Composing. */}
+        {!KITOMAIL_FEATURES.fewSettings && (
         <SettingItem label={t('send_warnings_link.label')} description={tLinks('send_warnings_description')}>
           <LinkButton label={t('send_warnings_link.button')} onClick={() => goToSettings('composing', 'sending')} />
         </SettingItem>
+        )}
         <SettingItem label={tLinks('bulk_delete.label')} description={tLinks('bulk_delete.description')}>
           <LinkButton label={tRoot('settings.tabs.message_list')} onClick={() => goToSettings('message_list', 'delete')} />
         </SettingItem>

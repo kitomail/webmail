@@ -6,6 +6,8 @@ import { Check, Copy, Loader2, Monitor } from '@/components/icons';
 import { useAuthStore } from '@/stores/auth-store';
 import { useIdentityStore } from '@/stores/identity-store';
 import { fetchMailClientConfig, type MailClientConfig, type MailSocketSecurity } from '@/lib/mail-client-config';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoCopyRow, KitoHint } from '@/components/kitomail/kito-rows';
 
 /**
  * Settings > Security > "Use your mail in other apps": the user name, the
@@ -86,6 +88,46 @@ export function MailAppsSetup() {
   }, [serverUrl, emailAddress]);
 
   const securityLabel = (security: MailSocketSecurity) => t(`security_${security}`);
+  // kitomail: on the phone this is the "Connection details" sub-page: label on top, the
+  // whole value under it, a tap on the row copies (Style Guide, Kopieren).
+  const phone = useKitoPhone();
+
+  if (phone) {
+    const copyLabel = (name: string) => t('copy_label', { name });
+    const userName = config?.username || username;
+    return (
+      <div data-kito-page="" data-kito-mail-apps="">
+        <KitoHint>{tSecurity('email_client.description')}</KitoHint>
+        <KitoCard>
+          <KitoCopyRow label={tSecurity('email_client.jmap_username_label')} value={userName} copyLabel={copyLabel(tSecurity('email_client.jmap_username_label'))} />
+          {config?.imap && (
+            <KitoCopyRow
+              label={t('imap')}
+              value={config.imap.hostname}
+              detail={t('port_security', { port: config.imap.port, security: securityLabel(config.imap.security) })}
+              copyLabel={copyLabel(t('imap'))}
+            />
+          )}
+          {config?.smtp && (
+            <KitoCopyRow
+              label={t('smtp')}
+              value={config.smtp.hostname}
+              detail={t('port_security', { port: config.smtp.port, security: securityLabel(config.smtp.security) })}
+              copyLabel={copyLabel(t('smtp'))}
+            />
+          )}
+          {config?.caldav && <KitoCopyRow label={t('caldav')} value={config.caldav} copyLabel={copyLabel(t('caldav'))} />}
+          {config?.carddav && <KitoCopyRow label={t('carddav')} value={config.carddav} copyLabel={copyLabel(t('carddav'))} />}
+        </KitoCard>
+        {loading ? (
+          <p data-kito-hint="" role="status">{t('loading')}</p>
+        ) : !config ? (
+          <p data-kito-hint="" data-testid="mail-apps-not-found">{t('not_found')}</p>
+        ) : null}
+        <KitoHint>{tSecurity('email_client.password_instructions')}</KitoHint>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
