@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 /**
- * kitomail (r5q, 17.12.2026): a file's name in the phone's grid on at most two lines, as in
- * Apple's Files - when it is longer, it is cut in the middle and its end (with the extension)
+ * kitomail (r5q, 17.12.2026): a file's name in the phone's grid on at most two lines -
+ * when it is longer, it is cut in the middle and its end (with the extension)
  * stays. The lines break at any character (kitomail.css), so a line is counted character by
  * character, as the browser fills it.
  */

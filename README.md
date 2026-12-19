@@ -7,7 +7,7 @@ Changes against upstream 1.22.2:
 - German informal locale ("du") as default `de`; the original formal German
   is available as "Deutsch (Sie)" (`de-formal`).
 - Language picker: no grey hint beside "Deutsch (Du)" and "Deutsch (Sie)".
-- Phone: mail text is shown at 17 px (like Apple Mail) unless a text size is set.
+- Phone: mail text is shown at 17 px unless a text size is set.
 - German wording: labels are called "Eigene Ordner", shared labels "Tags".
 - Dates and times follow the interface language (`lib/utils.ts`).
 - Files: the "New text file" entry is hidden.

@@ -8,7 +8,7 @@ Changes against upstream 1.22.1:
   is available as "Deutsch (Sie)" (`de-formal`).
 - Language picker: no grey hint beside "Deutsch (Du)" and "Deutsch (Sie)".
 - Phone: a second tap on the ⋮ menu closes it.
-- Phone: mail text is shown at 17 px (like Apple Mail) unless a text size is set.
+- Phone: mail text is shown at 17 px unless a text size is set.
 - German wording: labels are called "Eigene Ordner", shared labels "Tags".
 - Dates and times follow the interface language (`lib/utils.ts`).
 - Files: the "New text file" entry is hidden.

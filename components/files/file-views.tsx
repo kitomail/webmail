@@ -368,7 +368,7 @@ export function FileGridView({
   const selecting = selected.size > 0 || !!selectMode;
   const common = { touch, iconOptions, getImageUrl, handlers, selecting };
   return (
-    // kitomail (r5q, 17.12.2026, variant B): on the phone the grid is laid out like Apple's Files (kitomail.css).
+    // kitomail (r5q, 17.12.2026, variant B): on the phone the grid is laid out in tiles (kitomail.css).
     <div role="grid" aria-label={t("file_list")} aria-multiselectable className="p-4 space-y-5" data-kito-file-grid={kitoPhone ? "" : undefined}>
       {folders.length > 0 && (
         // A row group, not a <section>: a grid holds rows and row groups only.
@@ -453,7 +453,7 @@ function FolderTile({ resource, isSelected, isFocused, isTabStop, isDropTarget, 
     >
       {kitoPhone && selecting && (
         // kitomail (r5r, 17.12.2026): in the selection mode a small round box at the bottom right
-        // of the picture, filled with a tick when ticked (as in Apple's Files).
+        // of the picture, filled with a tick when ticked.
         <span data-kito-ring-wrap="" aria-hidden="true">
           <span data-kito-ring="" data-checked={isSelected ? "" : undefined} className={isSelected ? "bg-primary text-primary-foreground" : undefined}>{isSelected && <Check className="h-3.5 w-3.5" />}</span>
         </span>
@@ -513,7 +513,7 @@ function FileTile({ resource, isSelected, isFocused, isTabStop, isCut, selecting
     >
       {kitoPhone && selecting && (
         // kitomail (r5r, 17.12.2026): in the selection mode a small round box at the bottom right
-        // of the picture, filled with a tick when ticked (as in Apple's Files).
+        // of the picture, filled with a tick when ticked.
         <span data-kito-ring-wrap="" aria-hidden="true">
           <span data-kito-ring="" data-checked={isSelected ? "" : undefined} className={isSelected ? "bg-primary text-primary-foreground" : undefined}>{isSelected && <Check className="h-3.5 w-3.5" />}</span>
         </span>

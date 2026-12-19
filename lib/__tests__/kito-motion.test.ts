@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { decelerate, releaseVelocity, rubberBand, rubberBandClamp, settleDuration } from '../kito-motion';
 
-describe('motion as on Apple devices (kitomail r5l)', () => {
+describe('the motion building block (kitomail r5l)', () => {
   it('gives like UIScrollView past an edge: b = (1 - 1 / (x * 0.55 / d + 1)) * d', () => {
     expect(rubberBand(0, 960)).toBe(0);
     expect(rubberBand(100, 960)).toBeCloseTo((1 - 1 / ((100 * 0.55) / 960 + 1)) * 960, 6);

@@ -480,7 +480,7 @@ export function FileBrowser({
   const starredPaths = useMemo(() => new Set(favorites), [favorites]);
   const cutNames = useMemo(() => new Set(clipboard?.mode === "cut" ? clipboard.names : []), [clipboard]);
   const selectedList = useMemo(() => displayResources.filter((r) => selectedResources.has(r.name)), [displayResources, selectedResources]);
-  // kitomail (r5r, 17.12.2026, variant A): on the phone a selection mode as in Apple's Files - it
+  // kitomail (r5r, 17.12.2026, variant A): on the phone a selection mode - it
   // starts with "Select" in ⋮ or a long press, shows a round box at every item, and lasts until ✕
   // (r5s: or until nothing is ticked any more, see kito-select-mode.ts). Another folder ends it.
   const [kitoSelectMode, setKitoSelectMode] = useKitoSelectMode(selectedResources.size, currentPath);

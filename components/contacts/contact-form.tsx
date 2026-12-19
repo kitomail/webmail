@@ -596,7 +596,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
   // Bulwark's "Trusted Senders" book (external images load for its senders) is no place
   // for a new contact on the phone; it stays in the picker when the contact is in it.
   const trustedSendersBookId = useContactStore((s) => s.trustedSendersBookId);
-  // Phone numbers are grouped as they are typed (+49 174 9938…), as in Apple Contacts.
+  // Phone numbers are grouped as they are typed (+49 174 9938…).
   // The formatter loads only with the phone's form.
   const phoneFormatter = useRef<((value: string) => string) | null>(null);
   useEffect(() => {

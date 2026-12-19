@@ -1,5 +1,5 @@
 /**
- * kitomail (r5l, 17.12.2026): motion as on Apple's devices, one building block for every
+ * kitomail (r5l, 17.12.2026): one motion building block for every
  * gesture kitomail draws itself (the picture viewer first; the PDF viewer, swipes on mails,
  * pull to refresh, the sidebar, toasts and dragging in the calendar to follow one by one).
  *

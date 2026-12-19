@@ -127,7 +127,7 @@ describe('Avatar', () => {
       const named = look(render(<Avatar name="Xaver Litzlbauer" email="xaver@litzlbauer.de" disableImages />).container);
       const bare = look(render(<Avatar email="Xaver@litzlbauer.de" disableImages />).container);
       expect(named.color).toBe(bare.color);
-      // kitomail (variant D): everyone else is the same grey, as in Apple Mail.
+      // kitomail (variant D): everyone else is the same grey.
       const other = look(render(<Avatar email="bob@example.com" disableImages />).container);
       expect(other.color).toBe(bare.color);
       expect(bare.color).toBe('rgb(227, 226, 230)');

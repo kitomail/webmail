@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { KitoKeyboardHost, keepCaretAboveKeyboard, scrollFieldIntoView, swipeEscapes } from '../kito-keyboard-host';
 
-// kitomail (12.12.2026, as Apple does): a field tapped in a sheet moves only when the
+// kitomail (12.12.2026): a field tapped in a sheet moves only when the
 // keyboard covers it, and just far enough; a field in view stays put.
 
 function sheet(rowTop: number) {

@@ -129,7 +129,7 @@ export function ImagePreviewModal({ name, onClose, onDownload, getImageUrl, file
 }
 
 /**
- * kitomail (13.12.2026, variant B "like Apple Photos"): on the phone the picture follows the
+ * kitomail (13.12.2026, variant B): on the phone the picture follows the
  * finger and slides out; the next or previous one slides in. Both neighbours are loaded ahead
  * (from our own server) and decoded, so they are there at once; pictures farther away are let go.
  * With Reduce motion the picture changes without sliding.
@@ -378,7 +378,7 @@ function KitoImageSlides({ name, onClose, onDownload, getImageUrl, file, neighbo
     if (!target) { setSlideMs(KITO_SETTLE_MS); setSliding(true); setDrag(0); shownDrag.current = 0; return; }
     if (prefersReducedMotion()) { setDrag(0); shownDrag.current = 0; neighbours?.onGo(target); return; }
     const width = stageRef.current?.clientWidth || window.innerWidth;
-    // r5m: the neighbour sits a gap away, like Apple Photos (seen only while it slides).
+    // r5m: the neighbour sits a gap away (seen only while it slides).
     const end = (dir === "next" ? -1 : 1) * (width + SLIDE_GAP);
     const ms = settleDuration(end - shownDrag.current, v);
     pending.current = target;
@@ -527,7 +527,7 @@ function KitoImageSlides({ name, onClose, onDownload, getImageUrl, file, neighbo
   );
 }
 
-// kitomail (r5m, 17.12.2026): the gap between pictures while they slide, like Apple Photos.
+// kitomail (r5m, 17.12.2026): the gap between pictures while they slide.
 const SLIDE_GAP = 20;
 
 /**

@@ -268,7 +268,7 @@ interface AvatarProps {
 /**
  * kitomail (08.12.2026): the user's own accounts in five light lilacs with
  * dark initials (variant E; the first is the Style Guide's #E3DDF3 / #534474);
- * everyone else in one grey, as in Apple Mail (variant D). Bulwark's colour for
+ * everyone else in one grey (variant D). Bulwark's colour for
  * an account still picks which lilac, so an account keeps its own everywhere.
  */
 const KITO_PROFILE_AVATARS: ReadonlyArray<{ bg: string; fg: string }> = [

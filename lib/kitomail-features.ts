@@ -33,7 +33,7 @@ export const KITOMAIL_FEATURES: {
   // suggestions - it searched only the user's own Sent folder, but read as if all
   // kitomail customers were searched. Contacts and recent recipients stay.
   recipientServerSearch: false,
-  // kitomail (09.12.2026, „gute Standardwerte statt Schalter“, Apple Mail as the benchmark):
+  // kitomail (09.12.2026, „gute Standardwerte statt Schalter“):
   // Composing shows only the signature and Undo send, Reading only Downloads (desktop,
   // advanced); „Always show emails in light mode“ moves to Appearance. The other values
   // are fixed by policy.json (restrictions, locked) - see the kitomail register.

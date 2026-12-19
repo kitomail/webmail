@@ -163,7 +163,7 @@ export function keepCaretAboveKeyboard(editor: HTMLElement, visibleBottom: numbe
 const FIELD_GAP = 12;
 
 /**
- * kitomail (12.12.2026, as Apple does): a field tapped in a sheet moves only if the
+ * kitomail (12.12.2026): a field tapped in a sheet moves only if the
  * keyboard covers it (or it sits above the content window), and then only just far
  * enough to be seen. A field already in view stays where it is; nothing follows typing.
  * Replaces 11.12.2026 (row to the top of the content window). Returns whether it moved.

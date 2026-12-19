@@ -18,7 +18,7 @@ import { TemplateSettings } from './template-settings';
  * kitomail (09.12.2026; Style Guide, Signatur): Composing shows only what a
  * customer decides - the signature and Undo send. Everything else (plain text,
  * mentions, proofreading, replying, signature placement, warnings) has a fixed value
- * in policy.json, Apple Mail as the benchmark. Phone and desktop show the same choice:
+ * in policy.json. Phone and desktop show the same choice:
  * on the phone a row „Signatur ›“ opens its sub-page, on the desktop the editor is on
  * the page. Templates stay as before, switched by the policy.
  */

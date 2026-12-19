@@ -10,7 +10,7 @@ const MOVE_THRESHOLD = 10;
 
 /**
  * kitomail (12.12.2026): on the phone an empty hour opens "New event"
- * on a long press, like Apple Calendar; a short tap does nothing, so a tap
+ * on a long press; a short tap does nothing, so a tap
  * after scrolling never opens the form by accident. The lower half of an hour
  * starts the event at half past, as Bulwark's click does.
  */

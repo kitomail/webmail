@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 // kitomail (13.12.2026, variant B): on the phone the picture slides out and the neighbour
-// slides in, like Apple Photos; both neighbours are loaded ahead, farther ones are let go.
+// slides in; both neighbours are loaded ahead, farther ones are let go.
 
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
@@ -70,7 +70,7 @@ describe('image slides on the phone', () => {
     expect(shown).toBeCloseTo(-expected, 3);
   });
 
-  it('keeps a gap of 20 px between the pictures while they slide, like Apple Photos (r5m)', async () => {
+  it('keeps a gap of 20 px between the pictures while they slide (r5m)', async () => {
     setup();
     await waitFor(() => expect(document.querySelector('[data-kito-slide="next"]')).not.toBeNull());
     expect(document.querySelector<HTMLElement>('[data-kito-slide="next"]')!.style.transform).toBe('translateX(calc(100% + 20px + 0px))');

@@ -154,7 +154,7 @@ export function AccessibilitySettings() {
 
   if (phone) {
     // kitomail (Style Guide, Accessibility, phone; decided 09.12.2026, variant C): presets and
-    // a few settings that matter on a phone, like Proton's short list. Settings left out still
+    // a few settings that matter on a phone, as a short list. Settings left out still
     // apply when a preset or the computer sets them, and Reset still resets them. A preset
     // answers with a glass pill with Undo, without the list (it names settings not shown here).
     const systemOptions = (['system', 'on', 'off'] as const).map((value) => ({ value, label: t(value) }));

@@ -73,7 +73,7 @@ describe('ImagePreviewModal', () => {
   });
 });
 
-describe('gestures as on Apple devices (kitomail r5l, 17.12.2026)', () => {
+describe('gestures with the motion building block (kitomail r5l, 17.12.2026)', () => {
   it('gives like a rubber band past the edge while dragging and settles back on letting go', async () => {
     const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(performance.now()); return 1; });
     // the picture's box: 400 x 400 (jsdom lays nothing out)

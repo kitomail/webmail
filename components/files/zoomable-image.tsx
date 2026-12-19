@@ -38,7 +38,7 @@ interface ZoomableImageProps {
   onBackgroundClick?: () => void;
   /**
    * kitomail (13.12.2026): a sideways swipe with one finger, while the image is not zoomed
-   * in, goes to the next or previous file - as in Apple Photos. Zoomed in, a swipe pans.
+   * in, goes to the next or previous file. Zoomed in, a swipe pans.
    */
   onSwipe?: (direction: "next" | "previous") => void;
   /**
@@ -135,8 +135,8 @@ export function ZoomableImage({ src, alt, onBackgroundClick, onSwipe, onSwipeDra
   const clampRef = useRef(clamp);
   clampRef.current = clamp;
 
-  // kitomail (r5l, 17.12.2026): during a gesture the limits give like a rubber band (as on
-  // Apple's devices) instead of stopping the picture dead; on letting go it settles back (clamp).
+  // kitomail (r5l, 17.12.2026): during a gesture the limits give like a rubber band
+  // instead of stopping the picture dead; on letting go it settles back (clamp).
   const soft = useCallback((v: View): View => {
     const scale = rubberBandClamp(v.scale, 1, MAX_SCALE, v.scale < 1 ? 1 : MAX_SCALE);
     const w = visualW * fit * scale;

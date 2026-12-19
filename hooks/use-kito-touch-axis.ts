@@ -12,7 +12,7 @@ export const KITO_HOLD_MS = 400;
 const BOUNCE_EASING = "cubic-bezier(0.25, 1.3, 0.5, 1)";
 
 /**
- * Curve B (12.12.2026, "wie Apple"): damped from the first pixel, never
+ * Curve B (12.12.2026): damped from the first pixel, never
  * further than the pane is tall. `distance` is the finger's travel past the end.
  */
 export function kitoBounceOffset(distance: number, paneHeight: number): number {

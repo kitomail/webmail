@@ -864,7 +864,7 @@ export function CalendarWeekView({
                       role="button"
                       aria-label={`${slotDateLabel(day)}, ${formatHour(h)}`}
                       {...slotProps(day, h, !isMobile)}
-                      // kitomail: on the phone a long press creates (as Apple); a tap does nothing.
+                      // kitomail: on the phone a long press creates; a tap does nothing.
                       {...slotLongPress(day, h)}
                       onClick={touchCreate ? undefined : (e) => handleSlotClick(day, h, slotMinuteAt(e))}
                       onDoubleClick={touchCreate ? undefined : (e) => handleSlotDoubleClick(day, h, slotMinuteAt(e))}

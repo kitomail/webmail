@@ -10,7 +10,7 @@ import { KITO_SETTLE_EASE, KITO_SETTLE_MS, releaseVelocity, rubberBand, settleDu
 import { openKitoPdf } from "@/lib/kito-pdf-pages";
 import { handOver, releaseHanded, type KitoHanded } from "@/lib/kito-preview-handoff";
 
-/** kitomail (r5m): the gap between files while they slide, like Apple Photos. */
+/** kitomail (r5m): the gap between files while they slide. */
 export const KITO_SLIDE_GAP = 20;
 
 /** A swipe to the next file - at least this far, this fast (as on a photo, zoomable-image.tsx). */

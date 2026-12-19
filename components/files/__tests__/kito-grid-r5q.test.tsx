@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 
-// kitomail (r5q, 17.12.2026, variant B, ticked like the list): the phone's grid as in Apple's
-// Files - names on at most two lines, cut in the middle; a long press ticks a tile as in the list.
+// kitomail (r5q, 17.12.2026, variant B, ticked like the list): the phone's grid -
+// names on at most two lines, cut in the middle; a long press ticks a tile as in the list.
 
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),

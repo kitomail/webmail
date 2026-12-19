@@ -5,7 +5,7 @@ import { CalendarDayView } from '../calendar-day-view';
 import type { Calendar } from '@/lib/jmap/types';
 
 // kitomail (12.12.2026): on the phone an empty hour opens "New event" on a long press
-// (as Apple Calendar), a short tap does nothing; hours are 80 px tall. Desktop unchanged.
+// - a short tap does nothing; hours are 80 px tall. Desktop unchanged.
 
 const calendars = [{ id: 'cal-1', name: 'Work', color: '#123456' }] as unknown as Calendar[];
 const day = new Date(2026, 11, 11);
