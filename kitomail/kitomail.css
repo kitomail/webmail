@@ -243,7 +243,7 @@ html[data-interface-layout="mountain-view"].dark .mv-topbar [role="menu"] a[role
   margin-inline: 0 !important;
 }
 
-/* Handy: schwebende Plus/Verfassen-Buttons einheitlich als 56-px-Kreis (Mail ohne Text, wie Outlook) */
+/* Handy: schwebende Plus/Verfassen-Buttons einheitlich als 56-px-Kreis (Mail ohne Text) */
 @media (max-width:767px){
   button.absolute.bottom-4.end-4.shadow-lg {
     width: 56px !important;
@@ -1343,7 +1343,7 @@ html.dark [data-testid="external-content-notice"] button:not(#kito) + button:not
   html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] [data-overflow-priority="7"]{display:none!important}
 }
 
-/* === kitomail: Handy-Leseansicht – schwebende Leiste wie Proton: Ungelesen, Loeschen, Verschieben, Tag, Weitere; Archivieren nur im Menue (Kein Spam / Wiederherstellen bleiben in Spam und Papierkorb); keine Trennstriche (.bak152) === */
+/* === kitomail: Handy-Leseansicht – schwebende Leiste: Ungelesen, Loeschen, Verschieben, Tag, Weitere; Archivieren nur im Menue (Kein Spam / Wiederherstellen bleiben in Spam und Papierkorb); keine Trennstriche (.bak152) === */
 @media (max-width:767px){
   html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > *{order:8}
   html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-end] > [data-overflow-priority="4"]:not([data-testid]){display:none!important}
@@ -1449,7 +1449,7 @@ html.dark [role="listbox"]{background:rgba(38,37,42,.60)!important;border-color:
 
 /* .bak172 Seitenmenue Handy: Proportionen wie Entwurf (kein Zusatzabstand ueber den Ordnern, Trennlinie unter der Adresse) */
 
-/* .bak175 (ersetzt .bak174) Leseansicht: Details-Pfeil fett; "Bilder blockiert" ruhig wie Proton: weisses Kaertchen, Text klein max. 2 Zeilen, nur "Bilder laden" rechts, Vertrauen ausgeblendet */
+/* .bak175 (ersetzt .bak174) Leseansicht: Details-Pfeil fett; "Bilder blockiert" ruhig: weisses Kaertchen, Text klein max. 2 Zeilen, nur "Bilder laden" rechts, Vertrauen ausgeblendet */
 [data-message-details-toggle] svg{stroke-width:2.75!important}
 html [data-testid="external-content-notice"]:not(#kito){background:var(--kc-bg)!important;border:.5px solid var(--kc-bd)!important;border-radius:16px!important;box-shadow:0 1px 4px rgba(10,10,12,.06)!important;flex-wrap:nowrap!important;align-items:center!important;column-gap:12px!important;padding:8px 8px 8px 12px!important}
 html.dark [data-testid="external-content-notice"]:not(#kito){box-shadow:none!important}
@@ -1736,7 +1736,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 
 /* .bak227 – Alle Blätter wie freigegeben: Hintergrund #EAE9EE deckend, keine Transparenz, kein Blur (dunkel #0A0A0C) */
 
-/* .bak228 – TEST: Termin-Zeilen 17 px (wie iOS-Menü); alle Blatt-Titel wie „Create event“ (text-lg, 600) */
+/* .bak228 – TEST: Termin-Zeilen 17 px; alle Blatt-Titel wie „Create event“ (text-lg, 600) */
 
 /* .bak230 – Termin-Zeilen in Bulwark „normal“ (text-sm, relativ zur Nutzer-Schriftgröße) statt 17-px-Test; Hinweise „klein“ */
 
@@ -1744,7 +1744,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 
 /* .bak233 – Zeilen in Termin- und Kontakt-Blatt 19 px bei der eingestellten Schriftgröße (relativ: --text-sm × 1.0456, wächst mit) */
 
-/* .bak234 – Termin: Reminders und Description untereinander wie Apple Kalender (jede Erinnerung eine Zeile, Aktionen als Zeilen, Description volle Breite) */
+/* .bak234 – Termin: Reminders und Description untereinander (jede Erinnerung eine Zeile, Aktionen als Zeilen, Description volle Breite) */
 
 /* .bak235 – Termin Reminders nach Vorschlag: Standard mit Wert rechts in der Kopfzeile, „No reminders“ rechts, Zahl dicht vor Einheit (gehört zu Patch du15e) */
 
@@ -1947,7 +1947,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
     background-image:linear-gradient(var(--k-line),var(--k-line))!important;background-repeat:no-repeat!important;background-size:calc(100% - 50px) .5px!important;background-position:right top!important}
 }
 
-/* === Rubrik 1a – Bewegung der Blätter, Variante A wie iOS (Test LXC 107, 03.12.2026) ===
+/* === Rubrik 1a – Bewegung der Blätter, Variante A (Test LXC 107, 03.12.2026) ===
    Öffnen: von unten hoch in 0,35 s, weich auslaufend; Abdunklung blendet mit ein.
    Schließen: nach unten in 0,25 s (Code wartet so lange, data-closing); Abdunklung blendet aus.
    Gilt für Menü-Blätter, Formular-Blätter und Rückfragen; bei „Bewegung reduzieren“ ohne Animation. */
@@ -2774,7 +2774,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 @media (max-width:767px){
   html body [data-kito-folder-row][data-kito-dragging]:not(#k1):not(#k2):not(#k3){background:var(--k-card)}
 }
-/* === Rubrik 1z-z13 (Test LXC 107, 10.12.2026): Alle Schalter am Handy wie iOS nach Style Guide (Bildvorlage 10.12.): 51 x 31 px, aus #E3E2E6 (dunkel #26252A) ohne Rand und ohne Ring, an #534474, Knopf weiss 27 px mit leichtem Schatten, gesperrt 40 %. Gilt ueberall, nicht nur in [data-settings-section]: Seiten mit Kito-Bausteinen (Benachrichtigungen, Darstellung, Nachrichtenliste, Offline …), Formular-Blaetter (Neue Regel), Composer › Optionen ([data-kito-switch]). Zeilen, die selbst der Schalter sind ([data-kito-row][role=switch]), behalten ihre Zeilenform. Die alte Regel [data-kito-folder-gap] aus 1z-z9 (r2m-d) entfaellt. Freigabe 10.12. === */
+/* === Rubrik 1z-z13 (Test LXC 107, 10.12.2026): Alle Schalter am Handy nach Style Guide (Bildvorlage 10.12.): 51 x 31 px, aus #E3E2E6 (dunkel #26252A) ohne Rand und ohne Ring, an #534474, Knopf weiss 27 px mit leichtem Schatten, gesperrt 40 %. Gilt ueberall, nicht nur in [data-settings-section]: Seiten mit Kito-Bausteinen (Benachrichtigungen, Darstellung, Nachrichtenliste, Offline …), Formular-Blaetter (Neue Regel), Composer › Optionen ([data-kito-switch]). Zeilen, die selbst der Schalter sind ([data-kito-row][role=switch]), behalten ihre Zeilenform. Die alte Regel [data-kito-folder-gap] aus 1z-z9 (r2m-d) entfaellt. Freigabe 10.12. === */
 @media (max-width:767px){
   html body :is(button[role="switch"]:not([data-kito-row]),[data-kito-switch]):not(#k1):not(#k2):not(#k3){position:relative;display:inline-flex;align-items:center;flex:none;width:51px!important;height:31px!important;min-width:51px!important;padding:0!important;border:0!important;border-radius:9999px!important;box-shadow:none!important;outline-offset:2px;--tw-ring-shadow:0 0 #0000!important;--tw-ring-offset-shadow:0 0 #0000!important;background:var(--k-line)!important;opacity:1;transition:background-color .2s}
   html.dark body :is(button[role="switch"]:not([data-kito-row]),[data-kito-switch]):not(#k1):not(#k2):not(#k3){background:var(--k-btn)!important}
@@ -2915,7 +2915,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 @media (max-width:767px){
   html body div.h-dvh:has([data-kito-cal-head]):not(#k1){padding-top:var(--app-top-inset, 0px)!important}
 }
-/* === Rubrik 1z-z31 (Test LXC 107, 11.12.2026): Kalender am Handy K1 neu, Variante 2a (leicht Apple) – unter der Kopf-Pille der Monat groß (30 px, 700, Jahr grau 600), darunter links die Ansicht als weiße Pille „Monat ⌄“ (32 px, 0,5 px Rand), rechts ‹ Heute › (Heute als Text #534474, Pfeile grau); Ansicht wählen als Aktionsblatt mit Häkchen; Monatsraster ohne senkrechte Linien; Farbpunkte rund (16 px) im ganzen Kalender; Blatt „Meine Kalender“ mit Häkchen #534474. Ersetzt die Segment- und Zeilenregeln aus 1z-z28. Freigabe 11.12. === */
+/* === Rubrik 1z-z31 (Test LXC 107, 11.12.2026): Kalender am Handy K1 neu, Variante 2a – unter der Kopf-Pille der Monat groß (30 px, 700, Jahr grau 600), darunter links die Ansicht als weiße Pille „Monat ⌄“ (32 px, 0,5 px Rand), rechts ‹ Heute › (Heute als Text #534474, Pfeile grau); Ansicht wählen als Aktionsblatt mit Häkchen; Monatsraster ohne senkrechte Linien; Farbpunkte rund (16 px) im ganzen Kalender; Blatt „Meine Kalender“ mit Häkchen #534474. Ersetzt die Segment- und Zeilenregeln aus 1z-z28. Freigabe 11.12. === */
 @media (max-width:767px){
   html body [data-kito-cal-head]:not(#k1){border-bottom:0!important}
   html body [data-kito-cal-title-row]:not(#k1){padding:12px 20px 0}
@@ -2941,7 +2941,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 @media (max-width:767px){
   html body [data-kito-cal-view-select]:not(#k1){font-size:16px!important;-webkit-appearance:none;appearance:none}
 }
-/* === Rubrik 1z-z34 (Test LXC 107, 11.12.2026): Kalender am Handy – „Create event“ als Formular-Blatt nach Style Guide: Datum und Uhrzeit rechts in der Zeile, Kalender-Zeile mit iOS-Auswahl, Teilnehmer, Beschreibung und Anhänge ohne Rahmen, „Add file“ als Aktionstext, Menü „Add file“ wie ein Apple-Popup. Freigabe 11.12. === */
+/* === Rubrik 1z-z34 (Test LXC 107, 11.12.2026): Kalender am Handy – „Create event“ als Formular-Blatt nach Style Guide: Datum und Uhrzeit rechts in der Zeile, Kalender-Zeile mit iOS-Auswahl, Teilnehmer, Beschreibung und Anhänge ohne Rahmen, „Add file“ als Aktionstext, Menü „Add file“ als Popup. Freigabe 11.12. === */
 @media (max-width:767px){
   html body [data-kito-ev-when]:not(#k1){gap:8px}
   html body [data-kito-ev-when] input:not(#k1):not(#k2){flex:none;height:52px;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:none;font-size:var(--k-row)!important;color:var(--k-fg);text-align:end;-webkit-appearance:none;appearance:none}
@@ -3356,7 +3356,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
   html body [data-kito-preview-bar] [data-testid="preview-extra-action"]:not(#k1):not(#k2):not(#k3){width:auto!important;padding:0 12px!important;margin:0!important;border:0!important;font-size:15.6px}
 }
 
-/* === Rubrik 1z-z64 (Test LXC 107, 13.12.2026, mit r4i): Dateien-Vorschau am Handy immer dunkel wie Apple Fotos, auch im hellen Modus (ersetzt „nach Systemmodus“ aus 1z-z63): Fläche #0A0A0C, Schrift #FAFAFD, runde Knöpfe #26252A, Glas-Leiste dunkel. Freigabe 13.12. === */
+/* === Rubrik 1z-z64 (Test LXC 107, 13.12.2026, mit r4i): Dateien-Vorschau am Handy immer dunkel, auch im hellen Modus (ersetzt „nach Systemmodus“ aus 1z-z63): Fläche #0A0A0C, Schrift #FAFAFD, runde Knöpfe #26252A, Glas-Leiste dunkel. Freigabe 13.12. === */
 @media (max-width:767px){
   html body [data-kito-preview]:not(#k1):not(#k2):not(#k3){background:#0A0A0C!important;color:#FAFAFD}
   html body [data-kito-preview] > [data-window-top-row] h3:not(#k1):not(#k2){color:#FAFAFD!important}
@@ -3670,7 +3670,7 @@ html body [data-window-rail] a[href$="/admin"][aria-current="page"]:not(#k1){bac
   html body[data-theme-skin="mizu"] :is([data-floating-compose],.absolute.bottom-4.end-4.rounded-full.shadow-lg,button[data-kito-empty-fab]) :is(svg,svg *):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){color:var(--mz-verfassen-symbol)!important}
 }
 
-/* === Rubrik 1z-z85 (Test LXC 107, 15.12.2026): Mizu – solange ein Textfeld aktiv ist (Tastatur offen), sind Navigation und Verfassen-/Plus-Knopf ausgeblendet, wie Apple die untere Leiste beim Tippen ausblendet (Vorschlag A, 15.12.2026). Mit ✓ oder beim Verlassen des Feldes kommen sie zurück. Hintergrund: In Kontakte rutschten nach einer Suche beim Weiterscrollen Navigation und „+“ nach oben (iOS verschiebt fest unten Sitzendes bei offener Tastatur). Auswahlfelder, Schalter und Knöpfe zählen nicht als Textfeld. === */
+/* === Rubrik 1z-z85 (Test LXC 107, 15.12.2026): Mizu – solange ein Textfeld aktiv ist (Tastatur offen), sind Navigation und Verfassen-/Plus-Knopf ausgeblendet (Vorschlag A, 15.12.2026). Mit ✓ oder beim Verlassen des Feldes kommen sie zurück. Hintergrund: In Kontakte rutschten nach einer Suche beim Weiterscrollen Navigation und „+“ nach oben (iOS verschiebt fest unten Sitzendes bei offener Tastatur). Auswahlfelder, Schalter und Knöpfe zählen nicht als Textfeld. === */
 @media (max-width:767px){
   html body[data-theme-skin="mizu"]:has(:is(input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]),textarea,[contenteditable="true"],[contenteditable=""]):focus) :is(nav[data-mobile-navigation][data-kito-mz-nav],[data-floating-compose],.absolute.bottom-4.end-4.rounded-full.shadow-lg,button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){
     visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -4097,7 +4097,7 @@ body[data-theme-skin="mizu"]{--mz-schweben-senden:0 2px 4px rgba(10,10,12,.16),0
     background:var(--mz-stein-flaeche);-webkit-backdrop-filter:var(--mz-stein-filter);backdrop-filter:var(--mz-stein-filter);border:1px solid var(--mz-stein-rand);box-shadow:var(--mz-stein-licht),var(--mz-stein-schatten)}
 }
 
-/* === Rubrik 1z-z110 (Test LXC 107, 16.12.2026; Freigaben 16.12.2026): Mizu – einheitliche Karten, Seiten und Akzent. Zentrale Werte in 1z-z73 (Karte 18 px, --mz-karte-* Kartenstil C weiß flach, --mz-seite 1b, --mz-zaehler-*). Hier: (1) Mizu hell ohne Akzentschrift: Bulwarks Hauptfarbe und --k-act #1A191E (--k-fill bleibt lila, vorerst, Variante C); Lila nur noch über --mz-akzent (1z-z100). (2) Flächen-Knöpfe (Bulwark „default“) vorläufig ohne Farbe wie „outline“ – mit Vorbehalt, Dateien-Seite wird umgestaltet. (3) Alle Karten in Blättern (auch Konto-Karten 1z-z94, Tag-Liste 1z-z98, Lücken: Add recipients, Send later inkl. Datumsfeld, Identitäten, Formulare wie Change password, Aktionsblatt, Email source) über --mz-karte-*. (4) Seiten Kontaktansicht und Einstellungen-Startseite: Fläche --mz-seite, Karten --mz-karte-*; Kontaktansicht Links #1A191E, Kopier-Symbole #5B5A60. (5) Datei-Vorschau (immer dunkel, 1z-z64): untere Leiste wie die schwebenden Leisten (56/49/3/25, Füllung #26252A, Symbole #FAFAFD). (6) Zähler und Punkte hell und dunkel #FF4245 (Apple-Rot dunkel), rund 22 px, ab zwei Ziffern Pille, Schrift 0,75rem fett; auch aufgeklappte Leiste (ersetzt 20 px/12 px/#534474 aus 1z-z63) und Punkt in der Mail-Liste. Nur Handy. === */
+/* === Rubrik 1z-z110 (Test LXC 107, 16.12.2026; Freigaben 16.12.2026): Mizu – einheitliche Karten, Seiten und Akzent. Zentrale Werte in 1z-z73 (Karte 18 px, --mz-karte-* Kartenstil C weiß flach, --mz-seite 1b, --mz-zaehler-*). Hier: (1) Mizu hell ohne Akzentschrift: Bulwarks Hauptfarbe und --k-act #1A191E (--k-fill bleibt lila, vorerst, Variante C); Lila nur noch über --mz-akzent (1z-z100). (2) Flächen-Knöpfe (Bulwark „default“) vorläufig ohne Farbe wie „outline“ – mit Vorbehalt, Dateien-Seite wird umgestaltet. (3) Alle Karten in Blättern (auch Konto-Karten 1z-z94, Tag-Liste 1z-z98, Lücken: Add recipients, Send later inkl. Datumsfeld, Identitäten, Formulare wie Change password, Aktionsblatt, Email source) über --mz-karte-*. (4) Seiten Kontaktansicht und Einstellungen-Startseite: Fläche --mz-seite, Karten --mz-karte-*; Kontaktansicht Links #1A191E, Kopier-Symbole #5B5A60. (5) Datei-Vorschau (immer dunkel, 1z-z64): untere Leiste wie die schwebenden Leisten (56/49/3/25, Füllung #26252A, Symbole #FAFAFD). (6) Zähler und Punkte hell und dunkel #FF4245 (Rot dunkel), rund 22 px, ab zwei Ziffern Pille, Schrift 0,75rem fett; auch aufgeklappte Leiste (ersetzt 20 px/12 px/#534474 aus 1z-z63) und Punkt in der Mail-Liste. Nur Handy. === */
 @media (max-width:767px){
   /* (1) Akzentschrift neutral (hell) */
   html:not(.dark) body[data-theme-skin="mizu"]{--color-primary:#1A191E;--k-act:#1A191E}
@@ -4275,7 +4275,7 @@ body[data-theme-skin="mizu"]{--mz-schweben-senden:0 2px 4px rgba(10,10,12,.16),0
   html body[data-theme-skin="mizu"] [data-kito-empty-actions] button :is(svg,svg *):not(#k1):not(#k2):not(#k3):not(#k4){color:var(--mz-stein-symbol)!important}
 }
 
-/* === Rubrik 1z-z118 (Test LXC 107, 17.12.2026, ersetzt 1z-z117): Bildansicht (Dateien) am Handy wie Apple Fotos. Das Bild reicht bis an den oberen und unteren Rand; oben und unten je ein sichtbares, durchscheinendes Band (#26252A 40 % wie die Such-Pille dunkel), ohne Unschärfe und ohne Übergang, scharfe Kante 12 px (--mz-lesekopf-luft) unter bzw. über den Knöpfen. Leiste unten als getönte Pille auf dem Band, Symbole #AEACB3 wie alle schwebenden Leisten dunkel. ⤓ und ✕: AUSNAHME vom Theme Guide (statt Glasstein): nur getönt mit Schatten. Hell und dunkel gleich. Variante B, Freigabe 17.12. === */
+/* === Rubrik 1z-z118 (Test LXC 107, 17.12.2026, ersetzt 1z-z117): Bildansicht (Dateien) am Handy. Das Bild reicht bis an den oberen und unteren Rand; oben und unten je ein sichtbares, durchscheinendes Band (#26252A 40 % wie die Such-Pille dunkel), ohne Unschärfe und ohne Übergang, scharfe Kante 12 px (--mz-lesekopf-luft) unter bzw. über den Knöpfen. Leiste unten als getönte Pille auf dem Band, Symbole #AEACB3 wie alle schwebenden Leisten dunkel. ⤓ und ✕: AUSNAHME vom Theme Guide (statt Glasstein): nur getönt mit Schatten. Hell und dunkel gleich. Variante B, Freigabe 17.12. === */
 @media (max-width:767px){
   /* Kopf über dem Bild, Bild bis an den Rand */
   html body[data-theme-skin="mizu"] [data-kito-preview] > [data-window-top-row]:not(#k1):not(#k2):not(#k3):not(#k4){position:absolute!important;top:0;left:0;right:0;z-index:6;background:transparent!important}
@@ -4329,7 +4329,7 @@ body[data-theme-skin="mizu"]{--mz-schweben-senden:0 2px 4px rgba(10,10,12,.16),0
   html body[data-theme-skin="mizu"] [data-kito-preview] [data-testid="file-no-preview"] button svg:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){color:#FAFAFD!important}
 }
 
-/* === Rubrik 1z-z123 (Test LXC 107, 17.12.2026, zu Code r5q): Rasteransicht Dateien am Handy wie Apple Dateien (Variante B): 3 Spalten, Abstand 20/12 px; Vorschau quadratisch mit 12 px Ecken (Kachel laut Style Guide), ohne Rand und ohne Karte; Name höchstens zweizeilig, in der Mitte gekürzt (Code), mittig; Größe und Datum darunter. Ordner als Kachel mit Symbol 47 px. Symbole einfarbig 47 px wie der Platzhalter. Markiert (Variante 1, wie die Liste): Vorschau getönt (bg-accent/40), runder Haken mittig wie in der Liste (bg-primary). Freigabe 17.12. === */
+/* === Rubrik 1z-z123 (Test LXC 107, 17.12.2026, zu Code r5q): Rasteransicht Dateien am Handy (Variante B): 3 Spalten, Abstand 20/12 px; Vorschau quadratisch mit 12 px Ecken (Kachel laut Style Guide), ohne Rand und ohne Karte; Name höchstens zweizeilig, in der Mitte gekürzt (Code), mittig; Größe und Datum darunter. Ordner als Kachel mit Symbol 47 px. Symbole einfarbig 47 px wie der Platzhalter. Markiert (Variante 1, wie die Liste): Vorschau getönt (bg-accent/40), runder Haken mittig wie in der Liste (bg-primary). Freigabe 17.12. === */
 @media (max-width:767px){
   html body [data-kito-file-grid] [role="row"]:not(#k1){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px 12px!important}
   html body [data-kito-file-grid] [role="gridcell"]:not(#k1){position:relative;border:0!important;background:transparent!important;border-radius:0!important;overflow:visible!important}
@@ -4348,7 +4348,7 @@ body[data-theme-skin="mizu"]{--mz-schweben-senden:0 2px 4px rgba(10,10,12,.16),0
   html body :is([data-kito-file-grid],[data-kito-file-list]) img:not(#k1){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none}
 }
 
-/* === Rubrik 1z-z125 (Test LXC 107, 17.12.2026, zu Code r5r): Auswahl-Modus in Dateien am Handy (Variante A, wie Apple Dateien). Raster: kleiner runder Kreis 28 px unten rechts in der Vorschau (6 px Abstand), leer mit weißem Ring 2 px und Schatten wie ⤓ ✕ (--mz-vorschau-knopf-schatten), gewählt gefüllt mit Haken (bg-primary wie bisher). Liste: derselbe Kreis 28 px vor dem Vorschaubild, leer mit grauem Ring #AEACB3 2 px, gewählt gefüllt; Zeile getönt wie bisher. Ersetzt den Haken über Bild/Symbol (r4c, r5q). Freigabe 17.12. === */
+/* === Rubrik 1z-z125 (Test LXC 107, 17.12.2026, zu Code r5r): Auswahl-Modus in Dateien am Handy (Variante A). Raster: kleiner runder Kreis 28 px unten rechts in der Vorschau (6 px Abstand), leer mit weißem Ring 2 px und Schatten wie ⤓ ✕ (--mz-vorschau-knopf-schatten), gewählt gefüllt mit Haken (bg-primary wie bisher). Liste: derselbe Kreis 28 px vor dem Vorschaubild, leer mit grauem Ring #AEACB3 2 px, gewählt gefüllt; Zeile getönt wie bisher. Ersetzt den Haken über Bild/Symbol (r4c, r5q). Freigabe 17.12. === */
 @media (max-width:767px){
   html body [data-kito-file-grid] [data-kito-ring-wrap]:not(#k1){position:absolute;left:0;right:0;top:0;aspect-ratio:1/1;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px;box-sizing:border-box;pointer-events:none}
   html body [data-kito-file-grid] [data-kito-ring]:not(#k1){width:28px;height:28px;border-radius:9999px;border:2px solid #FFFFFF;box-shadow:var(--mz-vorschau-knopf-schatten);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
@@ -4810,4 +4810,21 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
 @media (hover:none){
   html body [class~="scale-[0.98]"][class~="ring-2"]:not(.opacity-50):not(#k1):not(#k2):not(#k3){box-shadow:0 0 0 .5px rgba(26,25,30,.12)!important}
   html.dark body [class~="scale-[0.98]"][class~="ring-2"]:not(.opacity-50):not(#k1):not(#k2):not(#k3){box-shadow:0 0 0 .5px rgba(255,255,255,.14)!important}
+}
+
+/* === Rubrik 1z-z154 (Test LXC 107, 19.12.2026): Mizu hell – Symbole der schwebenden Leisten mit hellem Lichtrand (Variante C, Freigabe 19.12.2026), damit sie über dunklem Mailinhalt lesbar bleiben. Glas (30 %) und Symbolfarbe (#5B5A60) bleiben unverändert; der Rand ist auf hellem Grund kaum zu sehen. Gilt für Navigation (auch den runden Knopf), Lese-Leiste, Composer-Leiste, Auswahl-Leiste und Vorschau-Leiste in Dateien; nicht für Verfassen. Nur Handy, nur hell; Dunkelmodus folgt eigens. Wert zentral: --mz-symbol-licht. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-symbol-licht:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 2.5px rgba(255,255,255,.8))}
+  html:not(.dark) body[data-theme-skin="mizu"] :is(nav[data-mobile-navigation][data-kito-mz-nav],[data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer]),[data-kito-select-bar],[data-kito-preview-bar]) svg:not(#k1):not(#k2):not(#k3):not(#k4){filter:var(--mz-symbol-licht)!important}
+}
+
+/* === Rubrik 1z-z155 (Test LXC 107, 19.12.2026): Mizu dunkel – Symbole der schwebenden Leisten mit dunklem Rand (Variante C dunkel, Freigabe 19.12.2026), damit die hellen Symbole auch über hellem Mailinhalt lesbar bleiben. Gegenstück zu 1z-z154; gleiche Leisten, nicht Verfassen; nur Handy, nur dunkel. Wert zentral: --mz-symbol-schatten. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-symbol-schatten:drop-shadow(0 0 1px rgba(10,10,12,.95)) drop-shadow(0 0 2.5px rgba(10,10,12,.8))}
+  html.dark body[data-theme-skin="mizu"] :is(nav[data-mobile-navigation][data-kito-mz-nav],[data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer]),[data-kito-select-bar],[data-kito-preview-bar]) svg:not(#k1):not(#k2):not(#k3):not(#k4){filter:var(--mz-symbol-schatten)!important}
+}
+
+/* === Rubrik 1z-z156 (Test LXC 107, 19.12.2026): Composer am Handy – Cursor bleibt beim Scrollen am Feld. iOS zeichnete den Cursor in To, Cc, Bcc und Betreff beim Scrollen an der alten Stelle weiter („Geister-Cursor“); eine eigene Zeichenebene je Feld behebt das (per Konsole am iPhone bestätigt). Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body :is([data-composer-to-row],[data-composer-subject]) input:not(#k1):not(#k2){transform:translateZ(0)}
 }
