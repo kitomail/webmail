@@ -2425,7 +2425,8 @@ export function EmailViewer({
   // scroll. One text makes the whole way (data-kito-subject-ghost, in the bar
   // and above its glass, so it is never blurred): it starts exactly on the
   // subject, grows smaller to the bar title's size, moves to the middle
-  // between the buttons and arrives where the title sits; a second line fades
+  // between the buttons (or to the title's start when kitomail.css sets
+  // --kito-subject-align: start on it) and arrives where the title sits; a second line fades
   // on the way. The bar's own title stays hidden (kitomail.css). Too short a
   // message keeps its subject (no data-kito-subject-wander); a scroll that
   // stops halfway settles at the nearer end.
@@ -2440,7 +2441,7 @@ export function EmailViewer({
     const title = bar?.querySelector<HTMLElement>('[data-reader-toolbar-title]');
     if (!scroll || !heading || !bar || !ghost || !title) return;
     // Start (on the subject) and end (the bar's title), in the bar's pixels.
-    const way = { top0: 0, left0: 0, width0: 0, size0: 0, line0: 0, top1: 0, mid1: 0, width1: 0, size1: 0, line1: 0 };
+    const way = { top0: 0, left0: 0, width0: 0, size0: 0, line0: 0, top1: 0, mid1: 0, width1: 0, size1: 0, line1: 0, atStart: false, start1: 0, rtl: false };
     let distance = 0;
     let wander = false;
     let frame = 0;
@@ -2455,9 +2456,11 @@ export function EmailViewer({
       ghost.style.lineHeight = `${line.toFixed(2)}px`;
       ghost.style.maxWidth = `${mix(way.width0, way.width1, step.move).toFixed(1)}px`;
       root.toggleAttribute('data-kito-subject-arrived', step.arrived);
-      // Its width now, to move its middle to the middle between the buttons.
+      // Its width now, to move its middle to the middle between the buttons,
+      // or its start to the title's start.
       const width = ghost.offsetWidth;
-      ghost.style.left = `${mix(way.left0, way.mid1 - width / 2, step.move).toFixed(1)}px`;
+      const left1 = way.atStart ? (way.rtl ? way.start1 - width : way.start1) : way.mid1 - width / 2;
+      ghost.style.left = `${mix(way.left0, left1, step.move).toFixed(1)}px`;
       ghost.style.top = `${mix(way.top0, way.top1, step.move).toFixed(1)}px`;
       root.style.setProperty('--kito-subject-line', `${line.toFixed(2)}px`);
       root.style.setProperty('--kito-subject-rest', step.rest.toFixed(3));
@@ -2479,6 +2482,11 @@ export function EmailViewer({
       way.width0 = headingRect.width;
       way.top1 = titleRect.top + titleRect.height / 2 - barRect.top - way.line1 / 2;
       way.mid1 = titleRect.left + titleRect.width / 2 - barRect.left;
+      way.atStart = end.getPropertyValue('--kito-subject-align').trim() === 'start';
+      way.rtl = end.direction === 'rtl';
+      way.start1 = way.rtl
+        ? titleRect.right - (parseFloat(end.paddingRight) || 0) - barRect.left
+        : titleRect.left + (parseFloat(end.paddingLeft) || 0) - barRect.left;
       way.width1 = titleRect.width;
       ghost.style.letterSpacing = start.letterSpacing;
       distance = Math.max(0, way.top0 - way.top1);

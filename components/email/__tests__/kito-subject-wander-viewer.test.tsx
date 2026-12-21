@@ -137,6 +137,46 @@ describe('kitomail: the subject wanders into the bar (r4q, Mizu)', () => {
     }
   });
 
+  it('arrives in the middle between the buttons by default', () => {
+    maxScroll = 400;
+    const { container, restore } = renderReader();
+    try {
+      const scroll = container.querySelector('[data-reader-scroll]') as HTMLElement;
+      const ghost = container.querySelector('[data-kito-subject-ghost]') as HTMLElement;
+      scroll.scrollTop = 200;
+      act(() => {
+        scroll.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(50);
+      });
+      // The title's middle, 361 / 2 from its start (jsdom gives the copy no width).
+      expect(ghost.style.left).toBe('180.5px');
+    } finally {
+      restore();
+    }
+  });
+
+  it("arrives at the title's start when kitomail.css says so (r6w)", () => {
+    const sheet = document.createElement('style');
+    sheet.textContent = '[data-reader-toolbar-title]{--kito-subject-align:start;padding-left:6px}';
+    document.head.appendChild(sheet);
+    maxScroll = 400;
+    const { container, restore } = renderReader();
+    try {
+      const scroll = container.querySelector('[data-reader-scroll]') as HTMLElement;
+      const ghost = container.querySelector('[data-kito-subject-ghost]') as HTMLElement;
+      scroll.scrollTop = 200;
+      act(() => {
+        scroll.dispatchEvent(new Event('scroll'));
+        vi.advanceTimersByTime(50);
+      });
+      // The title's start plus its padding.
+      expect(ghost.style.left).toBe('6px');
+    } finally {
+      restore();
+      sheet.remove();
+    }
+  });
+
   it('keeps the subject in place when the message is too short (variant A)', () => {
     maxScroll = 20;
     const { container, restore } = renderReader();

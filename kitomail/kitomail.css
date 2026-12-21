@@ -35,9 +35,7 @@
   --mz-c2-rand:rgba(255,255,255,.50);
   --mz-c2-licht:inset 0 1.5px 0 rgba(255,255,255,.60);
   --mz-c2-schatten-farbe:rgba(83,68,116,.45);
-  /* Kopf-Band in Blättern (K2) und klares Blatt */
-  --mz-k2-flaeche:linear-gradient(rgba(249,248,252,.42),rgba(249,248,252,.30));
-  --mz-k2-filter:blur(16px);
+  /* Klares Blatt (das Kopf-Band der Blätter steuert --mz-kopf-*, siehe 1z-z180) */
   --mz-blatt-flaeche:rgba(255,255,255,.28);
   --mz-blatt-filter:blur(20px) saturate(1.8) brightness(1.05);
   /* Linien */
@@ -5192,4 +5190,133 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
   html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-from] [data-composer-from-account]:not(#c1):not(#c2):not(#c3){display:none!important}
   html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-from] select[data-testid="composer-from"]:not(#c1):not(#c2):not(#c3){min-width:0!important}
   html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:not(#c1):not(#c2){overflow-x:hidden}
+}
+
+/* === Rubrik 1z-z179 (Test LXC 107, 21.12.2026): Mizu am Handy – ein zentraler Wert fuer den Platz unter den schwebenden Leisten (Variante B, Freigabe 21.12.2026 nach 1:1-Vorschau). Bisher: Mail lesen fest 96 px + Home-Abstand (32 px Luft ueber der Leiste), Composer Leiste + Abstand unten + 16 px (1z-z175).
+   Element: Mail lesen › Inhalt ([data-reader-scroll]), Composer › Inhalt ([data-kito-compose-mizu]::after), Composer › Anhaenge/Hinweise unter dem Text.
+   --mz-unten-frei = Leiste (--mz-schwebe) + Abstand unten (--mz-unten) + 32 px Luft. Mail lesen sieht damit genau aus wie vorher; im Composer steht die letzte Zeile jetzt 32 statt 16 px ueber der Leiste.
+   Rueckweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-unten-frei:calc(var(--mz-schwebe) + var(--mz-unten) + 32px)}
+  html[data-interface-layout="mountain-view"] body[data-theme-skin="mizu"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]:not(#c1):not(#c2){padding-bottom:var(--mz-unten-frei)!important}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3):not(#c4)::after{height:calc(var(--mz-unten-frei) + var(--kito-compose-room,0px))}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] ~ :not([data-composer-footer]):has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3):not(#c4){margin-bottom:var(--mz-unten-frei)!important}
+}
+
+/* === Rubrik 1z-z180 (Test LXC 107, 21.12.2026, zu Code r6w): Mizu am Handy – Kopf-Bänder zentral, Mail lesen ohne ˄ ˅, Antworten und Weiterleiten unter der Mail. Freigabe 21.12.2026 nach 1:1-Vorschau.
+   Element: Mail lesen › Kopf-Band, Composer › Kopf-Band, Blatt › Kopf-Band (Menü, Untermenü, Formular), Mail lesen › Kopfzeile (˄ ˅, Titel), Mail lesen › Antworten-Reihe ([data-mv-reply-row]), Mail lesen › Antworten im Absenderkopf, Kopf-Pillen (Such-Pille, Kontakte, Dateien, Einstellungen).
+   1) Ein Satz Werte für alle Kopf-Bänder (--mz-kopf-glas, --mz-kopf-filter, --mz-kopf-kante, --mz-kopf-haar), nicht mehr an die Such-Pille gebunden. Hell: Weiß 70 %, Unschärfe 2 px, unten harte Kante mit Haarlinie #1A191E 10 % (ein Bildschirmpixel). Dunkel: Glas wie bisher (--mz-pille-*), Haarlinie #2E2D32.
+      Mail lesen: oben deckend in der Farbe der Statusleiste, 24 px Übergang ins Glas wie bisher; der Auslauf unten (24 px) entfällt, die Kante liegt 12 px unter den Knöpfen. Composer: gleich, ohne Statusleiste.
+      Blätter (nur hell, wie bisher): --mz-band-flaeche / --mz-band-filter zeigen auf --mz-kopf-*; Kante Haarlinie statt Weiß 75 % mit Schatten. Ausnahmen bleiben (1z-z131 Mizu 2.0, 1z-z141 Barrierefreiheit Anmeldeseite).
+      Seitenleiste unverändert: ihr Glasfilter wird fest auf --mz-pille-filter gesetzt (vorher über --mz-band-filter).
+   2) Kopf-Pillen hell lesen --mz-pille-* (vorher feste Werte aus 1z-z56, gleiche Zahlen; optisch keine Änderung). Dunkel unverändert.
+   3) Mail lesen: ˄ ˅ ausgeblendet; Titel links neben ‹ bis zum rechten Rand (--kito-subject-align:start, Code r6w: der wandernde Betreff kommt am Anfang des Titels an).
+   4) Unter der Mail: Antworten · Weiterleiten (Bulwarks Reihe [data-mv-reply-row], „Allen antworten“ bleibt im Menü ⋮). Flach ohne Glas und Schatten (Ausnahme vom Mizu-Grundsatz „alle Knöpfe Glas“, Freigabe 21.12.2026): hell #F0F0F0 (#0A0A0C 6 % über Weiß), dunkel #26252A; Schrift und Symbol #1A191E / #FAFAFD; 48 px, voll rund, Symbol 24 px, Schrift 17 px / 500; 16 px Rand, 12 px Abstand. Darüber Linie #E3E2E6 / #2E2D32 über die volle Breite, 24 px darüber und darunter.
+   5) Antworten im Absenderkopf (40 px) flach in denselben Farben statt Glasstein.
+   Werte zentral: --mz-kopf-*, --mz-antworten-*. Rückweg: diesen Block entfernen und die beiden Zeilen --mz-k2-* wiederherstellen (oder kitomail.css.bak zurückkopieren). === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{
+    --mz-kopf-glas:rgba(255,255,255,.70);--mz-kopf-filter:blur(2px);--mz-kopf-kante:rgba(26,25,30,.10);--mz-kopf-haar:.34px;
+    --mz-band-flaeche:var(--mz-kopf-glas);--mz-band-filter:var(--mz-kopf-filter);
+    --mz-antworten-flaeche:#F0F0F0;--mz-antworten-schrift:#1A191E;--mz-antworten-linie:#E3E2E6;--mz-antworten-abstand:24px;
+    --mz-antworten-hoehe:48px;--mz-antworten-symbol:24px;--mz-antworten-text:17px;--mz-antworten-luecke:12px}
+  html.dark [data-theme-skin="mizu"],html.dark[data-theme-skin="mizu"]{
+    --mz-kopf-glas:var(--mz-pille-flaeche);--mz-kopf-filter:var(--mz-pille-filter);--mz-kopf-kante:#2E2D32;
+    --mz-antworten-flaeche:#26252A;--mz-antworten-schrift:#FAFAFD;--mz-antworten-linie:#2E2D32}
+  html:not(.dark) [data-theme-skin="mizu"]{--mz-sl-band-filter:var(--mz-pille-filter)}
+
+  /* 1) Kopf-Band Mail lesen: Glas aus --mz-kopf-*, harte Kante 12 px unter den Knöpfen */
+  html[data-interface-layout="mountain-view"] body[data-theme-skin="mizu"] [data-viewer-top-toolbar="column"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8)::before,
+  html[data-interface-layout="mountain-view"] body[data-theme-skin="mizu"] [data-subject-out] [data-viewer-top-toolbar="column"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8)::before{
+    height:calc(100% + var(--mz-lesekopf-luft))!important;box-sizing:border-box!important;
+    background:linear-gradient(to bottom,var(--mz-statusleiste) 0,var(--mz-statusleiste) var(--app-top-inset,0px),var(--mz-kopf-glas) calc(var(--app-top-inset,0px) + 24px),var(--mz-kopf-glas) 100%)!important;
+    -webkit-backdrop-filter:var(--mz-kopf-filter)!important;backdrop-filter:var(--mz-kopf-filter)!important;
+    -webkit-mask-image:none!important;mask-image:none!important;
+    border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)!important}
+  /* Kopf-Band Composer */
+  html body[data-theme-skin="mizu"] [data-testid="email-composer"]:has([data-kito-compose-mizu]) [data-composer-header]:not(#c1):not(#c2):not(#c3):not(#c4)::before{
+    height:calc(100% + var(--mz-lesekopf-luft,12px));box-sizing:border-box;
+    background:var(--mz-kopf-glas);-webkit-backdrop-filter:var(--mz-kopf-filter);backdrop-filter:var(--mz-kopf-filter);
+    -webkit-mask-image:none;mask-image:none;border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+  /* Kopf-Band Blätter (hell): Kante als Haarlinie */
+  html:not(.dark) body[data-theme-skin="mizu"] :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet]) [data-kito-sheet-head]:not([data-kito-sheet-view-head]):not(#m1):not(#m2):not(#m3):not(#m4):not(#m5){
+    border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)!important;box-shadow:none!important}
+
+  /* 2) Kopf-Pillen hell aus --mz-pille-* */
+  html:not(.dark) body[data-theme-skin="mizu"] :is(
+    header[data-mobile-mail-header].rounded-full,
+    [data-tour="contacts-list"] > div.flex-col > div.border-b:first-child,
+    [data-kito-files-head]:not([data-kito-files-search]),
+    div.h-dvh > [data-kito-settings-head]
+  ):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){
+    background:var(--mz-pille-flaeche)!important;
+    -webkit-backdrop-filter:var(--mz-pille-filter)!important;backdrop-filter:var(--mz-pille-filter)!important;
+    border:var(--mz-pille-rand)!important;box-shadow:var(--mz-pille-schatten)!important}
+
+  /* 3) Mail lesen: ohne ˄ ˅, Titel links */
+  html body[data-theme-skin="mizu"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-start] > button:not([data-overflow-priority]):is(:nth-of-type(2),:nth-of-type(3)):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){display:none!important}
+  html body[data-theme-skin="mizu"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-start]:not(#k1)::after{display:none!important}
+  html body[data-theme-skin="mizu"] [data-viewer-top-toolbar="column"] [data-reader-toolbar-start] > [data-reader-toolbar-title]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){
+    text-align:start!important;padding:0!important;--kito-subject-align:start}
+
+  /* 4) Antworten · Weiterleiten unter der Mail */
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--mz-antworten-luecke)!important;
+    position:static!important;left:auto!important;bottom:auto!important;z-index:auto!important;width:auto!important;
+    margin:var(--mz-antworten-abstand) 0 0!important;padding:var(--mz-antworten-abstand) 16px 0!important;
+    border:0!important;border-top:1px solid var(--mz-antworten-linie)!important;border-radius:0!important;
+    background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) > button{
+    display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+    position:static!important;width:auto!important;min-width:0!important;height:var(--mz-antworten-hoehe)!important;min-height:var(--mz-antworten-hoehe)!important;padding:0 12px!important;
+    border:0!important;border-radius:9999px!important;background:var(--mz-antworten-flaeche)!important;box-shadow:none!important;
+    color:var(--mz-antworten-schrift)!important;font-size:var(--mz-antworten-text)!important;font-weight:500!important;line-height:1!important;white-space:nowrap!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) > button::before{display:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) > button:nth-child(2){display:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8) > button svg{width:var(--mz-antworten-symbol)!important;height:var(--mz-antworten-symbol)!important;flex:none!important}
+  html body[data-theme-skin="mizu"] :has(> [data-mv-reply-row]):not([data-reader-scroll]):not(#k1):not(#k2){padding-bottom:0!important}
+
+  /* 5) Antworten im Absenderkopf flach */
+  html body[data-theme-skin="mizu"] :is([data-mv-conversation-actions],[data-mv-mobile-sender-actions]) > button.rounded-full:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){
+    background:var(--mz-antworten-flaeche)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    border:0!important;box-shadow:none!important;color:var(--mz-antworten-schrift)!important}
+}
+
+/* === Rubrik 1z-z181 (Test LXC 107, 21.12.2026): Mizu am Handy – Korrektur zu 1z-z180 und Titelgröße. Freigabe 21.12.2026 nach iPhone-Test und 1:1-Vorschau (Variante A).
+   Element: Mail lesen › Inhalt ([data-reader-scroll]) und Antworten-Reihe ([data-mv-reply-row]), Composer › Titelzeile ([data-kito-compose-title-row]), Betreff (Mail lesen und Composer).
+   1) Mail lesen: Die Antworten-Reihe trägt den Platz unter der schwebenden Leiste selbst (--mz-unten-frei als Innenabstand unten), der scrollende Bereich dann keinen eigenen; so steht die Reihe am Ende immer über der Leiste. (Die vermutete Ursache „Safari zählt den Innenabstand nicht“ war falsch, die echte Ursache steht in 1z-z182.)
+   2) Composer: Titelzeile beginnt 12 px unter der Kante des Kopf-Bands (--mz-titel-abstand), vorher 8 px unter dem Kopf und damit 4 px über der Kante.
+   3) Betreff in Mail lesen und Titel im Composer 24 / 30 px statt 22 / 28 px (--mz-betreff-groesse, --mz-betreff-zeile).
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-betreff-groesse:24px;--mz-betreff-zeile:30px;--mz-titel-abstand:12px}
+
+  /* 1) Platz unter der Antworten-Reihe */
+  html[data-interface-layout="mountain-view"] body[data-theme-skin="mizu"] div.flex-col:has(> [data-viewer-top-toolbar="column"]) > [data-reader-scroll]:has([data-mv-reply-row]):not(#c1):not(#c2):not(#c3){padding-bottom:0!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){padding-bottom:var(--mz-unten-frei)!important}
+
+  /* 2) Composer: Titelzeile unter der Kante */
+  html body[data-theme-skin="mizu"] [data-kito-compose-title-row]:not(#c1):not(#c2){padding-top:calc(var(--mz-lesekopf-luft,12px) + var(--mz-titel-abstand))}
+}
+
+/* === Rubrik 1z-z182 (Test LXC 107, 21.12.2026): Korrektur zu 1z-z180 – Mail lesen ließ sich mit sichtbarer Antworten-Reihe nicht mehr scrollen.
+   Ursache (gemessen 21.12.2026 mit elementsFromPoint und Dateitausch V1–V4): 1z-z180 gab den Knöpfen der Reihe position:static. Bulwarks Knopf (components/ui/button.tsx) vergrößert am Handy die Tippfläche mit ::after (absolute, size-full, mindestens 44 px) und braucht dafür position:relative; ohne sie richtete sich die Fläche am nächsten positionierten Element aus und deckte die ganze Mail ab, jede Wischbewegung begann auf den unsichtbaren Knöpfen.
+   Element: Mail lesen › Antworten-Reihe › Knöpfe. Optik unverändert. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-mv-reply-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) > button{position:relative!important}
+}
+
+/* === Rubrik 1z-z183 (Test LXC 107, 21.12.2026): Mail-Liste am Handy (Mizu) – die zuletzt geöffnete Mail ohne Markierung (Variante B, Freigabe 21.12.2026). Bisher Bulwarks Auswahl-Fläche bg-accent, die in der kitomail.css auf #E3DDF3 steht (--color-accent), dazu Bulwarks Schatten shadow-sm oben und unten; für die Liste nie freigegeben. Jetzt Fläche wie jede Zeile (--color-background), kein Schatten. Die gedrückte Zeile (1z-z153) und markierte Mails (Mehrfachauswahl) bleiben unverändert.
+   Element: Mail-Liste › Zeile ([data-mv-mobile-row].bg-accent, components/email/thread-list-item.tsx). Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-mv-mobile-row].bg-accent:not(#k1):not(#k2):not(#k3){background-color:var(--color-background)!important;box-shadow:none!important}
+}
+
+/* === Rubrik 1z-z184 (Test LXC 107, 21.12.2026): Mizu-Seitenleiste am Handy – Fußband deckend, ohne Transparenz und ohne Glas (Freigabe 21.12.2026 nach 1:1-Vorschau). Bisher hell Weiß 30 %, dunkel #26252A 72 → 68 %, beides mit Glas (1z-z91, 1z-z167). Neu hell #FFFFFF, dunkel #26252A; Linie oben, Höhe und Versionszeile unverändert, Kopfband unverändert. Gilt für alle Seitenleisten (Mail, Kalender, Kontakte, Dateien: ein Baustein, components/layout/kito-drawer-head.tsx). Werte zentral --mz-sl-fuss-flaeche, neu --mz-sl-fuss-filter (eigenes Glas für den Fuß, das Kopfband behält --mz-sl-band-filter).
+   Element: Seitenleiste › Fußband ([data-kito-drawer-foot])
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]:not(#f1):not(#f2):not(#f3){--mz-sl-fuss-flaeche:#FFFFFF;--mz-sl-fuss-filter:none}
+  html.dark [data-theme-skin="mizu"]:not(#f1):not(#f2):not(#f3){--mz-sl-fuss-flaeche:#26252A}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-foot]:not(#f1):not(#f2):not(#f3):not(#f4){-webkit-backdrop-filter:var(--mz-sl-fuss-filter)!important;backdrop-filter:var(--mz-sl-fuss-filter)!important}
 }

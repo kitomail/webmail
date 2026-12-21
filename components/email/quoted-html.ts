@@ -11,6 +11,7 @@ import { parkRemoteResources, restoreRemoteResources, sanitizeComposerIslandHtml
 import { useSettingsStore } from "@/stores/settings-store";
 import { remoteContentHeldBackAnywhere } from "@/hooks/use-third-party-mode";
 import { remoteContentProxyBaseNow } from "@/hooks/use-remote-content-proxy";
+import { keepQuoteFitted } from "@/lib/kito-quote-fit";
 
 // Marker attribute that identifies the quoted-original wrapper in serialized
 // HTML, so parseHTML can recognise it on the way back in.
@@ -204,6 +205,9 @@ export const QuotedHtml = TiptapNode.create({
       const readBack = () => (parks ? restoreRemoteResources(inner.innerHTML) : inner.innerHTML);
       render(node.attrs.html || "");
       shadow.appendChild(inner);
+      // kitomail (r6x): on a phone a quote wider than the composer is shown
+      // shrunk to its width instead of clipped (lib/kito-quote-fit.ts).
+      const fit = keepQuoteFitted(dom, inner);
 
       // Track focus via focusin/focusout: inside a shadow root,
       // document.activeElement is retargeted to the host, so we can't rely on
@@ -259,12 +263,14 @@ export const QuotedHtml = TiptapNode.create({
           // Don't clobber the caret while the user is redacting inside.
           if (!focused && (updatedNode.attrs.html || "") !== renderedHtml) {
             render(updatedNode.attrs.html || "");
+            fit.refit();
           }
           return true;
         },
         destroy: () => {
           cancelAnimationFrame(frame);
           inner.removeEventListener("input", syncBack);
+          fit.stop();
         },
       };
     };
