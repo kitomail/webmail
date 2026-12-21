@@ -20,6 +20,7 @@ export const KITOMAIL_FEATURES: {
   subAddressing: boolean; serverDetails: boolean; autoBcc: boolean; apiKeys: boolean; encryptionAtRest: boolean;
   linkMobileApp: boolean; recipientServerSearch: boolean; fewSettings: boolean; signatureSources: boolean;
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
+  adminProbe: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -59,4 +60,9 @@ export const KITOMAIL_FEATURES: {
   // kitomail (10.12.2026): three taps on the logo under About no longer open Bulwark's
   // game „Spam Siege“ - no use for customers, and English only.
   spamSiege: false,
+  // kitomail (21.12.2026, r7a): the app does not ask whether a signed-in account is a
+  // Stalwart admin (the shield to the admin console). The public site blocks /api/admin/*,
+  // so every load asked once per login and per place (top bar, rail) and got 403 each time;
+  // the console is reached through the tunnel, where /admin checks the sign-in itself.
+  adminProbe: false,
 };

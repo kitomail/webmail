@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/browser-navigation";
 import { IS_LITE } from "@/lib/lite";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { useAccountStore } from "@/stores/account-store";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -35,8 +36,8 @@ export function useStalwartAdmin(): boolean {
   const admin = useRef<{ slot: number; autoLogin: boolean } | null>(null);
 
   useEffect(() => {
-    // No admin console in the static Lite build.
-    if (IS_LITE) return;
+    // No admin console in the static Lite build. kitomail: no probe at all (r7a).
+    if (IS_LITE || !KITOMAIL_FEATURES.adminProbe) return;
     const slots = connectedSlots ? connectedSlots.split(',').map(Number) : [];
     // A login that signed out is asked again should it, or another login in
     // its slot, sign in.

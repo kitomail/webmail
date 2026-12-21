@@ -11,6 +11,12 @@ vi.mock('@/stores/auth-store', async () => {
   return { useAuthStore: authStore.current };
 });
 
+// Bulwark's own behaviour, tested with the probe on (kitomail turns it off, r7a).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, adminProbe: true } };
+});
+
 import { useStalwartAdmin } from '../use-stalwart-admin';
 import { useAccountStore } from '@/stores/account-store';
 
