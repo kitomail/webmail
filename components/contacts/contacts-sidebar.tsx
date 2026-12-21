@@ -9,6 +9,7 @@ import { isContextMenuKey, useContextMenu } from "@/hooks/use-context-menu";
 import { useLongPress } from "@/hooks/use-long-press";
 import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
+import { KitoDrawerHead, KitoDrawerFoot } from "@/components/layout/kito-drawer-head";
 import type { ContactCard, AddressBook } from "@/lib/jmap/types";
 import { getContactDisplayName, TRUSTED_SENDERS_BOOK_NAME } from "@/stores/contact-store";
 import { useAccountStore } from "@/stores/account-store";
@@ -45,6 +46,12 @@ interface ContactsSidebarProps {
   /** Entries in the company directory; the Directory entry shows only when set. */
   directoryCount?: number;
   className?: string;
+  /**
+   * kitomail (r6q, 20.12.2026): the phone's drawer, built like Mail's - Mail's head (logo,
+   * "Contacts", the + with Bulwark's New menu, X) and foot (the build, to Settings > About);
+   * marked data-kito-drawer for kitomail.css. Left out: Bulwark's head as before.
+   */
+  kitoDrawer?: { onClose: () => void; onOpenAbout: () => void };
   /**
    * Pro shell: render one collapsible section per connected local account
    * (active first), each with "My Address Books" / "Shared from X"
@@ -126,6 +133,7 @@ export function ContactsSidebar({
   onDeleteKeyword,
   directoryCount,
   className,
+  kitoDrawer,
   multiAccountMode,
 }: ContactsSidebarProps) {
   const shownName = useCollectionNames();
@@ -281,9 +289,22 @@ export function ContactsSidebar({
   }, [groups, individuals]);
 
   return (
-    <div className={cn("flex flex-col h-full bg-secondary", className)}>
+    <div className={cn("flex flex-col h-full bg-secondary", className)} data-kito-drawer={kitoDrawer ? "" : undefined}>
+      {kitoDrawer && (
+        <KitoDrawerHead
+          login={t("title")}
+          onClose={kitoDrawer.onClose}
+          createLabel={t("new")}
+          createExpanded={newMenu.contextMenu.isOpen}
+          onCreate={(button) => {
+            if (newMenu.contextMenu.isOpen) newMenu.closeContextMenu();
+            else newMenu.openContextMenuFrom(button, null, "end");
+          }}
+        />
+      )}
       {/* Header */}
       {/* Same h-14 box as the mail sidebar's account switcher, so the apps line up. */}
+      {!kitoDrawer && (
       <div className="px-3 h-14 box-content border-b border-border flex items-center justify-between flex-shrink-0">
         {/* Which account it shows, when there are several: the address, which switches. */}
         <div className="flex min-w-0 flex-col">
@@ -303,6 +324,10 @@ export function ContactsSidebar({
           >
             <Plus />
           </IconButton>
+        </div>
+      </div>
+      )}
+      <div className="contents">
           <ContextMenu ref={newMenu.menuRef} isOpen={newMenu.contextMenu.isOpen} position={newMenu.contextMenu.position} onClose={newMenu.closeContextMenu}>
             <ContextMenuItem icon={UserPlus} label={t("create_new")} onClick={() => { newMenu.closeContextMenu(); onCreateContact(); }} />
             <ContextMenuItem icon={UsersRound} label={t("groups.create")} onClick={() => { newMenu.closeContextMenu(); onCreateGroup(); }} />
@@ -316,16 +341,17 @@ export function ContactsSidebar({
               </>
             )}
           </ContextMenu>
-        </div>
       </div>
 
       {/* Navigation */}
-      <div className="flex-1 overflow-y-auto py-1">
+      <div className="flex-1 overflow-y-auto py-1" data-kito-drawer-body={kitoDrawer ? "" : undefined}>
         {/* All contacts */}
         <button
           onClick={() => onSelectCategory("all")}
           // Marked as the other categories are: the drawer opens on it.
           aria-current={isAllActive ? "true" : undefined}
+          data-kito-row=""
+          data-selected={isAllActive ? "true" : undefined}
           className={cn(
             "w-full flex items-center gap-2 px-3 text-sm transition-colors min-h-8 pointer-coarse:min-h-11",
             isAllActive
@@ -346,6 +372,8 @@ export function ContactsSidebar({
           <button
             onClick={() => onSelectCategory("directory")}
             aria-current={activeCategory === "directory" ? "true" : undefined}
+            data-kito-row=""
+            data-selected={activeCategory === "directory" ? "true" : undefined}
             className={cn(
               "w-full flex items-center gap-2 px-3 text-sm transition-colors min-h-8 pointer-coarse:min-h-11",
               activeCategory === "directory"
@@ -374,7 +402,7 @@ export function ContactsSidebar({
             const { owned, sharedGroups } = group.split;
             return (
               <div key={group.key} className="mt-2">
-                <div className="flex items-center px-3 py-1 group">
+                <div className="flex items-center px-3 py-1 group" data-kito-section="">
                   <button
                     onClick={() => toggleSection(sectionKey)}
                     className="flex items-center gap-1 flex-1 min-w-0 text-start"
@@ -437,7 +465,7 @@ export function ContactsSidebar({
         ) : (
           personalBooks.length > 0 && (
             <div className="mt-2">
-              <div className="flex items-center px-3 py-1 group">
+              <div className="flex items-center px-3 py-1 group" data-kito-section="">
                 <button
                   onClick={() => toggleSection("addressBooks")}
                   className="flex items-center gap-1 flex-1 text-start"
@@ -483,6 +511,7 @@ export function ContactsSidebar({
             <button
               onClick={() => toggleSection("groups")}
               className="flex items-center gap-1 px-3 py-1 w-full text-start group"
+              data-kito-section=""
             >
               {collapsed.groups ? (
                 <ChevronRight className="w-3 h-3 text-muted-foreground" />
@@ -523,6 +552,7 @@ export function ContactsSidebar({
           <button
             onClick={() => toggleSection("categories")}
             className="flex items-center gap-1 px-3 py-1 w-full text-start group"
+              data-kito-section=""
           >
             {collapsed.categories ? (
               <ChevronRight className="w-3 h-3 text-muted-foreground" />
@@ -578,7 +608,7 @@ export function ContactsSidebar({
             into per-account groups above (multi-account Pro mode). */}
         {!multiAccountMode && sharedBookGroups.map((group) => (
           <div key={group.accountId} className="mt-2">
-            <div className="flex items-center px-3 py-1 group">
+            <div className="flex items-center px-3 py-1 group" data-kito-section="">
               <button
                 onClick={() => toggleSection(`shared-${group.accountId}`)}
                 className="flex items-center gap-1 flex-1 min-w-0 text-start"
@@ -772,6 +802,7 @@ export function ContactsSidebar({
           />
         </ContextMenu>
       )}
+      {kitoDrawer && <KitoDrawerFoot onOpenAbout={kitoDrawer.onOpenAbout} />}
     </div>
   );
 }
@@ -815,6 +846,8 @@ function SidebarRow({
       {...dropProps}
       {...(onOpenMenu ? longPress.handlers : {})}
       onContextMenu={onContextMenu}
+      data-kito-row=""
+      data-selected={isActive ? "true" : undefined}
       className={cn(
         // 32px rows, 44px on touch (R1).
         "group w-full flex items-center ps-5 pe-1 text-sm transition-colors select-none min-h-8 pointer-coarse:min-h-11",

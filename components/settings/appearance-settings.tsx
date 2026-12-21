@@ -20,6 +20,7 @@ import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice'
 import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { useKitoDesign, KITO_DESIGN_MIZU } from '@/hooks/use-kito-design';
 import { useMizuNavPinned, setMizuNavPinned } from '@/hooks/use-mizu-nav-pinned';
+import { useMizuHeadPinned, setMizuHeadPinned } from '@/hooks/use-mizu-head-pinned';
 import { useMizuKlarTitleTaps } from '@/hooks/use-mizu-klar';
 import { KitoMizu2Welcome } from '@/components/kitomail/mizu2-welcome';
 
@@ -100,6 +101,8 @@ export function AppearanceSettings() {
   // kitomail (Mizu, r4p): the floating bottom bar can stay open; this device only.
   const mizu = useKitoDesign() === KITO_DESIGN_MIZU;
   const mizuNavPinned = useMizuNavPinned();
+  // kitomail (Mizu, r6m, 20.12.2026): the search bar at the top can stay in place; this device only.
+  const mizuHeadPinned = useMizuHeadPinned();
   // kitomail (r5v, Mizu 2.0, 17.12.2026): five quick taps on the sheet's title "Appearance" switch the insider extra.
   const kitoRootRef = useRef<HTMLDivElement>(null);
   useMizuKlarTitleTaps(phone && mizu, kitoRootRef);
@@ -132,6 +135,11 @@ export function AppearanceSettings() {
                 onChange={setMizuNavPinned} testId="kito-appearance-mz-nav-pinned" />
             </KitoCard>
             <KitoHint>{t('kito_mz_nav_pinned.description')}</KitoHint>
+            <KitoCard>
+              <KitoSwitchRow label={t('kito_mz_head_pinned.label')} checked={mizuHeadPinned}
+                onChange={setMizuHeadPinned} testId="kito-appearance-mz-head-pinned" />
+            </KitoCard>
+            <KitoHint>{t('kito_mz_head_pinned.description')}</KitoHint>
           </>
         )}
       </div>

@@ -73,6 +73,7 @@ import { useProMultiAccountCalendars } from "@/hooks/use-pro-multi-account-calen
 import { useEventUserEmails } from "@/hooks/use-event-user-emails";
 import { ResizeHandle } from "@/components/layout/resize-handle";
 import { EdgeDrawer } from "@/components/layout/edge-drawer";
+import { KitoDrawerHead, KitoDrawerFoot } from "@/components/layout/kito-drawer-head";
 import { descriptionWithNote } from "@/lib/calendar-description";
 import { filterTasksByCalendars, taskSeriesId } from "@/lib/calendar-tasks";
 import { withoutUnsubscribedShares } from "@/lib/calendar-visibility";
@@ -113,7 +114,7 @@ import { consumePendingWebcal, hasPendingWebcal, subscribeToPendingWebcal } from
 import { useHandoffFiles } from "@/hooks/use-handoff-files";
 import type { ParsedWebcal } from "@/lib/protocol-handlers/webcal";
 import { endAfterEventLength } from "@/lib/calendar-event-length";
-import { appPath, buildCalendarPath, calendarEventLinkState, parseCalendarPath, type CalendarDeepLink } from "@/lib/deep-links";
+import { appPath, buildCalendarPath, buildSettingsPath, calendarEventLinkState, parseCalendarPath, type CalendarDeepLink } from "@/lib/deep-links";
 import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/deep-link-handoff";
 import { useDeepLinkUrl } from "@/hooks/use-deep-link-url";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
@@ -2675,15 +2676,11 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   );
 
   // The sidebar's content: beside the views on the full desktop, a drawer below it.
-  const calendarSidebar = (
-    <>
-      <CalendarSidebarHeader
-        onCreateEvent={() => { setNarrowSidebarOpen(false); openCreateForView(); }}
-        createLabel={createLabel}
-        tourTarget={!isNarrow}
-        title={tasksSurface ? appName : undefined}
-      />
-      <div className={cn("flex-1 overflow-y-auto overflow-x-hidden", tasksSurface ? "py-1" : "py-3")}>
+  // kitomail (r6p): the phone's drawer, at the window's edge (not in a Pro pane or Mountain View's card).
+  const kitoPhoneDrawer = isNarrow && !isEmbedded && !mvShell;
+  const createFromSidebar = () => { setNarrowSidebarOpen(false); openCreateForView(); };
+  const calendarSidebarBody = (
+      <div className={cn("flex-1 overflow-y-auto overflow-x-hidden", tasksSurface ? "py-1" : "py-3")} data-kito-drawer-body={kitoPhoneDrawer ? "" : undefined}>
       {tasksSurface ? (
         <TasksSidebarFilters
           tasks={taskStore.tasks}
@@ -2778,7 +2775,33 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         multiAccountMode={multiAccountEnabled && accountClients.length > 1}
       />
       </div>
+  );
+  const calendarSidebar = (
+    <>
+      <CalendarSidebarHeader
+        onCreateEvent={createFromSidebar}
+        createLabel={createLabel}
+        tourTarget={!isNarrow}
+        title={tasksSurface ? appName : undefined}
+      />
+      {calendarSidebarBody}
     </>
+  );
+  // kitomail (r6p, 20.12.2026): on the phone the drawer is built like Mail's - the same head
+  // (logo, X; under the logo the app's name as the old head had it - only Mail shows the user's name, r6q) with + for a new event or task beside the X (variant B), the
+  // calendar's own content under it, and the build in the foot. data-kito-drawer gives it Mail's
+  // look in kitomail.css; what the content does stays Bulwark's.
+  const kitoDrawerSidebar = (
+    <div data-kito-drawer="" className="flex flex-col h-full min-h-0">
+      <KitoDrawerHead
+        login={tasksSurface ? appName : t("title")}
+        onClose={closeNarrowSidebar}
+        onCreate={createFromSidebar}
+        createLabel={createLabel}
+      />
+      {calendarSidebarBody}
+      <KitoDrawerFoot onOpenAbout={() => { setNarrowSidebarOpen(false); router.push(buildSettingsPath('about')); }} />
+    </div>
   );
 
   return (
@@ -2831,7 +2854,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           data-testid="calendar-sidebar-drawer"
           className="border-e border-border bg-secondary overflow-hidden"
         >
-          {calendarSidebar}
+          {kitoPhoneDrawer ? kitoDrawerSidebar : calendarSidebar}
         </EdgeDrawer>
       )}
       {!isNarrow && !sidebarCollapsed && (

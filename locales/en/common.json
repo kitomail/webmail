@@ -1912,6 +1912,10 @@
       "kito_mz_nav_pinned": {
         "label": "Always show navigation",
         "description": "The bar at the bottom stays open. You can also double-tap ✕ to keep it open."
+      },
+      "kito_mz_head_pinned": {
+        "label": "Always show search bar",
+        "description": "The search bar at the top stays in place while you scroll."
       }
     },
     "keywords": {

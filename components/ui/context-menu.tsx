@@ -680,6 +680,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
           <div
             aria-hidden="true"
             data-kito-sheet-backdrop=""
+            data-no-pull-refresh=""
             data-closing={sheetClosing ? "" : undefined}
             className={cn("fixed inset-0", aboveDialog ? "z-[70]" : "z-50")}
             style={{ zIndex }}
@@ -694,6 +695,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
             aria-orientation="vertical"
             tabIndex={-1}
             data-kito-sheet=""
+            data-no-pull-refresh=""
             data-closing={sheetClosing ? "" : undefined}
             onPointerDownCapture={(e) => {
               if (e.pointerType === "touch" || e.pointerType === "pen") lastTouchAt.current = Date.now();

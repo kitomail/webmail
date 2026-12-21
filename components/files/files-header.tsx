@@ -340,8 +340,44 @@ export function FilesHeader({
     );
   }
 
+  const sortMenuEl = (
+    <ContextMenu ref={sortMenu.menuRef} isOpen={sortMenu.contextMenu.isOpen} position={sortMenu.contextMenu.position} onClose={sortMenu.closeContextMenu}>
+      {([["name", t("name")], ["modified", t("modified")], ["size", t("size")]] as const).map(([key, label]) => (
+        <SortItem
+          key={key}
+          label={label}
+          checked={sortKey === key}
+          onClick={() => { onSortChange(key, sortKey === key ? sortDir : key === "name" ? "asc" : "desc"); sortMenu.closeContextMenu(); }}
+        />
+      ))}
+      <ContextMenuSeparator />
+      <SortItem
+        icon={ArrowUp}
+        label={t("settings_ascending")}
+        checked={sortDir === "asc"}
+        onClick={() => { onSortChange(sortKey, "asc"); sortMenu.closeContextMenu(); }}
+      />
+      <SortItem
+        icon={ArrowDown}
+        label={t("settings_descending")}
+        checked={sortDir === "desc"}
+        onClick={() => { onSortChange(sortKey, "desc"); sortMenu.closeContextMenu(); }}
+      />
+    </ContextMenu>
+  );
+
+  // kitomail (r6r, 20.12.2026): the phone's pill is Mail's, with no room for Paste and Empty trash -
+  // they come into the ⋮, only while they apply: Paste on top in a card of its own, Empty trash
+  // red at the bottom in one of its own (Bulwark still asks first). Same handlers as the buttons.
+  const kitoPill = kitoPhone && compact;
   const phoneMenuItems = (close: () => void) => (
     <>
+      {kitoPill && clipboardCount > 0 && (
+        <>
+          <ContextMenuItem icon={Clipboard} label={t("paste_count", { count: clipboardCount })} onClick={() => { close(); onPaste(); }} />
+          <ContextMenuSeparator />
+        </>
+      )}
       {/* kitomail (r5s, 17.12.2026): "Select" first in the phone's ⋮. */}
       {kitoPhone && onKitoSelect && <ContextMenuItem icon={CheckCircle} label={tContacts("filters.select")} onClick={() => { close(); onKitoSelect(); }} />}
       {narrow && <ContextMenuItem icon={ArrowUpDown} label={t("sort_by")} onClick={() => { close(); if (toolsRef.current) sortMenu.openContextMenuFrom(toolsRef.current, null, "end"); }} />}
@@ -352,6 +388,12 @@ export function FilesHeader({
       {narrow && !kitoPhone && <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />}
       {/* The phone header has no room for Refresh as a button. */}
       <ContextMenuItem icon={RefreshCw} label={t("refresh")} onClick={() => { close(); onRefresh(); }} disabled={isLoading} />
+      {kitoPill && emptyTrash && (
+        <>
+          <ContextMenuSeparator />
+          <ContextMenuItem icon={Trash2} label={t("empty_trash")} onClick={() => { close(); emptyTrash.onEmpty(); }} disabled={emptyTrash.disabled} destructive />
+        </>
+      )}
     </>
   );
 
@@ -398,6 +440,32 @@ export function FilesHeader({
     return (
       <div className={headerClass}>
         {searchField}
+      </div>
+    );
+  }
+
+  // kitomail (r6r, 20.12.2026, variant B): on the phone the pill is Mail's - ☰, a search field
+  // that opens the search in the pill (as the magnifier did), ⋮ and the avatar. No path: where you
+  // are stands as the title under the pill (file-browser.tsx), folders change in the drawer.
+  if (kitoPill && !toolsHidden) {
+    return (
+      <div role="toolbar" aria-label={t("toolbar")} className={headerClass} data-kito-files-head="" data-kito-files-mailstyle="">
+        {treeButton}
+        <button
+          type="button"
+          onClick={() => setSearchOpen(true)}
+          aria-label={t("search_placeholder")}
+          className="flex flex-1 min-w-0 items-center gap-2 text-start text-muted-foreground"
+          data-kito-files-search-open=""
+        >
+          <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{t("search_placeholder")}</span>
+        </button>
+        <div ref={toolsRef} className="flex items-center gap-1 shrink-0">
+          <PhoneHeaderActions below="md" menuItems={phoneMenuItems} />
+        </div>
+        {sortMenuEl}
+        {overflowMenuEl}
       </div>
     );
   }
@@ -511,29 +579,7 @@ export function FilesHeader({
         </div>
       )}
 
-      <ContextMenu ref={sortMenu.menuRef} isOpen={sortMenu.contextMenu.isOpen} position={sortMenu.contextMenu.position} onClose={sortMenu.closeContextMenu}>
-        {([["name", t("name")], ["modified", t("modified")], ["size", t("size")]] as const).map(([key, label]) => (
-          <SortItem
-            key={key}
-            label={label}
-            checked={sortKey === key}
-            onClick={() => { onSortChange(key, sortKey === key ? sortDir : key === "name" ? "asc" : "desc"); sortMenu.closeContextMenu(); }}
-          />
-        ))}
-        <ContextMenuSeparator />
-        <SortItem
-          icon={ArrowUp}
-          label={t("settings_ascending")}
-          checked={sortDir === "asc"}
-          onClick={() => { onSortChange(sortKey, "asc"); sortMenu.closeContextMenu(); }}
-        />
-        <SortItem
-          icon={ArrowDown}
-          label={t("settings_descending")}
-          checked={sortDir === "desc"}
-          onClick={() => { onSortChange(sortKey, "desc"); sortMenu.closeContextMenu(); }}
-        />
-      </ContextMenu>
+      {sortMenuEl}
 
       {overflowMenuEl}
     </div>

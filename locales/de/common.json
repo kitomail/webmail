@@ -1909,6 +1909,10 @@
       "kito_mz_nav_pinned": {
         "label": "Navigation immer zeigen",
         "description": "Die Leiste unten bleibt offen. Du kannst sie auch mit zweimal Tippen auf ✕ festhalten."
+      },
+      "kito_mz_head_pinned": {
+        "label": "Suchleiste immer zeigen",
+        "description": "Die Suchleiste oben bleibt beim Scrollen stehen."
       }
     },
     "keywords": {

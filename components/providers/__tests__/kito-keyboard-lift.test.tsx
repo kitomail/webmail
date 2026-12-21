@@ -572,3 +572,17 @@ describe('a swipe with the keyboard up does not push a page of the app up (r5i, 
     document.documentElement.removeAttribute('data-kito-kb');
   });
 });
+
+describe('moving between the composer fields with the keys above the keyboard (r6v)', () => {
+  it('counts as such a move: keyboard up, in the composer, no finger just before', async () => {
+    const { isArrowFocus, KITO_ARROW_TOUCH_GAP } = await import('../kito-keyboard-host');
+    expect(isArrowFocus(true, true, KITO_ARROW_TOUCH_GAP + 1)).toBe(true);
+    expect(isArrowFocus(true, true, Infinity)).toBe(true);
+  });
+  it('a tap, a closed keyboard or a field outside the composer is not', async () => {
+    const { isArrowFocus } = await import('../kito-keyboard-host');
+    expect(isArrowFocus(true, true, 120)).toBe(false);
+    expect(isArrowFocus(false, true, Infinity)).toBe(false);
+    expect(isArrowFocus(true, false, Infinity)).toBe(false);
+  });
+});

@@ -7,7 +7,7 @@ import { ShieldAlert } from "@/components/icons";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useContactStore, getContactPhotoIndex, type ContactPhotoRef } from "@/stores/contact-store";
 import { useAccountStore } from "@/stores/account-store";
-import { ACCOUNT_COLORS, generateAvatarColor } from "@/lib/account-utils";
+import { generateAvatarColor } from "@/lib/account-utils";
 import { useConfig } from "@/hooks/use-config";
 import { useContactPhotoSrc } from "@/hooks/use-contact-photo";
 import { avatarHooks } from "@/lib/plugin-hooks";
@@ -266,30 +266,15 @@ interface AvatarProps {
 }
 
 /**
- * kitomail (08.12.2026): the user's own accounts in five light lilacs with
- * dark initials (variant E; the first is the Style Guide's #E3DDF3 / #534474);
- * everyone else in one grey (variant D). Bulwark's colour for
- * an account still picks which lilac, so an account keeps its own everywhere.
+ * kitomail (08.12.2026, r6h 19.12.2026): the user's own accounts in the Style Guide's lilac
+ * #E3DDF3 with #534474 initials - every one alike (variant A), the palette has no other
+ * avatar tones; everyone else in one grey (variant D).
  */
-const KITO_PROFILE_AVATARS: ReadonlyArray<{ bg: string; fg: string }> = [
-  { bg: "#E3DDF3", fg: "#534474" },
-  { bg: "#D3C9EC", fg: "#3B2F57" },
-  { bg: "#EADCF0", fg: "#5E3A6E" },
-  { bg: "#DCDCF3", fg: "#3A3D6E" },
-  { bg: "#C9BDE6", fg: "#3B2F57" },
-];
+const KITO_PROFILE_AVATAR = { bg: "#E3DDF3", fg: "#534474" };
 const KITO_PERSON_AVATAR = { bg: "#E3E2E6", fg: "#5B5A60" };
 
 export function kitoAvatarPair(ownAccountColor?: string): { bg: string; fg: string } {
-  if (!ownAccountColor) return KITO_PERSON_AVATAR;
-  const key = ownAccountColor.trim().toLowerCase();
-  let index = ACCOUNT_COLORS.findIndex((color) => color.toLowerCase() === key);
-  if (index < 0) {
-    index = 0;
-    for (let i = 0; i < key.length; i++) index = (index * 31 + key.charCodeAt(i)) | 0;
-    index = Math.abs(index);
-  }
-  return KITO_PROFILE_AVATARS[index % KITO_PROFILE_AVATARS.length];
+  return ownAccountColor ? KITO_PROFILE_AVATAR : KITO_PERSON_AVATAR;
 }
 
 export function Avatar({ name, email, contactPhoto, size = "md", className, disableImages = false, disableFavicon = false, fallbackColor, senderWarning, brandDomain }: AvatarProps) {

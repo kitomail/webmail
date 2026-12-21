@@ -204,3 +204,38 @@ describe('ContactsSidebar — blank categories', () => {
     expect(within(section).getByText('Friends')).toBeInTheDocument();
   });
 });
+
+describe('ContactsSidebar — the phone drawer like Mail (kitomail r6q)', () => {
+  const base = {
+    groups: [group], individuals: [], addressBooks: [], activeCategory: 'all' as const,
+    onSelectCategory: vi.fn(), onCreateGroup: vi.fn(), onCreateContact: vi.fn(),
+    onEditGroup: vi.fn(), onDeleteGroup: vi.fn(), onComposeGroup: vi.fn(),
+  };
+
+  it('keeps Bulwark\'s head without kitoDrawer', () => {
+    const { container } = render(<ContactsSidebar {...base} />);
+    expect(container.querySelector('[data-kito-drawer]')).toBeNull();
+    expect(container.querySelector('[data-kito-drawer-head]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'new' })).toBeInTheDocument();
+  });
+
+  it('has Mail\'s head with the app\'s name, a + with the New menu, the X and the foot', () => {
+    const onClose = vi.fn();
+    const { container } = render(<ContactsSidebar {...base} kitoDrawer={{ onClose, onOpenAbout: vi.fn() }} />);
+    expect(container.querySelector('[data-kito-drawer]')).not.toBeNull();
+    expect(container.querySelector('[data-kito-drawer-login]')?.textContent).toBe('title');
+    expect(container.querySelector('[data-kito-drawer-body]')).not.toBeNull();
+    const plus = screen.getByRole('button', { name: 'new' });
+    expect(plus.hasAttribute('data-kito-drawer-create')).toBe(true);
+    fireEvent.click(plus);
+    expect(screen.getByText('create_new')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the rows and the chosen one for kitomail.css', () => {
+    const { container } = render(<ContactsSidebar {...base} kitoDrawer={{ onClose: vi.fn(), onOpenAbout: vi.fn() }} />);
+    const chosen = container.querySelector('[data-kito-row][data-selected="true"]');
+    expect(chosen?.textContent).toContain('tabs.all');
+  });
+});

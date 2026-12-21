@@ -55,6 +55,12 @@ function AccountAvatar({ account, accounts, size = "sm" }: { account: AccountEnt
   );
 }
 
+/** kitomail (r6h): the share of the storage in use, in whole percent (0-100). */
+export function kitoStoragePercent(used: number, total: number): number {
+  if (!(total > 0)) return 0;
+  return Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+}
+
 /** The popover's unread badge: a count, capped, or nothing at all when there is none. */
 function UnreadBadge({ count }: { count: number | undefined }) {
   if (!count) return null;
@@ -135,6 +141,9 @@ export function AccountSwitcher({
         position: "fixed",
         top: rect.bottom + 4,
         maxWidth: "calc(100vw - 16px)",
+        // kitomail (r6h, 19.12.2026): where the menu starts, so kitomail.css can end it above
+        // the screen's lower edge on the phone (the accounts' card scrolls inside).
+        ["--kito-popover-top" as string]: `${Math.round(rect.bottom + 4)}px`,
         ...(rtl
           ? { left: Math.max(8, rect.left) }
           : { right: Math.max(8, window.innerWidth - rect.right) }),
@@ -598,8 +607,13 @@ export function AccountSwitcher({
               {quota && quota.total > 0 && (
                 <div className="mt-2 flex items-center gap-4 rounded-full bg-background px-5 py-3 text-sm" data-mv-storage="">
                   <Cloud className="w-5 h-5 text-muted-foreground" />
+                  {/* kitomail (r6h, 19.12.2026): the share in use as a bar - drawn by kitomail.css
+                      (Mizu on the phone); hidden everywhere else. */}
+                  <span data-kito-storage-bar="" aria-hidden="true" className="hidden">
+                    <span style={{ width: `${kitoStoragePercent(quota.used, quota.total)}%` }} />
+                  </span>
                   {t("mv_storage_used", {
-                    percent: Math.min(100, Math.round((quota.used / quota.total) * 100)),
+                    percent: kitoStoragePercent(quota.used, quota.total),
                     total: formatFileSize(quota.total),
                   })}
                 </div>

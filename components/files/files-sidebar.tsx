@@ -11,6 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { cn } from "@/lib/utils";
+import { KitoDrawerHead, KitoDrawerFoot } from "@/components/layout/kito-drawer-head";
 import { sharedFilePages, type FileResource } from "@/stores/file-store";
 import { getFileIconByName } from "@/components/files/file-icons";
 import { isInternalDrag, readDraggedNames } from "@/components/files/file-item-parts";
@@ -43,6 +44,11 @@ function rowClass(active: boolean, dropTarget: boolean) {
         ? "bg-primary/10 text-foreground ring-1 ring-inset ring-primary/40"
         : "text-foreground hover:bg-muted",
   );
+}
+
+/** kitomail (r6s): marks a row, and the chosen one, for kitomail.css. */
+function kitoRow(active: boolean) {
+  return { "data-kito-row": "", "data-selected": active ? "true" : undefined };
 }
 
 type MenuTarget =
@@ -95,6 +101,12 @@ export interface FilesSidebarProps {
   onOpenTrash?: () => void;
   /** Delete items dragged onto the trash entry. */
   onDropToTrash?: (names: string[]) => void;
+  /**
+   * kitomail (r6s, 20.12.2026): the phone's drawer, built like Mail's - Mail's head (logo,
+   * "Files", the + with Bulwark's New menu, X) and foot (the build, to Settings > About);
+   * marked data-kito-drawer for kitomail.css. Left out: Bulwark's head as before.
+   */
+  kitoDrawer?: { onClose: () => void; onOpenAbout: () => void };
 }
 
 export function FilesSidebar({
@@ -127,6 +139,7 @@ export function FilesSidebar({
   trashCount = 0,
   onOpenTrash,
   onDropToTrash,
+  kitoDrawer,
 }: FilesSidebarProps) {
   const t = useTranslations("files");
   const tMenu = useTranslations("menuAudit");
@@ -212,7 +225,7 @@ export function FilesSidebar({
     return (
       <div key={folder.id} role="listitem">
         <div
-          className={rowClass(active, dropTarget === folder.id)}
+          {...kitoRow(active)} className={rowClass(active, dropTarget === folder.id)}
           style={{ ...ROW_STYLE, paddingInlineStart: `${12 + depth * 14}px` }}
           onContextMenu={(e) => itemMenu.openContextMenu(e, { kind: "folder", folder, path })}
           {...dropProps(folder.id, folder.id)}
@@ -252,6 +265,7 @@ export function FilesSidebar({
     <button
       type="button"
       onClick={() => toggleSection(key)}
+      data-kito-section=""
       className="flex items-center gap-1 px-3 py-1 w-full text-start"
       aria-expanded={!collapsed[key]}
     >
@@ -288,8 +302,21 @@ export function FilesSidebar({
   );
 
   return (
-    <div className="flex flex-col h-full bg-secondary">
+    <div className="flex flex-col h-full bg-secondary" data-kito-drawer={kitoDrawer ? "" : undefined}>
+      {kitoDrawer && (
+        <KitoDrawerHead
+          login={t("title")}
+          onClose={kitoDrawer.onClose}
+          createLabel={canCreate ? t("new") : undefined}
+          createExpanded={canCreate ? newMenu.contextMenu.isOpen : undefined}
+          onCreate={canCreate ? (button) => {
+            if (newMenu.contextMenu.isOpen) newMenu.closeContextMenu();
+            else newMenu.openContextMenuFrom(button, null, "end");
+          } : undefined}
+        />
+      )}
       {/* Same h-14 box as the mail sidebar's account switcher, so the apps line up. */}
+      {!kitoDrawer && (
       <div className="px-3 h-14 box-content border-b border-border flex items-center justify-between flex-shrink-0">
         {/* Which account it shows, when there are several: the address, which switches. */}
         <div className="flex min-w-0 flex-col">
@@ -313,11 +340,12 @@ export function FilesSidebar({
           </IconButton>
         )}
       </div>
+      )}
 
-      <nav className="flex-1 overflow-y-auto py-1" aria-label={t("folders")}>
+      <nav className="flex-1 overflow-y-auto py-1" aria-label={t("folders")} data-kito-drawer-body={kitoDrawer ? "" : undefined}>
         <div>
           <div
-            className={rowClass(currentPath === "/" && currentParentId === null, dropTarget === "__root__")}
+            {...kitoRow(currentPath === "/" && currentParentId === null)} className={rowClass(currentPath === "/" && currentParentId === null, dropTarget === "__root__")}
             style={{ ...ROW_STYLE, paddingInlineStart: "12px" }}
             onContextMenu={(e) => itemMenu.openContextMenu(e, { kind: "root" })}
             {...dropProps("__root__", null)}
@@ -360,7 +388,7 @@ export function FilesSidebar({
                 onClick={() => onNavigate(path)}
                 onContextMenu={(e) => itemMenu.openContextMenu(e, { kind: "favorite", path })}
                 aria-current={currentPath === path ? "page" : undefined}
-                className={rowClass(currentPath === path, false)}
+                {...kitoRow(currentPath === path)} className={rowClass(currentPath === path, false)}
                 style={{ ...ROW_STYLE, paddingInlineStart: "26px" }}
                 title={path}
               >
@@ -380,7 +408,7 @@ export function FilesSidebar({
                 type="button"
                 onClick={() => onOpenRecent(entry.id)}
                 onContextMenu={(e) => itemMenu.openContextMenu(e, { kind: "recent", id: entry.id })}
-                className={rowClass(false, false)}
+                {...kitoRow(false)} className={rowClass(false, false)}
                 style={{ ...ROW_STYLE, paddingInlineStart: "26px" }}
                 title={entry.name}
               >
@@ -404,7 +432,7 @@ export function FilesSidebar({
               const active = page.id === currentParentId;
               return (
                 <div key={page.id} role="listitem">
-                  <div className={rowClass(active, false)} style={{ ...ROW_STYLE, paddingInlineStart: "26px" }}>
+                  <div {...kitoRow(active)} className={rowClass(active, false)} style={{ ...ROW_STYLE, paddingInlineStart: "26px" }}>
                     <span className="w-3.5 -ms-1 shrink-0" />
                     <button
                       type="button"
@@ -431,7 +459,7 @@ export function FilesSidebar({
               type="button"
               onClick={onOpenTrash}
               aria-current={isTrashLocation(currentParentId) ? "page" : undefined}
-              className={rowClass(isTrashLocation(currentParentId), dropTarget === "__trash__")}
+              {...kitoRow(isTrashLocation(currentParentId))} className={rowClass(isTrashLocation(currentParentId), dropTarget === "__trash__")}
               style={{ ...ROW_STYLE, paddingInlineStart: "12px" }}
               onDragOver={(e) => {
                 if (!isInternalDrag(e) || !onDropToTrash || isTrashLocation(currentParentId)) return;
@@ -540,6 +568,7 @@ export function FilesSidebar({
           </>
         )}
       </ContextMenu>
+      {kitoDrawer && <KitoDrawerFoot onOpenAbout={kitoDrawer.onOpenAbout} />}
     </div>
   );
 }

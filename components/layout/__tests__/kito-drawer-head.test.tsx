@@ -29,4 +29,20 @@ describe('KitoDrawerHead (kitomail)', () => {
     const { container } = render(<KitoDrawerHead login="" />);
     expect(container.querySelector('[data-kito-drawer-login]')).toBeNull();
   });
+
+  it('has no + unless asked for one (Mail)', () => {
+    const { container } = render(<KitoDrawerHead login="anna" />);
+    expect(container.querySelector('[data-kito-drawer-create]')).toBeNull();
+  });
+
+  it('shows a named + beside the X that makes something new (calendar, r6p)', () => {
+    const onCreate = vi.fn();
+    const { container } = render(<KitoDrawerHead login="anna" onCreate={onCreate} createLabel="New event" />);
+    const plus = screen.getByRole('button', { name: 'New event' });
+    expect(plus.hasAttribute('data-kito-drawer-create')).toBe(true);
+    const buttons: HTMLElement[] = [...container.querySelectorAll('button')];
+    expect(buttons.indexOf(plus)).toBeLessThan(buttons.indexOf(screen.getByRole('button', { name: 'close' })));
+    fireEvent.click(plus);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
 });

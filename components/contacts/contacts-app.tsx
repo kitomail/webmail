@@ -57,7 +57,7 @@ import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
 import type { ContactCard, AddressBook, AddressBookRights } from "@/lib/jmap/types";
 import { ShareCollectionDialog } from "@/components/settings/share-collection-dialog";
-import { appPath, buildContactsPath, parseContactsPath, type ContactDeepLink } from "@/lib/deep-links";
+import { appPath, buildContactsPath, buildSettingsPath, parseContactsPath, type ContactDeepLink } from "@/lib/deep-links";
 import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/deep-link-handoff";
 import { useHandoffFiles } from "@/hooks/use-handoff-files";
 import { useDeepLinkUrl } from "@/hooks/use-deep-link-url";
@@ -1411,8 +1411,11 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   })();
 
   // The categories: beside the list on the full desktop, a drawer below it.
-  const contactsSidebar = (
+  // kitomail (r6q): the phone's drawer at the window's edge gets Mail's head and foot.
+  const kitoPhoneDrawer = isNarrow && !isEmbedded && !mvShell;
+  const renderContactsSidebar = (kitoDrawer?: { onClose: () => void; onOpenAbout: () => void }) => (
     <ContactsSidebar
+      kitoDrawer={kitoDrawer}
       groups={groups}
       individuals={individuals}
       addressBooks={addressBooks}
@@ -1524,7 +1527,10 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
               data-pane="sidebar"
               className="border-e border-border bg-background"
             >
-              {contactsSidebar}
+              {renderContactsSidebar(kitoPhoneDrawer ? {
+                onClose: closeNarrowSidebar,
+                onOpenAbout: () => { setNarrowSidebarOpen(false); router.push(buildSettingsPath('about')); },
+              } : undefined)}
             </EdgeDrawer>
           )}
           {showListPanel && !isNarrow && !isMobile && (
@@ -1537,7 +1543,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                 )}
                 style={{ width: `${sidebarWidth}px` }}
               >
-                {contactsSidebar}
+                {renderContactsSidebar()}
               </div>
               <ResizeHandle
                 pane="sidebar"

@@ -3469,8 +3469,8 @@ html body [data-window-rail] a[href$="/admin"][aria-current="page"]:not(#k1){bac
   html body [data-kito-card] > [data-testid="account-push-row"] > p[role="alert"]:not(#k1):not(#k2):not(#k3){margin:0!important;padding:0 16px 12px!important}
   html body [data-kito-card] > [data-testid="account-push-row"] + :is([data-testid="account-push-row"],[data-kito-row]):not(#k1):not(#k2):not(#k3){background:linear-gradient(var(--k-line),var(--k-line)) no-repeat left 16px top/calc(100% - 16px) .5px}
 
-  html body div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2:not(#k1):not(#k2):not(#k3){flex-direction:column-reverse!important;gap:8px!important}
-  html body div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:not(#k1):not(#k2):not(#k3){flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:48px!important;white-space:normal!important}
+  html body div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2:not(#k1):not(#k2):not(#k3){flex-direction:column-reverse!important;gap:8px!important}
+  html body div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:not(#k1):not(#k2):not(#k3){flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:48px!important;white-space:normal!important}
 }
 
 /* === Rubrik 1z-z77 (Test LXC 107, 15.12.2026, Korrektur zu 1z-z75): Mizu – ausgefahrene Navigation: alle Symbole in gleich breiten Feldern (so breit wie der Knopf, 49 px) mit gleichen Abständen, das ✕ bleibt genau dort, wo zugeklappt das ··· steht; vorher hatte das Zahnrad ein breiteres Feld als die übrigen. Symbole schwarz wie in den anderen schwebenden Leisten (hell #1A191E, dunkel #FAFAFD), gewählt bleibt #534474 auf 15 % Lila. Grenze: Die Leiste scrollt ausgefahren nicht mehr seitlich; bei mehr als fünf Einträgen (Plugins, Admin) werden die Abstände kleiner. Nur im Design Mizu. === */
@@ -4778,25 +4778,25 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
 /* === Rubrik 1z-z151 (Test LXC 107, 18.12.2026): Mizu, Handy – Hinweis „Benachrichtigungen, wenn kitomail geschlossen ist“ (push-notification-prompt, erkannt am Glocken-Symbol) als Variante D, Freigabe 18.12.2026: Material wie die Hinweis-Pille (--k-pill: hell Weiß 80 %, dunkel #26252A 80 %, Unschärfe 12, Rand 0,5 px, Schatten 12 %), 28 px rund. Glocke 20 px ohne Kachel, hell #534474, dunkel #E3DDF3; ✕ grau wie an der Pille (44 px Tippfläche, Symbol 20 px). Titel Style-Guide „Zeile“ (--k-row, 600), Text „Hinweis“ (--k-hint, grau). Knöpfe untereinander, je 48 px, rund: „Auf diesem Gerät einschalten“ oben mit dem Anmelde-Verlauf (Variante B, 135°, #8467D6 → #534474, Licht und Schatten wie „Anmelden“ in 1z-z138), „Nicht jetzt“ darunter weiß wie „Bilder laden“ (--mz-hinweis-knopf*), „Nicht mehr erinnern“ als graue Textzeile. Texte unverändert (Bulwark/Du-Fassung). Lage unverändert (Bulwark: 12 px vom Rand, über der Navigation). Ersetzt in Mizu die Knopf-Regeln von 1z-z76 b); Shimo und Desktop unverändert.
    Rückweg: diesen Block entfernen. === */
 @media (max-width:767px){
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){border-radius:28px!important;padding:16px 6px 8px 16px!important;background:var(--k-pill)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;border:.5px solid var(--k-line)!important;box-shadow:0 3px 8px rgb(0 0 0 / .12)!important;color:var(--k-fg)!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-bottom:0!important;gap:4px!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child > div:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){gap:10px!important;min-width:0!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child svg.tabler-icon-bell:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:none!important;width:20px!important;height:20px!important;margin-top:1px!important;color:#534474!important}
-  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child svg.tabler-icon-bell:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){color:#E3DDF3!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child h3:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-size:var(--k-row)!important;font-weight:600!important;line-height:1.25!important;color:var(--k-fg)!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child p:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-top:4px!important;font-size:var(--k-hint)!important;line-height:1.35!important;color:var(--k-mut)!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:none!important;width:44px!important;height:44px!important;margin:-10px 0 0 0!important;padding:0!important;border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;color:var(--k-mut)!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div:first-child > button svg:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){width:20px!important;height:20px!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-top:16px!important;padding-right:10px!important;gap:0!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > p[role="alert"]:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin:0 0 8px!important;font-size:var(--k-hint)!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex-direction:column-reverse!important;gap:8px!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:0 0 auto!important;width:100%!important;height:48px!important;min-height:48px!important;padding:0 16px!important;border-radius:9999px!important;font-size:var(--k-row)!important;white-space:normal!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-weight:600!important;color:#FFFFFF!important;border:0!important;background:linear-gradient(135deg,#8467D6,#534474)!important;box-shadow:inset 0 1px 0 #FFFFFF8C,inset 0 -8px 8px -8px #1A191E2E,0 4px 10px #53447447!important}
-  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){border:1px solid #FFFFFF47!important;box-shadow:inset 0 1px 0 #FFFFFF59,inset 0 -8px 8px -8px #0A0A0C40,0 4px 12px #0A0A0C59!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child :is(svg,svg *):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){color:#FFFFFF!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-weight:500!important;background:var(--mz-hinweis-knopf)!important;color:var(--mz-hinweis-knopf-schrift)!important;border:.5px solid var(--mz-hinweis-knopf-rand)!important;box-shadow:0 1px 2px #1A191E14!important}
-  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){box-shadow:none!important}
-  html body[data-theme-skin="mizu"] div.fixed.z-50:has(> div svg.tabler-icon-bell) > div.flex-col > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){height:auto!important;min-height:44px!important;margin-top:2px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;font-size:var(--k-hint)!important;font-weight:400!important;color:var(--k-mut)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){border-radius:28px!important;padding:16px 6px 8px 16px!important;background:var(--k-pill)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;border:.5px solid var(--k-line)!important;box-shadow:0 3px 8px rgb(0 0 0 / .12)!important;color:var(--k-fg)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-bottom:0!important;gap:4px!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child > div:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){gap:10px!important;min-width:0!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child svg.tabler-icon-bell:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:none!important;width:20px!important;height:20px!important;margin-top:1px!important;color:#534474!important}
+  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child svg.tabler-icon-bell:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){color:#E3DDF3!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child h3:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-size:var(--k-row)!important;font-weight:600!important;line-height:1.25!important;color:var(--k-fg)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child p:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-top:4px!important;font-size:var(--k-hint)!important;line-height:1.35!important;color:var(--k-mut)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:none!important;width:44px!important;height:44px!important;margin:-10px 0 0 0!important;padding:0!important;border:0!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;color:var(--k-mut)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div:first-child > button svg:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){width:20px!important;height:20px!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin-top:16px!important;padding-right:10px!important;gap:0!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > p[role="alert"]:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){margin:0 0 8px!important;font-size:var(--k-hint)!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex-direction:column-reverse!important;gap:8px!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){flex:0 0 auto!important;width:100%!important;height:48px!important;min-height:48px!important;padding:0 16px!important;border-radius:9999px!important;font-size:var(--k-row)!important;white-space:normal!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-weight:600!important;color:#FFFFFF!important;border:0!important;background:linear-gradient(135deg,#8467D6,#534474)!important;box-shadow:inset 0 1px 0 #FFFFFF8C,inset 0 -8px 8px -8px #1A191E2E,0 4px 10px #53447447!important}
+  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){border:1px solid #FFFFFF47!important;box-shadow:inset 0 1px 0 #FFFFFF59,inset 0 -8px 8px -8px #0A0A0C40,0 4px 12px #0A0A0C59!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:last-child :is(svg,svg *):not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){color:#FFFFFF!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){font-weight:500!important;background:var(--mz-hinweis-knopf)!important;color:var(--mz-hinweis-knopf-schrift)!important;border:.5px solid var(--mz-hinweis-knopf-rand)!important;box-shadow:0 1px 2px #1A191E14!important}
+  html.dark body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > div.flex.gap-2 > button:first-child:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){box-shadow:none!important}
+  html body[data-theme-skin="mizu"] div.fixed.z-50:not([role="menu"]):has(> div svg.tabler-icon-bell) > div.flex-col > button:not(#p1):not(#p2):not(#p3):not(#p4):not(#p5):not(#p6){height:auto!important;min-height:44px!important;margin-top:2px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;font-size:var(--k-hint)!important;font-weight:400!important;color:var(--k-mut)!important}
 }
 
 /* === Rubrik 1z-z152 (Test LXC 107, 18.12.2026): Kontomenü (Profil-Blatt über den Avatar) – am Handy keine graue Markierung mehr beim Wischen. Ursache (gemessen am iPhone 18.12.2026): unsere älteren Regeln „Hover als eingerückte Pille“ (data-mv-account-actions, data-mv-manage-account) zeigen die graue Pille über ::before bei :hover – ohne Einschränkung auf Geräte mit Maus. iOS setzt :hover schon beim Berühren, deshalb wird die Zeile beim Wischen grau. Bulwarks eigenes hover:bg-muted ist davon nicht betroffen (Tailwind 4 zeigt Hover nur bei Geräten mit Maus). Hier: auf Geräten ohne Maus (hover: none) bleibt die Pille aus; mit Maus (Mac, Desktop) unverändert. Rückweg: diesen Block entfernen. === */
@@ -4827,4 +4827,369 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
 /* === Rubrik 1z-z156 (Test LXC 107, 19.12.2026): Composer am Handy – Cursor bleibt beim Scrollen am Feld. iOS zeichnete den Cursor in To, Cc, Bcc und Betreff beim Scrollen an der alten Stelle weiter („Geister-Cursor“); eine eigene Zeichenebene je Feld behebt das (per Konsole am iPhone bestätigt). Rückweg: diesen Block entfernen. === */
 @media (max-width:767px){
   html body :is([data-composer-to-row],[data-composer-subject]) input:not(#k1):not(#k2){transform:translateZ(0)}
+}
+
+/* === Rubrik 1z-z157 (Test LXC 107, 19.12.2026): Mizu am Handy – Hinweise (Toasts) über dem Verfassen-Knopf, so breit wie die Kopf-Pille (je 16 px Rand), Ecken 24 px (Style Guide: Blätter), Farben wie bisher (Weiß 80 % / #26252A 80 %); Aktionen als Pillen aus der Palette (hell #EAE9EE mit #1A191E, dunkel #2E2D32 mit #FAFAFD); Bewegung wie bisher (herein 0,35 s, hinaus 0,3 s), Startpunkt an die neue Lage angepasst; Shimo unverändert. Freigabe 19.12.2026 nach Probe per Konsole am iPhone. Werte zentral: --mz-meldung-*. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-meldung-unten:calc(var(--mz-fab-unten) + 56px + 12px);--mz-meldung-rand:16px;--mz-meldung-runde:24px;--mz-meldung-aktion:#EAE9EE;--mz-meldung-aktion-schrift:#1A191E}
+  html.dark [data-theme-skin="mizu"],html.dark[data-theme-skin="mizu"]{--mz-meldung-aktion:#2E2D32;--mz-meldung-aktion-schrift:#FAFAFD}
+  html body[data-theme-skin="mizu"] [data-toast-container]:not(#k1):not(#k2){left:var(--mz-meldung-rand)!important;right:var(--mz-meldung-rand)!important;bottom:var(--mz-meldung-unten)!important;top:auto!important}
+  html body[data-theme-skin="mizu"] .toast-item:not(#k1):not(#k2):not(#k3){border-radius:var(--mz-meldung-runde)!important;align-items:center!important}
+  html body[data-theme-skin="mizu"] .toast-item:not(#k1):not(#k2):not(#k3) [data-toast-body]{align-items:center!important}
+  html body[data-theme-skin="mizu"] .toast-item:not(#k1):not(#k2):not(#k3) button:not([data-toast-close]){text-decoration:none!important;border-radius:999px!important;padding:7px 15px!important;background:var(--mz-meldung-aktion)!important;color:var(--mz-meldung-aktion-schrift)!important}
+  html body[data-theme-skin="mizu"] .toast-item.toast-enter:not(#k1):not(#k2):not(#k3){animation:kito-meldung-rein .35s cubic-bezier(.32,.72,0,1) forwards!important}
+  html body[data-theme-skin="mizu"] .toast-item.toast-exit:not(#k1):not(#k2):not(#k3){animation:kito-meldung-raus .3s ease-in forwards!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] .toast-item:is(.toast-enter,.toast-exit):not(#k1):not(#k2):not(#k3):not(#k4){animation-duration:1ms!important}
+}
+@keyframes kito-meldung-rein{from{transform:translateY(calc(100% + var(--mz-meldung-unten)))}to{transform:none}}
+@keyframes kito-meldung-raus{from{transform:none}to{transform:translateY(calc(100% + var(--mz-meldung-unten)))}}
+
+/* === Rubrik 1z-z158 (Test LXC 107, 19.12.2026, zu Code r6g): Mizu am Handy – die Kopf-Pille gleitet beim Scrollen nach unten hinaus und kommt beim Scrollen nach oben zurück (Mail, Kontakte, Dateien; der Kalender behält seine Pille). Code r6g setzt data-kito-head-away und --kito-head-away (Weg bis über den Bildschirmrand). Werte zentral: --mz-kopf-weg (120 ms), --mz-kopf-zurueck (220 ms), Freigabe 19.12.2026 nach Probe per Konsole am iPhone. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-kopf-weg:120ms;--mz-kopf-zurueck:220ms}
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head]):not(#k1):not(#k2){transition:transform var(--mz-kopf-zurueck) cubic-bezier(.32,.72,0,1)}
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head])[data-kito-head-away]:not(#k1):not(#k2){transform:translateY(var(--kito-head-away))!important;transition:transform var(--mz-kopf-weg) cubic-bezier(.4,0,1,1)}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head]):not(#k1):not(#k2):not(#k3){transition:none}
+}
+
+/* === Rubrik 1z-z159 (Test LXC 107, 19.12.2026, zu Code r6h): Mizu am Handy – Profilblatt, Freigabe 19.12.2026 nach Probe per Konsole. Blatt ohne Rand, mittig und so breit wie die Kopf-Pille (je 16 px), Fläche Weiß 85 % / #26252A 85 %, Unschärfe 26, Ecken 24, endet über dem unteren Rand (r6h: --kito-popover-top). Kopf-Karte fest oben, ohne Initialen, links bündig: Benutzername 22 px halbfett, Adresse einzeilig mit …, Speicherbalken (r6h) mit Verlauf #8467D6 → #534474 über die Länge der Füllung, Bahn #E3E2E6 / #2E2D32, darunter der Speichertext. Angemeldete Konten als eigene Karte, scrollt allein, Zeilen 60 px, Trennlinien ab dem Text. Aktionen als Karte, Trennlinien ab dem Text. Karten 16, Abstand 12. Mizu 2.0 (html[data-kito-mz2]): Fläche, Unschärfe und Schatten der Suchpille. Werte zentral: --mz-profil-*. Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-profil-flaeche:rgba(255,255,255,.85);--mz-profil-filter:blur(26px);--mz-profil-seite:16px;--mz-profil-runde:24px;--mz-profil-karte:16px;--mz-profil-abstand:12px;--mz-profil-linie:#E3E2E6;--mz-profil-name:22px;--mz-profil-zeile:60px;--mz-profil-bahn:#E3E2E6;--mz-profil-balken:linear-gradient(90deg,#8467D6,#534474);--mz-profil-hinweis:#5B5A60}
+  html.dark [data-theme-skin="mizu"],html.dark[data-theme-skin="mizu"]{--mz-profil-flaeche:rgba(38,37,42,.85);--mz-profil-linie:#2E2D32;--mz-profil-bahn:#2E2D32;--mz-profil-hinweis:#AEACB3}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3){left:var(--mz-profil-seite)!important;right:var(--mz-profil-seite)!important;width:auto!important;max-width:none!important;max-height:calc(100dvh - var(--kito-popover-top,150px) - 8px - var(--mz-profil-seite) - env(safe-area-inset-bottom))!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:0!important;padding:0 14px 14px!important;border:0!important;border-radius:var(--mz-profil-runde)!important;background:var(--mz-profil-flaeche)!important;-webkit-backdrop-filter:var(--mz-profil-filter)!important;backdrop-filter:var(--mz-profil-filter)!important}
+  html[data-kito-mz2] body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3){background:var(--mz-pille-flaeche)!important;-webkit-backdrop-filter:var(--mz-pille-filter)!important;backdrop-filter:var(--mz-pille-filter)!important;box-shadow:var(--mz-pille-schatten)!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > *{flex:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > div:first-child{order:-10!important;padding:6px 0 2px!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > div:first-child > button{width:36px!important;height:36px!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-current]{order:-9!important;border-radius:var(--mz-profil-karte) var(--mz-profil-karte) 0 0!important;padding:16px 16px 8px!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-current] > div:first-child{display:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-current] p:first-child{font-size:var(--mz-profil-name)!important;font-weight:600!important;line-height:1.2!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-current] p + p{margin-top:2px!important;font-size:15px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > [data-mv-storage]{order:-8!important;margin:0!important;border-radius:0 0 var(--mz-profil-karte) var(--mz-profil-karte)!important;padding:4px 16px 16px!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;font-size:13px!important;color:var(--mz-profil-hinweis)!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > [data-mv-storage] > svg{display:none!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-kito-storage-bar]{display:block!important;height:6px;border-radius:3px;background:var(--mz-profil-bahn);overflow:hidden}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-kito-storage-bar] > span{display:block;height:100%;border-radius:3px;background:var(--mz-profil-balken)}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > div:has([data-testid="account-option"]){order:-7!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;margin-top:var(--mz-profil-abstand)!important;border-top:0!important;border-radius:var(--mz-profil-karte)!important;padding:0!important;background:var(--color-background)!important;scrollbar-width:none}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > div:has([data-testid="account-option"])::-webkit-scrollbar{display:none}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-testid="account-option"]{min-height:var(--mz-profil-zeile)!important;align-items:center!important;padding:8px 16px!important;gap:19.5px!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) div:has(> [data-testid="account-option"]) + div:has(> [data-testid="account-option"]){background:linear-gradient(var(--mz-profil-linie),var(--mz-profil-linie)) no-repeat 77.5px 0/calc(100% - 77.5px) .5px}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-actions] > button[data-testid="add-account"]{margin-top:var(--mz-profil-abstand)!important;border-top:0!important;border-radius:var(--mz-profil-karte) var(--mz-profil-karte) 0 0!important;padding-top:.75rem!important;background:var(--color-background)!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) > button[data-mv-manage-account],
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-actions] > button:not([data-testid="add-account"]){background:linear-gradient(var(--mz-profil-linie),var(--mz-profil-linie)) no-repeat 56px 0/calc(100% - 56px) .5px,var(--color-background)!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3) [data-mv-account-actions] > button:last-child{border-radius:0 0 var(--mz-profil-karte) var(--mz-profil-karte)!important;padding-bottom:.75rem!important}
+}
+
+/* === Rubrik 1z-z159b (Test LXC 107, 19.12.2026, zu Code r6h): Mizu am Handy – Profilblatt, Korrektur zu z159. 1) Konto ohne Speicherangabe: Kopf-Karte rundum gerundet, unten 16px Innenabstand. 2) Blattflaeche hell #EAE9EE mit 92 % Deckung, damit sich die weissen Karten abheben; dunkel unveraendert. Freigabe 19.12.2026 nach Probe per Konsole. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-profil-flaeche:rgba(234,233,238,.92)}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(:has(> [data-mv-storage])) [data-mv-account-current]{border-radius:var(--mz-profil-karte)!important;padding-bottom:16px!important}
+}
+
+/* === Rubrik 1z-z159c (Test LXC 107, 19.12.2026, zu Code r6h): Mizu am Handy – Profilblatt hell neutral wie das Menue-Blatt: Weiss 92 % mit #0A0A0C 6 % darueber (ueber weisser Seite #F0F0F0) statt #EAE9EE 92 % aus z159b; dunkel unveraendert. Freigabe 19.12.2026 nach Probe per Konsole. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-profil-flaeche:linear-gradient(rgba(10,10,12,.06),rgba(10,10,12,.06)),rgba(255,255,255,.92)}
+}
+
+/* === Rubrik 1z-z160 (Test LXC 107, 19.12.2026, zu Code r6i): Abdunklung hinter Blaettern und Aktionsblaettern am Handy blendet wirklich ein. Bisher setzten 1i/1k Farbe und Unschaerfe mit !important; das schlaegt jede Animation, die Abdunklung stand vom ersten Bild an voll da (gemessen 19.12.: 100 % ab 0 ms) und das Blatt kam danach. Jetzt zeichnet ::before die Abdunklung ohne !important: gleiche Werte (25 % #0A0A0C, 10 px Unschaerfe), Einblenden 0,35 s ease-in, ganz dunkel erst, wenn das Blatt oben ist. Beim Herunterziehen (r6i) folgt sie dem Blatt ueber --k-scrim-p / --k-scrim-t / --k-scrim-k, beim Schliessen ueber X wird sie in 150 ms ueber Farbe und Unschaerfe hell statt ueber die Deckkraft. Freigabe 19.12.2026 nach Probe per Konsole. === */
+@keyframes kito-scrim-auf{from{background-color:rgba(10,10,12,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}}
+@media (max-width:767px){
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#p1):not(#p2):not(#p3){
+    background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    animation:none!important;transition:none!important;opacity:1!important}
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#p1):not(#p2):not(#p3)::before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background-color:rgba(10,10,12,calc(.25 * var(--k-scrim-p,1)));
+    -webkit-backdrop-filter:blur(calc(10px * var(--k-scrim-p,1)));backdrop-filter:blur(calc(10px * var(--k-scrim-p,1)));
+    transition:background-color var(--k-scrim-t,0ms) var(--k-scrim-k,ease),-webkit-backdrop-filter var(--k-scrim-t,0ms) var(--k-scrim-k,ease),backdrop-filter var(--k-scrim-t,0ms) var(--k-scrim-k,ease);
+    animation:kito-scrim-auf .35s ease-in backwards}
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop])[data-closing]:not(#p1):not(#p2):not(#p3){--k-scrim-p:0;--k-scrim-t:150ms}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#p1):not(#p2):not(#p3)::before{animation:none;transition:none}
+}
+
+/* === Rubrik 1z-z161 (Test LXC 107, 20.12.2026, zu Code r6i): Griffleiste auf Blaettern, die sich nach unten wegwischen lassen (Menue-Blaetter, Termin, Kontakt, Formulare mit X oder Cancel im Kopf; nicht auf Unterseiten mit Zurueck-Pfeil). 60 x 4 px, voll gerundet, 6 px unter der Oberkante, mittig; Farbe Variante A: hell #E3E2E6, dunkel #2E2D32. Nur am Handy. Freigabe 20.12.2026 nach Probe per Konsole. === */
+@media (max-width:767px){
+  html body :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet]):has([data-kito-sheet-head] :is([data-kito-sheet-close],[data-kito-sheet-cancel])):not(:has([data-kito-sheet-head] [data-kito-sheet-back])):not(#g1):not(#g2):not(#g3)::after{
+    content:"";position:absolute;top:6px;left:50%;width:60px;height:4px;margin-left:-30px;border-radius:2px;
+    background:#E3E2E6;z-index:5;pointer-events:none}
+  html.dark body :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet]):has([data-kito-sheet-head] :is([data-kito-sheet-close],[data-kito-sheet-cancel])):not(:has([data-kito-sheet-head] [data-kito-sheet-back])):not(#g1):not(#g2):not(#g3)::after{background:#2E2D32}
+}
+
+/* === Rubrik 1z-z162 (Test LXC 107, 20.12.2026, zu Code r6j): Freigabe 20.12.2026 nach Proben per Konsole.
+   1) Blaetter und Abdunklung am Handy ohne Unschaerfe (fluessiger, besonders auf Android); als Ausgleich Blattflaeche deckender: Mizu hell Weiss 95 % statt 85 %, Mizu dunkel #26252A 92 % statt 60 %; Mizu 2.0 bleibt unveraendert. Abdunklung weiter 25 % #0A0A0C.
+   2) Einstellungs-Startseite in Mizu hell Weiss wie die anderen Seiten (statt Formular-Blatt-Flaeche #F5F5F5).
+   3) Dateien im Dunkelmodus #0A0A0C wie die anderen Seiten (statt #141317).
+   4) Kopf-Pille der Einstellungen gleitet wie in Mail (Zeiten --mz-kopf-weg / --mz-kopf-zurueck aus 1z-z158).
+   5) Statusleisten-Element aus r6j (data-kito-status-strip): 5 px, unter der Abdunklung, hell #FFFFFF, dunkel #0A0A0C. Ersetzt die gezeichnete 1-px-Linie aus 1j/1k (body::after), die iOS nicht beachtet. === */
+@media (max-width:767px){
+  html:not([data-kito-mz2]) body[data-theme-skin="mizu"] :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet]):not(#a1){--mz-blatt-flaeche:rgba(255,255,255,.95);--mz-blatt-glas:rgba(38,37,42,.92)}
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#a1):not(#a2):not(#a3):not(#a4)::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html body :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet],[data-kito-action-sheet]):not(#a1):not(#a2):not(#a3):not(#a4){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+  html:not(.dark) body[data-theme-skin="mizu"] div.h-dvh:has(> [data-kito-settings-head]):not(#w1):not(#w2):not(#w3):not(#w4){background:#FFFFFF!important}
+  html:not(.dark) body[data-theme-skin="mizu"] :is([data-kito-settings-card],[data-kito-settings-extras],[data-kito-settings-signout]):not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6){background-color:#FFFFFF!important}
+
+  html.dark body [data-kito-files-page]:not(#s1):not(#s2):not(#s3){background:#0A0A0C!important}
+
+  html body[data-theme-skin="mizu"] [data-kito-settings-head]:not(#h1):not(#h2):not(#h3):not(#h4){transition:transform var(--mz-kopf-zurueck) cubic-bezier(.32,.72,0,1)}
+  html body[data-theme-skin="mizu"] [data-kito-settings-head][data-kito-head-away]:not(#h1):not(#h2):not(#h3):not(#h4){transform:translateY(var(--kito-head-away))!important;transition:transform var(--mz-kopf-weg) cubic-bezier(.4,0,1,1)}
+
+  html body [data-kito-status-strip]{position:fixed;top:0;left:0;right:0;height:5px;z-index:49;pointer-events:none;background:#FFFFFF}
+  html.dark body [data-kito-status-strip]{background:#0A0A0C}
+  html body:is(:has([data-kito-sheet-backdrop]),:has([data-kito-action-backdrop])):not(#t1)::after{content:none!important;display:none!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] [data-kito-settings-head]:not(#h1):not(#h2):not(#h3):not(#h4):not(#h5){transition:none}
+}
+
+/* === Rubrik 1z-z163 (Test LXC 107, 20.12.2026): Blaetter am Handy fluessiger. Freigabe 20.12.2026 nach Proben per Konsole (Redmi und iPhone).
+   1) Mizu hell: Blatt nur noch mit Lichtkante (innen oben 1,5 px Weiss 95 %); der innere Schein (24 px Weiss 35 %) und der Schatten nach oben (0 -4px 24px #1A191E 18 %) entfallen. Android berechnete den Schatten bei jedem Bild der Fahrt neu; gemessen 20.12. (Redmi, Darstellung oeffnen): 42 statt 21-23 Bilder/s. Gilt auch fuer Mizu 2.0. Dunkel unveraendert (dort ohne diesen Schatten).
+   2) Abdunklung hinter Blaettern und Rueckfragen blendet ueber die Deckkraft statt ueber die Farbe ein. Deckkraft laeuft auf der eigenen Spur wie das Blatt und bleibt mit ihm zusammen, auch wenn der Seitenaufbau die Hauptspur kurz belegt (z. B. Allgemein: Blatt erst oben, dann dunkel). Werte wie z160: 25 % #0A0A0C, Einblenden 0,35 s ease-in, Schliessen ueber X 150 ms, beim Herunterziehen folgt sie dem Blatt (--k-scrim-p / --k-scrim-t / --k-scrim-k aus r6i). Moeglich, seit die Unschaerfe weg ist (z162); die Statusleiste bleibt ueber den Streifen aus r6j weiss. Ersetzt die Einblendung aus z160. === */
+@keyframes kito-scrim-deck{from{opacity:0}}
+@media (max-width:767px){
+  html:not(.dark) [data-theme-skin="mizu"]:not(#d1):not(#d2){--mz-blatt-licht:inset 0 1.5px 0 rgba(255,255,255,.95);--mz-blatt-schatten:0 0 0 transparent}
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#d1):not(#d2):not(#d3):not(#d4)::before{
+    background-color:rgba(10,10,12,.25);opacity:var(--k-scrim-p,1);
+    transition:opacity var(--k-scrim-t,0ms) var(--k-scrim-k,ease);
+    animation:kito-scrim-deck .35s ease-in backwards}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body :is([data-kito-sheet-backdrop],[data-kito-action-backdrop]):not(#d1):not(#d2):not(#d3):not(#d4)::before{animation:none;transition:none}
+}
+
+/* === Rubrik 1z-z164 (Test LXC 107, 20.12.2026): Korrektur zu 1z-z151 und den Glocken-Regeln dazu. Der Hinweis „Benachrichtigungen, wenn kitomail geschlossen ist“ wurde am Glocken-Symbol erkannt (div.fixed.z-50 mit Glocke); seit das Menue „More options“ den Eintrag Notifications mit Glocke hat, trafen die Regeln auch dieses Menue-Blatt (Innenabstand 16/6 px, Karten verrutscht, ✕ ohne Flaeche). In allen 21 Selektoren steht jetzt zusaetzlich :not([role="menu"]); am Hinweis selbst aendert sich nichts. Gemessen 20.12. (iPhone, quer). === */
+
+/* === Rubrik 1z-z165 (Test LXC 107, 20.12.2026, zu Code r6k): Mizu am Handy – Leseansicht ohne Bulwarks Lade-Platzhalter. Beim Oeffnen jeder Mail stand 50-110 ms lang Bulwarks graues Geruest (Leiste mit ← und Kaesten, Balken statt Text) im Bild und blitzte auf (gemessen 20.12., iPhone). Variante A: der Platzhalter bleibt unsichtbar, man sieht fuer den Moment nur den Hintergrund der Leseansicht. r6k markiert ihn (data-kito-reader-skeleton); das Ladebild beim Neuladen ([data-boot-skeleton], 1z-z86) bleibt unveraendert. Freigabe 20.12.2026 nach Probe per Konsole. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-reader-skeleton]:not([data-boot-skeleton] *):not(#r1):not(#r2):not(#r3){visibility:hidden!important}
+}
+
+/* === Rubrik 1z-z166 (Test LXC 107, 20.12.2026): Mizu hell am Handy – feine Linie um die Karten in Blaettern, Variante A: 1 px #E3E2E6 (Trennlinien-Farbe des Style Guides). Anlass: seit z162 (Blatt Weiss 95 % ohne Glas) heben sich die weissen Karten (Kartenstil C, 1z-z110) kaum noch vom Blatt ab. Ohne Layout-Aenderung: die Karten haben schon einen 1-px-Rand (--mz-karte-rand, bisher transparent), hier bekommt er nur die Farbe. Menues mit Gruppen (z. B. More options) bestehen aus einzelnen Zeilen; dort zeichnen innere Kanten (box-shadow inset, ohne Weichzeichnung, kostet Android nichts) den Rahmen jeder Gruppe: Seiten an jeder Zeile, oben an der ersten, unten an der letzten. Gilt nur in Blaettern (Menue, Formular, Rueckfrage); die Startseite der Einstellungen und die Kontaktansicht bleiben ohne Linie. Dunkel unveraendert. Freigabe 20.12.2026 nach Probe per Konsole. === */
+@media (max-width:767px){
+  html:not(.dark) body[data-theme-skin="mizu"] :is([role="menu"][data-kito-sheet],[data-kito-dialog-sheet],[data-kito-action-sheet]):not(#l1):not(#l2){--mz-karte-rand:#E3E2E6}
+  html:not(.dark) body[data-theme-skin="mizu"] [role="menu"][data-kito-sheet] [data-kito-sheet-page]:has([role="separator"]) > :not([role="separator"]):not(#l1):not(#l2):not(#l3):not(#l4):not(#l5):not(#l6){
+    box-shadow:inset 1px 0 0 var(--mz-karte-rand),inset -1px 0 0 var(--mz-karte-rand)!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [role="menu"][data-kito-sheet] [data-kito-sheet-page]:has([role="separator"]) > :is(:first-child,[role="separator"] + *):not(#l1):not(#l2):not(#l3):not(#l4):not(#l5):not(#l6):not(#l7){
+    box-shadow:inset 1px 0 0 var(--mz-karte-rand),inset -1px 0 0 var(--mz-karte-rand),inset 0 1px 0 var(--mz-karte-rand)!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [role="menu"][data-kito-sheet] [data-kito-sheet-page]:has([role="separator"]) > :is(:last-child,:has(+ [role="separator"])):not(#l1):not(#l2):not(#l3):not(#l4):not(#l5):not(#l6):not(#l7){
+    box-shadow:inset 1px 0 0 var(--mz-karte-rand),inset -1px 0 0 var(--mz-karte-rand),inset 0 -1px 0 var(--mz-karte-rand)!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [role="menu"][data-kito-sheet] [data-kito-sheet-page]:has([role="separator"]) > :is(:first-child,[role="separator"] + *):is(:last-child,:has(+ [role="separator"])):not(#l1):not(#l2):not(#l3):not(#l4):not(#l5):not(#l6):not(#l7):not(#l8){
+    box-shadow:inset 1px 0 0 var(--mz-karte-rand),inset -1px 0 0 var(--mz-karte-rand),inset 0 1px 0 var(--mz-karte-rand),inset 0 -1px 0 var(--mz-karte-rand)!important}
+}
+
+/* === Rubrik 1z-z167 (Test LXC 107, 20.12.2026): Mizu-Seitenleiste am Handy (Master fuer alle Seitenleisten). Freigabe 20.12.2026 nach Proben per Konsole und 1:1-Vorschau (Kopf Variante 3).
+   1) Ohne Schatten nach rechts (vorher 16px 0 44px #1A191E 22 %): die Abdunklung grenzt die Leiste ab; ein grosser weicher Schatten kostet Android bei jeder Bewegung (vgl. z163). Hell und dunkel.
+   2) Abdunklung hinter der Leiste ohne Unschaerfe (vorher 10 px), wie bei den Blaettern seit z162. Hell und dunkel.
+   3) Verfassen, leerer Plus-Knopf und Navigationsknopf liegen bei offener Seitenleiste hinter der Abdunklung (Ebene 39 statt 40/41; vorher lagen sie davor). Geschlossen unveraendert.
+   4) Nur hell: Kopf- und Fussband ohne weichen Schatten, stattdessen feine Linie 1 px #E3E2E6 zum Inhalt (wie die Karten in Blaettern, z166); die Lichtkante oben im Kopf bleibt. Glassteine (✕, +) behalten ihren Schatten.
+   5) Nur hell: Rand der Leiste oben und rechts 1 px #E3E2E6 statt Weiss 55 %, damit die Leiste sich von der Statusleiste abgrenzt (bewusste Abweichung von der Mizu-Regel „Uebergang ohne Kante zur Statusleiste“).
+   6) Nur hell: Kopf- und Fussband der Leiste neutral Weiss 30 % statt #F9F8FC 30 % (kein Lila-Stich). Die Baender der Blaetter und der Lesekopf bleiben vorerst #F9F8FC.
+   7) Nur hell: Markierung des gewaehlten Ordners, Variante B: 40 px hoch statt voller Zeilenhoehe, weiss, feine Linie 1 px #E3E2E6, ohne Glasrand, Licht und Schatten; Schrift und Symbol bleiben #534474 / 600. Die Zeile bleibt 52 px, die Markierung wird darin gezeichnet (::before), Tippflaeche und Layout unveraendert. Tags (Glas-Pillen) nicht betroffen.
+   Dunkel ausser 1) bis 3) vorerst wie bisher. Werte zentral --mz-sl-*. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]:not(#n1){--mz-sl-schatten:none;--mz-sl-abdunklung-filter:none;--mz-sl-mark-hoehe:40px;--mz-sl-mark-flaeche:#FFFFFF;--mz-sl-mark-linie:#E3E2E6;--mz-sl-band-linie:#E3E2E6}
+  html:not(.dark) [data-theme-skin="mizu"]:not(#n1):not(#n2){--mz-sl-kopf-schatten:var(--mz-band-licht),inset 0 -1px 0 var(--mz-sl-band-linie);--mz-sl-fuss-schatten:inset 0 1px 0 var(--mz-sl-band-linie);
+    --mz-sl-rand:#E3E2E6;--mz-sl-band-flaeche:rgba(255,255,255,.30);--mz-sl-fuss-flaeche:rgba(255,255,255,.30)}
+  html body[data-theme-skin="mizu"]:has([data-drawer-scrim]) :is([data-floating-compose],button[data-kito-empty-fab],nav[data-mobile-navigation][data-kito-mz-nav]):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6){z-index:39!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer] [data-mv-nav-row][data-selected="true"]:not([data-tour="keyword-tags"] > *):not(#n1):not(#n2):not(#n3):not(#n4){
+    position:relative;isolation:isolate;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer] [data-mv-nav-row][data-selected="true"]:not([data-tour="keyword-tags"] > *):not(#n1):not(#n2):not(#n3):not(#n4)::before{
+    content:"";position:absolute;left:0;right:0;top:50%;height:var(--mz-sl-mark-hoehe);transform:translateY(-50%);border-radius:calc(var(--mz-sl-mark-hoehe) / 2);
+    background:var(--mz-sl-mark-flaeche);box-shadow:0 0 0 1px var(--mz-sl-mark-linie);z-index:-1;pointer-events:none}
+}
+
+/* === Rubrik 1z-z167b (Test LXC 107, 20.12.2026): Ergaenzung zu 1z-z167 – Kopf der Mizu-Seitenleiste wie das Fussband (nur hell): Glas blur(10px) saturate(1.8) direkt auf dem Band statt auf ::before, Flaeche Weiss 30 % (aus z167), der Inhalt scheint beim Scrollen durch. Freigabe 20.12.2026 nach Probe am iPhone. === */
+@media (max-width:767px){
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-head]:not(#n1):not(#n2):not(#n3):not(#n4){-webkit-backdrop-filter:var(--mz-sl-band-filter);backdrop-filter:var(--mz-sl-band-filter)}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-head]:not(#n1):not(#n2):not(#n3):not(#n4)::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* === Rubrik 1z-z168 (Test LXC 107, 20.12.2026, zu Code r6n): Statusleiste bei offener Seitenleiste am Handy jedes Mal grau. Gemessen 20.12. am iPhone: ohne eigenes Element nimmt iOS die Abdunklung nur beim ersten Oeffnen nach Kaltstart, danach weiss. r6n setzt dafuer das Statusleisten-Element aus r6j auch bei offener Seitenleiste, markiert als data-kito-status-strip="drawer". Es liegt UEBER der Abdunklung (Ebene 41; Abdunklung 40, Seitenleiste 50), 20 px hoch (5 px reichten in der Probe nicht), deckend im Grau der Abdunklung: Weiss mit 25 % #0A0A0C = #C2C2C2; dunkel #0A0A0C. Beim Wegwischen blendet r6n es mit der Abdunklung aus. Bei Blaettern (="sheet") unveraendert 5 px weiss aus z161. Freigabe 20.12.2026 nach Probe am iPhone. === */
+@media (max-width:767px){
+  html body [data-kito-status-strip="drawer"]:not(#d1):not(#d2){height:20px;z-index:41;background:#C2C2C2}
+  html.dark body [data-kito-status-strip="drawer"]:not(#d1):not(#d2){background:#0A0A0C}
+}
+
+/* === Rubrik 1z-z169 (Test LXC 107, 20.12.2026, zu Code r6n/r6o): Statusleiste bei offener Seitenleiste am Handy bleibt WEISS wie bei den Blaettern – ersetzt das Grau aus 1z-z168. Das Statusleisten-Element der Seitenleiste (data-kito-status-strip="drawer") sieht aus wie das der Blaetter (z161): 5 px, Ebene 49, hell #FFFFFF, dunkel #0A0A0C; die Abdunklung beginnt unter der Statusleiste. Damit wechselt die Statusleiste beim Oeffnen, Schliessen und Wegwischen nicht mehr die Farbe (kein Uebergang, den iOS verzoegert). Freigabe 20.12.2026 nach Probe am iPhone. === */
+@media (max-width:767px){
+  html body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3){height:5px;z-index:49;background:#FFFFFF}
+  html.dark body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3){background:#0A0A0C}
+}
+
+/* === Rubrik 1z-z169b (Test LXC 107, 20.12.2026): Korrektur zu 1z-z169 – das 5-px-Statusleisten-Element der Seitenleiste im Grau der Abdunklung (Weiss mit 25 % #0A0A0C = #C2C2C2) statt weiss: weiss lag es als heller Rand ueber der Abdunklung, der weisse Bereich wirkte 5 px hoeher. So wie in der freigegebenen Probe am iPhone (20.12.2026): Statusleiste weiss, darunter durchgehend die Abdunklung. Dunkel unveraendert #0A0A0C. === */
+@media (max-width:767px){
+  html:not(.dark) body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3){background:#C2C2C2}
+}
+
+/* === Rubrik 1z-z169c (Test LXC 107, 20.12.2026): Korrektur zu 1z-z169/169b – das 5-px-Statusleisten-Element der Seitenleiste liegt UNTER der Abdunklung (Ebene 39; Abdunklung 40) und ist hell #FFFFFF, dunkel #0A0A0C. So faerbt die Abdunklung es selbst ein und es ist beim Oeffnen, Wegwischen und Schliessen nie zu sehen (169b: fest #C2C2C2 ueber der Abdunklung zeigte beim Wischen einen dunklen Rand, weil die Abdunklung heller wird). Statusleiste weiss wie bei den Blaettern. === */
+@media (max-width:767px){
+  html body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3):not(#d4){z-index:39;background:#FFFFFF}
+  html.dark body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3):not(#d4){background:#0A0A0C}
+}
+
+/* === Rubrik 1z-z170 (Test LXC 107, 20.12.2026): Abdunklung hinter der Mizu-Seitenleiste wieder mit Unschaerfe 10 px (Stand vor 1z-z167, Punkt 2), hell und dunkel; das Statusleisten-Element der Seitenleiste (data-kito-status-strip="drawer", r6n) ist ausgeblendet. Beobachtet 20.12. am iPhone: solange die Abdunklung Unschaerfe hatte, blieb die Statusleiste weiss; ohne Unschaerfe nahm iOS die Abdunklung mal als Farbe (grau), mal nicht – auch mit Streifen (5 px / 20 px, ueber oder unter der Abdunklung) nicht verlaesslich. Ersetzt damit 1z-z168, 1z-z169, 1z-z169b, 1z-z169c fuer die Seitenleiste. Uebrige Punkte aus z167/z167b bleiben. Blaetter unveraendert. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]:not(#n1):not(#n2):not(#n3){--mz-sl-abdunklung-filter:blur(10px)}
+  html body [data-kito-status-strip="drawer"]:not(#d1):not(#d2):not(#d3):not(#d4):not(#d5){display:none}
+}
+
+/* === Rubrik 1z-z170b (Test LXC 107, 20.12.2026): Abdunklung hinter der Mizu-Seitenleiste mit Unschaerfe 0,5 px statt 10 px (1z-z170), hell und dunkel. Praktisch unsichtbar, die Abdunklung wirkt klar; die Statusleiste am iPhone bleibt damit weiss (Probe 20.12.2026 per Konsole). Ohne Unschaerfe nahm iOS die Abdunklung mal als Farbe (grau), mal nicht. Freigabe 20.12.2026. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]:not(#n1):not(#n2):not(#n3):not(#n4){--mz-sl-abdunklung-filter:blur(.5px)}
+}
+
+/* === Rubrik 1z-z171 (Test LXC 107, 20.12.2026, zu Code r6p): Kalender-Seitenleiste am Handy wie der Mail-Master. r6p gibt ihr Mails Kopf (Logo, Name, ✕) mit + fuer neuen Termin/Task neben dem ✕ (Variante B), den Fuss mit Version und data-kito-drawer; Rahmen, Baender, Glassteine, Abdunklung und Wegwischen kommen damit aus den Master-Regeln (z91 ff., z167, z167b, z170b). Hier nur, was der Kalender eigen hat (Freigabe 20.12.2026 nach 1:1-Vorschau):
+   1) + im Kopf: Glasstein wie das ✕ (40 px, Symbol 20 px), links daneben mit 10 px Abstand; der Name im Kopf endet davor.
+   2) Inhalt laeuft unter Kopf und Fuss durch wie die Ordner in Mail.
+   3) Nur hell: Monatsuebersicht als weisse Karte (18 px Ecken, feine Linie 1 px #E3E2E6), „Tasks“ als weisse Karte 52 px (Style Guide 03.12.: Monatsuebersicht und Tasks in Karten).
+   4) Heute im Kreis #534474 statt Schwarz (Style Guide: heute #534474), gewaehlter Tag und Termin-Punkte ebenfalls in #534474.
+   5) Bereichskopf „Calendars“ grau wie „Your folders“, + (neuer Kalender) als Glasstein 32 px; Kalenderzeilen 52 px. Haekchen bleiben in der Kalenderfarbe (Inhaltsfarbe).
+   Dunkel ausser 1), 2), 5) vorerst wie bisher. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-drawer-head]:has([data-kito-drawer-create]):not(#k1):not(#k2):not(#k3){padding-right:calc(var(--mz-sl-knopf-rechts) + 2 * var(--mz-sl-knopf) + 18px)!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-create]:not(#k1):not(#k2):not(#k3){position:absolute;display:flex;align-items:center;justify-content:center;padding:0;border-radius:9999px;
+    top:calc(var(--mz-sl-knopf-mitte) - var(--mz-sl-knopf) / 2);right:calc(var(--mz-sl-knopf-rechts) + var(--mz-sl-knopf) + 10px);
+    width:var(--mz-sl-knopf);height:var(--mz-sl-knopf);color:var(--mz-sl-schrift-farbe);
+    background:var(--mz-sl-stein-flaeche);border:1px solid var(--mz-sl-stein-rand);box-shadow:var(--mz-sl-stein-schatten)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-create]:not(#k1):not(#k2):not(#k3) svg{width:var(--mz-sl-knopf-symbol);height:var(--mz-sl-knopf-symbol)}
+  [data-kito-drawer-create]{position:absolute;top:12px;right:48px;width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;background:rgba(250,250,253,.10);color:#E3E2E6;border:0}
+
+  html body[data-theme-skin="mizu"] [data-kito-drawer] [data-kito-drawer-body]:not(#k1):not(#k2):not(#k3){margin-top:0!important;padding-top:var(--mz-sl-inhalt-oben)!important;padding-bottom:var(--mz-sl-inhalt-unten)!important;scrollbar-width:none;
+    --color-primary:#534474;--color-primary-foreground:#FFFFFF}
+  html body[data-theme-skin="mizu"] [data-kito-drawer] [data-kito-drawer-body]::-webkit-scrollbar{display:none}
+
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-mini-cal]:not(#k1):not(#k2):not(#k3){background:#FFFFFF;border-radius:var(--mz-karte-radius);box-shadow:0 0 0 1px #E3E2E6;padding:12px 10px 10px}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3){width:calc(100% - 24px)!important;margin:12px 12px 0!important;min-height:var(--mz-zeile)!important;padding:0 16px!important;gap:16px!important;
+    font-size:19px!important;background:#FFFFFF!important;border-radius:var(--mz-karte-radius)!important;box-shadow:0 0 0 1px #E3E2E6}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3) svg{width:20px;height:20px;color:var(--mz-sl-schrift-farbe)}
+
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-cal-section]:not(#k1):not(#k2):not(#k3){padding:var(--mz-sl-bereich-innen)!important;align-items:center}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-cal-section]:not(#k1):not(#k2):not(#k3) > button:first-child{padding-inline-start:0!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-cal-section]:not(#k1):not(#k2):not(#k3) > button:first-child span{font-size:var(--mz-sl-bereich-schrift)!important;font-weight:400!important;color:var(--mz-sl-grau)!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-cal-section]:not(#k1):not(#k2):not(#k3) > button:not(:first-child){opacity:1!important;width:var(--mz-sl-plus)!important;height:var(--mz-sl-plus)!important;border-radius:9999px!important;color:var(--mz-sl-schrift-farbe)!important;
+    background:var(--mz-sl-stein-flaeche)!important;border:1px solid var(--mz-sl-stein-rand)!important;box-shadow:var(--mz-sl-stein-schatten)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-cal-section]:not(#k1):not(#k2):not(#k3) > button:not(:first-child) svg{width:var(--mz-sl-plus-symbol);height:var(--mz-sl-plus-symbol)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-testid="calendar-item"]:not(#k1):not(#k2):not(#k3){min-height:var(--mz-zeile)!important}
+}
+
+/* === Rubrik 1z-z172 (Test LXC 107, 20.12.2026, zu Code r6q): Kontakte-Seitenleiste am Handy wie der Mail-Master. r6q gibt ihr Mails Kopf (Logo, darunter „Contacts“, + mit Bulwarks Menue New, ✕), den Fuss mit Version und data-kito-drawer; Rahmen, Baender, Glassteine im Kopf, Abdunklung, Wegwischen und der Inhalt unter Kopf und Fuss kommen aus den Master-Regeln und 1z-z171. Hier, was die Kontakte eigen haben:
+   1) Zeilen (All, Adressbuecher, Gruppen) 52 px, ohne Hover-Flaeche am Handy.
+   2) Nur hell: gewaehlte Zeile wie der gewaehlte Ordner in Mail (Variante B): Markierung 40 px, weiss, feine Linie 1 px #E3E2E6, Schrift und Symbol #534474, 600 – statt der lila Flaeche #E3DDF3.
+   3) Bereichskoepfe („My address books“ …) grau wie „Your folders“; das Zahnrad (Adressbuecher verwalten) als Glasstein 32 px wie das +.
+   Dunkel ausser 1) und 3) vorerst wie bisher. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row]:not(#k1):not(#k2):not(#k3){min-height:var(--mz-zeile)!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row]:not([data-selected]):not(#k1):not(#k2):not(#k3):is(:hover,:active){background:transparent!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3){position:relative;isolation:isolate;
+    background:transparent!important;color:var(--mz-sl-gewaehlt)!important;font-weight:var(--mz-sl-gewaehlt-gewicht)!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3)::before{content:"";position:absolute;left:0;right:0;top:50%;
+    height:var(--mz-sl-mark-hoehe);transform:translateY(-50%);border-radius:calc(var(--mz-sl-mark-hoehe) / 2);background:var(--mz-sl-mark-flaeche);box-shadow:0 0 0 1px var(--mz-sl-mark-linie);z-index:-1;pointer-events:none}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3) svg{color:var(--mz-sl-gewaehlt)!important}
+
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-section]:not(#k1):not(#k2):not(#k3){padding:var(--mz-sl-bereich-innen)!important;align-items:center}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-section]:not(#k1):not(#k2):not(#k3) span{font-size:var(--mz-sl-bereich-schrift)!important;font-weight:400!important;color:var(--mz-sl-grau)!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] div[data-kito-section]:not(#k1):not(#k2):not(#k3) > button:not(:first-child){opacity:1!important;width:var(--mz-sl-plus)!important;height:var(--mz-sl-plus)!important;border-radius:9999px!important;color:var(--mz-sl-schrift-farbe)!important;
+    background:var(--mz-sl-stein-flaeche)!important;border:1px solid var(--mz-sl-stein-rand)!important;box-shadow:var(--mz-sl-stein-schatten)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] div[data-kito-section]:not(#k1):not(#k2):not(#k3) > button:not(:first-child) svg{width:var(--mz-sl-plus-symbol);height:var(--mz-sl-plus-symbol);color:var(--mz-sl-schrift-farbe)!important}
+}
+
+/* === Rubrik 1z-z173 (Test LXC 107, 20.12.2026, zu Code r6r): Dateien am Handy – Kopf-Pille wie Mail (Variante B, Freigabe 20.12.2026 nach 1:1-Vorschau). r6r: ☰, Suchfeld (oeffnet die Suche in der Pille wie bisher die Lupe), ⋮, Avatar; kein Pfad, keine Lupe, „Papierkorb leeren“ und „Einfuegen“ im ⋮. Hier:
+   1) Suchfeld in der Pille wie in Mail: Lupe 18,88 px grau, Text 18 px grau (#5B5A60 ueber --k-mut).
+   2) Ordnername als Titel unter der Pille wie der Kalender-Titel (data-kito-cal-title: 30 px, 700, Abstand 12 px 20 px), laeuft mit der Liste. === */
+@media (max-width:767px){
+  html body [data-kito-files-head][data-kito-files-mailstyle] > [data-kito-files-search-open]:not(#k1):not(#k2):not(#k3){height:51.9px;gap:9.44px;font-size:18px!important;color:var(--k-mut)!important;padding-inline-start:4.72px}
+  html body [data-kito-files-head][data-kito-files-mailstyle] > [data-kito-files-search-open] svg:not(#k1):not(#k2):not(#k3){width:18.88px!important;height:18.88px!important;color:var(--k-mut)!important}
+  html body [data-kito-files-title-row]:not(#k1){padding:12px 20px 4px}
+  html body [data-kito-files-title]:not(#k1):not(#k2){display:block;margin:0;font-size:30px!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.2;color:var(--k-fg)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* === Rubrik 1z-z174 (Test LXC 107, 20.12.2026, zu Code r6t): Composer am Handy (Mizu) wie die Leseansicht, und das Kopfband beider neutral. Freigabe 20.12.2026 nach 1:1-Vorschau und Simulation (Band B, Titel 22 px, Kopfzeilen B 17 px).
+   1) Kopf (✕, Uhr, Senden) liegt als Glasband ueber dem Inhalt wie beim Lesen (z82): Glas (die Statusleiste liegt beim Composer schon ausserhalb, Bereich mit Abstand oben), 12 px unter die Knoepfe, 24 px weicher Auslauf; Titel, Felder und Text laufen darunter durch.
+   2) Glasflaeche der beiden Kopfbaender hell neutral Weiss 30 % statt #F9F8FC 30 % (--mz-kopf-glas; Leseansicht ausgetauscht, Kopf-Pillen unveraendert). Dunkel wie bisher (--mz-pille-flaeche).
+   3) Titel ueber den Feldern: Betreff bzw. „New message“, 22 px / 28 px / 700 wie der Betreff beim Lesen (--mz-betreff-*); er wandert mit dem Wischen in den Kopf und kommt dort mit 17 px / 22 px an (data-kito-compose-title-slot), einzeilig mit „…“. Der wandernde Text nutzt die Regeln aus z83.
+   4) Kopfzeilen An, Von, Betreff 17 px (Bezeichnung und Wert); der Text bleibt 18,88 px.
+   5) Reihenfolge wie bei Apple: An (und Cc/Bcc), darunter Von, dann Betreff.
+   6) Die Formatierungsleiste (falls oben eingeblendet) haelt unter dem Kopf statt dahinter. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-kopf-glas:rgba(255,255,255,.30)}
+  html.dark [data-theme-skin="mizu"],html.dark[data-theme-skin="mizu"]{--mz-kopf-glas:var(--mz-pille-flaeche)}
+
+  /* 1) Kopf als Glasband ueber dem Inhalt */
+  html body[data-theme-skin="mizu"] [data-testid="email-composer"]:has([data-kito-compose-mizu]) [data-composer-header]:not(#c1):not(#c2):not(#c3){
+    position:absolute!important;top:0;left:0;right:0;z-index:30;background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+  html body[data-theme-skin="mizu"] [data-testid="email-composer"]:has([data-kito-compose-mizu]) [data-composer-header]:not(#c1):not(#c2):not(#c3)::before{
+    content:"";position:absolute;left:0;right:0;top:0;z-index:-1;pointer-events:none;
+    height:calc(100% + var(--mz-lesekopf-luft,12px) + var(--mz-lesekopf-auslauf,24px));
+    background:var(--mz-kopf-glas);
+    -webkit-backdrop-filter:var(--mz-pille-filter);backdrop-filter:var(--mz-pille-filter);
+    -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--mz-lesekopf-auslauf,24px)),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--mz-lesekopf-auslauf,24px)),transparent 100%)}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:not(#c1):not(#c2){padding-top:var(--kito-compose-head,64px);scroll-padding-top:calc(var(--kito-compose-head,64px) + 8px)}
+
+  /* 2) Leseansicht: Kopfband hell neutral */
+  html[data-interface-layout="mountain-view"]:not(.dark) body[data-theme-skin="mizu"] [data-viewer-top-toolbar="column"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7)::before,
+  html[data-interface-layout="mountain-view"]:not(.dark) body[data-theme-skin="mizu"] [data-subject-out] [data-viewer-top-toolbar="column"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7)::before{
+    background:linear-gradient(to bottom,var(--mz-statusleiste) 0,var(--mz-statusleiste) var(--app-top-inset,0px),var(--mz-kopf-glas) calc(var(--app-top-inset,0px) + 24px),var(--mz-kopf-glas) 100%)!important}
+
+  /* 3) Titel und Ankunftsgroesse im Kopf */
+  html body[data-theme-skin="mizu"] [data-kito-compose-title-row]:not(#c1){padding:8px 16px}
+  html body[data-theme-skin="mizu"] [data-kito-compose-title]:not(#c1):not(#c2){margin:0;font-size:var(--mz-betreff-groesse,22px)!important;line-height:var(--mz-betreff-zeile,28px)!important;font-weight:var(--mz-betreff-gewicht,700)!important;color:var(--color-foreground);overflow-wrap:break-word}
+  html body[data-theme-skin="mizu"] [data-kito-subject-wander] [data-kito-compose-title]:not(#c1):not(#c2):not(#c3){visibility:hidden!important}
+  html body[data-theme-skin="mizu"] [data-kito-compose-title-slot]:not(#c1){font-size:17px;line-height:22px}
+
+  /* 4) Kopfzeilen 17 px */
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] :is([data-composer-from],[data-composer-to-row],[data-composer-subject]) :is(span,label,input,select,button,p):not([data-kito-autocomplete] *):not(#c1):not(#c2):not(#c3){font-size:17px!important}
+
+  /* 5) An, Von, Betreff */
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] > div:has(> [data-composer-from]):not(#c1):not(#c2){display:flex;flex-direction:column}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] :is([data-composer-from],[data-composer-from] + p,[data-composer-from] + p + p):not(#c1):not(#c2){order:1}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-subject]:not(#c1):not(#c2){order:2}
+
+  /* 6) Formatierungsleiste unter dem Kopf */
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-editor-toolbar].top-0:not(#c1):not(#c2){top:var(--kito-compose-head,64px)!important}
+}
+
+/* === Rubrik 1z-z175 (Test LXC 107, 21.12.2026, zu Code r6u): Composer am Handy (Mizu) – Composer-Leiste schwebt wie die Lese-Leiste, und unten Platz. Freigabe 20./21.12.2026 nach 1:1-Simulation.
+   Element: Composer › Leiste ([data-composer-footer], email-composer.tsx), Composer › Inhalt ([data-kito-compose-mizu]).
+   1) Baustein „Schwebende Leisten“ (Mizu-Doc): Composer-Leiste wie Lese-Leiste. Bisher stand sie im Composer unter dem Text (seit .bak186–189), der Text endete an ihrer Oberkante und um die Pille blieb eine weisse Flaeche. Jetzt schwebt sie wie die Lese-Leiste mittig auf --mz-unten ueber dem Inhalt; Aussehen, Glas und Symbol-Licht (1z-z79, 1z-z154/155) unveraendert. Bei offener Tastatur bleibt sie ausgeblendet wie bisher (1z-z104/1z-z105, unveraendert).
+   2) Unten im Inhalt ein unsichtbarer Platzhalter (main::after, kein Innenabstand: den unteren Innenabstand setzt kito-keyboard-host.tsx fuer den Cursor ueber der Tastatur): Leiste + Abstand unten + 16 px, dazu --kito-compose-room aus r6u (so viel, dass der Titel auch bei kurzer Mail bis in den Kopf wandern kann).
+   3) Steht unter dem Text noch etwas (Anhaenge, Hinweise), bekommt das Letzte davon den Platz unter der Leiste. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-testid="email-composer"]:has([data-kito-compose-mizu]) [data-composer-footer]:not([data-mv-compose-footer]):not(#c1):not(#c2):not(#c3):not(#c4):not(#c5):not(#c6):not(#c7):not(#c8){
+    position:absolute!important;left:50%!important;right:auto!important;bottom:var(--mz-unten)!important;transform:translateX(-50%)!important;margin:0!important;z-index:30!important}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:not(#c1):not(#c2)::after{content:"";display:block;flex:none;height:var(--kito-compose-room,0px)}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3)::after{height:calc(var(--mz-schwebe) + var(--mz-unten) + 16px + var(--kito-compose-room,0px))}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] ~ :not([data-composer-footer]):has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3){margin-bottom:calc(var(--mz-schwebe) + var(--mz-unten) + 16px)!important}
+}
+
+/* === Rubrik 1z-z176 (Test LXC 107, 21.12.2026, zu Code r6t/r6u): Composer am Handy (Mizu) – Cursor im Text bleibt beim Scrollen an seiner Stelle. Freigabe 21.12.2026 nach Probe A per Konsole am iPhone.
+   Element: Composer › Inhalt ([data-kito-compose-mizu], email-composer.tsx).
+   Seit r6t scrollen Titel, Felder und Text gemeinsam; iOS zeichnete den Cursor im Text dabei an der alten Stelle weiter (grauer „Geister-Cursor“, wie 1z-z156 bei To, Cc, Bcc und Betreff). Eine eigene Zeichenebene am Text allein, Neusetzen per Skript (nach dem Scrollen, je Bild) und unsichtbarer Cursor beim Scrollen halfen nicht (Proben 21.12.2026); eine eigene Zeichenebene fuer den ganzen scrollenden Bereich behebt es.
+   Rueckweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:not(#c1):not(#c2){transform:translateZ(0)}
+}
+
+/* === Rubrik 1z-z177 (Test LXC 107, 21.12.2026, zu Code r6v): Composer am Handy (Mizu) – Reihenfolge An, Von, Betreff steht jetzt im Code (r6v), damit die Pfeile ⌃ ⌄ und VoiceOver der Anzeige folgen. Hebt die CSS-Umstellung aus 1z-z174 (Punkt 5) auf; die Anzeige bleibt gleich. Freigabe 21.12.2026.
+   Element: Composer › Felder ([data-composer-from], [data-composer-subject], email-composer.tsx).
+   Rueckweg: diesen Block entfernen (dann ordnet wieder 1z-z174 per CSS; die Anzeige bleibt auch dann An, Von, Betreff). === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] > div:has([data-composer-from]):not(#c1):not(#c2):not(#c3){display:block}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] :is([data-composer-from],[data-composer-from] + p,[data-composer-from] + p + p,[data-composer-subject]):not(#c1):not(#c2):not(#c3){order:0}
+}
+
+/* === Rubrik 1z-z178 (Test LXC 107, 21.12.2026): Composer am Handy (Mizu) – Zeile Von zeigt nur die Adresse, auch bei mehreren angemeldeten Konten (Variante B, Freigabe 21.12.2026 nach 1:1-Vorschau). Bulwark setzt bei mehreren Konten einen Chip mit dem Konto vor die Adresse; die Zeile wurde damit 410 statt 393 px breit und der Composer liess sich seitlich wischen (gemessen 21.12.2026). Style Guide: From ohne Fuellung, nur Text mit ⇕; r6e: Von zeigt die Adresse.
+   Element: Composer › Von ([data-composer-from-account], select[data-testid=composer-from]), Composer › Inhalt ([data-kito-compose-mizu]).
+   1) Der Konto-Chip ist ausgeblendet; die Adresse zeigt das Konto.
+   2) Die Auswahl in der Zeile Von darf schmaler werden als die allgemeine Mindestbreite fuer Auswahlfelder (11rem); lange Adressen enden mit „…“, das ⇕ bleibt.
+   3) Der Inhalt des Composers scrollt nie seitlich.
+   Rueckweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-from] [data-composer-from-account]:not(#c1):not(#c2):not(#c3){display:none!important}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-from] select[data-testid="composer-from"]:not(#c1):not(#c2):not(#c3){min-width:0!important}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu]:not(#c1):not(#c2){overflow-x:hidden}
 }

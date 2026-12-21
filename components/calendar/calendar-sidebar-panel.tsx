@@ -580,7 +580,7 @@ export function CalendarSidebarPanel({
   const renderSectionHeader = (key: string, label: string, onAdd?: () => void) => {
     const expanded = !collapsedAccountGroups.has(key);
     return (
-      <div className="group flex items-center gap-1 pe-3">
+      <div className="group flex items-center gap-1 pe-3" data-kito-cal-section="">
         <button
           type="button"
           onClick={() => toggleAccountGroup(key)}
@@ -623,6 +623,7 @@ export function CalendarSidebarPanel({
       {enableCalendarTasks && showTasksEntry && (
         <button
           onClick={() => setViewMode('tasks')}
+          data-kito-tasks-entry=""
           className="flex items-center gap-2 w-full px-3 mb-2 min-h-8 pointer-coarse:min-h-11 text-sm text-foreground hover:bg-muted transition-colors"
           style={{ paddingBlock: 'var(--density-sidebar-py, 4px)' }}
         >

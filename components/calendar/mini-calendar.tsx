@@ -184,7 +184,7 @@ export function MiniCalendar({
         : `${decadeStart}–${decadeStart + 9}`;
 
   return (
-    <div className="select-none">
+    <div className="select-none" data-kito-mini-cal="">
       <div className="flex items-center justify-between mb-2">
         <IconButton
           onClick={handlePrev}

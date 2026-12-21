@@ -431,11 +431,17 @@ function MobileHeaderSkeleton() {
  * `liftToolbar`); its loading state draws this there too, so the row below
  * doesn't move when the message arrives. `end` is a real control at the end
  * of the row (the reader's plugin panel button), where the loaded toolbar has it.
+ *
+ * kitomail (r6k, 20.12.2026): the reader's loading placeholders (this toolbar,
+ * MailMessageSkeleton, MailConversationSkeleton) carry data-kito-reader-skeleton,
+ * so kitomail.css can leave them out on the phone in Mizu: shown 50-110 ms on
+ * every opened message, they flashed Bulwark's grey blocks. Inside the page's
+ * own loading screen ([data-boot-skeleton]) they stay as they are.
  */
 export function MailMessageToolbarSkeleton({ end }: { end?: ReactNode } = {}) {
   const button = "h-8 w-20 rounded-md";
   return (
-    <div className="bg-background flex-shrink-0 border-b border-border">
+    <div data-kito-reader-skeleton="" className="bg-background flex-shrink-0 border-b border-border">
       <div data-window-row-right="" className="px-2 sm:px-4 lg:px-6 flex items-center h-14">
         {/* Phones: back, then icon-over-label actions. */}
         <div className="sm:hidden flex items-center justify-between gap-0.5 w-full">
@@ -474,7 +480,7 @@ export function MailMessageToolbarSkeleton({ end }: { end?: ReactNode } = {}) {
 
 export function MailMessageSkeleton({ className, toolbar = true }: { className?: string; toolbar?: boolean }) {
   return (
-    <div aria-hidden="true" className={cn("flex-1 min-w-0 flex flex-col h-full bg-background overflow-hidden", className)}>
+    <div aria-hidden="true" data-kito-reader-skeleton="" className={cn("flex-1 min-w-0 flex flex-col h-full bg-background overflow-hidden", className)}>
       {toolbar ? <MailMessageToolbarSkeleton /> : null}
       <div className="bg-background border-b border-border">
         <div className="px-4 lg:px-6" style={{ paddingBlock: "var(--density-header-py)" }}>
@@ -528,7 +534,7 @@ export function MailMessageSkeleton({ className, toolbar = true }: { className?:
  */
 export function MailConversationSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("flex-1 min-w-0 flex flex-col h-full bg-background overflow-hidden", className)}>
+    <div aria-hidden="true" data-kito-reader-skeleton="" className={cn("flex-1 min-w-0 flex flex-col h-full bg-background overflow-hidden", className)}>
       <div
         className="flex items-center px-4 border-b border-border bg-background"
         style={{ gap: "var(--density-item-gap)", paddingBlock: "var(--density-header-py)" }}

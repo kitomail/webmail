@@ -37,6 +37,8 @@ import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
 import { useMountainViewShell } from "@/hooks/use-mountain-view-shell";
 import { EdgeDrawer } from "@/components/layout/edge-drawer";
+import { useRouter } from "@/i18n/navigation";
+import { buildSettingsPath } from "@/lib/deep-links";
 import { getDroppedFilesAndFolders } from "@/lib/webdav/drop-utils";
 import { getFilePreviewKind } from "@/lib/file-preview";
 import type { FileAppAction } from "@/lib/files-app-actions";
@@ -642,6 +644,7 @@ export function FileBrowser({
   const allSelected = displayResources.length > 0 && selectedList.length === displayResources.length;
   // kitomail (Style Guide, Files): marks the page for kitomail.css (card on the sheet colour).
   const kitoPhone = useKitoPhone();
+  const router = useRouter();
   const someSelected = selectedList.length > 0;
 
   // ---- Deleting --------------------------------------------------------------
@@ -1193,8 +1196,11 @@ export function FileBrowser({
   ]);
 
   // ---- Rendering -------------------------------------------------------------
-  const sidebar = !accountPickerMode && (
+  // kitomail (r6s): the phone's drawer at the window's edge gets Mail's head and foot.
+  const kitoPhoneDrawer = isNarrow && !isEmbedded && !mvShell;
+  const renderSidebar = (kitoDrawer?: { onClose: () => void; onOpenAbout: () => void }) => !accountPickerMode && (
     <FilesSidebar
+      kitoDrawer={kitoDrawer}
       currentParentId={currentParentId}
       currentPath={currentPath}
       allFolders={allFolders}
@@ -1414,7 +1420,7 @@ export function FileBrowser({
     <div className="relative flex flex-1 min-h-0 overflow-hidden">
       {/* Folder sidebar: in flow on the full desktop; below it a drawer from
           the window's edge, over the app rail, as Mail's folders. */}
-      {sidebar && (isNarrow ? (
+      {!accountPickerMode && (isNarrow ? (
         <EdgeDrawer
           open={narrowSidebarOpen}
           onClose={closeNarrowSidebar}
@@ -1423,7 +1429,10 @@ export function FileBrowser({
           data-pane="sidebar"
           className="border-e border-border bg-secondary"
         >
-          {sidebar}
+          {renderSidebar(kitoPhoneDrawer ? {
+            onClose: closeNarrowSidebar,
+            onOpenAbout: () => { setNarrowSidebarOpen(false); router.push(buildSettingsPath("about")); },
+          } : undefined)}
         </EdgeDrawer>
       ) : (
         <>
@@ -1432,7 +1441,7 @@ export function FileBrowser({
             className={cn("border-e border-border flex-shrink-0", !isResizing && "transition-[width] duration-300")}
             style={{ width: `${sidebarWidth}px` }}
           >
-            {sidebar}
+            {renderSidebar()}
           </div>
           <ResizeHandle
             pane="sidebar"
@@ -1463,7 +1472,7 @@ export function FileBrowser({
           onNavigateCrumb={navigateCrumb}
           onNavigateAccountRoot={() => onNavigate("/", "__account_root__")}
           onDropOnCrumb={moveNames}
-          onMenuClick={isNarrow && sidebar ? () => setNarrowSidebarOpen((v) => !v) : undefined}
+          onMenuClick={isNarrow && !accountPickerMode ? () => setNarrowSidebarOpen((v) => !v) : undefined}
           menuOpen={narrowSidebarOpen}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -1519,6 +1528,13 @@ export function FileBrowser({
             onDragLeave={handleContentDragLeave}
             onDrop={handleContentDrop}
           >
+            {/* kitomail (r6r, 20.12.2026, variant B): where you are, as the title under the pill
+                (the pill is Mail's and holds no path); scrolls with the list, as in the calendar. */}
+            {kitoPhone && !accountPickerMode && (
+              <div data-kito-files-title-row="">
+                <h1 data-kito-files-title="">{folderName}</h1>
+              </div>
+            )}
             {listing}
 
             {marquee && (

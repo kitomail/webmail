@@ -45,6 +45,20 @@ const OWN_TEXT = '[data-composer-panels] [contenteditable="true"], [data-kito-di
 /** kitomail: where iOS moving the page anyway is undone once it has come to rest (settle). */
 const KEPT_STILL = "[data-composer-panels], [data-kito-dialog-sheet]";
 
+/**
+ * kitomail (r6v, 21.12.2026, measured): moving between the composer's fields with the keys above
+ * the keyboard (⌃ ⌄), iOS sets the focus itself and pushes the whole page up (74 px, about 100 ms
+ * after the focus); the safety net (settle) brought it back only after 350 ms of rest, so the page
+ * went visibly up and down. A focus that comes with the keyboard already up and no finger on the
+ * screen just before is such a move; for a short while after it, iOS moving the page is undone at
+ * once, as in the sheets (12.12.2026). Everything else (unlocking the phone) keeps the calm settle.
+ */
+export const KITO_ARROW_TOUCH_GAP = 800;
+export const KITO_ARROW_UNDO_FOR = 700;
+export function isArrowFocus(keyboardUp: boolean, inComposer: boolean, sinceTouch: number): boolean {
+  return keyboardUp && inComposer && sinceTouch > KITO_ARROW_TOUCH_GAP;
+}
+
 /** Inside the text, these keep their own tap (a link, a picture, a box to tick). */
 const OWN_TAP = "a, img, button, input, label, [data-drag-handle]";
 
@@ -258,6 +272,10 @@ export function KitoKeyboardHost() {
       const active = document.activeElement;
       if (active instanceof HTMLElement && active.closest(OWN_FOCUS)) active.blur();
     };
+    // r6v: when the last finger came down, and until when iOS moving the page after a move with
+    // the keys above the keyboard is undone at once.
+    let lastTouch = -Infinity;
+    let arrowUntil = 0;
     // kitomail (12.12.2026, measured): iOS moves the page when a field takes the focus
     // with the keyboard up. Answered in the next frame, the sheet showed one frame too high
     // (a jolt, and the page behind it in the gap above the keyboard); answered at once, it is
@@ -265,6 +283,10 @@ export function KitoKeyboardHost() {
     const now = () => {
       if (frame) { cancelAnimationFrame(frame); frame = 0; }
       apply();
+      if (performance.now() < arrowUntil && root.hasAttribute("data-kito-kb") && document.querySelector(KEPT_STILL)
+        && window.matchMedia(PHONE_QUERY).matches && (window.scrollY !== 0 || vv.offsetTop > 0.5)) {
+        window.scrollTo(0, 0);
+      }
       // kitomail (16.12.2026): iOS also moves the page without a tap - unlocking the phone
       // with the caret still in a field brings the keyboard back and the page up with it.
       if (root.hasAttribute("data-kito-kb") && document.querySelector(KEPT_STILL)) settle();
@@ -276,7 +298,11 @@ export function KitoKeyboardHost() {
       schedule();
       const field = event.target instanceof HTMLElement ? event.target : null;
       if (!field || !field.matches(TYPED_FIELD) || !window.matchMedia(PHONE_QUERY).matches) return;
-      if (field.closest("[data-composer-panels]")) { settle(); return; }
+      if (field.closest("[data-composer-panels]")) {
+        if (isArrowFocus(root.hasAttribute("data-kito-kb"), true, performance.now() - lastTouch)) arrowUntil = performance.now() + KITO_ARROW_UNDO_FOR;
+        settle();
+        return;
+      }
       if (!field.closest("[data-kito-dialog-sheet]")) return;
       window.clearTimeout(lift);
       lift = window.setTimeout(() => { if (document.activeElement === field) scrollFieldIntoView(field, vv.offsetTop + vv.height); }, 350);
@@ -289,6 +315,7 @@ export function KitoKeyboardHost() {
     let tap: { x: number; y: number; at: number; field: HTMLElement; text: boolean } | null = null;
     const onTouchStart = (event: TouchEvent) => {
       tap = null;
+      lastTouch = performance.now();
       if (event.touches.length !== 1 || !window.matchMedia(PHONE_QUERY).matches) return;
       const target = event.target instanceof Element ? event.target : null;
       // A text with formatting (composer, sheets): the whole editor takes the focus, the caret goes

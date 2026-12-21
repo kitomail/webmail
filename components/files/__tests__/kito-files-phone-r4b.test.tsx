@@ -13,6 +13,7 @@ vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
 vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-media-query')>()),
   useIsDesktop: () => false,
+  useIsMobile: () => true,
 }));
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
@@ -149,3 +150,46 @@ describe('files head on the phone', () => {
     expect(document.querySelector('[data-kito-files-searching]')).toBeNull();
   });
 });
+
+describe('files pill on the phone like Mail (r6r)', () => {
+  it('holds ☰, a search field, ⋮ and no path or magnifier button', () => {
+    render(<FilesHeader {...headerProps()} crumbs={[{ id: null, name: 'my_files', path: '/' }, { id: 't1', name: 'Test1', path: '/Test1' }]} selection={null} />);
+    const head = document.querySelector('[data-kito-files-head]') as HTMLElement;
+    expect(head.hasAttribute('data-kito-files-mailstyle')).toBe(true);
+    expect(head.querySelector('nav')).toBeNull();
+    expect(within(head).queryByText('Test1')).toBeNull();
+    expect(within(head).getByLabelText('open_folder_tree')).toBeInTheDocument();
+    const field = head.querySelector('[data-kito-files-search-open]') as HTMLElement;
+    expect(field.textContent).toContain('search_placeholder');
+    expect(within(head).getAllByLabelText('search_placeholder')).toHaveLength(1);
+  });
+
+  it('has no Paste or Empty trash button in the pill', () => {
+    render(<FilesHeader {...headerProps()} clipboardCount={2} emptyTrash={{ onEmpty: vi.fn(), disabled: false }} selection={null} />);
+    const head = document.querySelector('[data-kito-files-head]') as HTMLElement;
+    expect(within(head).queryByTitle('paste_here')).toBeNull();
+    expect(within(head).queryByTitle('empty_trash')).toBeNull();
+  });
+
+  it('offers Paste on top and Empty trash at the bottom of the ⋮, only while they apply', () => {
+    const onPaste = vi.fn();
+    const onEmpty = vi.fn();
+    render(<FilesHeader {...headerProps()} clipboardCount={2} onPaste={onPaste} emptyTrash={{ onEmpty, disabled: false }} selection={null} />);
+    fireEvent.click(screen.getAllByLabelText('more')[0]);
+    const items = screen.getAllByRole('menuitem').map((el) => el.textContent ?? '');
+    expect(items[0]).toContain('paste_count');
+    // The shell's own entry (Notifications, 'title') follows the app's entries.
+    expect(items[items.length - 2]).toContain('empty_trash');
+    expect(items[items.length - 1]).toContain('title');
+    fireEvent.click(screen.getByText('empty_trash'));
+    expect(onEmpty).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves them out of the ⋮ when there is nothing to paste and no trash', () => {
+    render(<FilesHeader {...headerProps()} selection={null} />);
+    fireEvent.click(screen.getAllByLabelText('more')[0]);
+    expect(screen.queryByText('paste_count')).toBeNull();
+    expect(screen.queryByText('empty_trash')).toBeNull();
+  });
+});
+

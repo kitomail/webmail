@@ -5810,7 +5810,7 @@ export function EmailViewer({
         opening an invisible panel in a split pane). */}
     {!isScheduled && kitoPhoneSheet && moreMenuOpen && typeof document !== 'undefined' && createPortal(
       <>
-        <div aria-hidden="true" data-kito-sheet-backdrop="" data-closing={moreSheetClosing ? "" : undefined} className="fixed inset-0 z-50" onClick={closeMoreMenu} />
+        <div aria-hidden="true" data-kito-sheet-backdrop="" data-no-pull-refresh="" data-closing={moreSheetClosing ? "" : undefined} className="fixed inset-0 z-50" onClick={closeMoreMenu} />
         <div
           ref={mobileMoreRef}
           onKeyDown={handleMobileMoreKeyDown}
@@ -5820,6 +5820,7 @@ export function EmailViewer({
           tabIndex={-1}
           data-kito-sheet=""
           data-kito-reader-sheet=""
+          data-no-pull-refresh=""
           data-closing={moreSheetClosing ? "" : undefined}
           className="fixed inset-x-0 bottom-0 z-50 flex flex-col outline-none"
         >

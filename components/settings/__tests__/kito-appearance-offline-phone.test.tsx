@@ -51,3 +51,37 @@ describe('Appearance on the phone in Mizu (r4p)', () => {
     expect(localStorage.getItem('kito-mz-nav-pinned')).toBeNull();
   });
 });
+
+describe('Appearance on the phone in Mizu: "Always show search bar" (r6m)', () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.removeItem('kito-mz-head-pinned');
+    document.body.removeAttribute('data-theme-skin');
+  });
+
+  it('offers it only in Mizu, in its own card under "Always show navigation"', () => {
+    document.body.setAttribute('data-theme-skin', 'kitomail');
+    const { unmount } = render(<AppearanceSettings />);
+    expect(screen.queryByText('kito_mz_head_pinned.label')).toBeNull();
+    unmount();
+    document.body.setAttribute('data-theme-skin', 'mizu');
+    render(<AppearanceSettings />);
+    expect(screen.getByText('kito_mz_head_pinned.label')).toBeTruthy();
+    expect(screen.getByText('kito_mz_head_pinned.description')).toBeTruthy();
+    const nav = screen.getByTestId('kito-appearance-mz-nav-pinned');
+    const head = screen.getByTestId('kito-appearance-mz-head-pinned');
+    expect(nav.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const card = (el: Element) => el.closest('[data-kito-card], [data-kito-settings-card]') ?? el.parentElement?.parentElement;
+    expect(card(nav)).not.toBe(card(head));
+  });
+
+  it('keeps the choice on this device', () => {
+    document.body.setAttribute('data-theme-skin', 'mizu');
+    render(<AppearanceSettings />);
+    const sw = screen.getByTestId('kito-appearance-mz-head-pinned');
+    act(() => { fireEvent.click(sw); });
+    expect(localStorage.getItem('kito-mz-head-pinned')).toBe('1');
+    act(() => { fireEvent.click(sw); });
+    expect(localStorage.getItem('kito-mz-head-pinned')).toBeNull();
+  });
+});

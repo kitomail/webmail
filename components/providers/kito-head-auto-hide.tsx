@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect } from "react";
+import { KITO_PHONE_QUERY } from "@/hooks/use-kito-phone";
+import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-head-pinned";
+
+/**
+ * kitomail (r6g, 19.12.2026, phone, Mizu): the head pill gives the list its room. Scrolling
+ * down slides it up out of sight, scrolling up brings it straight back; at the top of a list
+ * it always shows. Mail, Contacts, Files and the settings list (r6j, 20.12.2026) - the calendar
+ * keeps its pill in place.
+ *
+ * This only marks the pill (`data-kito-head-away`) and says how far it has to go
+ * (`--kito-head-away`); kitomail.css moves it, with the timings set there (--mz-kopf-*).
+ *
+ * r6k (20.12.2026): the pill's way out is measured from where it rests, not from where a
+ * running slide has it, so it always leaves the screen whole instead of sticking half under
+ * the status bar.
+ *
+ * r6l (20.12.2026): the pill keeps its state while its list is hidden (a message open on the
+ * phone): away stays away, there stays there, also on the way back. Scrolling the message
+ * moves no pill, nor does the list finding its place again just after (KITO_HEAD_SETTLE_MS).
+ * Only another page's pill on screen starts in place. (r6k's rule that only a finger moves
+ * the pill is gone: with it the pill answered swipes unevenly on the phones, 20.12.2026.)
+ *
+ * r6m (20.12.2026): "Always show search bar" (Settings > Appearance, this device only,
+ * hooks/use-mizu-head-pinned.ts) keeps the pill in place like typing in it does; turned
+ * on while the pill is away, it comes back at once.
+ */
+
+/** How far a list must scroll one way before the pill goes or comes back (px). */
+export const KITO_HEAD_THRESHOLD = 6;
+/** Within this distance of a list's top the pill always shows (px). */
+export const KITO_HEAD_TOP = 10;
+/** The gap the pill keeps above the screen's edge when it is away (px). */
+export const KITO_HEAD_GAP = 12;
+/** Back from a message, the list's scrolling within this time is it finding its place (ms). */
+export const KITO_HEAD_SETTLE_MS = 500;
+
+const PILLS = "header[data-mobile-mail-header], [data-kito-files-head], [data-kito-settings-head]";
+/** Scrolling inside these moves no pill. */
+const OWN_SCROLL = '[role="dialog"], [role="menu"], [data-kito-dialog-sheet], [data-kito-action-sheet]';
+
+/** The head pill on screen now; none in the calendar. */
+export function kitoHeadPill(root: ParentNode): HTMLElement | null {
+  const pills = root.querySelectorAll<HTMLElement>(PILLS);
+  for (const pill of pills) {
+    if (pill.closest("[data-kito-cal-head]")) continue;
+    if (pill.getClientRects().length > 0) return pill;
+  }
+  return null;
+}
+
+/**
+ * Whether the pill has to stay: ticking rows (its selection head), searching, typing in it,
+ * or one of its menus open.
+ */
+export function kitoHeadStays(pill: HTMLElement, active: Element | null): boolean {
+  if (pill.hasAttribute("data-kito-select-head")) return true;
+  if (pill.closest("[data-kito-search-page]")) return true;
+  if (active && pill.contains(active) && active.matches("input, textarea, [contenteditable='true']")) return true;
+  return !!pill.querySelector('[aria-expanded="true"]');
+}
+
+/**
+ * The next state after a list moved to `top` by `delta`: the distance run one way so far
+ * (`run`) and whether the pill is away. A turn starts the count again.
+ */
+export function kitoHeadNext(state: { run: number; away: boolean }, top: number, delta: number): { run: number; away: boolean } {
+  if (top < KITO_HEAD_TOP) return { run: 0, away: false };
+  let run = (delta > 0 && state.run < 0) || (delta < 0 && state.run > 0) ? 0 : state.run;
+  run += delta;
+  if (run > KITO_HEAD_THRESHOLD) return { run, away: true };
+  if (run < -KITO_HEAD_THRESHOLD) return { run, away: false };
+  return { run, away: state.away };
+}
+
+/** The vertical shift of a computed `transform` ("none", matrix() or matrix3d()), in px. */
+export function kitoTranslateY(transform: string | null | undefined): number {
+  const m = /^matrix(3d)?\(([^)]*)\)$/.exec((transform ?? "").trim());
+  if (!m) return 0;
+  const v = m[2].split(",").map((n) => parseFloat(n));
+  const y = m[1] ? v[13] : v[5];
+  return Number.isFinite(y) ? y : 0;
+}
+
+/** Where the pill's lower edge is when it rests: its place now, less any slide under way. */
+export function kitoHeadRestingBottom(pill: HTMLElement): number {
+  const shift = typeof getComputedStyle === "function" ? kitoTranslateY(getComputedStyle(pill).transform) : 0;
+  return pill.getBoundingClientRect().bottom - shift;
+}
+
+function show(pill: HTMLElement | null) {
+  pill?.removeAttribute("data-kito-head-away");
+}
+
+function hide(pill: HTMLElement) {
+  if (pill.hasAttribute("data-kito-head-away")) return;
+  pill.style.setProperty("--kito-head-away", `${-Math.round(kitoHeadRestingBottom(pill) + KITO_HEAD_GAP)}px`);
+  pill.setAttribute("data-kito-head-away", "");
+}
+
+export function KitoHeadAutoHide() {
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const phone = window.matchMedia(KITO_PHONE_QUERY);
+    const tops = new WeakMap<EventTarget, number>();
+    let state = { run: 0, away: false };
+    let current: HTMLElement | null = null;
+    // The current pill was hidden with its list (a message open over it); the list's
+    // first scrolling after it shows again is the app putting it back, not the user.
+    let wasHidden = false;
+    let settleUntil = 0;
+    const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+    // "Always show search bar": read once and on every change, not on every scroll.
+    let pinned = readMizuHeadPinned();
+    const onPinned = () => {
+      pinned = readMizuHeadPinned();
+      if (!pinned) return;
+      state = { run: 0, away: false };
+      show(current);
+    };
+
+    const hiddenWatch = typeof ResizeObserver === "function"
+      ? new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.target === current && current.getClientRects().length === 0) wasHidden = true;
+          }
+        })
+      : null;
+
+    const onScroll = (event: Event) => {
+      const list = event.target;
+      if (!(list instanceof HTMLElement) || list.closest(OWN_SCROLL)) return;
+      const pill = phone.matches && document.body?.getAttribute("data-theme-skin") === "mizu" ? kitoHeadPill(document) : null;
+      // No pill on screen while the current one is only hidden (a message open over its
+      // list): it keeps its state for the way back, and this scrolling moves nothing.
+      if (!pill && current?.isConnected && phone.matches) {
+        wasHidden = true;
+        return;
+      }
+      if (pill !== current) {
+        // Another page or app: its pill starts in place.
+        show(current);
+        if (current) hiddenWatch?.unobserve(current);
+        current = pill;
+        state = { run: 0, away: false };
+        wasHidden = false;
+        if (pill) hiddenWatch?.observe(pill);
+      }
+      // The bounce past either end of a list (iOS) is no scrolling: only the range
+      // the list really has counts, so the spring back does not bring the pill.
+      const max = Math.max(0, list.scrollHeight - list.clientHeight);
+      const top = Math.min(Math.max(list.scrollTop, 0), max);
+      const delta = top - (tops.get(list) ?? top);
+      tops.set(list, top);
+      if (!pill) return;
+      if (wasHidden) {
+        wasHidden = false;
+        settleUntil = now() + KITO_HEAD_SETTLE_MS;
+      }
+      // A list that scrolls less than the pill is tall keeps it: there is nothing to make room for.
+      if (pinned || kitoHeadStays(pill, document.activeElement) || max < kitoHeadRestingBottom(pill) + KITO_HEAD_GAP) {
+        state = { run: 0, away: false };
+        show(pill);
+        return;
+      }
+      // Just back from a message: the list finds its place again; the pill stays as it was.
+      if (now() < settleUntil) {
+        if (top < KITO_HEAD_TOP) {
+          state = { run: 0, away: false };
+          show(pill);
+        }
+        return;
+      }
+      state = kitoHeadNext(state, top, delta);
+      if (state.away) hide(pill);
+      else show(pill);
+    };
+
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
+    window.addEventListener("storage", onPinned);
+    return () => {
+      document.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
+      window.removeEventListener("storage", onPinned);
+      hiddenWatch?.disconnect();
+      show(current);
+    };
+  }, []);
+
+  return null;
+}
