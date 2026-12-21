@@ -5330,3 +5330,52 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
   html body[data-theme-skin="mizu"] [data-mv-mobile-row][data-checked]:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-zeile)!important;box-shadow:none!important}
   html.dark body[data-theme-skin="mizu"] [data-mv-mobile-row] button[role="checkbox"][aria-checked="true"] > span:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-kreis)!important;color:var(--mz-auswahl-haken)!important}
 }
+
+/* === Rubrik 1z-z186 (Test LXC 107, 21.12.2026, zu Code r6y): Kontomenü (Profilblatt) in einer Karte, am Handy und am Desktop (Fassung A, Freigabe 21.12.2026 nach 1:1-Vorschau). Handy (Mizu): Kopf mit Speicher, die anderen Konten und die Aktionen stehen in einer weißen Karte, getrennt durch Linien 1 px (#E3E2E6, dunkel #2E2D32) statt drei Karten mit Abstand (1z-z159). Desktop (neue Festlegung, nicht Teil des Style Guides): Kopf wie am Handy ohne Initialen (Name 22 px halbfett, Adresse 15 px einzeilig mit …), darunter der Speicherbalken mit Text (bisher eigene Pille unten), dann die Konten und die Aktionen in derselben Karte; 12 px Luft unter der Karte. Liste der anderen Konten: nur ganze Zeilen, am Handy so viele wie passen, am Desktop höchstens vier auf einen Blick (r6y setzt die Höhe); weitere per Scrollen in der Liste, sie rastet auf ganze Zeilen ein. Werte zentral --mz-profil-*.
+   Element: Kontomenü › Liste der Konten ([data-kito-account-list], components/layout/account-switcher.tsx)
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(#k4) > [data-mv-storage]{border-radius:0!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(#k4):not(:has(> [data-mv-storage])) [data-mv-account-current]{border-radius:var(--mz-profil-karte) var(--mz-profil-karte) 0 0!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(#k4) > [data-kito-account-list]{margin-top:0!important;border-radius:0!important;border-top:1px solid var(--mz-profil-linie)!important;scroll-snap-type:y mandatory}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(#k4) [data-mv-account-actions] > button[data-testid="add-account"]{margin-top:0!important;border-radius:0!important;border-top:1px solid var(--mz-profil-linie)!important}
+  html body[data-theme-skin="mizu"] [data-mv-account-popover]:not(#k1):not(#k2):not(#k3):not(#k4):not(:has([data-testid="add-account"])) > button[data-mv-manage-account]{border-top:1px solid var(--mz-profil-linie)!important;background:var(--color-background)!important}
+}
+@media (min-width:768px){
+  html body [data-mv-account-popover]:not(#k1):not(#k2){--mz-profil-linie:#E3E2E6;--mz-profil-bahn:#E3E2E6;--mz-profil-balken:linear-gradient(90deg,#8467D6,#534474);--mz-profil-hinweis:#5B5A60;padding-bottom:12px!important}
+  html.dark body [data-mv-account-popover]:not(#k1):not(#k2){--mz-profil-linie:#2E2D32;--mz-profil-bahn:#2E2D32;--mz-profil-hinweis:#AEACB3}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > div:first-child{order:-10!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-account-current]{order:-9!important;padding:16px 16px 8px!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2):not(:has(> [data-mv-storage])) > [data-mv-account-current]{padding-bottom:16px!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-account-current] > div:first-child{display:none!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-account-current] p:first-child{font-size:22px!important;font-weight:600!important;line-height:1.2!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-account-current] p + p{margin-top:2px!important;font-size:15px!important;line-height:1.4!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-storage]{order:-8!important;margin:0!important;border-radius:0!important;padding:4px 16px 16px!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;font-size:13px!important;color:var(--mz-profil-hinweis)!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-mv-storage] > svg{display:none!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) [data-kito-storage-bar]{display:block!important;height:6px;border-radius:3px;background:var(--mz-profil-bahn);overflow:hidden}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) [data-kito-storage-bar] > span{display:block;height:100%;border-radius:3px;background:var(--mz-profil-balken)}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > div:has([data-testid="all-inboxes"]),
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-kito-account-list]{order:-7!important}
+  html body [data-mv-account-popover]:not(#k1):not(#k2) > [data-kito-account-list]{scroll-snap-type:y mandatory;scroll-padding-top:4px}
+}
+html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-align:start}
+
+/* === Rubrik 1z-z187 (Test LXC 107, 21.12.2026): Mizu-Seitenleiste am Handy – gewählter Ordner ohne Lila (Fassung A, Freigabe 21.12.2026 nach 1:1-Vorschau). Schrift und Symbol der gewählten Zeile wie die anderen Zeilen: hell #1A191E, dunkel #FAFAFD, weiter halbfett (600); die weiße Markierung mit Linie bleibt. Bisher #534474 bzw. dunkel #E3DDF3 (1z-z91, 1z-z167). Nach den Mizu-Regeln „Keine Akzentschrift“ (1z-z110) und „Kein helles Lila“ (21.12.2026). Gilt für alle Seitenleisten (Mail, Kalender, Kontakte, Dateien). Wert zentral --mz-sl-gewaehlt.
+   Element: Seitenleiste › gewählte Zeile ([data-mv-nav-row][data-selected], [data-kito-row][data-selected])
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]:not(#g1){--mz-sl-gewaehlt:#1A191E}
+  html.dark [data-theme-skin="mizu"]:not(#g1):not(#g2){--mz-sl-gewaehlt:#FAFAFD}
+}
+
+/* === Rubrik 1z-z188 (Test LXC 107, 21.12.2026, zu Code r6z): Auswahlen am Handy als Zeile. Freigabe 21.12.2026 nach 1:1-Vorschau (Allgemein Variante B, Konto).
+   Element: Einstellungen › Allgemein › Wert ([data-testid="kito-general-card"] [data-kito-row-value]), Einstellungen › Konto › Konten unterscheiden ([data-kito-select-value])
+   1) Allgemein: Der Wert darf bis 60 % der Zeile breit sein (sonst 50 %, 1z-s), damit „Automatisch (Berlin)“ in einer Zeile steht. Datumsformat zeigt in der Zeile nur den Namen (Code r6z).
+   2) Konto › Konten unterscheiden: Wert grau mit ›, das iOS-Menü liegt über der ganzen Zeile (wie 1z-j). Die Bezeichnung bricht zwischen Wörtern um, wenn der Wert lang ist; der Wert bleibt einzeilig.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body [data-testid="kito-general-card"] [data-kito-row-value]:not(#k1):not(#k2):not(#k3):not(#k4){max-width:60%}
+  html body [data-settings-section="accounts"] > div.space-y-4 > [data-search-label]:has([data-kito-select-value]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){position:relative;grid-template-columns:minmax(0,1fr) auto}
+  html body [data-settings-section="accounts"] > div.space-y-4 > [data-search-label]:has([data-kito-select-value]) > div:first-child > div:first-child:not(#k1):not(#k2){white-space:normal}
+  html body [data-kito-select-value]:not(#k1){display:inline-flex;align-items:center;gap:14px;color:var(--k-mut);font-size:var(--k-row);white-space:nowrap}
+}
