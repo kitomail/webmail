@@ -5320,3 +5320,13 @@ html[lang^="vi"] [data-boot-skeleton="login"] .login-frame::before{content:"Chà
   html.dark [data-theme-skin="mizu"]:not(#f1):not(#f2):not(#f3){--mz-sl-fuss-flaeche:#26252A}
   html body[data-theme-skin="mizu"] [data-kito-drawer-foot]:not(#f1):not(#f2):not(#f3):not(#f4){-webkit-backdrop-filter:var(--mz-sl-fuss-filter)!important;backdrop-filter:var(--mz-sl-fuss-filter)!important}
 }
+
+/* === Rubrik 1z-z185 (Test LXC 107, 21.12.2026): Mail-Liste am Handy (Mizu) – markierte Zeilen in der Mehrfachauswahl (Variante B, dunkel B1; Freigabe 21.12.2026 nach 1:1-Vorschau). Bisher Bulwarks Fläche bg-accent/40 (hell #E3DDF3, dunkel #2E2545, nie freigegeben) und Ring 2 px in der Hauptfarbe zu 20 %. Neu: neutrale Fläche wie die Antworten-Knöpfe (hell #F0F0F0, dunkel #26252A), kein Ring; der Haken-Kreis bleibt hell #1A191E mit weißem Haken, dunkel #AEACB3 mit Haken #1A191E. Werte zentral --mz-auswahl-*.
+   Element: Mail-Liste › markierte Zeile ([data-mv-mobile-row][data-checked], components/email/thread-list-item.tsx)
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-auswahl-zeile:#F0F0F0}
+  html.dark [data-theme-skin="mizu"]{--mz-auswahl-zeile:#26252A;--mz-auswahl-kreis:#AEACB3;--mz-auswahl-haken:#1A191E}
+  html body[data-theme-skin="mizu"] [data-mv-mobile-row][data-checked]:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-zeile)!important;box-shadow:none!important}
+  html.dark body[data-theme-skin="mizu"] [data-mv-mobile-row] button[role="checkbox"][aria-checked="true"] > span:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-kreis)!important;color:var(--mz-auswahl-haken)!important}
+}
