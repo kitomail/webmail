@@ -120,10 +120,12 @@ export function LanguageSettings({ phone }: { phone?: boolean } = {}) {
     return (
       <>
         <KitoGroupLabel>{t('title')}</KitoGroupLabel>
-        <KitoCard>
+        <KitoCard testId="kito-general-card">
           <KitoSelectRow label={t('language.label')} value={localeChoice} testId="kito-general-language"
             options={languageOptions.map((o) => ({ value: o.value, label: o.label }))} onChange={setLocale} />
+          {/* kitomail (21.12.2026, variant B): the row shows the short name, the example stays in the menu. */}
           <KitoSelectRow label={t('date_format.label')} value={dateFormat} testId="kito-general-date-format"
+            shownLabel={t(`date_format.${dateFormat}`)}
             options={[
               { value: 'smart', label: withExample(t('date_format.smart'), preview.dateFormat.smart) },
               { value: 'relative', label: withExample(t('date_format.relative'), preview.dateFormat.relative) },

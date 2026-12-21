@@ -14,6 +14,8 @@ import { hiddenSharedMailIds, setSharedMailAccountHidden } from '@/lib/shared-ma
 import { sharedMailOrderIds, sortSharedMailAccounts } from '@/lib/shared-mail-order';
 import { localizeMailboxName } from '@/lib/mailbox-label';
 import { COMPOSE_PLACEMENTS, type ComposePlacement } from '@/lib/compose-placement';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoSelectValue } from '@/components/kitomail/kito-choice';
 
 const INTERFACE_LAYOUT_KEYS: Record<InterfaceLayout, string> = {
   default: 'default',
@@ -204,6 +206,17 @@ export function MultipleAccountsSection() {
       .map(n => ({ id: n.accountId!, name: n.name }));
   }, [mailboxes, sharedMailAccountOrder, activeAccountId]);
   const connectedAccountCount = useMemo(() => accounts.filter(a => a.isConnected).length, [accounts]);
+  const phone = useKitoPhone();
+  const accountMarker = tintListRowsByAccount ? 'tint' : showAccountDot ? 'dot' : 'none';
+  const setAccountMarker = (value: string) => {
+    updateSetting('tintListRowsByAccount', value === 'tint');
+    updateSetting('showAccountDot', value === 'dot');
+  };
+  const accountMarkerOptions = [
+    { value: 'dot', label: t('account_marker.dot') },
+    { value: 'tint', label: t('account_marker.tint') },
+    { value: 'none', label: t('account_marker.none') },
+  ];
   const unifiedCrossAccountAllowed = isFeatureEnabled('unifiedCrossAccountEnabled');
   // Unified Mailbox entries (All mail / Unread / Starred), each gated independently
   // by the admin. Scope (single account vs. cross-account) is governed by
@@ -400,18 +413,19 @@ export function MultipleAccountsSection() {
           toggles that override each other. */}
       {connectedAccountCount > 1 && (
         <SettingItem label={t('account_marker.label')} description={t('account_marker.description')}>
-          <RadioGroup
-            value={tintListRowsByAccount ? 'tint' : showAccountDot ? 'dot' : 'none'}
-            onChange={(value) => {
-              updateSetting('tintListRowsByAccount', value === 'tint');
-              updateSetting('showAccountDot', value === 'dot');
-            }}
-            options={[
-              { value: 'dot', label: t('account_marker.dot') },
-              { value: 'tint', label: t('account_marker.tint') },
-              { value: 'none', label: t('account_marker.none') },
-            ]}
-          />
+          {/* kitomail (Style Guide, Auswahl, 21.12.2026): on a phone a choice row like General -
+              the chosen option grey with a chevron, the phone's own menu - not three buttons. */}
+          {phone ? (
+            <KitoSelectValue
+              value={accountMarker}
+              onChange={setAccountMarker}
+              options={accountMarkerOptions}
+              ariaLabel={t('account_marker.label')}
+              testId="kito-account-marker"
+            />
+          ) : (
+            <RadioGroup value={accountMarker} onChange={setAccountMarker} options={accountMarkerOptions} />
+          )}
         </SettingItem>
       )}
 

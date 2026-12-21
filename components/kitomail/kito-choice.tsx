@@ -124,6 +124,30 @@ export function KitoChoicePage({ isOpen, title, hint, options, groups, searchLab
 export interface KitoSelectGroup { label?: string; options: KitoChoiceOption[] }
 
 /**
+ * Only the value of a choice, for a settings row that already has its label and
+ * hint (Bulwark's SettingItem): the chosen option grey with a chevron, the
+ * phone's own menu over the row (kitomail.css lets the select cover the row).
+ */
+export function KitoSelectValue({ value, options, onChange, ariaLabel, testId }: {
+  value: string;
+  options: KitoChoiceOption[];
+  onChange: (value: string) => void;
+  ariaLabel: string;
+  testId?: string;
+}) {
+  const current = options.find((o) => o.value === value)?.label ?? value;
+  return (
+    <span data-kito-select-value="">
+      <span data-kito-select-value-text="">{current}</span>
+      <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
+      <select data-kito-select="" aria-label={ariaLabel} value={value} onChange={(event) => onChange(event.target.value)} data-testid={testId}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </span>
+  );
+}
+
+/**
  * A short, self-explaining choice as the phone's own menu (Style Guide, Auswahl, decided
  * 08.12.2026): a row with label, value and chevron; a see-through select over the whole
  * row opens the iOS menu at the row. Choices that need a hint or a try go to KitoChoicePage.
