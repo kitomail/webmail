@@ -22,6 +22,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { toUnicodeDomain, toUnicodeEmail } from "@/lib/idn";
 import { buildSettingsPath } from "@/lib/deep-links";
+import { keepAccountListFitted } from "@/lib/kito-account-list-fit";
 
 interface AccountSwitcherProps {
   /** "rail" = small avatar only (NavigationRail), "expanded" = avatar + name + email (Sidebar) */
@@ -185,6 +186,16 @@ export function AccountSwitcher({
   useLayoutEffect(() => {
     if (open) updatePosition();
   }, [open, updatePosition]);
+
+  // kitomail (r6y): the list of the other accounts shows whole rows only -
+  // as many as fit on a phone, at most four on a wider screen.
+  const accountListRef = useRef<HTMLDivElement>(null);
+  const accountListLength = mvPopover ? accounts.length : 0;
+  useEffect(() => {
+    const list = accountListRef.current;
+    if (!open || !mvPopover || !list) return;
+    return keepAccountListFitted(list);
+  }, [open, mvPopover, accountListLength]);
 
   useEffect(() => {
     if (!open) return;
@@ -434,6 +445,8 @@ export function AccountSwitcher({
           {/* Account List. Under Mountain View the active account is already the
               card above, so with a single login there is no list to draw. */}
           <div
+            ref={accountListRef}
+            data-kito-account-list={mvPopover ? "" : undefined}
             className={cn(
               "py-1 max-h-64 overflow-y-auto",
               mvPopover && "bg-background border-t border-border/60 max-h-none",
