@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { KitoKeyboardHost } from "@/components/providers/kito-keyboard-host";
 import { KitoHeadAutoHide } from "@/components/providers/kito-head-auto-hide";
+import { KitoReadBars } from "@/components/providers/kito-read-bars";
 import { KitoSheetSwipe } from "@/components/providers/kito-sheet-swipe";
 import { KitoDrawerSwipe } from "@/components/providers/kito-drawer-swipe";
 import { KitoStatusStrip } from "@/components/providers/kito-status-strip";
@@ -157,6 +158,7 @@ export default async function LocaleLayout({
                   <DeferredMailTransferHost />
                   <KitoKeyboardHost />
                   <KitoHeadAutoHide />
+                  <KitoReadBars />
                   <KitoSheetSwipe />
                   <KitoDrawerSwipe />
                   <KitoStatusStrip />

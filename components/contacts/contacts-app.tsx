@@ -1670,6 +1670,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
                   <Button
                     size="icon-lg"
                     className="absolute bottom-4 end-4 z-20 rounded-full shadow-lg"
+                    data-kito-plus=""
                     aria-label={t("create_new")}
                     title={t("create_new")}
                     onClick={guard(handleCreateNew)}

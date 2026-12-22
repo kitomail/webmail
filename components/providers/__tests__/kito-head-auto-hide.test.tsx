@@ -204,9 +204,9 @@ describe('kitomail: head pill keeps its state while a message is open (r6k, r6l)
 
   it('a pill hidden without any scrolling meanwhile is noticed too (ResizeObserver)', () => {
     vi.useFakeTimers();
-    let cb: ((entries: { target: Element }[]) => void) | null = null;
+    const cbs: ((entries: { target: Element }[]) => void)[] = [];
     (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
-      constructor(c: (entries: { target: Element }[]) => void) { cb = c; }
+      constructor(c: (entries: { target: Element }[]) => void) { cbs.push(c); }
       observe() {}
       unobserve() {}
       disconnect() {}
@@ -217,7 +217,7 @@ describe('kitomail: head pill keeps its state while a message is open (r6k, r6l)
       scrollTo(list, 100); scrollTo(list, 200);
       expect(away()).toBe(true);
       shown(pill, false);
-      cb!([{ target: pill }]);
+      cbs[0]([{ target: pill }]);
       shown(pill, true);
       scrollTo(list, 900); scrollTo(list, 150);
       expect(away()).toBe(true);

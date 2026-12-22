@@ -12,7 +12,7 @@ import { useSyncExternalStore } from "react";
  * the phone.
  */
 const KEY = "kito-mz-nav-pinned";
-const EVENT = "kito-mz-nav-pinned-change";
+export const MIZU_NAV_PINNED_EVENT = "kito-mz-nav-pinned-change";
 
 export function readMizuNavPinned(): boolean {
   try {
@@ -29,15 +29,15 @@ export function setMizuNavPinned(pinned: boolean): void {
   } catch {
     // No storage (blocked, full): the choice can't be kept; the bar folds as usual.
   }
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVENT));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(MIZU_NAV_PINNED_EVENT));
 }
 
 function subscribe(onChange: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  window.addEventListener(EVENT, onChange);
+  window.addEventListener(MIZU_NAV_PINNED_EVENT, onChange);
   window.addEventListener("storage", onChange);
   return () => {
-    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener(MIZU_NAV_PINNED_EVENT, onChange);
     window.removeEventListener("storage", onChange);
   };
 }
