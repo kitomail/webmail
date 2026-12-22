@@ -5466,3 +5466,26 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
 @media (max-width:767px){
   html body[data-theme-skin="mizu"] [data-kito-contact-row]:not(#k1){content-visibility:auto;contain-intrinsic-size:auto 46.72px}
 }
+
+/* === Rubrik 1z-z194 (Test LXC 107, 22.12.2026): Mizu am Handy – Kontakte breiter, mit Trennlinien und ganz scrollbarer Suche (Variante A, Freigabe 22.12.2026).
+   Element: Kontaktliste ([data-tour="contacts-list"], [data-kito-contact-letter-col], [data-kito-contact-letter], [data-kito-contact-row])
+   1) Breite: Buchstabenspalte 36 px statt 44 px, Zeile innen links 4 px statt 16 px; der Name beginnt 20 px weiter links.
+   2) Trennlinie ab dem ersten Buchstaben des Namens bis zum rechten Rand. Seit 1z-z57 vorgesehen, aber nie sichtbar: ohne Breite war sie 0 px breit. Sie beginnt von selbst am Namen und wird am Rand der Zeile abgeschnitten (content-visibility, 1z-z193).
+   3) Buchstabe auf Höhe der ersten Zeile, beim Scrollen direkt unter der Pille: Der obere Innenabstand der Liste zählt bei sticky schon mit und wurde bisher doppelt gerechnet.
+   4) Rechter Rand frei: ohne graue Linie (Rest der Desktop-Ansicht) und ohne die 6 px Innenabstand der Auswahllisten.
+   5) Suche: Solange die Tastatur offen ist (html[data-kito-kb]), hat die Liste unten so viel Platz, dass der letzte Treffer darüber zu sehen ist (+ 16 px).
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  /* 1) Breite */
+  html body[data-theme-skin="mizu"] [data-kito-contact-letter-col]:not(#k1):not(#k2):not(#k3){width:36px}
+  html body[data-theme-skin="mizu"] [data-kito-contact-rows] [data-kito-contact-row]:not(#k1):not(#k2):not(#k3):not(#k4){padding-inline-start:4px!important}
+  /* 2) Trennlinie */
+  html body[data-theme-skin="mizu"] [data-kito-contact-row] + [data-kito-contact-row] > div.flex-1::before{right:auto;width:100vw}
+  /* 3) Buchstabe */
+  html body[data-theme-skin="mizu"] [data-kito-contact-letter]:not(#k1):not(#k2):not(#k3){top:0;justify-content:flex-start;padding-inline-start:16px}
+  /* 4) Rechter Rand */
+  html body[data-theme-skin="mizu"] [data-tour="contacts-list"]:not(#k1):not(#k2):not(#k3){border-inline-end:0!important}
+  html body[data-theme-skin="mizu"] [data-tour="contacts-list"] [role="listbox"]:has([data-kito-contact-row]):not(#k1):not(#k2):not(#k3){padding-inline-end:0!important}
+  /* 5) Suche mit Tastatur */
+  html[data-kito-kb] body[data-theme-skin="mizu"] [data-tour="contacts-list"] > div.flex-col > div.overflow-y-auto:not(#k1):not(#k2):not(#k3){padding-bottom:calc(100dvh - var(--kito-vv-bottom,100dvh) + 16px)!important}
+}
