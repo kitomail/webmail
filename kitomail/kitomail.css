@@ -5489,3 +5489,10 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
   /* 5) Suche mit Tastatur */
   html[data-kito-kb] body[data-theme-skin="mizu"] [data-tour="contacts-list"] > div.flex-col > div.overflow-y-auto:not(#k1):not(#k2):not(#k3){padding-bottom:calc(100dvh - var(--kito-vv-bottom,100dvh) + 16px)!important}
 }
+
+/* === Rubrik 1z-z195 (Test LXC 107, 22.12.2026): Mizu am Handy – Suche in Dateien, Kalender und Einstellungen bis zum letzten Treffer scrollbar, wie in Kontakte (1z-z194, Punkt 5). Solange die Tastatur offen ist (html[data-kito-kb]), hat die Liste unten so viel Platz, dass der letzte Treffer darüber zu sehen ist (+ 16 px).
+   Element: Dateiliste bei offener Suche ([data-kito-files-searching], [data-kito-files-scroll]), Treffer im Kalender ([data-testid="calendar-search-results"]), Einstellungen-Startseite (main hinter [data-kito-settings-head])
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html[data-kito-kb] body[data-theme-skin="mizu"] :is([data-kito-files-page]:has([data-kito-files-searching]) [data-kito-files-scroll],[data-testid="calendar-search-results"],[data-kito-settings-head] ~ main.overflow-y-auto):not(#k1):not(#k2):not(#k3){padding-bottom:calc(100dvh - var(--kito-vv-bottom,100dvh) + 16px)!important}
+}
