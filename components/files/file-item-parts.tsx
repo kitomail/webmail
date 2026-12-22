@@ -24,7 +24,10 @@ const MAX_THUMBNAIL_BYTES = 15 * 1024 * 1024;
 // while the page lives; switching views or folders reuses it.
 const thumbnailCache = new Map<string, Promise<string>>();
 
-export function canShowThumbnail(resource: FileResource, options: IconOptions): boolean {
+export function canShowThumbnail(
+  resource: Pick<FileResource, "name" | "blobId" | "contentLength" | "isDirectory" | "isSymlink">,
+  options: Pick<IconOptions, "showThumbnails">,
+): boolean {
   return options.showThumbnails
     && !resource.isDirectory
     && !resource.isSymlink
@@ -38,7 +41,7 @@ export function canShowThumbnail(resource: FileResource, options: IconOptions): 
  * `fallback` until the image is ready, and keeps it when the fetch fails.
  */
 export function Thumbnail({ resource, getImageUrl, className, wrapperClassName, fallback }: {
-  resource: FileResource;
+  resource: Pick<FileResource, "name" | "blobId">;
   getImageUrl: (name: string) => Promise<string>;
   className?: string;
   /** Sizes the box the image or fallback sits in. */

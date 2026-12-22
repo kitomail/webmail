@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { AlertCircle, Check, ChevronRight, Folder, Loader2, Search, Users, X } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { debug } from "@/lib/debug";
 import { cn, formatFileSize } from "@/lib/utils";
 import { getFileIconByName } from "@/components/files/file-icons";
 import { getFilesSettings } from "@/components/files/files-settings";
+import { Thumbnail, canShowThumbnail } from "@/components/files/file-item-parts";
+import { imageBlobUrl } from "@/lib/file-preview";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
 import type { FileNode } from "@/lib/jmap/types";
 import { ModalWindow } from "@/components/ui/dialog-surface";
@@ -35,6 +37,28 @@ interface FilePickerDialogProps {
 // A FileNode is a folder iff it has no content blob (see isFolder in the file store).
 function isFolder(node: FileNode): boolean {
   return node.blobId == null;
+}
+
+/**
+ * kitomail (r7k, 22.12.2026): a picture's preview in the phone's picker, as Files' own list shows it
+ * (40 px, from the same cache, fetched once the row is on screen); its symbol until then, for the
+ * other files, and with previews switched off in Settings > Files.
+ */
+function KitoPickerIcon({ node, client }: { node: FileNode; client: IJMAPClient }) {
+  const [showThumbnails] = useState(() => getFilesSettings().showThumbnails);
+  const { blobId, name, size } = node;
+  const type = node.type ?? undefined;
+  const getImageUrl = useCallback(
+    async () => {
+      if (!blobId) throw new Error("No blob");
+      return imageBlobUrl(await client.fetchBlob(blobId, name, type), type);
+    },
+    [client, blobId, name, type],
+  );
+  const icon = getFileIconByName(name, "sm");
+  const resource = { name, blobId: blobId ?? null, contentLength: size ?? 0, isDirectory: false, isSymlink: false };
+  if (!canShowThumbnail(resource, { showThumbnails })) return icon;
+  return <Thumbnail resource={resource} getImageUrl={getImageUrl} wrapperClassName="w-10 h-10" className="w-10 h-10 rounded-lg object-cover" fallback={icon} />;
 }
 
 function byFolderThenName(a: FileNode, b: FileNode): number {
@@ -254,7 +278,7 @@ export function FilePickerDialog({ client, onClose, onPick, overSheet }: FilePic
       const checked = selected.has(node.id);
       return (
         <button key={node.id} type="button" role="checkbox" aria-checked={checked} data-kito-row="" data-kito-row-with-icon="" data-kito-fp-row="" onClick={() => toggle(node)}>
-          <span data-kito-row-icon="" data-kito-fp-icon="" aria-hidden="true">{getFileIconByName(node.name, "sm")}</span>
+          <span data-kito-row-icon="" data-kito-fp-icon="" aria-hidden="true"><KitoPickerIcon node={node} client={client} /></span>
           <span data-kito-row-label="">
             {node.name}
             <span data-kito-row-sub="">{detail ? `${detail} · ` : ""}<bdi dir="ltr">{formatFileSize(node.size)}</bdi></span>
