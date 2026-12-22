@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Clock, X } from "@/components/icons";
+import { Clock, Search, X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ui/avatar";
 import { splitHighlight, type ContactSuggestion, type SearchSuggestion } from "@/lib/search-suggestions";
@@ -42,6 +42,11 @@ interface SearchSuggestionsProps {
    * of 52 px (recent) and 64 px (people, name over address, „Von“ grey on the right).
    */
   kito?: boolean;
+  /**
+   * kitomail (r7j, 22.12.2026, variant B): runs the mail search for the typed text, as Enter does.
+   * With it the phone's list starts with a row that says so, also when nothing else matches.
+   */
+  onSearch?: () => void;
 }
 
 /**
@@ -59,8 +64,10 @@ export function SearchSuggestions({
   onSelectContactTo,
   onRemoveRecent,
   kito = false,
+  onSearch,
 }: SearchSuggestionsProps) {
   const t = useTranslations("advanced_search");
+  const tPalette = useTranslations("command_palette");
 
   // Keep the keyboard-highlighted row visible when the list overflows.
   useEffect(() => {
@@ -71,7 +78,7 @@ export function SearchSuggestions({
     }
   }, [id, selectedIndex]);
 
-  if (suggestions.length === 0) return null;
+  if (suggestions.length === 0 && !(kito && onSearch)) return null;
 
   const firstContactIndex = suggestions.findIndex((s) => s.kind === "contact");
   const hasRecent = suggestions.some((s) => s.kind === "recent");
@@ -81,6 +88,18 @@ export function SearchSuggestions({
     const people = suggestions.map((s, i) => ({ s, i })).filter(({ s }) => s.kind === "contact");
     return (
       <div id={id} role="listbox" data-kito-suggestions="">
+        {onSearch && (
+          <div
+            role="option"
+            aria-selected={false}
+            data-kito-suggest-row=""
+            data-testid="kito-suggest-search"
+            onMouseDown={(e) => { e.preventDefault(); onSearch(); }}
+          >
+            <Search aria-hidden data-kito-suggest-icon="" />
+            <span className="flex-1 truncate">{tPalette("search")}</span>
+          </div>
+        )}
         {recent.length > 0 && (
           <>
             <p data-kito-suggest-label="">{t("suggestions_recent")}</p>

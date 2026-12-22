@@ -81,7 +81,10 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, recentSearches, getAutocomplete, contacts, recentRecipients, directoryPrincipals]);
 
-  const showDropdown = open && !disabled && suggestions.length > 0;
+  // kitomail (r7j, 22.12.2026): on the phone the list opens with the search itself as its first row
+  // while there is text; before, nothing said that mail is only searched on Enter.
+  const kitoSearchRow = !!suggestionsHost && draft.trim() !== "";
+  const showDropdown = open && !disabled && (suggestions.length > 0 || kitoSearchRow);
   const activeIndex = showDropdown && selectedIndex < suggestions.length ? selectedIndex : -1;
 
   const close = useCallback(() => {
@@ -190,6 +193,7 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
       {showDropdown && suggestionsHost && createPortal(
         <SearchSuggestions
           kito
+          onSearch={kitoSearchRow ? () => { close(); onSubmit(draft); } : undefined}
           id={listId}
           query={draft}
           suggestions={suggestions}
