@@ -7080,7 +7080,9 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
                       placeholder={t('sidebar.search_placeholder')}
                       suggestionsHost={kitoSuggestHost}
                       onSubmit={(query) => { handleSearch(query); setMobileSearchOpen(false); }}
-                      onClear={() => { void handleClearSearch(); }}
+                      // kitomail (r7i, 22.12.2026): ✕ leaves the search for the folder, as in Files and as the
+                      // results' own ✕. It only emptied the field: the page stayed, with nothing under the pill.
+                      onClear={() => { void handleClearSearch(); setMobileSearchOpen(false); }}
                       onSelectContact={(contact, field) => {
                         handleSelectContactSuggestion(contact, field);
                         setMobileSearchOpen(false);
