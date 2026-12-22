@@ -7,6 +7,8 @@ import { useSyncExternalStore } from "react";
  * the head pill (the search bar at the top of Mail, Contacts, Files and the settings
  * list) never slides away while a list scrolls; where it stands and how it looks stay
  * as they are. Turned on and off by the switch in Settings > Appearance.
+ * It holds the pill alone (r7g, 22.12.2026): the bars at the bottom still make room;
+ * they have a switch of their own (use-mizu-nav-pinned.ts).
  *
  * Kept on this device only (localStorage), like "Always show navigation": the
  * settings store syncs across devices, and the pill exists only on the phone.

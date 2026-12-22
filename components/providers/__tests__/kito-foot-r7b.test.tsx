@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { KitoHeadAutoHide, KITO_LIST_REST_MS } from '../kito-head-auto-hide';
 import { KitoReadBars } from '../kito-read-bars';
 import { setMizuNavPinned } from '@/hooks/use-mizu-nav-pinned';
+import { setMizuHeadPinned } from '@/hooks/use-mizu-head-pinned';
 
 // kitomail (r7b, 22.12.2026, phone, Mizu): the bars at the bottom go and come back with the
 // head pill; the bar of an open message and the composer's do so by themselves.
@@ -116,6 +117,36 @@ describe('kitomail: navigation, Compose and "+" follow the head pill (r7b)', () 
     vi.advanceTimersByTime(KITO_LIST_REST_MS + 10);
     expect(foot()).toBe(false);
     expect(el('header').hasAttribute('data-kito-head-away')).toBe(false);
+  });
+
+  it('"Always show search bar" holds the pill alone: the bars still go and come back (r7g)', () => {
+    act(() => setMizuHeadPinned(true));
+    const list = mail();
+    const pill = () => el('header').hasAttribute('data-kito-head-away');
+    scrollTo(list, 100); scrollTo(list, 140);
+    expect([pill(), foot()]).toEqual([false, true]);
+    scrollTo(list, 130);
+    expect([pill(), foot()]).toEqual([false, false]);
+    scrollTo(list, 300);
+    expect(foot()).toBe(true);
+    // A message open over the list: the bars are away again on the way back.
+    shown(el('header'), false); resized(el('header'));
+    expect(foot()).toBe(false);
+    shown(el('header')); resized(el('header'));
+    expect([pill(), foot()]).toEqual([false, true]);
+    scrollTo(list, 0);
+    expect(foot()).toBe(false);
+  });
+
+  it('the switch for the search bar, turned on while both are away, brings the pill alone (r7g)', () => {
+    const list = mail();
+    scrollTo(list, 100); scrollTo(list, 140);
+    act(() => setMizuHeadPinned(true));
+    expect(el('header').hasAttribute('data-kito-head-away')).toBe(false);
+    expect(foot()).toBe(true);
+    act(() => setMizuHeadPinned(false));
+    scrollTo(list, 200);
+    expect(el('header').hasAttribute('data-kito-head-away')).toBe(true);
   });
 
   it('nothing on a wider screen or in Shimo', () => {

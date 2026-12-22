@@ -38,6 +38,10 @@ import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-hea
  * its place again counted as scrolling: pill and bars stood there for a moment and slid
  * away. Now what was away is away from the start, without a slide, and the list settling
  * after the turn moves nothing (KITO_TURN_SETTLE_MS).
+ *
+ * r7g (22.12.2026): the two switches count each for its own part. "Always show search bar"
+ * holds the pill alone; navigation, Compose and "+" still go and come back with the
+ * scrolling. "Always show navigation" holds the bars at the bottom alone (kitomail.css).
  */
 
 /** How far a list must scroll one way before the pill goes or comes back (px). */
@@ -54,7 +58,7 @@ export const KITO_TURN_SETTLE_MS = 800;
 export const KITO_TURN_LOOK_MS = 3000;
 /** How long a list's size must rest before it is asked whether it still scrolls (ms). */
 export const KITO_LIST_REST_MS = 150;
-/** On <body> while the pill on screen is away: the bars at the bottom follow. */
+/** On <body> while the list on screen is scrolled down: the bars at the bottom are away. */
 export const KITO_FOOT_AWAY = "data-kito-foot-away";
 
 const PILLS = "header[data-mobile-mail-header], [data-kito-files-head], [data-kito-settings-head]";
@@ -181,13 +185,20 @@ export function KitoHeadAutoHide() {
     let settleUntil = 0;
     const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
     let unwatchList: (() => void) | null = null;
-    // The list the pill is away for, and how far it went; kept over a turn of the phone.
+    // Set while pill and bars are away: the list they made room for, and how far the pill
+    // went ("" while it is held in place). Kept over a turn of the phone.
     let awayFor: { list: HTMLElement; shift: string } | null = null;
     let turned: { list: HTMLElement; shift: string } | null = null;
     let stopLooking: (() => void) | null = null;
     const place = () => {
-      const away = !!current && current.hasAttribute("data-kito-head-away") && current.getClientRects().length > 0;
+      const pill = current;
+      const away = !!awayFor && !!pill && pill.getClientRects().length > 0;
       document.body?.toggleAttribute(KITO_FOOT_AWAY, away);
+    };
+    /** The pill shows again after having been hidden with its list: what is away is so at once. */
+    const placeBack = () => {
+      if (current && awayFor && !document.body?.hasAttribute(KITO_FOOT_AWAY)) withoutKitoSlide(current, place);
+      else place();
     };
     const bring = () => {
       unwatchList?.();
@@ -206,21 +217,18 @@ export function KitoHeadAutoHide() {
         bring();
       });
     };
-    const send = (pill: HTMLElement, list: HTMLElement) => {
-      if (!pill.hasAttribute("data-kito-head-away")) {
-        hide(pill);
-        awayFor = { list, shift: pill.style.getPropertyValue("--kito-head-away") };
-        watchList(list);
-      }
-      place();
-    };
     // "Always show search bar": read once and on every change, not on every scroll.
     let pinned = readMizuHeadPinned();
+    const send = (pill: HTMLElement, list: HTMLElement) => {
+      if (!pinned) hide(pill);
+      if (!awayFor) watchList(list);
+      awayFor = { list, shift: pinned ? "" : pill.style.getPropertyValue("--kito-head-away") };
+      place();
+    };
     const onPinned = () => {
       pinned = readMizuHeadPinned();
-      if (!pinned) return;
-      state = { run: 0, away: false };
-      bring();
+      // The pill alone comes back; the bars at the bottom have their own switch.
+      if (pinned) show(current);
     };
 
     const hiddenWatch = typeof ResizeObserver === "function"
@@ -228,7 +236,7 @@ export function KitoHeadAutoHide() {
           for (const entry of entries) {
             if (entry.target === current && current.getClientRects().length === 0) wasHidden = true;
           }
-          place();
+          placeBack();
         })
       : null;
 
@@ -242,13 +250,15 @@ export function KitoHeadAutoHide() {
       hiddenWatch?.observe(pill);
       const onScreen = pill.getClientRects().length > 0;
       wasHidden = !onScreen;
-      if (!was || !was.list.isConnected || pinned || kitoHeadStays(pill, document.activeElement)) return;
+      if (!was || !was.list.isConnected || kitoHeadStays(pill, document.activeElement)) return;
       // Another page came up meanwhile, or its list is at the top or too short now.
       if (onScreen !== was.list.getClientRects().length > 0) return;
       if (onScreen && was.list.scrollTop < KITO_HEAD_TOP) return;
       withoutKitoSlide(pill, () => {
-        pill.style.setProperty("--kito-head-away", was.shift);
-        pill.setAttribute("data-kito-head-away", "");
+        if (!pinned && was.shift) {
+          pill.style.setProperty("--kito-head-away", was.shift);
+          pill.setAttribute("data-kito-head-away", "");
+        }
         state = { run: 0, away: true };
         awayFor = was;
         watchList(was.list);
@@ -259,7 +269,7 @@ export function KitoHeadAutoHide() {
     const onTurn = () => {
       stopLooking?.();
       if (!phone.matches) {
-        turned = current?.hasAttribute("data-kito-head-away") ? awayFor : null;
+        turned = awayFor;
         state = { run: 0, away: false };
         bring();
         return;
@@ -319,7 +329,7 @@ export function KitoHeadAutoHide() {
         settleUntil = now() + KITO_HEAD_SETTLE_MS;
       }
       // A list that scrolls less than the pill is tall keeps it: there is nothing to make room for.
-      if (pinned || kitoHeadStays(pill, document.activeElement) || max < kitoHeadRestingBottom(pill) + KITO_HEAD_GAP) {
+      if (kitoHeadStays(pill, document.activeElement) || max < kitoHeadRestingBottom(pill) + KITO_HEAD_GAP) {
         state = { run: 0, away: false };
         bring();
         return;
@@ -330,7 +340,7 @@ export function KitoHeadAutoHide() {
           state = { run: 0, away: false };
           bring();
         }
-        place();
+        placeBack();
         return;
       }
       state = kitoHeadNext(state, top, delta);
