@@ -1,4 +1,4 @@
-import type { Virtualizer } from '@tanstack/react-virtual';
+import { observeElementRect, type Virtualizer } from '@tanstack/react-virtual';
 
 /**
  * A virtualizer's measureElement with sub-pixel row heights that ignores a row
@@ -27,4 +27,23 @@ export function measureVisibleRow<TItem extends Element>(
     return size;
   }
   return placed?.size ?? size;
+}
+
+/**
+ * kitomail (r7e, 22.12.2026, phone): a virtualizer's observeElementRect that keeps the
+ * list's last size while the list is hidden. On a phone an open message hides the list
+ * (display: none, no size): the virtualizer then dropped every row and drew them again a
+ * moment after the list was back, so the screen flashed white. With the size kept the rows
+ * stay, unseen, and are there with the first picture. `keep` says whether it applies.
+ */
+export function observeKeptRect<TItem extends Element>(keep: () => boolean) {
+  return (instance: Virtualizer<HTMLDivElement, TItem>, onRect: (rect: { width: number; height: number }) => void) => {
+    let known = false;
+    return observeElementRect(instance, (rect) => {
+      const none = rect.width === 0 && rect.height === 0;
+      if (none && known && keep()) return;
+      known = !none;
+      onRect(rect);
+    });
+  };
 }

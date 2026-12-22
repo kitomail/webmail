@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+// kitomail: Bulwark's own behaviour, API keys included (kitomail's: account-security-kito-r7e.test.ts).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, apiKeys: true } };
+});
+
 vi.mock('@/lib/stalwart/jmap-passthrough', () => ({
   stalwartJmap: vi.fn(),
   requireResult: <T,>(responses: Array<[string, unknown, string]>, method: string): T => {

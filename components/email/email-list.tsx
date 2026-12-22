@@ -3,7 +3,7 @@
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { Email, ThreadGroup } from "@/lib/jmap/types";
 import { MemoizedThreadListItem, type ListFolder } from "./thread-list-item";
-import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { useNewFolderForMove } from "./kito-new-folder";
 import { useRowSlots } from "./list-row-slots";
 import { ListColumnsHeader } from "./list-columns";
@@ -65,7 +65,7 @@ import { toast } from "@/stores/toast-store";
 import { confirmMailRemoval } from "@/lib/mail-removal-confirm";
 import { markSelectionReadWithUndo, runBatchEmailAction, setSelectionStarredWithUndo, setSelectionTagWithUndo, toastWithUndo, undoLabels, undoMoveAction } from "@/lib/email-action-toast";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { measureVisibleRow } from "@/lib/virtual-row-measure";
+import { measureVisibleRow, observeKeptRect } from "@/lib/virtual-row-measure";
 import { TagDisplaySourceContext, useMeasuredTagDisplaySource } from "@/hooks/use-tag-display";
 import { SearchChips } from "@/components/search/search-chips";
 import { isFilterEmpty, DEFAULT_SEARCH_FILTERS } from "@/lib/jmap/search-utils";
@@ -767,7 +767,10 @@ export function EmailList({
       clearTimeout(timer);
     };
   }, [overscanFull, hasItems]);
+  // kitomail (r7e): on a phone the rows stay while a message hides the list.
+  const [observeListRect] = useState(() => observeKeptRect<HTMLDivElement>(isKitoPhone));
   const virtualizer = useVirtualizer({
+    observeElementRect: observeListRect,
     count: items.length,
     getScrollElement: () => parentRef.current,
     estimateSize,
@@ -825,7 +828,11 @@ export function EmailList({
         if (String(keyOf(i)) === anchor.key) { index = i; break; }
       }
       if (index < 0) return;
-      virtualizer.scrollToIndex(index, { align: 'start' });
+      // On a phone the rows and their heights were kept (observeKeptRect): the row goes
+      // straight to its spot, before the list is painted.
+      const kept = isKitoPhone() ? virtualizer.measurementsCache[index]?.start : undefined;
+      if (kept !== undefined) virtualizer.scrollToOffset(kept + anchor.offset);
+      else virtualizer.scrollToIndex(index, { align: 'start' });
       // Once the rows in view are measured at the restored width, place the
       // row exactly where it was.
       cancelAnimationFrame(frame);

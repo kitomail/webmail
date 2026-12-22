@@ -24,6 +24,8 @@ const wireRecord = (namespace: string, id = 'mask') => {
   return { ...rest, [namespace === namespaces[0] ? 'enable' : 'enabled']: enabled };
 };
 const reply = (method: string, result: unknown) => new Response(JSON.stringify({ methodResponses: [[method, result, 'masked']] }));
+// kitomail (r7e): two characters of our own instead of Stalwart's 16.
+const prefix = (namespace: string) => (namespace === namespaces[0] ? { emailPrefix: expect.stringMatching(/^[a-z0-9]{2}$/) } : {});
 const calls = () => fetchMock.mock.calls.map(([, init]) => ({
   ...JSON.parse(String(init?.body)), slot: new Headers(init?.headers).get('X-JMAP-Cookie-Slot'),
 }));
@@ -59,7 +61,7 @@ describe.each(namespaces)('MaskedEmail contract: %s', namespace => {
     expect(requests[0].methodCalls[0]).toEqual(['x:MaskedEmail/query', { accountId: 'personal', filter: { accountId: 'personal' }, position: 0, limit: 50, calculateTotal: true }, 'masked']);
     expect(requests[1].methodCalls[0][1].properties).toContain(enabledProperty);
     expect(requests[1].methodCalls[0][1].properties).not.toContain(enabledProperty === 'enable' ? 'enabled' : 'enable');
-    expect(requests[3].methodCalls[0][1]).toEqual({ accountId: 'personal', create: { new: { description: 'Shop', forDomain: 'https://shop.example.test', [enabledProperty]: true } } });
+    expect(requests[3].methodCalls[0][1]).toEqual({ accountId: 'personal', create: { new: { description: 'Shop', forDomain: 'https://shop.example.test', [enabledProperty]: true, ...prefix(namespace) } } });
     expect(requests[4].methodCalls[0][1]).toEqual({ accountId: 'personal', update: { mask: { description: 'Updated', [enabledProperty]: false } } });
     expect(JSON.stringify(requests)).not.toContain('destroy');
   });
@@ -70,7 +72,7 @@ describe.each(namespaces)('MaskedEmail contract: %s', namespace => {
     await manager.create({ description: '', forDomain: '' });
     await manager.update('mask', { description: '' });
     const requests = calls();
-    expect(requests[3].methodCalls[0][1]).toEqual({ accountId: 'personal', create: { new: { description: null, forDomain: null, [enabledProperty]: true } } });
+    expect(requests[3].methodCalls[0][1]).toEqual({ accountId: 'personal', create: { new: { description: null, forDomain: null, [enabledProperty]: true, ...prefix(namespace) } } });
     expect(requests[4].methodCalls[0][1]).toEqual({ accountId: 'personal', update: { mask: { description: null } } });
   });
   it('handles server-limited query pages and respects maxObjectsInGet', async () => {

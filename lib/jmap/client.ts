@@ -2721,21 +2721,17 @@ export class JMAPClient implements IJMAPClient {
   async getQuota(): Promise<StorageQuota | null> {
     if (!this.supportsQuota()) return null;
 
-    try {
-      const response = await this.request([
-        ["Quota/get", {
-          accountId: this.accountId,
-        }, "0"]
-      ], ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:quota"]);
+    // kitomail (r7e): null means the account has no quota. A request that failed throws, so
+    // the last known value stays on screen (email-store fetchQuota).
+    const response = await this.request([
+      ["Quota/get", {
+        accountId: this.accountId,
+      }, "0"]
+    ], ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:quota"]);
 
-      if (response.methodResponses?.[0]?.[0] === "Quota/get") {
-        return toStorageQuota((response.methodResponses[0][1].list || []) as JMAPQuota[]);
-      }
-
-      return null;
-    } catch {
-      return null;
-    }
+    const [method, result] = response.methodResponses?.[0] ?? [];
+    if (method !== "Quota/get") throw new Error(result?.description || result?.type || "Quota/get failed");
+    return toStorageQuota((result.list || []) as JMAPQuota[]);
   }
 
   /**

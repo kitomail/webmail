@@ -48,6 +48,23 @@ export function maskedEmailUnavailable(error: unknown): boolean {
     enterpriseOnly(error);
 }
 
+const PREFIX_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/**
+ * kitomail (r7e, 22.12.2026): two random characters to start a masked address with. Without
+ * a prefix Stalwart draws 16, and some sites refuse addresses that long. What keeps an
+ * address from being guessed is the code after it, which stays as it is.
+ */
+export function maskedEmailPrefix(): string {
+  let prefix = '';
+  while (prefix.length < 2) {
+    const [byte] = crypto.getRandomValues(new Uint8Array(1));
+    // 252 = 7 * 36: every character as likely as the next.
+    if (byte < 252) prefix += PREFIX_CHARS[byte % PREFIX_CHARS.length];
+  }
+  return prefix;
+}
+
 /** One authenticated account and cookie slot; callers cannot supply an owner. */
 export function createMaskedEmailManager() {
   const client = useAuthStore.getState().client;
@@ -170,6 +187,7 @@ export function createMaskedEmailManager() {
       }>('x:MaskedEmail/set', { create: { new: {
         // Stalwart refuses a present but empty string; no description is null.
         description: input.description || null, forDomain: input.forDomain || null, [enabledProperty]: true,
+        ...(capability === 'urn:stalwart:jmap' ? { emailPrefix: maskedEmailPrefix() } : {}),
         // Without emailDomain the server uses the domain of the account name.
         ...(input.emailDomain ? { emailDomain: input.emailDomain } : {}),
       } } });

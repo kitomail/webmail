@@ -103,6 +103,12 @@ export function AccountSwitcher({
   const mvPopover = useSettingsStore((s) => s.interfaceLayout === "mountain-view") && variant === "header";
   const accountMailboxes = useEmailStore((s) => s.accountMailboxes);
   const quota = useEmailStore((s) => s.quota);
+  // kitomail (r7e): the storage is asked for anew each time the menu opens; it was read
+  // once per session, and a failed read hid it for the rest of it.
+  const quotaClient = useAuthStore((s) => s.client);
+  useEffect(() => {
+    if (open && mvPopover && quotaClient) void useEmailStore.getState().fetchQuota(quotaClient);
+  }, [open, mvPopover, quotaClient]);
   const tCommon = useTranslations("common");
   const ownMailboxes = useEmailStore((s) => s.mailboxes);
 

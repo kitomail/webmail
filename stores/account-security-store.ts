@@ -6,6 +6,7 @@ import { isStalwartJmapPassthroughEnabled } from '@/lib/stalwart/principal';
 import { getManagementCapability } from '@/lib/stalwart/management-capability';
 import { getActiveAccountSlot } from '@/lib/auth/active-account-slot';
 import { currentStoreEpoch } from '@/lib/store-epoch';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { accountSecurityHooks } from '@/lib/plugin-hooks';
 
 // Security hooks fire only once the server confirmed the change, and carry no
@@ -434,7 +435,11 @@ export const useAccountSecurityStore = create<AccountSecurityState>()((set, get)
       const responses = await request([
         ['x:AccountPassword/get', { accountId, ids: ['singleton'] }, '0'],
         ['x:AppPassword/query', { accountId }, '1'],
-        ['x:ApiKey/query', { accountId }, '2'],
+        // kitomail (r7e): no API keys for customers, and their roles may not list them:
+        // that one refusal kept the 2FA state and the app passwords from showing.
+        ...(KITOMAIL_FEATURES.apiKeys
+          ? [['x:ApiKey/query', { accountId }, '2'] as [string, Record<string, unknown>, string]]
+          : []),
       ]);
 
       const passwordResult = requireResult<{ list: Array<{ otpAuth?: { otpUrl?: string | null } }> }>(
@@ -442,7 +447,9 @@ export const useAccountSecurityStore = create<AccountSecurityState>()((set, get)
         'x:AccountPassword/get',
       );
       const appPwQuery = requireResult<{ ids: string[] }>(responses, 'x:AppPassword/query');
-      const apiKeyQuery = requireResult<{ ids: string[] }>(responses, 'x:ApiKey/query');
+      const apiKeyQuery = KITOMAIL_FEATURES.apiKeys
+        ? requireResult<{ ids: string[] }>(responses, 'x:ApiKey/query')
+        : { ids: [] };
 
       const otpAuth = passwordResult.list?.[0]?.otpAuth;
       const otpEnabled = !!(otpAuth && typeof otpAuth === 'object' && otpAuth.otpUrl);

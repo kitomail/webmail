@@ -5033,11 +5033,13 @@ export const useEmailStore = create<EmailStore>((set, get) => ({
   },
 
   fetchQuota: async (client) => {
+    const epoch = currentStoreEpoch();
     try {
       const quota = await resolveActionClient(client).getQuota();
-      set({ quota });
+      // kitomail (r7e): an answer for the account left meanwhile is not this one's.
+      if (currentStoreEpoch() === epoch) set({ quota });
     } catch {
-      // Don't set error state as quota is optional
+      // Don't set error state as quota is optional; the last known value stays.
     }
   },
 

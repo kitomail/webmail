@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Mailbox } from '@/lib/jmap/types';
 
 // kitomail (r6h, 19.12.2026): the profile sheet on the phone - the storage in use as a bar,
@@ -37,6 +37,20 @@ describe('kitomail: profile sheet (r6h)', () => {
     const fill = storage.querySelector('[data-kito-storage-bar] > span') as HTMLElement;
     expect(fill.style.width).toBe('27%');
     expect(storage.querySelector('[data-kito-storage-bar]')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  // r7e (22.12.2026): asked for anew at each opening, not only once per session.
+  it('asks for the storage each time the menu opens', () => {
+    const fetchQuota = vi.fn(async () => {});
+    const client = {};
+    useEmailStore.setState({ fetchQuota } as never);
+    useAuthStore.setState({ client } as never);
+    render(<AccountSwitcher variant="header" />);
+    expect(fetchQuota).not.toHaveBeenCalled();
+    open(); open(); open();
+    expect(fetchQuota).toHaveBeenCalledTimes(2);
+    expect(fetchQuota).toHaveBeenLastCalledWith(client);
+    useAuthStore.setState({ client: null } as never);
   });
 
   it('tells kitomail.css where the menu starts', () => {

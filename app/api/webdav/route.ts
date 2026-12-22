@@ -4,6 +4,7 @@ import { logger } from '@/lib/logger';
 import { getStalwartCredentials } from '@/lib/stalwart/credentials';
 import { forwardedClientHeaders, loginClientAddress } from '@/lib/auth/client-address';
 import { fetchJmapServer } from '@/lib/stalwart/server-fetch';
+import { davAccountName } from '@/lib/stalwart/dav-account-name';
 import { DisallowedUrlError } from '@/lib/security/url-guard';
 import { UpstreamBodyTooLargeError, readBodyCapped, readTextCapped } from '@/lib/security/capped-body';
 import { bootGateResponse } from '@/lib/shared-store/boot-gate';
@@ -85,7 +86,8 @@ export async function POST(request: NextRequest) {
 
     const davPath = request.headers.get('X-WebDAV-Path') || '/';
     const baseUrl = creds.serverUrl.replace(/\/$/, '');
-    const targetUrl = buildDavTargetUrl(baseUrl, creds.username, davPath, collection);
+    const davAccount = await davAccountName(creds, loginClientAddress(request));
+    const targetUrl = buildDavTargetUrl(baseUrl, davAccount, davPath, collection);
 
     // Build headers for the upstream request
     const upstreamHeaders: Record<string, string> = {
@@ -103,7 +105,7 @@ export async function POST(request: NextRequest) {
     // For MOVE/COPY, construct the full Destination URL from the relative path
     const destination = request.headers.get('X-WebDAV-Destination');
     if (destination) {
-      upstreamHeaders['Destination'] = buildDavTargetUrl(baseUrl, creds.username, destination, collection);
+      upstreamHeaders['Destination'] = buildDavTargetUrl(baseUrl, davAccount, destination, collection);
     }
 
     const overwrite = request.headers.get('Overwrite');
