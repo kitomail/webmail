@@ -5,7 +5,7 @@ import { tabSearchEntries } from '@/lib/settings-search';
 describe('kitomail features', () => {
   it('keeps sub-addressing and the server detail rows switched off', () => {
     expect(KITOMAIL_FEATURES).toEqual({
-      subAddressing: false, serverDetails: false, autoBcc: false, apiKeys: false, encryptionAtRest: false,
+      subAddressing: false, serverDetails: false, adminProbe: false, autoBcc: false, apiKeys: false, encryptionAtRest: false,
       linkMobileApp: false, recipientServerSearch: false, fewSettings: true, signatureSources: false,
       sieveEditor: false, commandPalette: false, vacationForward: false, sharing: false, spamSiege: false,
     });

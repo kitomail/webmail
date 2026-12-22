@@ -42,6 +42,15 @@ describe('mail picture attachment (r6c)', () => {
     expect(screen.queryByTestId('kito-preview-bar')).toBeNull();
   });
 
+  it('on its side: none of the desktop\'s zoom tools over the picture (r7h)', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:pic');
+    h.phone = false; h.quer = true;
+    render(<KitoAttachmentPreview name="IMG_6102.png" onClose={() => {}} onDownload={() => {}} getFileContent={png} />);
+    await waitFor(() => expect(document.querySelector('img[src="blob:pic"]')).not.toBeNull());
+    expect(document.querySelector('[data-viewer-controls]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'zoom_in' })).toBeNull();
+  });
+
   it('on the desktop Bulwark\'s preview as before', () => {
     vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:pic');
     h.phone = false;

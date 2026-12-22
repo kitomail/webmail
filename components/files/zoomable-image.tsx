@@ -504,7 +504,9 @@ export function ZoomableImage({ src, alt, onBackgroundClick, onSwipe, onSwipeDra
         onTransitionEnd={() => setAnimate(false)}
       />
 
-      {kitoBar ? (barControls && !querBars ? createPortal(
+      {/* r7h (22.12.2026): on its side never the desktop's tools either, also for a picture shown
+          alone (a mail's attachment), where there is no bar at the bottom at all. */}
+      {querBars ? null : kitoBar ? (barControls ? createPortal(
         // kitomail (13.12.2026): on the phone the tools sit in the preview's glass bar, as
         // the reader's: only "Fit to screen" and "Rotate" - zoom is two fingers (or a double tap).
         // A portal still bubbles through the React tree: without the stops a tap here would count
