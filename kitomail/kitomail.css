@@ -5379,3 +5379,75 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
   html body [data-settings-section="accounts"] > div.space-y-4 > [data-search-label]:has([data-kito-select-value]) > div:first-child > div:first-child:not(#k1):not(#k2){white-space:normal}
   html body [data-kito-select-value]:not(#k1){display:inline-flex;align-items:center;gap:14px;color:var(--k-mut);font-size:var(--k-row);white-space:nowrap}
 }
+
+/* === Rubrik 1z-z189 (Test LXC 107, 22.12.2026, zu Code r7b): Mizu am Handy – die Leisten unten gleiten beim Scrollen weg und kommen zurück, Freigabe 22.12.2026 nach Probe per Konsole (Plan „Leisten unten“, Stufe 1). Aussehen und Lage in Ruhe unverändert.
+   Element: Navigation (nav[data-kito-mz-nav]), Stift ([data-floating-compose]), „+“ ([data-kito-plus]), Papierkorb-/Spam-Knopf ([data-kito-empty-fab]), Lese-Leiste ([data-reader-toolbar-end]), Composer-Leiste ([data-composer-footer])
+   1) Navigation und Knöpfe folgen der Kopf-Pille: r7b setzt data-kito-foot-away am <body>, solange die sichtbare Pille weg ist. „Navigation immer zeigen“ (data-kito-mz-pinned) hält sie fest.
+   2) Lese- und Composer-Leiste für sich: r7b setzt data-kito-bar-away an der Leiste.
+   Weg: ganz aus dem Bild plus --mz-leiste-luft (12 px wie die Pille). Zeiten der Pille (--mz-kopf-weg, --mz-kopf-zurueck, 1z-z158). „Bewegung reduzieren“: ohne Übergang.
+   Bewegt wird mit translate, nicht mit transform: Lese- und Composer-Leiste sind über transform mittig gesetzt.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-leiste-luft:12px;--mz-gleiten-weg:var(--mz-kopf-weg) cubic-bezier(.4,0,1,1);--mz-gleiten-zurueck:var(--mz-kopf-zurueck) cubic-bezier(.32,.72,0,1)}
+  /* Zurück */
+  html body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:right var(--mz-nav-dauer) ease,width var(--mz-nav-dauer) ease,translate var(--mz-gleiten-zurueck)!important}
+  html body[data-theme-skin="mizu"] :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-gleiten-zurueck)!important}
+  html body[data-theme-skin="mizu"] :is([data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer])):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:translate var(--mz-gleiten-zurueck)!important}
+  /* Weg */
+  html body[data-theme-skin="mizu"][data-kito-foot-away]:not(:has(nav[data-kito-mz-pinned])) nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:right var(--mz-nav-dauer) ease,width var(--mz-nav-dauer) ease,translate var(--mz-gleiten-weg)!important}
+  html body[data-theme-skin="mizu"][data-kito-foot-away]:not(:has(nav[data-kito-mz-pinned])) :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-fab-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-gleiten-weg)!important}
+  html body[data-theme-skin="mizu"] :is([data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer]))[data-kito-bar-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:translate var(--mz-gleiten-weg)!important}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] :is(nav[data-mobile-navigation][data-kito-mz-nav],[data-floating-compose],[data-kito-plus],button[data-kito-empty-fab],[data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer])):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10){transition:none!important}
+}
+
+/* === Rubrik 1z-z190 (Test LXC 107, 22.12.2026, zu Code r7c): Mizu am Handy – die Navigation ist immer offen (Plan „Leisten unten“, Stufe 2, Freigabe 22.12.2026). Kein ··· und kein ✕ mehr.
+   Element: Navigation (nav[data-kito-mz-open]), Ladebild ([data-sk-bottom-bar], [data-sk-fab]), Kopf-Pille ([data-kito-head-away])
+   1) Navigation so breit wie ihre Knöpfe (49 px je Knopf + Rand), mittig; ersetzt die gezählte Breite aus 1z-z78 (--mz-nav-anzahl, --mz-nav-breite).
+   2) Ladebild wie die fertige Leiste: offen, gleiche Knöpfe und Maße; ersetzt den runden Knopf ··· aus 1z-z86. Welche Bereiche es gibt, merkt sich Bulwark vom letzten Mal.
+   3) Kopf-Pille: ihr Schatten verschwindet, solange sie weg ist (vorher blieb unter der Statusleiste ein grauer Streifen).
+   4) Ladebild hell: Symbol von Stift und „+“ weiß wie auf der fertigen Seite (--mz-akzent-schrift, 1z-z100), vorher grau auf Lila. Dunkel unverändert.
+   5) Zurück aus einer Mail: Navigation und Stift bleiben weg, wenn sie vorher weg waren (vorher blitzten sie kurz auf). Die Regeln hängen dafür direkt an der weggeglittenen Pille, zusätzlich zu data-kito-foot-away aus 1z-z189.
+   Ohne Wirkung seit r7c, bleiben für den Rückweg stehen: die Regeln für [data-kito-mz-toggle], [data-kito-mz-badge] und die zugeklappte Navigation in 1z-z75, 1z-z77, 1z-z79, 1z-z110.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  /* 1) Navigation */
+  html body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav][data-kito-mz-open]:not(:has(> [data-kito-mz-toggle])):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){left:0!important;right:0!important;margin-inline:auto!important;width:fit-content!important;max-width:calc(100vw - 32px)!important}
+  /* 2) Ladebild */
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){left:0!important;right:0!important;margin-inline:auto!important;width:fit-content!important;max-width:calc(100vw - 32px)!important;padding:0 var(--mz-nav-rand)!important;overflow:visible!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar]::after{content:none!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > *:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){display:revert-layer!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > *:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){flex:0 1 var(--mz-nav-knopf)!important;width:var(--mz-nav-knopf)!important;height:var(--mz-nav-knopf)!important;min-width:0!important;min-height:0!important;padding:0!important;gap:0!important;color:var(--mz-nav-symbol)!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > * > :not(:first-child):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){display:none!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > * > :first-child:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){display:flex!important;align-items:center;justify-content:center;min-width:0!important;padding:0!important;background:transparent!important}
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] svg:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){width:var(--mz-symbol)!important;height:var(--mz-symbol)!important}
+  html:not(.dark) body[data-theme-skin="mizu"] [data-sk-bottom-bar] svg:not(#k1):not(#k2):not(#k3):not(#k4){filter:var(--mz-symbol-licht)!important}
+  html.dark body[data-theme-skin="mizu"] [data-sk-bottom-bar] svg:not(#k1):not(#k2):not(#k3):not(#k4){filter:var(--mz-symbol-schatten)!important}
+  /* 4) Ladebild: Stift und „+“ */
+  html:not(.dark) body[data-theme-skin="mizu"] [data-sk-fab]:not(#k1)::after{background:var(--mz-akzent-schrift)!important}
+  /* 5) Unten bleibt weg, was mit der Pille weg war */
+  html body[data-theme-skin="mizu"]:has(:is(header[data-mobile-mail-header],[data-kito-files-head],[data-kito-settings-head])[data-kito-head-away]):not(:has(nav[data-kito-mz-pinned])) nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:translate var(--mz-gleiten-weg)!important}
+  html body[data-theme-skin="mizu"]:has(:is(header[data-mobile-mail-header],[data-kito-files-head],[data-kito-settings-head])[data-kito-head-away]):not(:has(nav[data-kito-mz-pinned])) :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-fab-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-gleiten-weg)!important}
+  /* 3) Kopf-Pille: Schatten geht, sobald sie draußen ist, und ist beim Zurückgleiten sofort da */
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head],[data-kito-settings-head])[data-kito-head-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){box-shadow:none!important;transition:transform var(--mz-kopf-weg) cubic-bezier(.4,0,1,1),box-shadow 0s linear var(--mz-kopf-weg)}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head],[data-kito-settings-head])[data-kito-head-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){transition:none}
+}
+
+/* === Rubrik 1z-z191 (Test LXC 107, 22.12.2026, zu Code r7d): Mizu am Handy – das ⋮ steht am Ende der Navigation statt in der Suchpille (Plan „Leisten unten“, Stufe 3, Freigabe 22.12.2026). Suchpille: ☰ · Suchen · Avatar. Das Menü bleibt das heutige Blatt.
+   Auch im Kalender (Entscheidung E3 geändert) und im geöffneten Kontakt, dort bleiben oben Zurück und Stift (beides 22.12.2026).
+   Element: Platz in der Navigation ([data-kito-mz-menu], Code r7d setzt den Knopf der Seite hinein), Ladebild ([data-sk-nav-menu], [data-sk-head-menu]), Kontaktansicht (Kopf [data-kito-cv-menu-below])
+   Maße und Farben kommen aus den bestehenden Regeln der Navigation (49 px, --mz-symbol, --mz-nav-symbol).
+   Rückweg: diesen Block entfernen und Image r7c. === */
+@media (max-width:767px){
+  /* Knopf ohne eigene Fläche, auch bei offenem Menü */
+  html body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav] [data-kito-mz-menu] button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:transparent!important;border-radius:9999px!important}
+  /* Geöffneter Kontakt: oben nur Zurück und Stift; der Stift steht allein auf einem runden Glasstein wie Zurück (1z-z109: vorher zusammen mit ⋮ auf einer Pille) */
+  html body[data-theme-skin="mizu"] [data-kito-contact-view] > [data-kito-cv-head][data-kito-cv-menu-below]:has(> [data-testid="kito-contact-edit"]):not(:has(> [data-app-side-panel-phone]))::after{content:none!important}
+  html body[data-theme-skin="mizu"] [data-kito-contact-view] > [data-kito-cv-head][data-kito-cv-menu-below]:has(> [data-testid="kito-contact-edit"]):not(:has(> [data-app-side-panel-phone])) > button[data-testid="kito-contact-edit"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){width:48px!important;height:48px!important;margin-inline-end:0!important;background:var(--mz-stein-flaeche)!important;-webkit-backdrop-filter:var(--mz-stein-filter)!important;backdrop-filter:var(--mz-stein-filter)!important;border:1px solid var(--mz-stein-rand)!important;box-shadow:var(--mz-stein-licht),var(--mz-stein-schatten)!important}
+  /* Ladebild: ⋮ unten statt oben */
+  html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > [data-sk-nav-menu]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){display:flex!important;align-items:center;justify-content:center}
+  html body[data-theme-skin="mizu"] [data-sk-head-menu]:not(#k1){display:none!important}
+}
