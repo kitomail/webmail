@@ -162,7 +162,7 @@ export function BottomBarSkeleton({
   return (
     <div
       aria-hidden="true"
-      // kitomail (r4v): kitomail.css draws it as Mizu's round navigation button.
+      // kitomail (r4v, r7c): kitomail.css draws it as Mizu's floating navigation.
       data-sk-bottom-bar=""
       className={cn(
         "items-center bg-background border-t border-border shrink-0 overflow-hidden pb-[calc(env(safe-area-inset-bottom)/2)]",

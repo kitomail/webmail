@@ -98,7 +98,7 @@ export function AppearanceSettings() {
   const lightMail = KITOMAIL_FEATURES.fewSettings;
   const { isSettingLocked, isSettingHidden, getColorModePolicy, isFeatureEnabled } = usePolicyStore();
   const phone = useKitoPhone();
-  // kitomail (Mizu, r4p): the floating bottom bar can stay open; this device only.
+  // kitomail (Mizu, r7c): the bars at the bottom can stay in place while scrolling; this device only.
   const mizu = useKitoDesign() === KITO_DESIGN_MIZU;
   const mizuNavPinned = useMizuNavPinned();
   // kitomail (Mizu, r6m, 20.12.2026): the search bar at the top can stay in place; this device only.

@@ -1911,7 +1911,7 @@
       },
       "kito_mz_nav_pinned": {
         "label": "Always show navigation",
-        "description": "The bar at the bottom stays open. You can also double-tap ✕ to keep it open."
+        "description": "The bars at the bottom stay in place while you scroll."
       },
       "kito_mz_head_pinned": {
         "label": "Always show search bar",

@@ -2,8 +2,8 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// kitomail (Mizu, A4/E1, 15.12.2026): in the design Mizu the phone's bottom bar
-// folds into one floating button. Shimo (any other design) keeps the fixed bar.
+// kitomail (Mizu, r7c, 22.12.2026): in the design Mizu the phone's bottom bar floats and
+// is always open. Shimo (any other design) keeps the fixed bar.
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, params?: Record<string, unknown>) =>
@@ -38,7 +38,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   localStorage.removeItem('kito-mz-nav-pinned');
   document.body.removeAttribute('data-theme-skin');
 });
@@ -55,103 +54,52 @@ describe('bottom bar in Shimo', () => {
 
 describe('bottom bar in Mizu', () => {
   beforeEach(() => { document.body.setAttribute('data-theme-skin', 'mizu'); });
+  const mail = () => nav().querySelector('[data-tour="nav-mail"]') as HTMLElement;
+  const settings = () => nav().querySelector('[data-tour="nav-settings"]') as HTMLElement;
 
-  it('starts folded: one button named Navigation, the entries inert', () => {
+  it('is always open: every entry reachable, no button to fold it', () => {
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    const button = screen.getByRole('button', { name: 'nav_label' });
-    expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(nav().hasAttribute('data-kito-mz-nav')).toBe(true);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
-    expect(nav().querySelector('[data-mobile-navigation-scroll]')?.hasAttribute('inert')).toBe(true);
-    expect(nav().querySelector('[data-tour="nav-settings"]')?.hasAttribute('inert')).toBe(true);
+    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
+    expect(toggle()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'nav_label' })).toBeNull();
+    expect(nav().querySelector('[inert]')).toBeNull();
+    expect(mail()).toBeTruthy();
+    expect(settings()).toBeTruthy();
   });
 
-  it('shows the unread count on the folded button, not when unfolded', () => {
+  it('stays open after an entry was chosen and on Escape', () => {
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(screen.getByTestId('mz-nav-count').textContent).toBe('3');
-    fireEvent.click(toggle()!);
-    expect(screen.queryByTestId('mz-nav-count')).toBeNull();
+    fireEvent.click(settings());
+    fireEvent.keyDown(nav(), { key: 'Escape' });
+    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
   });
 
-  it('shows a dot instead when the count style is a dot, nothing when hidden', () => {
-    useSettingsStore.setState({ unreadCountStyle: 'dot' });
+  it('shows the unread count on the mail entry: number, dot or nothing', () => {
     const { unmount } = render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(screen.getByTestId('mz-nav-dot')).toBeTruthy();
+    expect(mail().textContent).toContain('3');
     unmount();
+    useSettingsStore.setState({ unreadCountStyle: 'dot' });
+    const second = render(<NavigationRail orientation="horizontal" collapsed={false} />);
+    expect(screen.getByTestId('rail-unread-dot')).toBeTruthy();
+    second.unmount();
     useSettingsStore.setState({ unreadCountStyle: 'hidden' });
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(screen.queryByTestId('mz-nav-dot')).toBeNull();
-    expect(screen.queryByTestId('mz-nav-count')).toBeNull();
+    expect(screen.queryByTestId('rail-unread-dot')).toBeNull();
+    expect(mail().textContent).not.toContain('3');
   });
 
-  it('unfolds on a tap and folds again on the button (after the double-tap wait), an entry or Escape', () => {
-    vi.useFakeTimers();
-    render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    fireEvent.click(toggle()!);
-    expect(toggle()!.getAttribute('aria-expanded')).toBe('true');
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-    expect(nav().querySelector('[data-mobile-navigation-scroll]')?.hasAttribute('inert')).toBe(false);
-
-    fireEvent.click(toggle()!);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-    act(() => { vi.advanceTimersByTime(300); });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
-
-    fireEvent.click(toggle()!);
-    fireEvent.click(nav().querySelector('[data-tour="nav-settings"]')!);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
-
-    fireEvent.click(toggle()!);
-    fireEvent.keyDown(nav(), { key: 'Escape' });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
-  });
-
-  it('two taps on ✕ keep the bar open; entries and Escape leave it open', () => {
-    vi.useFakeTimers();
-    render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    fireEvent.click(toggle()!);
-    fireEvent.click(toggle()!);
-    fireEvent.click(toggle()!);
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-    expect(nav().hasAttribute('data-kito-mz-pinned')).toBe(true);
-    expect(localStorage.getItem('kito-mz-nav-pinned')).toBe('1');
-    expect(toggle()!.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.queryByTestId('mz-nav-count')).toBeNull();
-
-    fireEvent.click(nav().querySelector('[data-tour="nav-settings"]')!);
-    fireEvent.keyDown(nav(), { key: 'Escape' });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-
-    // One tap on ··· does nothing while kept open.
-    fireEvent.click(toggle()!);
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-  });
-
-  it('two taps on ··· let go and fold', () => {
-    vi.useFakeTimers();
-    localStorage.setItem('kito-mz-nav-pinned', '1');
-    render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
-    fireEvent.click(toggle()!);
-    fireEvent.click(toggle()!);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
-    expect(nav().hasAttribute('data-kito-mz-pinned')).toBe(false);
-    expect(localStorage.getItem('kito-mz-nav-pinned')).toBeNull();
-  });
-
-  it('follows the switch in Settings (same device setting)', async () => {
+  it('says when it is kept in place, and follows the switch in Settings (same device setting)', async () => {
     const { setMizuNavPinned } = await import('@/hooks/use-mizu-nav-pinned');
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
+    expect(nav().hasAttribute('data-kito-mz-pinned')).toBe(false);
     act(() => { setMizuNavPinned(true); });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(true);
+    expect(nav().hasAttribute('data-kito-mz-pinned')).toBe(true);
     act(() => { setMizuNavPinned(false); });
-    expect(nav().hasAttribute('data-kito-mz-open')).toBe(false);
+    expect(nav().hasAttribute('data-kito-mz-pinned')).toBe(false);
   });
 
-  it('ignores a kept-open bar in Shimo', () => {
+  it('means nothing in Shimo', () => {
     localStorage.setItem('kito-mz-nav-pinned', '1');
     document.body.setAttribute('data-theme-skin', 'kitomail');
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
@@ -161,8 +109,8 @@ describe('bottom bar in Mizu', () => {
 
   it('follows a switch of design while open', async () => {
     render(<NavigationRail orientation="horizontal" collapsed={false} />);
-    expect(toggle()).not.toBeNull();
+    expect(nav().hasAttribute('data-kito-mz-nav')).toBe(true);
     await act(async () => { document.body.setAttribute('data-theme-skin', 'kitomail'); await Promise.resolve(); });
-    expect(toggle()).toBeNull();
+    expect(nav().hasAttribute('data-kito-mz-nav')).toBe(false);
   });
 });

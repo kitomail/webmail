@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Mail, CalendarEvent, ListTodo, Users, Folder, Settings, Keyboard, Plus, Shield, LogOut, Check, Search, Puzzle, Accessibility, PenSquare, MoreHorizontal, X } from "@/components/icons";
+import { Mail, CalendarEvent, ListTodo, Users, Folder, Settings, Keyboard, Plus, Shield, LogOut, Check, Search, Puzzle, Accessibility, PenSquare } from "@/components/icons";
 import { openAccessibilityPanel } from "@/components/accessibility/accessibility-quick-panel";
 import { AccountSwitcher } from "./account-switcher";
 import { iconForName } from "@/components/icons";
@@ -10,7 +10,7 @@ import { SidebarAppIcon } from "@/components/layout/sidebar-app-icon";
 import { useConfig } from "@/hooks/use-config";
 import { useThemeStore } from "@/stores/theme-store";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
-import { useMizuNavPinned, readMizuNavPinned, setMizuNavPinned } from "@/hooks/use-mizu-nav-pinned";
+import { useMizuNavPinned } from "@/hooks/use-mizu-nav-pinned";
 import { useShallow } from "zustand/react/shallow";
 import { usePathname, Link, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
@@ -238,8 +238,6 @@ function StorageQuotaCircle({ quota, usagePercent }: { quota: StorageQuota; usag
   );
 }
 
-/** kitomail (Mizu): how long one tap on ✕ waits for a second one (r4p). */
-const MIZU_DOUBLE_TAP_MS = 300;
 
 export function NavigationRail({
   orientation = "vertical",
@@ -331,40 +329,14 @@ export function NavigationRail({
   // at all. A dot keeps the count in the link's name; hidden drops it too.
   const unreadCountStyle = useSettingsStore((s) => s.unreadCountStyle);
   const badgeShown = (item: NavItem) => item.badge != null && item.badge > 0 && unreadCountStyle !== 'hidden';
-  // kitomail (Mizu, A4/E1, 15.12.2026): in the design Mizu the phone's bottom
-  // bar folds into one floating button (···). A tap slides the bar out to the
-  // left; the button turns into ✕. Choosing an entry, or going elsewhere,
-  // folds it again. Shimo keeps the fixed bar. Look and place: kitomail.css.
-  // Two taps in a row on ✕ keep the bar open ("Always show navigation", also a
-  // switch in Settings > Appearance); two taps on ··· then fold it again. One
-  // tap on ✕ waits MIZU_DOUBLE_TAP_MS to tell the two apart (r4p, 15.12.2026).
+  // kitomail (Mizu, r7c, 22.12.2026): in the design Mizu the phone's bottom bar floats
+  // and is always open, as wide as its entries (before, r4p to r7b, it folded into a
+  // button ···). Shimo keeps the fixed bar. "Always show navigation" (Settings >
+  // Appearance) keeps it in place while a list scrolls (kito-head-auto-hide.tsx).
+  // Look and place: kitomail.css, which knows the open bar by data-kito-mz-open.
   const mizuNav = useKitoDesign() === KITO_DESIGN_MIZU;
-  const [mizuNavOpen, setMizuNavOpen] = useState(false);
-  useEffect(() => { setMizuNavOpen(false); }, [pathname, activeAppId]);
   const mizuPinnedStored = useMizuNavPinned();
   const mizuPinned = mizuNav && mizuPinnedStored;
-  const mizuOpen = mizuNav && (mizuNavOpen || mizuPinned);
-  const mizuFolded = mizuNav && !mizuOpen;
-  const mizuTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (mizuTapTimer.current) clearTimeout(mizuTapTimer.current); }, []);
-  const onMizuToggle = () => {
-    // Folded: open at once, no waiting.
-    if (!mizuOpen) { setMizuNavOpen(true); return; }
-    if (mizuTapTimer.current) {
-      // The second tap: keep open, or (kept open already) let go and fold.
-      clearTimeout(mizuTapTimer.current);
-      mizuTapTimer.current = null;
-      const pin = !readMizuNavPinned();
-      setMizuNavPinned(pin);
-      setMizuNavOpen(pin);
-      return;
-    }
-    // The first tap: fold after the wait, unless a second tap came or the bar is kept open.
-    mizuTapTimer.current = setTimeout(() => {
-      mizuTapTimer.current = null;
-      if (!readMizuNavPinned()) setMizuNavOpen(false);
-    }, MIZU_DOUBLE_TAP_MS);
-  };
   // Counts that inline apps report from their frame (bulwark:app-badge), or
   // a mark that their count cannot be trusted ("!" signed out, "?").
   const appBadge = useSidebarAppBadges();
@@ -467,14 +439,8 @@ export function NavigationRail({
         ref={tabBarRef}
         data-mobile-navigation=""
         data-kito-mz-nav={mizuNav ? "" : undefined}
-        data-kito-mz-open={mizuOpen ? "" : undefined}
+        data-kito-mz-open={mizuNav ? "" : undefined}
         data-kito-mz-pinned={mizuPinned ? "" : undefined}
-        onClickCapture={mizuOpen && !mizuPinned ? (e) => {
-          // An entry chosen: the bar folds (the toggle handles its own tap).
-          const target = e.target as Element | null;
-          if (target?.closest?.("a, button") && !target.closest("[data-kito-mz-toggle]")) setMizuNavOpen(false);
-        } : undefined}
-        onKeyDown={mizuOpen && !mizuPinned ? (e) => { if (e.key === "Escape") setMizuNavOpen(false); } : undefined}
         className={cn(
           "flex items-center bg-background border-t border-border shrink-0 pb-[calc(env(safe-area-inset-bottom)/2)]",
           mountainView && "min-h-16 border-t-0 bg-secondary shadow-[0_-1px_3px_rgb(0_0_0/0.08)]",
@@ -486,7 +452,6 @@ export function NavigationRail({
         <div
           ref={tabBarScrollRef}
           data-mobile-navigation-scroll=""
-          inert={mizuFolded || undefined}
           className="flex items-center min-w-0 overflow-x-auto mobile-scroll-hidden"
           style={{
             flex: `${scrollingCount} 1 ${scrollingCount * 52}px`,
@@ -653,7 +618,6 @@ export function NavigationRail({
           href="/settings"
           onClick={handleNavClick('settings')}
           data-tour="nav-settings"
-          inert={mizuFolded || undefined}
           className={cn(
             "flex flex-col items-center justify-center gap-1 py-2 px-0.5 min-h-[44px] grow shrink-0 basis-[52px]",
             "transition-colors duration-150",
@@ -675,27 +639,6 @@ export function NavigationRail({
           </div>
           <span className="text-[0.625rem] font-medium leading-tight truncate max-w-full">{t("settings")}</span>
         </Link>
-
-        {/* kitomail (Mizu): the floating button that folds and unfolds the bar. */}
-        {mizuNav && (
-          <button
-            type="button"
-            data-kito-mz-toggle=""
-            onClick={onMizuToggle}
-            aria-expanded={mizuOpen}
-            aria-label={t("nav_label")}
-            className="relative flex items-center justify-center shrink-0 text-foreground touch-manipulation"
-          >
-            {mizuOpen && !mizuPinned ? <X className="w-6 h-6" /> : <MoreHorizontal className="w-6 h-6" />}
-            {mizuFolded && badgeShown(navItems[0]) && (unreadCountStyle === 'dot' ? (
-              <span aria-hidden="true" data-kito-mz-badge="" data-testid="mz-nav-dot" className="absolute w-2.5 h-2.5 rounded-full" />
-            ) : (
-              <span aria-hidden="true" data-kito-mz-badge="" data-testid="mz-nav-count" className="absolute flex items-center justify-center min-w-[20px] h-5 px-1 text-[0.75rem] font-bold rounded-full">
-                {inboxUnread > 99 ? "99+" : inboxUnread}
-              </span>
-            ))}
-          </button>
-        )}
       </nav>
     );
   }
