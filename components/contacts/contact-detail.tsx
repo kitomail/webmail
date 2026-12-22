@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useMemo, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { contactDateParts, formatContactDate } from "@/lib/contact-dates";
 import { Mail, Phone, Building, MapPin, StickyNote, Pencil, BookUser, Copy, Send, Globe, Cake, KeyRound, Users, Briefcase, Heart, Languages, Calendar, UserCircle, MoreVertical, Printer, X, ArrowLeft, Check, ChevronRight } from "@/components/icons";
@@ -17,6 +18,7 @@ import { toast } from "@/stores/toast-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ContactContextMenu } from "./contact-context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
+import { useKitoNavMenuPlace } from "@/hooks/use-kito-nav-menu";
 import { ToolbarButton } from "@/components/ui/toolbar";
 import { usePluginSlotOffers } from "@/hooks/use-plugin-slot-offers";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
@@ -110,6 +112,7 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
   const dateLocale = useSettingsStore((s) => s.dateLocale);
   // The ⋮ shows the contact's menu, the one right-click shows in the list (R6).
   const moreMenu = useContextMenu<ContactCard>();
+  const kitoNavPlace = useKitoNavMenuPlace();
   const kitoPhone = useKitoPhone();
   // kitomail (12.12.2026): the card with photo and name folds up as the data scrolls.
   // (13.12.2026: no "Send email" / "Call" pills any more - a tap on an address or number does it.)
@@ -198,9 +201,26 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
     // among the contact data, only when filled in.
     const kitoOrg = orgName && orgName !== name ? orgName : undefined;
     const kitoBirthdays = anniversaries.filter((a) => a.kind === "birth");
+    // kitomail (Mizu, r7d): the contact's ⋮ stands at the end of the navigation, like every
+    // page's; ← and the pencil stay up here. Without that navigation it stays here too.
+    const kitoMore = (
+      <button
+        type="button"
+        data-kito-cv-btn={kitoNavPlace ? undefined : ""}
+        className={kitoNavPlace ? "flex items-center justify-center touch-manipulation" : undefined}
+        aria-label={t("detail.more_actions")}
+        title={t("detail.more_actions")}
+        aria-haspopup="menu"
+        aria-expanded={moreMenu.contextMenu.isOpen}
+        onClick={(e) => moreMenu.openContextMenuFrom(e.currentTarget, contact, "end")}
+      >
+        <MoreVertical aria-hidden="true" />
+      </button>
+    );
     return (
       <div data-kito-contact-view="" className={cn("flex flex-col h-full", className)} data-testid="kito-contact-view">
-        <div data-kito-cv-head="">
+        {kitoNavPlace && createPortal(kitoMore, kitoNavPlace)}
+        <div data-kito-cv-head="" data-kito-cv-menu-below={kitoNavPlace ? "" : undefined}>
           {onBack && (
             <button type="button" data-kito-cv-btn="" onClick={onBack} aria-label={backLabel} title={backLabel}>
               <ArrowLeft aria-hidden="true" />
@@ -213,17 +233,7 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
               <Pencil aria-hidden="true" />
             </button>
           )}
-          <button
-            type="button"
-            data-kito-cv-btn=""
-            aria-label={t("detail.more_actions")}
-            title={t("detail.more_actions")}
-            aria-haspopup="menu"
-            aria-expanded={moreMenu.contextMenu.isOpen}
-            onClick={(e) => moreMenu.openContextMenuFrom(e.currentTarget, contact, "end")}
-          >
-            <MoreVertical aria-hidden="true" />
-          </button>
+          {!kitoNavPlace && kitoMore}
         </div>
 
         <div ref={kitoScrollRef} data-kito-cv-scroll="">

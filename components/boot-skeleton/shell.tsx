@@ -17,6 +17,7 @@ import {
   Keyboard,
   Mail,
   Menu,
+  MoreVertical,
   Plus,
   Search,
   Settings,
@@ -192,6 +193,10 @@ export function BottomBarSkeleton({
           )}
         </span>
       ))}
+      {/* kitomail (r7d): the page's ⋮ at the end of Mizu's navigation; kitomail.css shows it. */}
+      <span data-sk-nav-menu="" className="hidden">
+        <span><MoreVertical className="w-5 h-5" /></span>
+      </span>
     </div>
   );
 }

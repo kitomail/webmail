@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { MoreVertical, Terminal, Bell } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
@@ -9,6 +10,7 @@ import { AccountSwitcher } from "@/components/layout/account-switcher";
 import { PluginActions } from "@/components/plugins/plugin-actions";
 import { AppSidePanelPhoneButton } from "@/components/plugins/app-side-panel";
 import { useContextMenu } from "@/hooks/use-context-menu";
+import { useKitoNavMenuPlace } from "@/hooks/use-kito-nav-menu";
 import { useIsDesktop, useIsMobile } from "@/hooks/use-media-query";
 import { openCommandPalette } from "@/lib/app-commands";
 import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
@@ -35,6 +37,10 @@ export interface PhoneHeaderMenuProps {
  * notifications (the desktop bell), the command palette (no Ctrl+K on a
  * phone) and what the desktop top bar shows as buttons (plugin
  * top-bar-actions) and has no room for here.
+ *
+ * kitomail (Mizu, r7d, 22.12.2026): on a phone the button stands at the end of the floating
+ * navigation, with the same menu. No red dot there: red in the navigation means unread mail
+ * only; the number beside "Notifications" in the menu stays.
  */
 export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
   const t = useTranslations("top_bar");
@@ -47,9 +53,10 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
   const close = menu.closeContextMenu;
 
   const appItems = menuItems?.(close);
+  const place = useKitoNavMenuPlace();
 
-  return (
-    <div className="relative">
+  const button = (
+    <div className={place ? "contents" : "relative"}>
       <IconButton
         size="icon-lg"
         onClick={(e) => (open ? close() : menu.openContextMenuFrom(e.currentTarget, null, "end"))}
@@ -60,7 +67,7 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
         aria-expanded={open}
       >
         <MoreVertical />
-        {unread > 0 && (
+        {unread > 0 && !place && (
           <span className="absolute top-2 end-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-background" aria-hidden="true" />
         )}
       </IconButton>
@@ -90,6 +97,7 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
       {showNotifications && <NotificationSheet onClose={() => setShowNotifications(false)} />}
     </div>
   );
+  return place ? createPortal(button, place) : button;
 }
 
 export interface PhoneHeaderActionsProps extends PhoneHeaderMenuProps {

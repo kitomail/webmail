@@ -51,7 +51,7 @@ export function SearchFieldSkeleton({ trailing, className }: { trailing?: Icon; 
 export function PhoneActionsSkeleton({ className }: { className?: string }) {
   return (
     <span className={cn("items-center gap-1 flex-shrink-0 ms-auto", className)}>
-      <span className="grid place-items-center w-11 h-11 rounded-md text-muted-foreground">
+      <span data-sk-head-menu="" className="grid place-items-center w-11 h-11 rounded-md text-muted-foreground">
         <MoreVertical className="w-5 h-5" />
       </span>
       <span className="flex items-center justify-center w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11">

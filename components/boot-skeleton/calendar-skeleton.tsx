@@ -243,9 +243,11 @@ function ToolbarSkeleton({ text }: { text?: CalendarSkeletonText }) {
             </span>
             {/* PhoneHeaderActions: the shell's ⋮ and the account avatar. */}
             <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
-              <PhoneIcon>
-                <MoreVertical />
-              </PhoneIcon>
+              <span data-sk-head-menu="" className="contents">
+                <PhoneIcon>
+                  <MoreVertical />
+                </PhoneIcon>
+              </span>
               <span className="flex items-center justify-center w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11">
                 <Circle className="w-8 h-8" />
               </span>

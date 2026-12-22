@@ -407,7 +407,7 @@ function MobileHeaderSkeleton() {
         <TextLine className="flex-1 text-sm" w="7rem" />
       </span>
       <span className="flex items-center gap-1 flex-shrink-0">
-        <span className="flex items-center justify-center h-11 w-11">
+        <span data-sk-head-menu="" className="flex items-center justify-center h-11 w-11">
           <MoreVertical className="h-5 w-5" />
         </span>
         <span className="flex items-center justify-center w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11">

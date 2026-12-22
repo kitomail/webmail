@@ -10,6 +10,8 @@ import { SidebarAppIcon } from "@/components/layout/sidebar-app-icon";
 import { useConfig } from "@/hooks/use-config";
 import { useThemeStore } from "@/stores/theme-store";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
+import { useOfferKitoNavMenu } from "@/hooks/use-kito-nav-menu";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useMizuNavPinned } from "@/hooks/use-mizu-nav-pinned";
 import { useShallow } from "zustand/react/shallow";
 import { usePathname, Link, useRouter } from "@/i18n/navigation";
@@ -337,6 +339,10 @@ export function NavigationRail({
   const mizuNav = useKitoDesign() === KITO_DESIGN_MIZU;
   const mizuPinnedStored = useMizuNavPinned();
   const mizuPinned = mizuNav && mizuPinnedStored;
+  // r7d: the page's ⋮ stands at the end of the bar (hooks/use-kito-nav-menu.ts).
+  const mizuMenuRef = useRef<HTMLSpanElement>(null);
+  const mizuMenu = useKitoPhone() && mizuNav && orientation === "horizontal";
+  useOfferKitoNavMenu(mizuMenuRef, mizuMenu);
   // Counts that inline apps report from their frame (bulwark:app-badge), or
   // a mark that their count cannot be trusted ("!" signed out, "?").
   const appBadge = useSidebarAppBadges();
@@ -639,6 +645,9 @@ export function NavigationRail({
           </div>
           <span className="text-[0.625rem] font-medium leading-tight truncate max-w-full">{t("settings")}</span>
         </Link>
+
+        {/* kitomail (Mizu, r7d): the place for the page's ⋮; its header fills it. */}
+        {mizuMenu && <span ref={mizuMenuRef} data-kito-mz-menu="" className="contents" />}
       </nav>
     );
   }
