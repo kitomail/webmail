@@ -7,6 +7,7 @@ import {
   KITO_HEAD_GAP,
   KITO_HEAD_TOP,
   KITO_OWN_SCROLL,
+  KITO_TURN_SETTLE_MS,
   kitoHeadNext,
   kitoScrollRange,
   watchKitoList,
@@ -18,6 +19,9 @@ import {
  * slide out at the bottom, scrolling up they come back, at the top they always show. They
  * stay while text is marked, while one of their menus is open, when there is hardly
  * anything to scroll, and with "Always show navigation" on (use-mizu-nav-pinned.ts).
+ *
+ * r7f (22.12.2026): after a turn of the phone they show, and the page finding its place
+ * again does not send them away.
  *
  * This only marks the bar (`data-kito-bar-away`); kitomail.css (1z-z189) moves it.
  */
@@ -70,6 +74,7 @@ export function watchKitoReadBars(): () => void {
   let bar: HTMLElement | null = null;
   let stop: (() => void) | null = null;
   let pinned = readMizuNavPinned();
+  let settleUntil = 0;
 
   const bring = () => {
     state = { run: 0, away: false };
@@ -124,6 +129,7 @@ export function watchKitoReadBars(): () => void {
       bring();
       return;
     }
+    if (performance.now() < settleUntil) return;
     const was = state.away;
     state = kitoHeadNext(state, top, delta);
     if (state.away) send(list);
@@ -139,10 +145,17 @@ export function watchKitoReadBars(): () => void {
     if (pinned) bring();
   };
 
+  const onTurn = () => {
+    settleUntil = performance.now() + KITO_TURN_SETTLE_MS;
+    bring();
+  };
+
+  phone.addEventListener?.("change", onTurn);
   document.addEventListener("scroll", onScroll, { capture: true, passive: true });
   window.addEventListener(MIZU_NAV_PINNED_EVENT, onPinned);
   window.addEventListener("storage", onPinned);
   return () => {
+    phone.removeEventListener?.("change", onTurn);
     document.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener(MIZU_NAV_PINNED_EVENT, onPinned);
     window.removeEventListener("storage", onPinned);
