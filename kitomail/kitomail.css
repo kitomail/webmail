@@ -5496,3 +5496,18 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
 @media (max-width:767px){
   html[data-kito-kb] body[data-theme-skin="mizu"] :is([data-kito-files-page]:has([data-kito-files-searching]) [data-kito-files-scroll],[data-testid="calendar-search-results"],[data-kito-settings-head] ~ main.overflow-y-auto):not(#k1):not(#k2):not(#k3){padding-bottom:calc(100dvh - var(--kito-vv-bottom,100dvh) + 16px)!important}
 }
+
+/* === Rubrik 1z-z196 (Test LXC 107, 22.12.2026): Neutrale Farben für Auswahl und Suchtreffer (Freigabe 22.12.2026 nach 1:1-Vorschau, Suchtreffer Variante B).
+   Element: Kontaktzeile bei Mehrfachauswahl ([data-kito-contact-row] mit Häkchen), „Alle auswählen“ im Auswahl-Kopf ([data-kito-select-all], Mail, Kontakte und Dateien), Markierung der Suchtreffer in der Mail-Liste (mark, components/email/search-snippet-text.tsx)
+   1) Kontakte am Handy (Mizu): ausgewählte Zeile wie in der Mail-Liste (1z-z185, --mz-auswahl-*), ohne helles Lila und ohne Ring.
+   2) „Alle auswählen“ am Handy (Mizu): normale Schriftfarbe statt #534474 / #E3DDF3.
+   3) Suchtreffer am Handy und am Desktop: graue Fläche #E3E2E6, dunkel #2E2D32, statt Bulwarks Gelb.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-contact-row]:has(button[role="checkbox"][aria-checked="true"]):not(#k1):not(#k2):not(#k3):not(#k4){background-color:var(--mz-auswahl-zeile)!important;box-shadow:none!important}
+  html.dark body[data-theme-skin="mizu"] [data-kito-contact-row] button[role="checkbox"][aria-checked="true"] > :not(#k1):not(#k2):not(#k3):not(#k4){background-color:var(--mz-auswahl-kreis)!important;color:var(--mz-auswahl-haken)!important}
+  html body[data-theme-skin="mizu"] [data-kito-select-all]:not(#k1):not(#k2):not(#k3){color:#1A191E!important}
+  html.dark body[data-theme-skin="mizu"] [data-kito-select-all]:not(#k1):not(#k2):not(#k3){color:#FAFAFD!important}
+}
+html body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#E3E2E6!important;color:#1A191E!important}
+html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!important;color:#FAFAFD!important}
