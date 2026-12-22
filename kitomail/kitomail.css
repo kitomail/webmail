@@ -5451,3 +5451,18 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
   html body[data-theme-skin="mizu"] [data-sk-bottom-bar] > [data-sk-nav-menu]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){display:flex!important;align-items:center;justify-content:center}
   html body[data-theme-skin="mizu"] [data-sk-head-menu]:not(#k1){display:none!important}
 }
+
+/* === Rubrik 1z-z192 (Test LXC 107, 22.12.2026): Mizu hell am Handy – Symbole in der Leiste der Vorschau (Dateien und Mail-Anhänge) ohne hellen Lichtrand. Die Vorschau ist immer dunkel, der helle Rand aus 1z-z154 ließ die Symbole dort unscharf wirken. Jetzt gilt derselbe Rand wie im dunklen Modus (--mz-symbol-schatten, 1z-z155); hell und dunkel sind wieder gleich.
+   Element: Leiste der Vorschau ([data-kito-preview-bar])
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-preview-bar] svg:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){filter:var(--mz-symbol-schatten)!important}
+}
+
+/* === Rubrik 1z-z193 (Test LXC 107, 22.12.2026): Mizu am Handy – Kopf-Pille in Kontakte auch bei sehr vielen Kontakten mit Unschärfe. Kontakte zeichnet die ganze Liste auf einmal (rund 70.000 px bei vielen Kontakten); iOS ließ darüber die Unschärfe der Pille weg, die Namen schienen scharf durch. Zeilen außerhalb des Bildes werden jetzt übersprungen (content-visibility), wie in Mail. Aussehen unverändert.
+   Element: Kontaktzeile ([data-kito-contact-row])
+   46,72 px + Innenabstand 20 px = 66,72 px, die Höhe einer Zeile; sie hält die Liste gleich lang, solange eine Zeile noch nicht gezeichnet wurde.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-contact-row]:not(#k1){content-visibility:auto;contain-intrinsic-size:auto 46.72px}
+}
