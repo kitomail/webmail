@@ -49,7 +49,7 @@ import { useQuietState } from "@/hooks/use-quiet-state";
 import { EmailContextMenu } from "./email-context-menu";
 import { rememberedTrashOrigin } from "@/lib/trash-origin";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
-import { KITO_MAIL_BLOCK, KITO_MAIL_EDGE, isWordMailHtml, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { KITO_MAIL_EDGE, isWordMailHtml, kitoMailFrameCss, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { subjectWanderProgress, subjectWanderStep, canSubjectWander, subjectWanderSnapTarget, mix } from "@/lib/kito-subject-wander";
 import { useMessageActionList, type MessageActionEntry, type MessageActionKey, type MessageActionOptions, type MessageSubmenuKey } from "./message-actions";
 import { useMessageActionShortcut } from "./message-action-shortcuts";
@@ -4100,8 +4100,9 @@ export function EmailViewer({
     // Only looked at when it decides anything (lib/email-full-bleed.ts).
     // Shared with the conversation's other messages (r7m).
     const dropGutter = mailDropsGutter(effectiveEmailContent.html, !!effectiveEmailContent.hasStyleTag, messageSpacing);
-    const bodyPadding = dropGutter ? '0' : kitoMailEdge ? `${KITO_MAIL_BLOCK} ${kitoMailEdge}` : '1rem 1.25rem';
-    const mobileBodyPaddingX = dropGutter ? '0' : kitoMailEdge ?? '0.75rem';
+    const bodyPadding = dropGutter ? '0' : '1rem 1.25rem';
+    const mobileBodyPaddingX = dropGutter ? '0' : '0.75rem';
+    const kitoEdgeCSS = kitoMailEdge && !dropGutter ? kitoMailFrameCss(kitoMailEdge) : '';
 
     // Word emails rely on empty <p class=MsoNormal>&nbsp;</p> spacers for vertical
     // rhythm. With our default line-height: 1.6 these stack into oversized gaps;
@@ -4151,6 +4152,7 @@ export function EmailViewer({
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: ${bodyPadding}; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${recolorDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: ${mobileBodyPaddingX}; padding-right: ${mobileBodyPaddingX}; } }
+  ${kitoEdgeCSS}
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to

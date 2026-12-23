@@ -66,7 +66,9 @@ const html = (value: string): Partial<Email> => ({
   htmlBody: [{ partId: '1', type: 'text/html' }], bodyValues: { '1': { value, isTruncated: false } },
 } as unknown as Partial<Email>);
 const NEWSLETTER = '<style>p{margin:0}</style><table width="100%" bgcolor="#dddddd"><tr><td>News</td></tr></table>';
-const bodyRule = (frame: Element | null) => /\n {2}body \{[^}]*?padding: ([^;]+);/.exec(frame?.getAttribute('srcdoc') ?? '')?.[1];
+const doc = (frame: Element | null) => frame?.getAttribute('srcdoc') ?? '';
+/** The edge around the mail (on the frame's root), or null: it runs to the screen's edge. */
+const edge = (frame: Element | null) => /:root:root:root \{ padding-inline: ([^ ]+) !important; \}/.exec(doc(frame))?.[1] ?? null;
 
 describe('kitomail: one edge for every mail, and a conversation that looks like the open message (r7m)', () => {
   const onDownloadAttachment = vi.fn();
@@ -95,21 +97,22 @@ describe('kitomail: one edge for every mail, and a conversation that looks like 
     const { container, older } = show(html('<p>Hello</p>'), html('<p>Hi</p>'));
     const frames = [...container.querySelectorAll('iframe')];
     expect(frames).toHaveLength(2);
-    expect(frames.map(bodyRule)).toEqual(['16px 19px', '16px 19px']);
+    expect(frames.map(edge)).toEqual(['19px', '19px']);
     expect(older.contains(frames[0])).toBe(true);
-    // The narrow-screen rule of the frame must not bring the old 12px back.
-    expect(frames[1].getAttribute('srcdoc')).toContain('body { padding-left: 19px; padding-right: 19px; }');
+    // On the root, not as the body's padding, and after the frame's own rules for a narrow screen.
+    expect(doc(frames[1]).indexOf(':root:root:root')).toBeGreaterThan(doc(frames[1]).indexOf('@media (max-width: 640px) { body'));
+    expect(doc(frames[1])).toContain('body { padding: 16px 0; }');
   });
 
   it('follows a change of the text size', async () => {
     const { container } = show({}, html('<p>Hi</p>'));
     await act(async () => { document.documentElement.style.fontSize = '22px'; });
-    await waitFor(() => expect(bodyRule(container.querySelector('iframe'))).toBe('16px 22px'));
+    await waitFor(() => expect(edge(container.querySelector('iframe'))).toBe('22px'));
   });
 
   it('lets a mail with a coloured canvas of its own run to the edge, in both places', () => {
     const { container } = show(html(NEWSLETTER), html(NEWSLETTER));
-    expect([...container.querySelectorAll('iframe')].map(bodyRule)).toEqual(['0', '0']);
+    expect([...container.querySelectorAll('iframe')].map(edge)).toEqual([null, null]);
   });
 
   it('a plain text mail starts at the same edge', () => {
@@ -144,7 +147,8 @@ describe('kitomail: one edge for every mail, and a conversation that looks like 
     expect(older.querySelector('[data-conversation-attachments]')).not.toBeNull();
     expect(older.querySelector('[data-testid="attachment"]')).toBeNull();
     const frames = [...container.querySelectorAll('iframe')];
-    expect(frames.map(bodyRule)).toEqual(['0', '1rem 1.25rem']);
+    expect(frames.map(edge)).toEqual([null, null]);
+    expect(doc(frames[1])).toContain('padding: 1rem 1.25rem;');
     expect(frames[1].getAttribute('srcdoc')).toContain('body { padding-left: 0.75rem; padding-right: 0.75rem; }');
   });
 });

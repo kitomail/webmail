@@ -14,8 +14,16 @@ import type { MessageSpacing } from "@/stores/settings-store";
  */
 export const KITO_MAIL_EDGE = "1rem";
 
-/** Room above and below an HTML body, Bulwark's own value inside the frame. */
-export const KITO_MAIL_BLOCK = "16px";
+/**
+ * The rules for a mail's frame: the edge on <html>, not on the body, so a wide mail that is
+ * scaled down (lib/email-fit-width.ts) keeps it on both sides - as body padding the left one
+ * shrank along and the right one was gone. The body's background still fills the frame.
+ * Above and below, Bulwark's own 16px. The tripled :root keeps the edge where a mail's own
+ * styles reset it (`html, body { padding: 0 !important }` is common in newsletters).
+ */
+export function kitoMailFrameCss(edge: string): string {
+  return `:root:root:root { padding-inline: ${edge} !important; } body { padding: 16px 0; }`;
+}
 
 function readEdge(): string | null {
   if (typeof document === "undefined" || typeof getComputedStyle !== "function") return null;

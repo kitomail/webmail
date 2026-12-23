@@ -31,7 +31,7 @@ import { htmlToReadableText } from "@/lib/html-to-readable-text";
 import { pauseAnimatedImages } from "@/lib/animated-images";
 import { applyMailTextSize, mailFitOptions, plainReadingMeasure } from "@/lib/mail-reading";
 import { useMailReading } from "@/hooks/use-mail-reading";
-import { KITO_MAIL_BLOCK, KITO_MAIL_EDGE, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { KITO_MAIL_EDGE, kitoMailFrameCss, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { KitoConversationAttachments } from "./kito-conversation-attachments";
 import { useRemoteContentProxyBase } from "@/hooks/use-remote-content-proxy";
 import { DARK_PENDING_CLASS, EMAIL_DARK_CANVAS, applyEmailDarkMode, emailDarkModeCss, readSurfaceColor } from "@/lib/email-dark-mode";
@@ -1014,8 +1014,8 @@ export function ConversationEmailBody({
     // Strict while external content is blocked: the network-level backstop
     // for whatever the DOM walk above cannot see.
     // kitomail (r7m): the open message's edge, inside the frame, so a mail with a canvas of its own still runs to the screen's edge.
-    const bodyPadding = !kitoMailEdge || mailDropsGutter(emailContent.html, hasStyleTag, messageSpacing)
-      ? '0' : `${KITO_MAIL_BLOCK} ${kitoMailEdge}`;
+    const kitoEdgeCSS = !kitoMailEdge || mailDropsGutter(emailContent.html, hasStyleTag, messageSpacing)
+      ? '' : kitoMailFrameCss(kitoMailEdge);
     const csp = emailIframeCsp(!allowExternal, appFontSources ? appFontSources.split(' ') : [], remoteProxyBase);
     // Colours are rewritten after load (applyEmailDarkMode in handleIframeLoad).
     return `<!DOCTYPE html><html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''} data-reading="${reading.frameKey}" class="${isDark ? DARK_PENDING_CLASS : ''}"${isDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''}><head>
@@ -1032,7 +1032,8 @@ export function ConversationEmailBody({
   /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
      phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body { overflow-x: auto; overflow-y: hidden; margin: 0; padding: ${bodyPadding}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${isDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
+  body { overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${isDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
+  ${kitoEdgeCSS}
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1206,7 +1207,7 @@ export function ConversationEmailBody({
   return (
     <div className={className}>
       {/* A security warning first, so it is read before a file is opened. */}
-      {phishingMarked && <PhishingMarkBanner className="px-4" />}
+      {phishingMarked && <PhishingMarkBanner className={likeOpenMessage ? "-mx-4" : "px-4"} />}
       {/* Attachments: right under the message's header and its security
           warning, above the other notices and the body, on one line; the
           rest behind "Show N more". Inline images stay in the body, so a
@@ -1358,7 +1359,7 @@ export function ConversationEmailBody({
       )}
 
       {verificationCode && (
-        <div className="flex" style={{ paddingInline: 'var(--density-card-p)', paddingTop: 'var(--density-card-p)' }}>
+        <div className="flex" style={{ paddingInline: likeOpenMessage ? 0 : 'var(--density-card-p)', paddingTop: 'var(--density-card-p)' }}>
           <VerificationCodeChip code={verificationCode} className="py-1 text-sm" />
         </div>
       )}

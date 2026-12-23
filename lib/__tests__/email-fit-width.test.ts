@@ -225,6 +225,25 @@ describe('fitEmailBodyWidth', () => {
     expect(document.body.style.transformOrigin).toBe('top right');
   });
 
+  // kitomail r7m/r7n: the phone's edge is padding on <html>. A wide mail used to eat the right one.
+  it('fits a wide mail between the edges the frame keeps free', () => {
+    document.documentElement.style.paddingLeft = '19px';
+    document.documentElement.style.paddingRight = '19px';
+    try {
+      stubWidths({ viewport: 390, content: 704 });
+      expect(fitEmailBodyWidth(document)).toBeCloseTo(352 / 704);
+      expect(document.body.style.width).toBe('704px');
+      // Exactly between the edges: nothing to shrink.
+      stubWidths({ viewport: 390, content: 352 });
+      expect(fitEmailBodyWidth(document)).toBe(1);
+      // Into the right edge, though still within the frame: shrunk.
+      stubWidths({ viewport: 390, content: 380 });
+      expect(fitEmailBodyWidth(document)).toBeCloseTo(352 / 380);
+    } finally {
+      document.documentElement.removeAttribute('style');
+    }
+  });
+
   it('touches nothing when the mail already fits', () => {
     stubWidths({ viewport: 390, content: 380 });
 

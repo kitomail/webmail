@@ -77,8 +77,20 @@ function clearFit(body: HTMLElement): void {
   body.style.boxSizing = '';
 }
 
+/**
+ * kitomail (r7m): the edge a frame keeps free left and right of the mail, as padding on <html>
+ * (hooks/use-kito-mail-edge.ts); 0 everywhere else. It stays outside the body, so a mail that
+ * is scaled down keeps it at full size on both sides.
+ */
+function frameEdge(doc: Document): number {
+  const style = doc.defaultView?.getComputedStyle(doc.documentElement);
+  return (parseFloat(style?.paddingLeft ?? '') || 0) + (parseFloat(style?.paddingRight ?? '') || 0);
+}
+
 /** Widest thing in the document. */
 function measureContentWidth(doc: Document): number {
+  // With an edge, <html> is as wide as the frame, edge included: only the body counts.
+  if (frameEdge(doc) > 0) return doc.body.scrollWidth;
   return Math.max(doc.body.scrollWidth, doc.documentElement.scrollWidth);
 }
 
@@ -184,7 +196,7 @@ export function fitEmailBodyWidth(doc: Document, options: FitOptions = {}): numb
   releaseFixedWidthTables(doc);
   if (options.enabled === false) return 1;
 
-  const viewport = doc.documentElement.clientWidth;
+  const viewport = doc.documentElement.clientWidth - frameEdge(doc);
   let content = measureContentWidth(doc);
   let scale = computeFitScale(content, viewport, options);
   if (scale === 1) return 1;
