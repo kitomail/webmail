@@ -2727,7 +2727,9 @@ export class JMAPClient implements IJMAPClient {
       ["Quota/get", {
         accountId: this.accountId,
       }, "0"]
-    ], ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:quota"]);
+      // The mail capability too: Stalwart from 1.2.3 lists only the quota types of the
+      // capabilities named here (RFC 9425), and none without one. Older versions ignore it.
+    ], ["urn:ietf:params:jmap:core", "urn:ietf:params:jmap:quota", "urn:ietf:params:jmap:mail"]);
 
     const [method, result] = response.methodResponses?.[0] ?? [];
     if (method !== "Quota/get") throw new Error(result?.description || result?.type || "Quota/get failed");

@@ -23,6 +23,7 @@ import {
 } from "@/lib/filters/rule-editor-model";
 import type { RulePreview } from "@/lib/filters/rule-preview";
 import { KITO_FILTER_COMPARATORS, KITO_FILTER_KINDS, KITO_HIDDEN_ACTIONS, kitoRuleFolderAllowed } from "@/lib/kito-filter-options";
+import { singleLine } from "@/lib/sieve/strings";
 import { KEYWORD_PALETTE, useSettingsStore } from "@/stores/settings-store";
 import { useKeywordFormat } from "@/hooks/use-keyword-format";
 import {
@@ -131,6 +132,9 @@ export function KitoRuleEditor({
   const update = (patch: Partial<Checklist>) => setChecklist((prev) => ({ ...prev, ...patch }));
 
   const validConditions = useMemo(() => conditions
+    // A value compares with one header line: a line break (a subject taken
+    // from a message) never matches, and the field can't show it.
+    .map((c) => ({ ...c, value: Array.isArray(c.value) ? c.value.map(singleLine) : singleLine(c.value ?? "") }))
     .map((c) => (takesNoValue(c) || typeof c.value !== "string" ? c : { ...c, value: inputToValue(c.value) }))
     .filter((c) => takesNoValue(c) || !isEmptyValue(c.value)), [conditions]);
   const problem = checklistProblem(resolved);
