@@ -5569,3 +5569,17 @@ html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!imp
 @media (max-width:767px){
   html body[data-theme-skin="mizu"] [data-kito-like-open] [data-testid="external-content-notice"].px-4.py-2:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){margin-inline:0!important;max-width:100%!important}
 }
+
+/* === Rubrik 1z-z201 (Test LXC 107, 23.12.2026, zu Code r7q): Mizu am Handy – „Allen antworten“ unter der Mail und der „…“-Knopf über einem Zitat.
+   Element: Mail lesen › Antworten-Reihe ([data-mv-reply-row]), Zitat aufklappen in reinen Textmails (.email-content-text details > summary; in HTML-Mails setzt es r7q im Rahmen der Mail).
+   1) Hat die Mail weitere Empfänger (r7q: data-kito-reply-more), steht „Allen antworten“ zwischen „Antworten“ und „Weiterleiten“. Höhe, Fläche, Symbol, Lage und Scrollen wie 1z-z180; Schrift 13 statt 17 px, lange Texte brechen auf zwei Zeilen um. Mit einem Empfänger bleibt die Reihe wie sie ist.
+   2) „…“ in den Farben der Antwort-Knöpfe (--mz-antworten-flaeche, --mz-antworten-schrift) statt Bulwarks #E3E6EA / #3C4043.
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  /* 1) */
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){display:flex!important;gap:8px!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) > button{flex:1 1 min-content!important;gap:6px!important;padding:0 6px!important;font-size:13px!important;line-height:15px!important;white-space:normal!important;text-align:start!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9) > button:nth-child(2){display:flex!important}
+  /* 2) */
+  html body[data-theme-skin="mizu"] [data-reader-scroll] .email-content-text details > summary:not(#k1):not(#k2){background:var(--mz-antworten-flaeche)!important;color:var(--mz-antworten-schrift)!important}
+}
