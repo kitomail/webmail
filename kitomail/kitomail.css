@@ -5547,3 +5547,25 @@ html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!imp
   html body[data-theme-skin="mizu"] [data-kito-compose-attachments] [data-testid="composer-attachments"]:not(#k1):not(#k2):not(#k3):not(#k4){max-height:none}
   html[data-kito-kb] body[data-theme-skin="mizu"] [data-kito-compose-mizu] ~ :not([data-composer-footer]):has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3):not(#c4):not(#c5){margin-bottom:0!important}
 }
+
+/* === Rubrik 1z-z199 (Test LXC 107, 23.12.2026, zu Code r7m): Mail lesen am Handy (Mizu) – eine Kante für alle Mails und alle Mails im Verlauf wie die geöffnete. Variante B, Freigabe 23.12.2026 nach 1:1-Vorschau.
+   Element: Mail lesen › andere Mail im Verlauf ([data-kito-like-open], components/email/email-viewer.tsx), Hinweise und Karten über dem Text ([data-reader-notices], [data-reader-security-warnings]).
+   1) Kopf der Mail im Verlauf: Name 52 px neben dem linken Rand des Avatars (auch zugeklappt, damit beim Aufklappen nichts springt), Uhrzeit darunter links, Linie unter dem Kopf.
+   2) Hinweise und Karten (Flug, Termin, Newsletter …) beginnen an der Kante von Betreff und Text (1rem) statt bei 12 px.
+   Der Textrand selbst steht im Code (hooks/use-kito-mail-edge.ts). Rückweg: diesen Block entfernen und Image r7l. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-like-open] > [data-mv-conversation-header]:not(#k1):not(#k2):not(#k3):not(#k4){column-gap:calc(52px - 2.5rem)!important;padding-block:var(--density-header-py)!important;border-bottom:1px solid var(--color-border)}
+  html body[data-theme-skin="mizu"] [data-kito-like-open] > [data-mv-conversation-header] > span.flex-1 > span:first-child:not(#k1):not(#k2):not(#k3):not(#k4){row-gap:calc(2px + .39rem)!important}
+  html body[data-theme-skin="mizu"] [data-kito-like-open] > [data-mv-conversation-header] > span.flex-1 > [data-message-recipients]:not(#k1):not(#k2):not(#k3):not(#k4){margin-top:calc(2px + .12rem)!important}
+  html body[data-theme-skin="mizu"] [data-kito-like-open] > [data-mv-conversation-header] > [data-mv-conversation-actions]:not(#k1):not(#k2):not(#k3):not(#k4){top:calc(var(--density-header-py) - 8px)!important;inset-inline-end:calc(1rem - 8px)!important}
+  html body[data-theme-skin="mizu"] [data-kito-like-open] > [data-mv-conversation-header] > span.flex-1 > span:first-child > time:not(#k1):not(#k2):not(#k3):not(#k4){margin-inline-start:0!important;padding-inline-start:0!important}
+  html body[data-theme-skin="mizu"] [data-reader-scroll] button[data-mv-conversation-card]:not(#k1):not(#k2):not(#k3):not(#k4){column-gap:calc(52px - 2.5rem)!important}
+  html body[data-theme-skin="mizu"] :is([data-reader-notices],[data-reader-security-warnings]) > div.px-6:not(#k1):not(#k2):not(#k3){padding-inline:1rem!important}
+}
+
+/* === Rubrik 1z-z200 (Test LXC 107, 23.12.2026, zu Code r7n): Hinweis „Bilder laden“ in einer Mail des Verlaufs (Mizu, Handy) beginnt an der Kante von Betreff und Text statt doppelt eingerückt.
+   Element: Mail lesen › andere Mail im Verlauf ([data-kito-like-open]) › [data-testid="external-content-notice"].
+   Rückweg: diesen Block entfernen. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-like-open] [data-testid="external-content-notice"].px-4.py-2:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){margin-inline:0!important;max-width:100%!important}
+}
