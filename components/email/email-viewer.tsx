@@ -37,7 +37,6 @@ import { forwardFrameKeys } from "@/lib/email-frame-keys";
 import { addAddressToContacts } from "@/lib/contacts/add-from-address";
 import { DARK_PENDING_CLASS, EMAIL_DARK_CANVAS, applyEmailDarkMode, emailColorScheme, emailDarkModeCss, emailHasNativeDarkMode as htmlHasNativeDarkMode, readSurfaceColor, resolveColorSchemeMedia } from "@/lib/email-dark-mode";
 import { fitEmailBodyWidth, type FitOptions } from "@/lib/email-fit-width";
-import { hasFullBleedCanvas } from "@/lib/email-full-bleed";
 import { withBasePath } from "@/lib/browser-navigation";
 import { buildContactsPath } from "@/lib/deep-links";
 import { Button } from "@/components/ui/button";
@@ -50,6 +49,7 @@ import { useQuietState } from "@/hooks/use-quiet-state";
 import { EmailContextMenu } from "./email-context-menu";
 import { rememberedTrashOrigin } from "@/lib/trash-origin";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
+import { KITO_MAIL_BLOCK, KITO_MAIL_EDGE, isWordMailHtml, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { subjectWanderProgress, subjectWanderStep, canSubjectWander, subjectWanderSnapTarget, mix } from "@/lib/kito-subject-wander";
 import { useMessageActionList, type MessageActionEntry, type MessageActionKey, type MessageActionOptions, type MessageSubmenuKey } from "./message-actions";
 import { useMessageActionShortcut } from "./message-action-shortcuts";
@@ -996,6 +996,8 @@ export function MvExpandedConversationCard({
   const t = useTranslations('email_viewer');
   const keyTip = useKeyTip();
   const tSidebar = useTranslations('sidebar');
+  // kitomail (r7m, 23.12.2026, variant B): on the phone with Mizu it reads like the open message.
+  const likeOpenMessage = useKitoDesign() === KITO_DESIGN_MIZU && !!compact;
   const externalContent = useConversationExternalContent();
   // A plugin may show another sender than From (onSenderResolve, #633).
   const pluginSender = usePluginSender(email);
@@ -1035,7 +1037,7 @@ export function MvExpandedConversationCard({
   return (
     // Focusable by a click (tabIndex -1), so Ctrl+P and File > Print know
     // which message of the conversation the user is in.
-    <div className="border-t border-border outline-none" data-mv-conversation-expanded="" data-email-id={email.id} {...{ [CONVERSATION_MESSAGE_ATTR]: email.id }} tabIndex={-1}>
+    <div className="border-t border-border outline-none" data-mv-conversation-expanded="" data-kito-like-open={likeOpenMessage ? "" : undefined} data-email-id={email.id} {...{ [CONVERSATION_MESSAGE_ATTR]: email.id }} tabIndex={-1}>
       <div
         role="button"
         tabIndex={0}
@@ -1156,8 +1158,9 @@ export function MvExpandedConversationCard({
           onTrustSender={externalContent.trustSender(email)}
           onDownloadAttachment={onDownloadAttachment}
           blobSource={blobSource}
-          className={cn("pb-4", compact ? "px-4" : "ps-[80px] pe-6")}
+          className={cn(!likeOpenMessage && "pb-4", compact ? "px-4" : "ps-[80px] pe-6")}
           bodyStyle={{ paddingBlock: '0.25rem 0.5rem' }}
+          likeOpenMessage={likeOpenMessage}
           onCard={onCard}
         />
       ) : (
@@ -1907,7 +1910,7 @@ export function EmailViewer({
       blobSource={target.sourceClientAccountId || target.sourceAccountId
         ? resolveEmailBlobContext(target, client)
         : blobSource ?? resolveEmailBlobContext(target, client)}
-      onDownloadAttachment={(blobId, name, type, source) => onDownloadAttachment?.(blobId, name, type, false, source)}
+      onDownloadAttachment={(blobId, name, type, source, forceDownload) => onDownloadAttachment?.(blobId, name, type, !!forceDownload, source)}
       compact={mvMobileViewer}
       // Called by the conversation run while it renders, after `readingCard` is set.
       onCard={readingCard}
@@ -2431,6 +2434,8 @@ export function EmailViewer({
   // message keeps its subject (no data-kito-subject-wander); a scroll that
   // stops halfway settles at the nearer end.
   const mizuReader = useKitoDesign() === KITO_DESIGN_MIZU;
+  // kitomail (r7m): the text starts where the subject does (hooks/use-kito-mail-edge.ts).
+  const kitoMailEdge = useKitoMailEdge(mvMobileViewer && mizuReader);
   useEffect(() => {
     const root = viewerRootEl;
     if (!mvMobileViewer || !mizuReader || !root) return;
@@ -4085,7 +4090,7 @@ export function EmailViewer({
     // layout - give them the same padding as plain-text mails (.email-content-text).
     // Word/Outlook HTML emails ship a <style> block but put their gutter in
     // @page margins (print-only), so they need a fallback body padding too.
-    const isWordHtml = /class=["']?(?:Mso|WordSection)|<o:p[\s>/]|urn:schemas-microsoft-com:office:office/i.test(effectiveEmailContent.html);
+    const isWordHtml = isWordMailHtml(effectiveEmailContent.html);
     // "auto" spacing: only drop our gutter when the mail paints a full-bleed
     // background canvas (a width:100% element carrying a background colour) --
     // the one case where the gutter shows as a frame around the email's own
@@ -4093,11 +4098,10 @@ export function EmailViewer({
     // transactional mails ship one for web fonts yet have no gutter of their
     // own, and zeroing the padding glues their content to the corner.
     // Only looked at when it decides anything (lib/email-full-bleed.ts).
-    const autoDropsGutter =
-      messageSpacing === 'auto' && effectiveEmailContent.hasStyleTag && !isWordHtml && hasFullBleedCanvas(effectiveEmailContent.html);
-    const dropGutter = messageSpacing === 'edge' || autoDropsGutter;
-    const bodyPadding = dropGutter ? '0' : '1rem 1.25rem';
-    const mobileBodyPaddingX = dropGutter ? '0' : '0.75rem';
+    // Shared with the conversation's other messages (r7m).
+    const dropGutter = mailDropsGutter(effectiveEmailContent.html, !!effectiveEmailContent.hasStyleTag, messageSpacing);
+    const bodyPadding = dropGutter ? '0' : kitoMailEdge ? `${KITO_MAIL_BLOCK} ${kitoMailEdge}` : '1rem 1.25rem';
+    const mobileBodyPaddingX = dropGutter ? '0' : kitoMailEdge ?? '0.75rem';
 
     // Word emails rely on empty <p class=MsoNormal>&nbsp;</p> spacers for vertical
     // rhythm. With our default line-height: 1.6 these stack into oversized gaps;
@@ -4170,7 +4174,7 @@ export function EmailViewer({
   ${wordHtmlCSS}
   ${darkModeCSS}
 </style><style>${HELD_LINK_CSS}</style>${devices.noPrint ? '<style>@media print{html,body{display:none!important}}</style>' : ''}${devices.noDownloads ? `<style>${NO_SAVE_MEDIA_CSS}</style>` : ''}</head><body dir="auto">${holdFrameLinks(resolveColorSchemeMedia(effectiveEmailContent.html, recolorDark))}<style>html,body{height:auto!important;min-height:0!important;max-height:none!important}body{overflow-y:hidden!important}</style>${reading.frameCss ? `<style>${reading.frameCss}</style>` : ''}</body></html>`;
-  }, [effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
+  }, [effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, kitoMailEdge, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
 
   // Unblocking external content is handled by rebuilding the iframe srcDoc:
   // toggling allowExternalContent (both "Load images" and "Trust sender" set
@@ -6632,6 +6636,7 @@ export function EmailViewer({
                 dangerouslySetInnerHTML={plainBodyHtml}
                 style={{
                   ...(plainTextFont === 'mono' && { fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace' }),
+                  ...(kitoMailEdge && { paddingInline: KITO_MAIL_EDGE }),
                   fontSize: reading.plainFontSize(14),
                   ...(reading.comfortableWidth && { maxWidth: plainReadingMeasure(plainTextFont === 'mono'), marginInline: 'auto' }),
                   lineHeight: '1.6',

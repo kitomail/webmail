@@ -31,6 +31,8 @@ import { htmlToReadableText } from "@/lib/html-to-readable-text";
 import { pauseAnimatedImages } from "@/lib/animated-images";
 import { applyMailTextSize, mailFitOptions, plainReadingMeasure } from "@/lib/mail-reading";
 import { useMailReading } from "@/hooks/use-mail-reading";
+import { KITO_MAIL_BLOCK, KITO_MAIL_EDGE, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { KitoConversationAttachments } from "./kito-conversation-attachments";
 import { useRemoteContentProxyBase } from "@/hooks/use-remote-content-proxy";
 import { DARK_PENDING_CLASS, EMAIL_DARK_CANVAS, applyEmailDarkMode, emailDarkModeCss, readSurfaceColor } from "@/lib/email-dark-mode";
 import { useThemeStore } from "@/stores/theme-store";
@@ -103,6 +105,8 @@ import { TeamAssigneeLine } from "@/components/team-mailboxes/team-actions";
 
 export type ConversationAttachmentHandler = (
   blobId: string, name: string, type: string | undefined, source: EmailBlobContext,
+  /** Save it even where a click would preview it (kitomail, r7m). */
+  forceDownload?: boolean,
 ) => void;
 
 interface ThreadConversationViewProps {
@@ -703,6 +707,8 @@ interface ConversationEmailBodyProps {
   className?: string;
   /** Shown inside the reader's message card, whose colour mail in the app's colours takes. */
   onCard?: boolean;
+  /** kitomail (r7m): attachments and edges as the open message has them (phone, Mizu). */
+  likeOpenMessage?: boolean;
 }
 
 /**
@@ -733,7 +739,10 @@ export function ConversationEmailBody({
   bodyStyle,
   className,
   onCard = false,
+  likeOpenMessage = false,
 }: ConversationEmailBodyProps) {
+  const kitoMailEdge = useKitoMailEdge(likeOpenMessage);
+  const messageSpacing = useSettingsStore((state) => state.messageSpacing);
   const remoteBlockedByOrg = useRemoteContentBlockedByOrg(email.sourceClientAccountId);
   const t = useTranslations();
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -996,10 +1005,17 @@ export function ConversationEmailBody({
   const frameTitle = email.subject
     ? t('email_viewer.frame_title', { subject: email.subject })
     : t('email_viewer.frame_title_from', { sender: frameSender?.name || frameSender?.email || t('email_viewer.unknown_sender') });
+  const hasStyleTag = useMemo(
+    () => likeOpenMessage && /<style[\s>]/i.test(pluginBody.html ?? getRenderableHtmlBody(email) ?? ''),
+    [likeOpenMessage, pluginBody.html, email],
+  );
   const emailIframeSrcDoc = useMemo(() => {
     if (!emailContent.isHtml || !emailContent.html) return '';
     // Strict while external content is blocked: the network-level backstop
     // for whatever the DOM walk above cannot see.
+    // kitomail (r7m): the open message's edge, inside the frame, so a mail with a canvas of its own still runs to the screen's edge.
+    const bodyPadding = !kitoMailEdge || mailDropsGutter(emailContent.html, hasStyleTag, messageSpacing)
+      ? '0' : `${KITO_MAIL_BLOCK} ${kitoMailEdge}`;
     const csp = emailIframeCsp(!allowExternal, appFontSources ? appFontSources.split(' ') : [], remoteProxyBase);
     // Colours are rewritten after load (applyEmailDarkMode in handleIframeLoad).
     return `<!DOCTYPE html><html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''} data-reading="${reading.frameKey}" class="${isDark ? DARK_PENDING_CLASS : ''}"${isDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''}><head>
@@ -1016,7 +1032,7 @@ export function ConversationEmailBody({
   /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
      phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body { overflow-x: auto; overflow-y: hidden; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${isDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
+  body { overflow-x: auto; overflow-y: hidden; margin: 0; padding: ${bodyPadding}; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${isDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1040,7 +1056,7 @@ export function ConversationEmailBody({
   pre { white-space: pre-wrap; word-wrap: break-word; }
   ${isDark ? emailDarkModeCss() : ''}
 </style><style>${HELD_LINK_CSS}</style>${devices.noPrint ? '<style>@media print{html,body{display:none!important}}</style>' : ''}${devices.noDownloads ? `<style>${NO_SAVE_MEDIA_CSS}</style>` : ''}</head><body dir="auto">${holdFrameLinks(emailContent.html)}${reading.frameCss ? `<style>${reading.frameCss}</style>` : ''}</body></html>`;
-  }, [emailContent.isHtml, emailContent.html, allowExternal, isDark, activeThemeId, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
+  }, [emailContent.isHtml, emailContent.html, kitoMailEdge, messageSpacing, hasStyleTag, allowExternal, isDark, activeThemeId, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
   useLayoutEffect(() => { setHtmlBodyEl(null); }, [emailIframeSrcDoc]);
   // One object per body: React writes innerHTML again whenever this object
   // changes, dropping whatever was mounted in the body.
@@ -1195,7 +1211,22 @@ export function ConversationEmailBody({
           warning, above the other notices and the body, on one line; the
           rest behind "Show N more". Inline images stay in the body, so a
           message with only those has none. */}
-      {visibleAttachments.length > 0 && (
+      {likeOpenMessage && visibleAttachments.length > 0 && (
+        <div className="-mx-4 border-b border-border px-4 py-3" data-reader-attachments-strip="">
+          <KitoConversationAttachments
+            email={email}
+            attachments={visibleAttachments}
+            source={source}
+            opensPreview={(attachment) => (isFilePreviewable(attachment.name ?? undefined, attachment.type)
+              || (!!attachment.blobId && canWopiOpen(wopiStatus, attachment.name)))
+              && (mailAttachmentAction === 'preview' || devices.noDownloads)}
+            downloadsOff={devices.noDownloads}
+            onDownloadAttachment={onDownloadAttachment}
+            onSaveToFiles={canSaveToFiles ? setSaveToFilesTarget : undefined}
+          />
+        </div>
+      )}
+      {!likeOpenMessage && visibleAttachments.length > 0 && (
         <div
           data-conversation-attachments=""
           style={bodyStyle ? { paddingTop: '0.25rem', paddingBottom: '0.25rem' } : { paddingInline: 'var(--density-card-p)', paddingTop: 'var(--density-card-p)' }}
@@ -1347,7 +1378,10 @@ export function ConversationEmailBody({
       )}
 
       {/* Email Body */}
-      <div className="relative" style={bodyStyle ?? { padding: 'var(--density-card-p)' }}>
+      <div
+        className={cn("relative", likeOpenMessage && emailContent.isHtml && "-mx-4")}
+        style={likeOpenMessage ? { paddingBlock: emailContent.isHtml ? 0 : KITO_MAIL_EDGE } : bodyStyle ?? { padding: 'var(--density-card-p)' }}
+      >
         <Watermark text={watermark} />
         {emailContent.isHtml ? (
           <iframe
