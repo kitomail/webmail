@@ -5511,3 +5511,39 @@ html body [data-mv-account-popover] [data-kito-account-list] > div{scroll-snap-a
 }
 html body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#E3E2E6!important;color:#1A191E!important}
 html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!important;color:#FAFAFD!important}
+
+/* === Rubrik 1z-z197 (Test LXC 107, 22.12.2026, zu Code r7k): Anhänge am Handy – Vorschaubilder in „Aus Dateien anhängen“ und Anhänge in der neuen Mail als Karten (Variante C, Freigabe 22.12.2026 nach 1:1-Vorschau).
+   Element: Dateiauswahl ([data-kito-fp-icon], components/files/file-picker-dialog.tsx), Anhänge im Composer ([data-testid="composer-attachments"], components/email/email-composer.tsx)
+   1) Dateiauswahl: Vorschau 40 px mit 8 px Ecken wie in „Dateien“, Symbole 24 px in derselben 40-px-Spalte; Text und Linie beginnen 68 px vom Kartenrand (Style Guide, Files).
+   2) Composer (Mizu): alle Anhänge gleich breit, 48 px hoch, 16 px Ecken, Karte mit Rand wie in „Mail lesen“: #FFFFFF mit #E3E2E6, dunkel #141317 mit #2E2D32; Symbole in Schriftfarbe statt Bulwarks Dateifarben. Höchstens drei Karten (niedrige Bildschirme zwei), danach scrollt die Liste für sich. Fehlgeschlagene Anhänge behalten Bulwarks Rot.
+   Rückweg: diesen Block entfernen und Image r7j. === */
+@media (max-width:767px){
+  /* 1) Dateiauswahl */
+  html body [data-kito-fp-icon]:not(#k1):not(#k2):not(#k3){width:40px;height:40px;align-items:center;justify-content:center}
+  html body [data-kito-fp-icon] > span:not(#k1):not(#k2):not(#k3),html body [data-kito-fp-icon] img:not(#k1):not(#k2):not(#k3){width:40px;height:40px;border-radius:8px}
+  html body [data-kito-fp-icon] svg:not(#k1):not(#k2):not(#k3){width:24px;height:24px}
+  html body [data-kito-row] + [data-kito-fp-row][data-kito-row-with-icon]:not(#k1):not(#k2):not(#k3):not(#k4){background:linear-gradient(var(--k-line),var(--k-line)) no-repeat left 68px top/calc(100% - 68px) .5px}
+  /* 2) Composer */
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"]:not(#k1):not(#k2){flex-direction:column;flex-wrap:nowrap;gap:8px;max-height:104px;scrollbar-gutter:auto}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div:not(#k1):not(#k2){flex:none;width:100%;height:48px;box-sizing:border-box;padding:0 16px;border-radius:16px}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div:not([class*="bg-red"]):not(#k1):not(#k2){background:#FFFFFF;border:1px solid #E3E2E6}
+  html.dark body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div:not([class*="bg-red"]):not(#k1):not(#k2){background:#141317;border-color:#2E2D32}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div > div.flex:not(#k1):not(#k2){width:100%}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div > div.flex > .min-w-0.flex:not(#k1):not(#k2){flex:1 1 auto;text-align:start}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div > div.flex > .min-w-0.flex > .truncate:not(#k1):not(#k2){max-width:none}
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div:not([class*="bg-red"]) svg:not(#k1):not(#k2){color:#1A191E}
+  html.dark body[data-theme-skin="mizu"] [data-testid="composer-attachments"] > div:not([class*="bg-red"]) svg:not(#k1):not(#k2){color:#FAFAFD}
+}
+@media (max-width:767px) and (min-height:700px){
+  html body[data-theme-skin="mizu"] [data-testid="composer-attachments"]:not(#k1):not(#k2):not(#k3){max-height:160px}
+}
+
+/* === Rubrik 1z-z198 (Test LXC 107, 23.12.2026, zu Code r7l): Anhänge beim Schreiben am Handy (Mizu) stehen unter „Betreff“ und scrollen mit der Nachricht. Variante A, Freigabe 23.12.2026 nach 1:1-Vorschau.
+   Element: Composer › Anhänge ([data-kito-compose-attachments], components/email/email-composer.tsx), Hinweise unter dem Text ([data-kito-compose-mizu] ~ …).
+   1) Die Liste zeigt alle Karten, ohne eigene Höhe und ohne eigenes Scrollen (die Grenze aus 1z-z197 gilt nur noch für ein Image ohne r7l).
+   2) Mit offener Tastatur ist die Leiste ausgeblendet; ein Hinweis unter dem Text hält dann keinen Platz mehr für sie frei (vorher rund 130 px).
+   Rückweg: diesen Block entfernen und Image r7k. === */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] [data-kito-compose-attachments] [data-testid="composer-attachments"]:not(#k1):not(#k2):not(#k3):not(#k4){max-height:none}
+  html[data-kito-kb] body[data-theme-skin="mizu"] [data-kito-compose-mizu] ~ :not([data-composer-footer]):has(+ [data-composer-footer]):not(#c1):not(#c2):not(#c3):not(#c4):not(#c5){margin-bottom:0!important}
+}
