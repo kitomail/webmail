@@ -49,7 +49,7 @@ import { useQuietState } from "@/hooks/use-quiet-state";
 import { EmailContextMenu } from "./email-context-menu";
 import { rememberedTrashOrigin } from "@/lib/trash-origin";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
-import { KITO_MAIL_EDGE, isWordMailHtml, kitoMailFrameCss, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { KITO_MAIL_EDGE, isWordMailHtml, kitoMailFrameCss, kitoQuoteAttribute, mailDropsGutter, paintKitoQuoteToggle, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { subjectWanderProgress, subjectWanderStep, canSubjectWander, subjectWanderSnapTarget, mix } from "@/lib/kito-subject-wander";
 import { useMessageActionList, type MessageActionEntry, type MessageActionKey, type MessageActionOptions, type MessageSubmenuKey } from "./message-actions";
 import { useMessageActionShortcut } from "./message-action-shortcuts";
@@ -66,6 +66,7 @@ import { PluginPanelToggle, panelLabelOf, panelShortcutOf } from "@/components/p
 import type { ComposerMetadata } from "@/lib/plugin-sandbox/composer-registry";
 import { QuickReplyPluginActions } from "./quick-reply-plugin-actions";
 import { quickReplyEnvelope, quickReplyRecipients } from "@/lib/outgoing/quick-reply-envelope";
+import { ownReplyAddresses, replyAllReachesMore } from "@/lib/reply-recipients";
 import { cn, formatDate, formatDateTime, formatRelativeAgo, cleanPreview, generateUUID } from "@/lib/utils";
 import { getEffectiveTimeZone, getWallClock } from "@/lib/timezone";
 import { planToHide, toolbarHideOrder } from "@/lib/toolbar-overflow";
@@ -4118,7 +4119,7 @@ export function EmailViewer({
     const iframeCsp = emailIframeCsp(effectiveEmailContent.externalBlocked, appFontSources ? appFontSources.split(' ') : [], remoteProxyBase);
 
     return `<!DOCTYPE html>
-<html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''} data-reading="${reading.frameKey}" class="${recolorDark ? DARK_PENDING_CLASS : ''}"${recolorDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''} style="color-scheme: ${colorScheme};"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''}${kitoMailEdge ? kitoQuoteAttribute(isDark) : ''} data-reading="${reading.frameKey}" class="${recolorDark ? DARK_PENDING_CLASS : ''}"${recolorDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''} style="color-scheme: ${colorScheme};"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${iframeCsp}">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="x-dns-prefetch-control" content="off">
@@ -4176,7 +4177,7 @@ export function EmailViewer({
   ${wordHtmlCSS}
   ${darkModeCSS}
 </style><style>${HELD_LINK_CSS}</style>${devices.noPrint ? '<style>@media print{html,body{display:none!important}}</style>' : ''}${devices.noDownloads ? `<style>${NO_SAVE_MEDIA_CSS}</style>` : ''}</head><body dir="auto">${holdFrameLinks(resolveColorSchemeMedia(effectiveEmailContent.html, recolorDark))}<style>html,body{height:auto!important;min-height:0!important;max-height:none!important}body{overflow-y:hidden!important}</style>${reading.frameCss ? `<style>${reading.frameCss}</style>` : ''}</body></html>`;
-  }, [effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, kitoMailEdge, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
+  }, [effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, kitoMailEdge, isDark, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
 
   // Unblocking external content is handled by rebuilding the iframe srcDoc:
   // toggling allowExternalContent (both "Load images" and "Trust sender" set
@@ -4248,6 +4249,13 @@ export function EmailViewer({
         </Button>
       </span>
     </div>
+  );
+  // kitomail (r7q): the message the buttons under it answer has more recipients than its sender
+  // and the user. The phone (kitomail.css) shows "Reply all" between the others only then.
+  const answered = mvNewest ?? email;
+  const kitoReplyMore = mvMobileViewer && !!answered && replyAllReachesMore(
+    { from: answered.from, replyToAddresses: answered.replyTo, to: answered.to, cc: answered.cc },
+    ownReplyAddresses(identities.map((i) => i.email), [activeAccount?.email, activeAccount?.username, currentUserEmail]),
   );
   const showQuickReply = !!email && quickReplyEnabled && !mvReplyRow && !replyComposerOpen && !showReplyDraft && !isDraft && !isScheduled && !isBodyLoading && !isInJunkFolder
     && (!effectiveEmailContent.isHtml || iframeReady);
@@ -4390,6 +4398,7 @@ export function EmailViewer({
             ownDarkStyles: emailHasNativeDarkMode,
           });
         }
+        paintKitoQuoteToggle(doc);
 
         // Auto-resize iframe to fit content
         // measureEmailFrameHeight reads the content, not the frame: the root's
@@ -6695,6 +6704,7 @@ export function EmailViewer({
             <div
               className={cn("pb-6 pt-2", isMobile ? "grid grid-cols-3 gap-2 px-4" : "flex flex-wrap items-center gap-3 px-6 lg:ps-[80px] pt-6")}
               data-mv-reply-row=""
+              data-kito-reply-more={kitoReplyMore ? "" : undefined}
             >
               <Button variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={() => replyTarget?.()}>
                 <Reply className="w-4 h-4" />

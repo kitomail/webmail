@@ -142,3 +142,20 @@ export function buildReplyRecipients(
     cc: others(source.cc),
   };
 }
+
+/**
+ * kitomail (r7q): whether "Reply all" reaches anybody "Reply" does not, by the rules above:
+ * another recipient who is not the user. The phone shows it under a message only then.
+ */
+export function replyAllReachesMore(
+  source: ReplySource | undefined,
+  ownEmails: string[],
+  selfSentEmails: string[] = ownEmails,
+): boolean {
+  const addresses = (mode: 'reply' | 'replyAll') => {
+    const { to, cc } = buildReplyRecipients(source, mode, ownEmails, selfSentEmails);
+    return [...to, ...cc].flatMap((r) => (r.email?.trim() ? [normalize(r.email)] : []));
+  };
+  const reply = new Set(addresses('reply'));
+  return addresses('replyAll').some((email) => !reply.has(email));
+}

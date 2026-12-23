@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { hasFullBleedCanvas } from "@/lib/email-full-bleed";
+import { QUOTE_TOGGLE_ATTR } from "@/lib/quote-collapse";
 import type { MessageSpacing } from "@/stores/settings-store";
 
 /**
@@ -23,6 +24,31 @@ export const KITO_MAIL_EDGE = "1rem";
  */
 export function kitoMailFrameCss(edge: string): string {
   return `:root:root:root { padding-inline: ${edge} !important; } body { padding: 16px 0; }`;
+}
+
+/** On a frame's <html>: the "..." over a quote takes kitomail's colours, "light" or "dark". */
+export const KITO_QUOTE_ATTR = "data-kito-quote";
+
+/** The attribute for a mail's frame, to go into its <html> tag. */
+export function kitoQuoteAttribute(dark: boolean): string {
+  return ` ${KITO_QUOTE_ATTR}="${dark ? "dark" : "light"}"`;
+}
+
+/**
+ * kitomail (r7q, 23.12.2026): the "..." that unfolds a quoted text (lib/quote-collapse.ts) in
+ * the colours of the buttons under the message instead of Bulwark's bluish grey. On the
+ * element itself and after the dark pass (lib/email-dark-mode.ts), which would lighten it;
+ * so it also keeps them after a tap, which leaves :hover on a phone. Plain text mails take
+ * the colours from kitomail.css (1z-z201).
+ */
+export function paintKitoQuoteToggle(doc: Document): void {
+  const look = doc.documentElement.getAttribute(KITO_QUOTE_ATTR);
+  if (!look) return;
+  const [surface, text] = look === "dark" ? ["#26252A", "#FAFAFD"] : ["#F0F0F0", "#1A191E"];
+  doc.querySelectorAll<HTMLElement>(`[${QUOTE_TOGGLE_ATTR}]`).forEach((toggle) => {
+    toggle.style.setProperty("background", surface, "important");
+    for (const part of [toggle, ...toggle.querySelectorAll<HTMLElement>("span")]) part.style.setProperty("color", text, "important");
+  });
 }
 
 function readEdge(): string | null {

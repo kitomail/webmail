@@ -31,7 +31,7 @@ import { htmlToReadableText } from "@/lib/html-to-readable-text";
 import { pauseAnimatedImages } from "@/lib/animated-images";
 import { applyMailTextSize, mailFitOptions, plainReadingMeasure } from "@/lib/mail-reading";
 import { useMailReading } from "@/hooks/use-mail-reading";
-import { KITO_MAIL_EDGE, kitoMailFrameCss, mailDropsGutter, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { KITO_MAIL_EDGE, kitoMailFrameCss, kitoQuoteAttribute, mailDropsGutter, paintKitoQuoteToggle, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { KitoConversationAttachments } from "./kito-conversation-attachments";
 import { useRemoteContentProxyBase } from "@/hooks/use-remote-content-proxy";
 import { DARK_PENDING_CLASS, EMAIL_DARK_CANVAS, applyEmailDarkMode, emailDarkModeCss, readSurfaceColor } from "@/lib/email-dark-mode";
@@ -1018,7 +1018,7 @@ export function ConversationEmailBody({
       ? '' : kitoMailFrameCss(kitoMailEdge);
     const csp = emailIframeCsp(!allowExternal, appFontSources ? appFontSources.split(' ') : [], remoteProxyBase);
     // Colours are rewritten after load (applyEmailDarkMode in handleIframeLoad).
-    return `<!DOCTYPE html><html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''} data-reading="${reading.frameKey}" class="${isDark ? DARK_PENDING_CLASS : ''}"${isDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''}><head>
+    return `<!DOCTYPE html><html${bodyLanguage ? ` lang="${bodyLanguage}"` : ''}${kitoMailEdge ? kitoQuoteAttribute(isDark) : ''} data-reading="${reading.frameKey}" class="${isDark ? DARK_PENDING_CLASS : ''}"${isDark ? ` data-surface="${encodeURIComponent(activeThemeId ?? '')}"` : ''}><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -1105,6 +1105,7 @@ export function ConversationEmailBody({
       if (isDark) {
         applyEmailDarkMode(doc, { remoteContentAllowed: allowExternal, canvas: readSurfaceColor(iframe, EMAIL_DARK_CANVAS) });
       }
+      paintKitoQuoteToggle(doc);
       const resize = () => {
         // Fit desktop-width mail to the screen before measuring: the transform
         // leaves the layout height untouched, so scale the box by hand.
