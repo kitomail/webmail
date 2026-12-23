@@ -15,6 +15,7 @@ import { useComposingSurface } from "@/hooks/use-composing-surface";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
 import { useKitoComposeWander } from "@/hooks/use-kito-compose-wander";
+import { useKitoAttachmentInView } from "@/hooks/use-kito-attachment-in-view";
 import { Input } from "@/components/ui/input";
 import {
   X,
@@ -3341,6 +3342,7 @@ export function EmailComposer({
   // The plugin side panels fold when the composer gets too narrow for them.
   const [composerRootEl, setComposerRootEl] = useState<HTMLDivElement | null>(null);
   useKitoComposeWander({ enabled: kitoWanderCompose, host: composerRootEl, header: composerHeader, main: composerMainRef.current, subjectKey: composeTitle });
+  useKitoAttachmentInView(kitoWanderCompose, composerMainRef.current, composerHeader, attachments.length);
 
   // The desktop app: files dropped or pasted anywhere on the window come here, if this one's on screen.
   const loadAttachmentForEdit = useCallback(async (att: ComposerAttachment): Promise<Blob> => {
@@ -6145,6 +6147,153 @@ export function EmailComposer({
     </>
   );
 
+  // The files of this message: under the text, on the phone with Mizu under the subject (r7l).
+  const attachmentsBlock = attachments.length > 0 && (
+    <div className={kitoWanderCompose ? "px-4 py-3" : "px-4 py-2 border-t shrink-0"}>
+      {attachments.length > 1 && (
+        <p className="mb-1.5 text-xs text-muted-foreground tabular-nums" data-testid="composer-attachments-summary">
+          {tUx('attachments_summary', {
+            count: attachments.length,
+            size: formatFileSize(attachments.reduce((sum, att) => sum + (att.size || 0), 0)),
+          })}
+        </p>
+      )}
+      <div
+        // Every file shows, wrapping. Past four rows (two in a short
+        // window) the list scrolls by itself: it sits outside the
+        // body's scroller and can't shrink, and a few dozen files pushed
+        // Send off the bottom. The height is whole rows of 2rem chips
+        // with 0.5rem gaps, so no chip is cut in half (compose-p2-11);
+        // the line above says how many there are. Failed files first.
+        // kitomail (r7l): on the phone with Mizu it scrolls with the message instead - no list in
+        // the list, so a swipe on a card moves the message, also with the keyboard open.
+        className={cn("flex flex-wrap gap-2", !kitoWanderCompose && "max-h-[4.5rem] [@media(min-height:700px)]:max-h-[9.5rem] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]")}
+        data-testid="composer-attachments"
+      >
+        {attachmentsForDisplay(attachments).map(({ att, index }) => {
+          const canPreview = canPreviewChip(att);
+          const label = (
+            <>
+              <span className="max-w-[150px] md:max-w-[200px] truncate">{att.name}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap">
+                ({formatFileSize(att.size)})
+              </span>
+              {/* State in words, not only a tint or a bar. */}
+              {att.error ? (
+                <span className="text-xs font-medium whitespace-nowrap">{t('attachment_upload_failed')}</span>
+              ) : att.uploading ? (
+                <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums" aria-hidden>
+                  {typeof att.progress === 'number' ? `${att.progress}%` : t('attachment_uploading')}
+                </span>
+              ) : null}
+            </>
+          );
+          return (
+          <div
+            key={index}
+            onContextMenu={(e) => attachmentMenu.openContextMenu(e, index)}
+            className={cn(
+              "relative flex items-center gap-2 px-3 py-1.5 rounded-md text-sm overflow-hidden",
+              att.error ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-muted text-foreground"
+            )}
+          >
+            {att.uploading && (
+              <div
+                className="absolute inset-0 pointer-events-none"
+                role="progressbar"
+                aria-label={att.name}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={typeof att.progress === 'number' ? att.progress : undefined}
+                aria-valuetext={typeof att.progress === 'number'
+                  ? t('attachment_progress', { percent: att.progress })
+                  : t('attachment_uploading')}
+              >
+                <div className="h-full bg-primary/10 animate-pulse" />
+                {typeof att.progress === 'number' ? (
+                  // Real byte progress from the transport; see
+                  // ComposerAttachment.progress for who reports it.
+                  <div
+                    className="absolute bottom-0 start-0 h-0.5 bg-primary/60 transition-[width] duration-300 ease-out"
+                    style={{ width: `${att.progress}%` }}
+                  />
+                ) : (
+                  <div className="absolute bottom-0 start-0 h-0.5 bg-primary/40 animate-[indeterminate_1.5s_ease-in-out_infinite]" style={{ width: '40%' }} />
+                )}
+              </div>
+            )}
+            <div className="relative flex items-center gap-2">
+              {att.uploading ? (
+                <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
+              ) : att.error ? (
+                <AlertCircle className="w-3 h-3 flex-shrink-0" />
+              ) : (() => {
+                // The file's type, as the reader shows it.
+                const { icon: TypeIcon, className: typeIconClass } = attachmentIcon(att.type, att.name);
+                return <TypeIcon className={cn("w-3.5 h-3.5 flex-shrink-0", typeIconClass)} aria-hidden />;
+              })()}
+              {canPreview ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewAttachment(att)}
+                  title={att.name}
+                  className="flex items-center gap-2 min-w-0 hover:underline"
+                >
+                  {label}
+                </button>
+              ) : (
+                <div className="flex items-center gap-2 min-w-0">{label}</div>
+              )}
+              {composerEdits.hasUpdate(att) && !att.uploading && (
+                <button
+                  type="button"
+                  onClick={() => void composerEdits.update(att)}
+                  className="-my-0.5 whitespace-nowrap text-xs font-medium text-primary hover:underline"
+                  data-testid="composer-edit-update"
+                >
+                  {tEdit('update')}
+                </button>
+              )}
+              {canRenameChip(att) && (
+                <button
+                  type="button"
+                  onClick={() => setRenameIndex(index)}
+                  className={cn("-my-0.5 hover:text-foreground text-muted-foreground min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
+                  title={tRename('rename')}
+                  aria-label={tRename('rename_named', { name: att.name })}
+                  data-testid="composer-rename"
+                >
+                  <Pencil className="w-3 h-3" />
+                </button>
+              )}
+              {!att.uploading && !att.error && composerEdits.canEditChip(att) && (
+                <button
+                  type="button"
+                  onClick={() => void composerEdits.startEdit(att)}
+                  className={cn("-my-0.5 hover:text-foreground text-muted-foreground min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
+                  title={tEdit('edit')}
+                  aria-label={tEdit('edit_named', { name: att.name })}
+                  data-testid="composer-edit"
+                >
+                  <FilePen className="w-3 h-3" />
+                </button>
+              )}
+              <button
+                onClick={() => removeAttachment(index)}
+                className={cn("ms-0.5 -my-0.5 hover:text-destructive min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
+                title={att.uploading ? t('upload_cancel') : t('recipient_remove')}
+                aria-label={att.uploading ? t('upload_cancel') : `${t('recipient_remove')} ${att.name}`}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <ComposerBarCompactContext.Provider value={dockCompact}>
     <div
@@ -6614,6 +6763,11 @@ export function EmailComposer({
           </div>
       </div>
 
+      {/* kitomail (r7l, 23.12.2026, phone, Mizu, variant A): the attachments stand under the subject and
+          scroll with the message; below the text they took the room over the keyboard. The box is always
+          there, so the title's way (use-kito-compose-wander.ts) is measured again when files come and go. */}
+      {kitoWanderCompose && <div className={cn("shrink-0", attachments.length > 0 && "border-b")} data-kito-compose-attachments="">{attachmentsBlock}</div>}
+
       {/* The writing area: text, signature and quote read as one page, with the focus shown on it (app/accessibility.css). */}
       <div className={cn("flex-1", fieldsPinned && "min-h-0 overflow-auto")} onMouseDown={focusBodyFromEmptySpace} data-composer-writing="" data-light-paper={lightPaper ? "" : undefined}>
         {wantsPluginDraft && (
@@ -6737,149 +6891,7 @@ export function EmailComposer({
           </div>
         )}
         {/* Attachments */}
-        {attachments.length > 0 && (
-          <div className="px-4 py-2 border-t shrink-0">
-            {attachments.length > 1 && (
-              <p className="mb-1.5 text-xs text-muted-foreground tabular-nums" data-testid="composer-attachments-summary">
-                {tUx('attachments_summary', {
-                  count: attachments.length,
-                  size: formatFileSize(attachments.reduce((sum, att) => sum + (att.size || 0), 0)),
-                })}
-              </p>
-            )}
-            <div
-              // Every file shows, wrapping. Past four rows (two in a short
-              // window) the list scrolls by itself: it sits outside the
-              // body's scroller and can't shrink, and a few dozen files pushed
-              // Send off the bottom. The height is whole rows of 2rem chips
-              // with 0.5rem gaps, so no chip is cut in half (compose-p2-11);
-              // the line above says how many there are. Failed files first.
-              className="flex flex-wrap gap-2 max-h-[4.5rem] [@media(min-height:700px)]:max-h-[9.5rem] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
-              data-testid="composer-attachments"
-            >
-              {attachmentsForDisplay(attachments).map(({ att, index }) => {
-                const canPreview = canPreviewChip(att);
-                const label = (
-                  <>
-                    <span className="max-w-[150px] md:max-w-[200px] truncate">{att.name}</span>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      ({formatFileSize(att.size)})
-                    </span>
-                    {/* State in words, not only a tint or a bar. */}
-                    {att.error ? (
-                      <span className="text-xs font-medium whitespace-nowrap">{t('attachment_upload_failed')}</span>
-                    ) : att.uploading ? (
-                      <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums" aria-hidden>
-                        {typeof att.progress === 'number' ? `${att.progress}%` : t('attachment_uploading')}
-                      </span>
-                    ) : null}
-                  </>
-                );
-                return (
-                <div
-                  key={index}
-                  onContextMenu={(e) => attachmentMenu.openContextMenu(e, index)}
-                  className={cn(
-                    "relative flex items-center gap-2 px-3 py-1.5 rounded-md text-sm overflow-hidden",
-                    att.error ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-muted text-foreground"
-                  )}
-                >
-                  {att.uploading && (
-                    <div
-                      className="absolute inset-0 pointer-events-none"
-                      role="progressbar"
-                      aria-label={att.name}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={typeof att.progress === 'number' ? att.progress : undefined}
-                      aria-valuetext={typeof att.progress === 'number'
-                        ? t('attachment_progress', { percent: att.progress })
-                        : t('attachment_uploading')}
-                    >
-                      <div className="h-full bg-primary/10 animate-pulse" />
-                      {typeof att.progress === 'number' ? (
-                        // Real byte progress from the transport; see
-                        // ComposerAttachment.progress for who reports it.
-                        <div
-                          className="absolute bottom-0 start-0 h-0.5 bg-primary/60 transition-[width] duration-300 ease-out"
-                          style={{ width: `${att.progress}%` }}
-                        />
-                      ) : (
-                        <div className="absolute bottom-0 start-0 h-0.5 bg-primary/40 animate-[indeterminate_1.5s_ease-in-out_infinite]" style={{ width: '40%' }} />
-                      )}
-                    </div>
-                  )}
-                  <div className="relative flex items-center gap-2">
-                    {att.uploading ? (
-                      <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
-                    ) : att.error ? (
-                      <AlertCircle className="w-3 h-3 flex-shrink-0" />
-                    ) : (() => {
-                      // The file's type, as the reader shows it.
-                      const { icon: TypeIcon, className: typeIconClass } = attachmentIcon(att.type, att.name);
-                      return <TypeIcon className={cn("w-3.5 h-3.5 flex-shrink-0", typeIconClass)} aria-hidden />;
-                    })()}
-                    {canPreview ? (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewAttachment(att)}
-                        title={att.name}
-                        className="flex items-center gap-2 min-w-0 hover:underline"
-                      >
-                        {label}
-                      </button>
-                    ) : (
-                      <div className="flex items-center gap-2 min-w-0">{label}</div>
-                    )}
-                    {composerEdits.hasUpdate(att) && !att.uploading && (
-                      <button
-                        type="button"
-                        onClick={() => void composerEdits.update(att)}
-                        className="-my-0.5 whitespace-nowrap text-xs font-medium text-primary hover:underline"
-                        data-testid="composer-edit-update"
-                      >
-                        {tEdit('update')}
-                      </button>
-                    )}
-                    {canRenameChip(att) && (
-                      <button
-                        type="button"
-                        onClick={() => setRenameIndex(index)}
-                        className={cn("-my-0.5 hover:text-foreground text-muted-foreground min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
-                        title={tRename('rename')}
-                        aria-label={tRename('rename_named', { name: att.name })}
-                        data-testid="composer-rename"
-                      >
-                        <Pencil className="w-3 h-3" />
-                      </button>
-                    )}
-                    {!att.uploading && !att.error && composerEdits.canEditChip(att) && (
-                      <button
-                        type="button"
-                        onClick={() => void composerEdits.startEdit(att)}
-                        className={cn("-my-0.5 hover:text-foreground text-muted-foreground min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
-                        title={tEdit('edit')}
-                        aria-label={tEdit('edit_named', { name: att.name })}
-                        data-testid="composer-edit"
-                      >
-                        <FilePen className="w-3 h-3" />
-                      </button>
-                    )}
-                    <button
-                      onClick={() => removeAttachment(index)}
-                      className={cn("ms-0.5 -my-0.5 hover:text-destructive min-w-6 min-h-6 flex items-center justify-center", TOUCH_HIT_AREA)}
-                      title={att.uploading ? t('upload_cancel') : t('recipient_remove')}
-                      aria-label={att.uploading ? t('upload_cancel') : `${t('recipient_remove')} ${att.name}`}
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {!kitoWanderCompose && attachmentsBlock}
 
         {/* Plugin buttons get their own row: the composer is often too narrow
             for them next to Attach, Templates, Options, Discard and Send, and

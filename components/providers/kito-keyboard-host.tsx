@@ -212,6 +212,8 @@ export function KitoKeyboardHost() {
     // and a tap in the text waiting for the keyboard to open (focusProxy).
     let padded: HTMLElement | null = null;
     let pending: { editor: HTMLElement; range: Range | null; timer: number; waiting?: boolean } | null = null;
+    // kitomail (r7l): the text we opened the keyboard for, for as long as it keeps the focus (onTouchStart).
+    let opened: HTMLElement | null = null;
     const intoText = () => {
       const wait = pending;
       pending = null;
@@ -221,7 +223,19 @@ export function KitoKeyboardHost() {
       // behind the keyboard made iOS push the page again (16.12.2026: "the further down").
       if (wait.range) padded = keepCaretAboveKeyboard(wait.editor, vv.offsetTop + vv.height, wait.range) ?? padded;
       wait.editor.focus({ preventScroll: true });
+      opened = wait.editor;
       setCaret(wait.editor, wait.range);
+    };
+    // kitomail (r7l, 23.12.2026): the text got the focus without a tap of ours - the keyboard came with
+    // the focus the app itself set (a reply, a reopened draft), or by the keys above the keyboard. With
+    // attachments above the text the caret could stand behind the keyboard. Same rule as for a tap:
+    // only if it is covered, and only the message scrolls, never the page.
+    const showCaret = (field: Element | null) => {
+      if (!(field instanceof HTMLElement) || !field.matches('[data-composer-panels] [contenteditable="true"]')) return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (document.activeElement !== field || !root.hasAttribute("data-kito-kb")) return;
+        padded = keepCaretAboveKeyboard(field, vv.offsetTop + vv.height) ?? padded;
+      }));
     };
     const apply = () => {
       frame = 0;
@@ -235,6 +249,7 @@ export function KitoKeyboardHost() {
       root.style.setProperty("--kito-vv-h", `${Math.round(vv.height)}px`);
       root.style.setProperty("--kito-ih", `${window.innerHeight}px`);
       if (phone && typing && open) {
+        const opening = !root.hasAttribute("data-kito-kb");
         root.setAttribute("data-kito-kb", "");
         root.style.setProperty("--kito-vv-bottom", `${bottom}px`);
         // Two frames: the composer may change its layout the moment the keyboard opens (fields
@@ -242,7 +257,7 @@ export function KitoKeyboardHost() {
         if (pending && !pending.waiting) {
           pending.waiting = true;
           requestAnimationFrame(() => requestAnimationFrame(intoText));
-        }
+        } else if (opening && !pending) showCaret(active);
       } else {
         root.removeAttribute("data-kito-kb");
         root.style.removeProperty("--kito-vv-bottom");
@@ -299,7 +314,10 @@ export function KitoKeyboardHost() {
       const field = event.target instanceof HTMLElement ? event.target : null;
       if (!field || !field.matches(TYPED_FIELD) || !window.matchMedia(PHONE_QUERY).matches) return;
       if (field.closest("[data-composer-panels]")) {
-        if (isArrowFocus(root.hasAttribute("data-kito-kb"), true, performance.now() - lastTouch)) arrowUntil = performance.now() + KITO_ARROW_UNDO_FOR;
+        if (isArrowFocus(root.hasAttribute("data-kito-kb"), true, performance.now() - lastTouch)) {
+          arrowUntil = performance.now() + KITO_ARROW_UNDO_FOR;
+          showCaret(field);
+        }
         settle();
         return;
       }
@@ -322,7 +340,11 @@ export function KitoKeyboardHost() {
       // where the finger is.
       const text = target?.closest<HTMLElement>(OWN_TEXT) ?? null;
       if (text) {
-        if (text === document.activeElement || target?.closest(OWN_TAP)) return;
+        // r7l (23.12.2026): a reply or a reopened draft has the focus in the text from the start, but no
+        // keyboard yet. That first tap is ours too: left to iOS, it pushed the page or left the caret
+        // behind the keyboard - the more so with attachments standing above the text.
+        const typedIn = text === document.activeElement && (root.hasAttribute("data-kito-kb") || opened === text);
+        if (typedIn || target?.closest(OWN_TAP)) return;
         const point = event.touches[0];
         tap = { x: point.clientX, y: point.clientY, at: Date.now(), field: text, text: true };
         return;
@@ -403,8 +425,12 @@ export function KitoKeyboardHost() {
     vv.addEventListener("resize", now);
     vv.addEventListener("scroll", now);
     window.addEventListener("scroll", now, { passive: true });
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.target === opened) opened = null;
+      schedule();
+    };
     document.addEventListener("focusin", onFocusIn);
-    document.addEventListener("focusout", schedule);
+    document.addEventListener("focusout", onFocusOut);
     document.addEventListener("visibilitychange", onVisible);
     apply();
     return () => {
@@ -422,7 +448,7 @@ export function KitoKeyboardHost() {
       window.clearTimeout(back);
       if (pending) window.clearTimeout(pending.timer);
       document.querySelector("input[data-kito-focus-proxy]")?.remove();
-      document.removeEventListener("focusout", schedule);
+      document.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("visibilitychange", onVisible);
       root.removeAttribute("data-kito-kb");
       for (const name of ["--kito-vv-bottom", "--kito-vv-top", "--kito-vv-h", "--kito-ih"]) root.style.removeProperty(name);

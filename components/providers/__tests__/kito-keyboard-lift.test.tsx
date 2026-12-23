@@ -181,8 +181,11 @@ describe('the composer on the phone: iOS does not move the page (16.12.2026)', (
     fireEvent.touchStart(link, { touches: [{ clientX: 40, clientY: 420 }] });
     expect(fireEvent.touchEnd(link, { touches: [] })).toBe(true);
     text.focus();
+    // Typed in: the keyboard is up (without it, the first tap is ours: r7l below).
+    document.documentElement.setAttribute('data-kito-kb', '');
     fireEvent.touchStart(text, { touches: [{ clientX: 40, clientY: 420 }] });
     expect(fireEvent.touchEnd(text, { touches: [] })).toBe(true);
+    document.documentElement.removeAttribute('data-kito-kb');
   });
 
   it('brings the page back to the top once if iOS moved it anyway', () => {
@@ -584,5 +587,75 @@ describe('moving between the composer fields with the keys above the keyboard (r
     expect(isArrowFocus(true, true, 120)).toBe(false);
     expect(isArrowFocus(false, true, Infinity)).toBe(false);
     expect(isArrowFocus(true, false, Infinity)).toBe(false);
+  });
+});
+
+describe('the text has the focus before the keyboard is there, with attachments above it (r7l, 23.12.2026)', () => {
+  function open(caretBottom: number) {
+    const listeners: Record<string, () => void> = {};
+    const vv = { height: 793, offsetTop: 0, addEventListener: (type: string, fn: () => void) => { listeners[type] = fn; }, removeEventListener() {} };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 793 });
+    render(<KitoKeyboardHost />);
+    document.body.insertAdjacentHTML('beforeend', `
+      <div data-composer-panels><div id="main" style="overflow-y:auto"><input id="subject" /><div id="text" contenteditable="true"><p id="line">Hello</p></div></div></div>`);
+    const main = document.getElementById('main')!;
+    Object.defineProperty(main, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(main, 'clientHeight', { configurable: true, value: 424 });
+    // jsdom has no isContentEditable.
+    Object.defineProperty(document.getElementById('text')!, 'isContentEditable', { configurable: true, value: true });
+    const range = document.createRange();
+    range.setStart(document.getElementById('line')!.firstChild!, 2);
+    range.collapse(true);
+    range.getBoundingClientRect = () => ({ bottom: caretBottom - main.scrollTop, top: caretBottom - main.scrollTop - 23 }) as DOMRect;
+    vi.spyOn(document, 'getSelection').mockReturnValue({ rangeCount: 1, getRangeAt: () => range, removeAllRanges() {}, addRange() {} } as unknown as Selection);
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+    const page = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    return { main, page, text: document.getElementById('text')!, subject: document.getElementById('subject')!, keyboard: (up: boolean) => { vv.height = up ? 424 : 793; listeners.resize(); } };
+  }
+  afterEach(() => { vi.restoreAllMocks(); document.documentElement.removeAttribute('data-kito-kb'); });
+
+  it('the keyboard comes with the focus the app set: the message scrolls so the caret is seen, the page does not', () => {
+    const { main, page, text, keyboard } = open(600);
+    text.focus();
+    expect(main.scrollTop).toBe(0);
+    keyboard(true);
+    expect(main.scrollTop).toBe(600 - (424 - 48));
+    expect(page).not.toHaveBeenCalled();
+  });
+
+  it('a caret in sight stays where it is', () => {
+    const { main, text, keyboard } = open(300);
+    text.focus();
+    keyboard(true);
+    expect(main.scrollTop).toBe(0);
+  });
+
+  it('the first tap in a text that has the focus without a keyboard is ours, the next ones are iOS\'s', () => {
+    const { text, keyboard } = open(600);
+    text.focus();
+    const tap = () => { fireEvent.touchStart(text, { touches: [{ clientX: 40, clientY: 420 }] }); return fireEvent.touchEnd(text, { touches: [] }); };
+    expect(tap()).toBe(false);
+    expect(document.activeElement?.hasAttribute('data-kito-focus-proxy')).toBe(true);
+    keyboard(true);
+    expect(document.activeElement).toBe(text);
+    expect(tap()).toBe(true);
+    // A hardware keyboard: nothing covers the page, but the text is typed in - its taps stay iOS's.
+    keyboard(false);
+    expect(document.activeElement).toBe(text);
+    expect(tap()).toBe(true);
+    text.blur();
+    text.focus();
+    expect(tap()).toBe(false);
+  });
+
+  it('from Subject into the text with the keys above the keyboard: the caret is seen', () => {
+    const { main, text, subject, keyboard } = open(600);
+    subject.focus();
+    keyboard(true);
+    expect(main.scrollTop).toBe(0);
+    text.focus();
+    expect(main.scrollTop).toBe(600 - (424 - 48));
   });
 });
