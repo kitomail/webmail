@@ -5,6 +5,7 @@ import { KitoReadBars } from "@/components/providers/kito-read-bars";
 import { KitoSheetSwipe } from "@/components/providers/kito-sheet-swipe";
 import { KitoDrawerSwipe } from "@/components/providers/kito-drawer-swipe";
 import { KitoStatusStrip } from "@/components/providers/kito-status-strip";
+import { KitoPageMarks } from "@/components/providers/kito-page-marks";
 import { AppLockGate } from "@/components/app-lock/app-lock-gate";
 import { IntlProvider } from "@/components/providers/intl-provider";
 import { loadCatalog, loadFirstScreenCatalog } from "@/i18n/catalog";
@@ -162,6 +163,7 @@ export default async function LocaleLayout({
                   <KitoSheetSwipe />
                   <KitoDrawerSwipe />
                   <KitoStatusStrip />
+                  <KitoPageMarks />
                   <PluginConsentDialog />
                   <PluginOAuthCallbackListener />
                   <PluginAppEvents />

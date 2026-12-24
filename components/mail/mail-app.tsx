@@ -6918,6 +6918,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
             fullscreenReading && "hidden"
           )}
           style={!isMobile ? { width: sidebarCollapsed ? (mvShell ? 72 : 48) : sidebarWidth } : undefined}
+          // kitomail (r7r): the folders folded to a rail, for kitomail.css (kito-page-marks.tsx).
+          data-kito-rail={!isMobile && sidebarCollapsed && mvShell ? "" : undefined}
         >
           <ErrorBoundary fallback={SidebarErrorFallback}>
             <Sidebar
