@@ -2029,8 +2029,12 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     setComposerInitialFiles(pending.initialFiles ?? null);
     setComposerMode("compose");
     setShowComposer(true);
-    if (isMobile) setActiveView("viewer");
-  }, [composerSessionId, isMobile, setActiveView]);
+    // kitomail (r7u, 24.12.2026): asked now, not when this was made. Written to from Contacts with
+    // the app started there (reloaded by the phone), Mail mounts for the first time with the draft
+    // waiting: this ran from the first render, which doesn't know the phone yet, and the composer
+    // stood open behind the list. A Pro pane goes by its own width.
+    if (isMobile || (!isPaneScoped && useUIStore.getState().isMobile)) setActiveView("viewer");
+  }, [composerSessionId, isMobile, isPaneScoped, setActiveView]);
 
   // A mail link from another program, in the desktop app: a compose window of its own,
   // as Outlook and Thunderbird do, and the main window stays where it was. Plugins get

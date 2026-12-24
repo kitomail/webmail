@@ -120,15 +120,12 @@ describe('contact view on the phone', () => {
     organizations: { o: { name: 'Acme' } },
   });
 
-  it('has its own head, no pills, the data with copy buttons, and no other sections (r4d)', () => {
+  it('has its own head, the data with copy buttons, and no other sections (r4d)', () => {
     const onBack = vi.fn();
     render(<ContactDetail contact={lena} onEdit={vi.fn()} onDelete={vi.fn()} onCompose={vi.fn()} onComposeAddress={vi.fn()} onBack={onBack} backLabel="back_to_contacts" isMobile />);
     fireEvent.click(screen.getByRole('button', { name: 'back_to_contacts' }));
     expect(onBack).toHaveBeenCalled();
     expect(screen.getByTestId('kito-contact-edit')).toBeInTheDocument();
-    // r4d (13.12.2026): no "Send email" / "Call" - a tap on the address or number does it.
-    expect(screen.queryByTestId('kito-contact-write')).toBeNull();
-    expect(screen.queryByTestId('kito-contact-call')).toBeNull();
     const data = screen.getByTestId('kito-contact-data');
     expect(within(data).getAllByRole('button', { name: 'detail.copy_email' })).toHaveLength(2);
     // Buttons, not links: "Underline links" would mark the whole card (12.12.2026).

@@ -17,6 +17,7 @@ import { ContactActivity } from "./contact-activity";
 import { toast } from "@/stores/toast-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ContactContextMenu } from "./contact-context-menu";
+import { ContextMenu, ContextMenuItem } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useKitoNavMenuPlace } from "@/hooks/use-kito-nav-menu";
 import { ToolbarButton } from "@/components/ui/toolbar";
@@ -119,6 +120,8 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
   const dateLocale = useSettingsStore((s) => s.dateLocale);
   // The ⋮ shows the contact's menu, the one right-click shows in the list (R6).
   const moreMenu = useContextMenu<ContactCard>();
+  // kitomail (r7u): which of several addresses or numbers, asked by the buttons above the data.
+  const kitoPick = useContextMenu<"mail" | "phone">();
   const kitoNavPlace = useKitoNavMenuPlace();
   const kitoPhone = useKitoPhone();
   // kitomail (r7s): the note typed in the phone view, saved before the form opens.
@@ -198,6 +201,11 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
     };
     const call = (number: string) => { window.location.href = `tel:${number.replace(/\s+/g, "")}`; };
     const canWrite = emails.length > 0 && (!!onComposeAddress || !!onCompose);
+    // kitomail (r7u, 24.12.2026, variant B): "Send email" and "Call" above the data, each only
+    // when there is an address or a number for it (one alone takes the whole width). With more
+    // than one the button asks which, in a sheet; the rows below still go to their own directly.
+    const kitoMails = canWrite ? emails.filter((e) => e.address?.trim()) : [];
+    const kitoPhones = phones.filter((p) => p.number?.trim());
     // kitomail (13.12.2026): the company under the name; "Online" and the birthday as rows
     // among the contact data, only when filled in.
     const kitoOrg = orgName && orgName !== name ? orgName : undefined;
@@ -255,6 +263,41 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
 
         <div data-kito-cv-page="">
         <div data-kito-cv-body="">
+
+        {(kitoMails.length > 0 || kitoPhones.length > 0) && (
+          <div data-kito-cv-actions="">
+            {kitoMails.length > 0 && (
+              <button
+                type="button"
+                data-kito-cv-action="mail"
+                data-testid="kito-contact-write"
+                aria-haspopup={kitoMails.length > 1 ? "menu" : undefined}
+                onClick={(e) => {
+                  if (kitoMails.length > 1) kitoPick.openContextMenuFrom(e.currentTarget, "mail");
+                  else writeTo(kitoMails[0].address);
+                }}
+              >
+                <Mail aria-hidden="true" />
+                <span>{t("detail.compose_email")}</span>
+              </button>
+            )}
+            {kitoPhones.length > 0 && (
+              <button
+                type="button"
+                data-kito-cv-action="phone"
+                data-testid="kito-contact-call"
+                aria-haspopup={kitoPhones.length > 1 ? "menu" : undefined}
+                onClick={(e) => {
+                  if (kitoPhones.length > 1) kitoPick.openContextMenuFrom(e.currentTarget, "phone");
+                  else call(kitoPhones[0].number);
+                }}
+              >
+                <Phone aria-hidden="true" />
+                <span>{t("context_menu.call")}</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {(emails.length > 0 || phones.length > 0 || addresses.length > 0 || onlineServices.length > 0 || kitoBirthdays.length > 0) && (
           <>
@@ -373,6 +416,37 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
 
         </div>
         </div>
+        {kitoPick.contextMenu.data && (
+          <ContextMenu
+            ref={kitoPick.menuRef}
+            isOpen={kitoPick.contextMenu.isOpen}
+            position={kitoPick.contextMenu.position}
+            onClose={kitoPick.closeContextMenu}
+            label={kitoPick.contextMenu.data === "mail" ? t("detail.compose_email") : t("context_menu.call")}
+          >
+            {kitoPick.contextMenu.data === "mail"
+              ? kitoMails.map((e, i) => (
+                <ContextMenuItem
+                  key={`pm${i}`}
+                  icon={Mail}
+                  testId="kito-contact-pick"
+                  label={e.address}
+                  hint={emailLabel(e)}
+                  onClick={() => { kitoPick.closeContextMenu(); writeTo(e.address); }}
+                />
+              ))
+              : kitoPhones.map((p, i) => (
+                <ContextMenuItem
+                  key={`pp${i}`}
+                  icon={Phone}
+                  testId="kito-contact-pick"
+                  label={p.number}
+                  hint={phoneLabel(p)}
+                  onClick={() => { kitoPick.closeContextMenu(); call(p.number); }}
+                />
+              ))}
+          </ContextMenu>
+        )}
         {moreMenu.contextMenu.data && (
           <ContactContextMenu
             contact={moreMenu.contextMenu.data}
