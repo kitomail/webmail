@@ -92,4 +92,18 @@ describe('the buttons above a contact\'s data (r7u)', () => {
     fireEvent.click(items[1]);
     expect(href).toBe('tel:+4930555');
   });
+
+  it('hides the head behind "which address" and behind the ⋮, and brings it back (r7v)', () => {
+    show({ emails: MAILS });
+    const view = screen.getByTestId('kito-contact-view');
+    expect(view).not.toHaveAttribute('data-kito-cv-covered');
+    fireEvent.click(write()!);
+    expect(view).toHaveAttribute('data-kito-cv-covered');
+    fireEvent.click(within(screen.getByRole('menu')).getAllByRole('menuitem')[0]);
+    expect(view).not.toHaveAttribute('data-kito-cv-covered');
+    fireEvent.click(screen.getByRole('button', { name: 'detail.more_actions' }));
+    expect(view).toHaveAttribute('data-kito-cv-covered');
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+    expect(view).not.toHaveAttribute('data-kito-cv-covered');
+  });
 });

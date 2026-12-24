@@ -212,6 +212,10 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
     const kitoBirthdays = anniversaries.filter((a) => a.kind === "birth");
     const kitoSaveNote = readOnly || !kitoNoteInline ? undefined : onSaveNote;
     const kitoEditNote = readOnly ? undefined : onEditNote;
+    // kitomail (r7v, 24.12.2026): behind any sheet over the contact its head is hidden - the form
+    // (r7t), "which address", "which number" and the ⋮. ‹ and ✏ stuck out above the sheet, next to
+    // its own X. An exception: other pages stay as they are behind their sheets.
+    const kitoCovered = covered || kitoPick.contextMenu.isOpen || moreMenu.contextMenu.isOpen;
     const kitoEdit = () => {
       if (kitoNote.current) void kitoNote.current.flush().then(onEdit);
       else onEdit();
@@ -233,7 +237,7 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
       </button>
     );
     return (
-      <div data-kito-contact-view="" data-kito-cv-covered={covered ? "" : undefined} className={cn("flex flex-col h-full", className)} data-testid="kito-contact-view">
+      <div data-kito-contact-view="" data-kito-cv-covered={kitoCovered ? "" : undefined} className={cn("flex flex-col h-full", className)} data-testid="kito-contact-view">
         {kitoNavPlace && createPortal(kitoMore, kitoNavPlace)}
         <div data-kito-cv-head="" data-kito-cv-menu-below={kitoNavPlace ? "" : undefined}>
           {onBack && (
