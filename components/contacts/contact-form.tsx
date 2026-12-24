@@ -230,7 +230,7 @@ function contextsToSave(context: string, previous: Record<string, boolean> | und
 }
 
 /** A card's first entry of a map with one field changed, the others kept; undefined when none is left. */
-function firstEntryToSave<V extends object>(original: Record<string, V> | undefined, fallbackKey: string, value: V | null): Record<string, V> | undefined {
+export function firstEntryToSave<V extends object>(original: Record<string, V> | undefined, fallbackKey: string, value: V | null): Record<string, V> | undefined {
   const entries = Object.entries(original ?? {});
   const [firstKey, first] = entries[0] ?? [fallbackKey, undefined];
   const rest = entries.slice(1);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { contactDateParts, formatContactDate } from "@/lib/contact-dates";
@@ -29,6 +29,7 @@ import { contactKeywordNames } from "@/lib/contacts/keywords";
 import { groupsOfContact } from "@/lib/contacts/merge";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { KitoCard, KitoGroupLabel } from "@/components/kitomail/kito-rows";
+import { KitoContactNote, type KitoContactNoteHandle } from "./kito-contact-note";
 
 interface ContactDetailProps {
   contact: ContactCard | null;
@@ -60,6 +61,8 @@ interface ContactDetailProps {
   backLabel?: string;
   /** kitomail: more buttons for the phone view's head, before ✏ (a plugin's side panel). */
   headExtra?: ReactNode;
+  /** kitomail (r7s): save the contact's note, typed right in the phone view. */
+  onSaveNote?: (contactId: string, text: string) => Promise<boolean>;
 }
 
 // Contexts and phone features the contact form offers, shown with the same
@@ -100,7 +103,7 @@ function getCompletedYears(dateInput: AnniversaryDate): number | null {
 }
 
 
-export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMergeWith, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, className, readOnly = false, onComposeAddress, onBack, backLabel, headExtra }: ContactDetailProps) {
+export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMergeWith, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, className, readOnly = false, onComposeAddress, onBack, backLabel, headExtra, onSaveNote }: ContactDetailProps) {
   // Related contacts are stored by uid and shown by name (#1578).
   const loadedContacts = useContactStore((s) => s.contacts);
   // Until the list is in, a uid no loaded card has may still be a contact.
@@ -114,15 +117,8 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
   const moreMenu = useContextMenu<ContactCard>();
   const kitoNavPlace = useKitoNavMenuPlace();
   const kitoPhone = useKitoPhone();
-  // kitomail (12.12.2026): the card with photo and name folds up as the data scrolls.
-  // (13.12.2026: no "Send email" / "Call" pills any more - a tap on an address or number does it.)
-  const kitoScrollRef = useRef<HTMLDivElement>(null);
-  const kitoOrgShown = contact ? !!Object.values(contact.organizations ?? {})[0]?.name : false;
-  useLayoutEffect(() => {
-    const scroller = kitoScrollRef.current;
-    if (!kitoPhone || !scroller) return;
-    return kitoFoldOnScroll(scroller);
-  }, [kitoPhone, contact?.id, kitoOrgShown]);
+  // kitomail (r7s): the note typed in the phone view, saved before the form opens.
+  const kitoNote = useRef<KitoContactNoteHandle>(null);
   const label = (labelKey: string) => (labelKey.startsWith("ux_pim_contact.") ? tRoot(labelKey) : t(labelKey));
   const contextLabel = (key: string) => (CONTEXT_LABEL_KEYS[key] ? label(CONTEXT_LABEL_KEYS[key]) : key);
   const featureLabel = (key: string) => (PHONE_FEATURE_LABEL_KEYS[key] ? label(PHONE_FEATURE_LABEL_KEYS[key]) : key);
@@ -201,6 +197,11 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
     // among the contact data, only when filled in.
     const kitoOrg = orgName && orgName !== name ? orgName : undefined;
     const kitoBirthdays = anniversaries.filter((a) => a.kind === "birth");
+    const kitoSaveNote = readOnly ? undefined : onSaveNote;
+    const kitoEdit = () => {
+      if (kitoNote.current) void kitoNote.current.flush().then(onEdit);
+      else onEdit();
+    };
     // kitomail (Mizu, r7d): the contact's ⋮ stands at the end of the navigation, like every
     // page's; ← and the pencil stay up here. Without that navigation it stays here too.
     const kitoMore = (
@@ -229,26 +230,24 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
           <span data-kito-cv-spacer="" />
           {headExtra}
           {!readOnly && (
-            <button type="button" data-kito-cv-btn="" onClick={onEdit} aria-label={t("form.edit_title")} title={t("form.edit_title")} data-testid="kito-contact-edit">
+            <button type="button" data-kito-cv-btn="" onClick={kitoEdit} aria-label={t("form.edit_title")} title={t("form.edit_title")} data-testid="kito-contact-edit">
               <Pencil aria-hidden="true" />
             </button>
           )}
           {!kitoNavPlace && kitoMore}
         </div>
 
-        <div ref={kitoScrollRef} data-kito-cv-scroll="">
-        {/* Where the card rests: open, or folded (12.12.2026: let go half-way, it settles). */}
-        <span data-kito-cv-snap="open" aria-hidden="true" />
-        <span data-kito-cv-snap="folded" aria-hidden="true" />
-        <div data-kito-cv-sticky="">
-        <div data-kito-cv-card="">
-          <div data-kito-cv-avatar=""><Avatar name={name} email={email} contactPhoto={photo} size="lg" /></div>
-          <h2 data-kito-cv-name="" title={name || undefined}>{name || "-"}</h2>
-          {/* 13.12.2026: the company stays when the card folds - it moves with the name and
-              stands small below it. */}
-          {kitoOrg && <p data-kito-cv-org="" data-testid="kito-contact-org">{kitoOrg}</p>}
+        {/* r7s (24.12.2026): photo, name and company stand in the head, like the head of a menu
+            sheet; the cards scroll through below it. Nothing moves or is measured while scrolling. */}
+        <div data-kito-cv-band="">
+          <div data-kito-cv-photo=""><Avatar name={name} email={email} contactPhoto={photo} size="lg" /></div>
+          <div data-kito-cv-who="">
+            <h2 title={name || undefined}>{name || "-"}</h2>
+            {kitoOrg && <p data-testid="kito-contact-org">{kitoOrg}</p>}
+          </div>
         </div>
-        </div>
+
+        <div data-kito-cv-page="">
         <div data-kito-cv-body="">
 
         {(emails.length > 0 || phones.length > 0 || addresses.length > 0 || onlineServices.length > 0 || kitoBirthdays.length > 0) && (
@@ -306,12 +305,23 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
           </>
         )}
 
-        {notes.length > 0 && (
+        {(notes.length > 0 || kitoSaveNote) && (
           <>
             <KitoGroupLabel>{t("detail.notes")}</KitoGroupLabel>
             <KitoCard testId="kito-contact-notes">
               <div data-kito-row="" data-kito-row-static="" data-kito-cv-note="">
-                {notes.map((n, i) => <p key={i}>{n.note}</p>)}
+                {/* Like the form, this writes the first note; further ones stay as they are. */}
+                {kitoSaveNote && (
+                  <KitoContactNote
+                    key={contact.id}
+                    ref={kitoNote}
+                    note={notes[0]?.note ?? ""}
+                    label={t("detail.notes")}
+                    placeholder={t("form.note_placeholder")}
+                    onSave={(text) => kitoSaveNote(contact.id, text)}
+                  />
+                )}
+                {(kitoSaveNote ? notes.slice(1) : notes).map((n, i) => <p key={i}>{n.note}</p>)}
               </div>
             </KitoCard>
           </>
@@ -332,7 +342,6 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
         )}
 
         </div>
-        <div data-kito-cv-tail="" aria-hidden="true" />
         </div>
         {moreMenu.contextMenu.data && (
           <ContactContextMenu
@@ -877,84 +886,4 @@ function KitoContactRow({ label, value, onTap, href, plain, noCopy, copyLabel }:
       )}
     </div>
   );
-}
-
-/**
- * kitomail (12.12.2026): the phone view's head stays outside the scrolling window; in it,
- * the white card with photo, name and pills scrolls with the finger until 88 px of it are
- * left (as the first card of the Account sheet), then stays (sticky). Meanwhile the photo
- * shrinks from 88 to 56 px and moves left, the name (23.4 → 19 px) moves beside it and the
- * pills go. Safari 26+ runs that as a scroll-driven animation in kitomail.css, in step with
- * the finger; here are only the measurements it needs - and, where it is missing, the same
- * moves from the scroll event. Both ease in and out; let go half-way and the card settles open
- * or folded (snap points in kitomail.css). A short contact gets room at the end, so the fold
- * always completes. Returns the cleanup.
- */
-const KITO_CV_FOLDED = 88;
-const KITO_CV_AVATAR = [88, 56] as const;
-const KITO_CV_NAME = [23.4, 19] as const;
-
-export function kitoFoldOnScroll(scroller: HTMLElement): () => void {
-  const sticky = scroller.querySelector<HTMLElement>("[data-kito-cv-sticky]");
-  const card = scroller.querySelector<HTMLElement>("[data-kito-cv-card]");
-  const avatar = scroller.querySelector<HTMLElement>("[data-kito-cv-avatar]");
-  const name = scroller.querySelector<HTMLElement>("[data-kito-cv-name]");
-  const org = scroller.querySelector<HTMLElement>("[data-kito-cv-org]");
-  const pills = scroller.querySelector<HTMLElement>("[data-kito-cv-pills]");
-  const body = scroller.querySelector<HTMLElement>("[data-kito-cv-body]");
-  const tail = scroller.querySelector<HTMLElement>("[data-kito-cv-tail]");
-  if (!sticky || !card || !avatar || !name) return () => {};
-  const native = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("animation-timeline: scroll()");
-  const avScale = KITO_CV_AVATAR[1] / KITO_CV_AVATAR[0];
-  const nmScale = KITO_CV_NAME[1] / KITO_CV_NAME[0];
-  let fold = 0, av = { x: 0, y: 0 }, nm = { x: 0, y: 0 }, og = { x: 0, y: 0 }, frame = 0;
-  const measure = () => {
-    const open = card.offsetHeight;
-    fold = Math.max(0, open - KITO_CV_FOLDED);
-    // Folded, only the card's last 88 px are in view: photo and name end up there.
-    av = { x: 16 - avatar.offsetLeft, y: fold + 16 - avatar.offsetTop };
-    name.style.maxWidth = `${Math.min(card.clientWidth - 32, (card.clientWidth - 16 - KITO_CV_AVATAR[1] - 16 - 16) / nmScale)}px`;
-    // Folded, name and company (if any) stand together, centred beside the photo.
-    const orgH = org ? org.offsetHeight + 2 : 0;
-    const nameTop = KITO_CV_FOLDED / 2 - (name.offsetHeight * nmScale + orgH) / 2;
-    const textX = 16 + KITO_CV_AVATAR[1] + 16;
-    nm = { x: textX - name.offsetLeft, y: fold + nameTop - name.offsetTop };
-    if (org) {
-      org.style.maxWidth = `${card.clientWidth - textX - 16}px`;
-      og = { x: textX - org.offsetLeft, y: fold + nameTop + name.offsetHeight * nmScale + 2 - org.offsetTop };
-    }
-    sticky.style.top = `${-fold}px`;
-    // On the window, so the snap points beside the card can use them too.
-    for (const [key, value] of [["--kito-cv-d", fold], ["--kito-cv-av-x", av.x], ["--kito-cv-av-y", av.y], ["--kito-cv-nm-x", nm.x], ["--kito-cv-nm-y", nm.y], ["--kito-cv-og-x", og.x], ["--kito-cv-og-y", og.y]] as const) {
-      scroller.style.setProperty(key, `${value}px`);
-    }
-    if (tail) {
-      tail.style.height = "0px";
-      tail.style.height = `${Math.max(0, scroller.clientHeight + fold - scroller.scrollHeight)}px`;
-    }
-    if (!native) apply();
-  };
-  const apply = () => {
-    frame = 0;
-    const p = fold > 0 ? Math.min(1, Math.max(0, scroller.scrollTop / fold)) : 0;
-    const t = p * p * (3 - 2 * p); // ease-in-out, as the stylesheet's
-    avatar.style.transform = t ? `translate(${av.x * t}px, ${av.y * t}px) scale(${1 - (1 - avScale) * t})` : "";
-    name.style.transform = t ? `translate(${nm.x * t}px, ${nm.y * t}px) scale(${1 - (1 - nmScale) * t})` : "";
-    if (org) org.style.transform = t ? `translate(${og.x * t}px, ${og.y * t}px)` : "";
-    if (pills) {
-      pills.style.opacity = String(Math.max(0, 1 - p / 0.6));
-      pills.style.visibility = p >= 0.6 ? "hidden" : "";
-    }
-  };
-  const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply); };
-  measure();
-  if (!native) scroller.addEventListener("scroll", onScroll, { passive: true });
-  const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
-  resize?.observe(scroller);
-  if (body) resize?.observe(body);
-  return () => {
-    scroller.removeEventListener("scroll", onScroll);
-    resize?.disconnect();
-    if (frame) cancelAnimationFrame(frame);
-  };
 }

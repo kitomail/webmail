@@ -28,6 +28,7 @@ import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { ContextMenu, ContextMenuHeader, ContextMenuItem } from "@/components/ui/context-menu";
 import { KitoContactFilterSheet } from "./kito-contact-filter-sheet";
+import { KitoContactWindow, type KitoContactRowPlace, type KitoContactWindowHandle } from "./kito-contact-window";
 
 type TriState = boolean | null;
 
@@ -333,6 +334,8 @@ export function ContactList({
       .map(([letter, items]) => ({ letter, items }));
   }, [sorted, locale, sortByLastName]);
 
+  const kitoSections = useMemo(() => groupByLetter ? groupedSections : [{ letter: "", items: sorted }], [groupByLetter, groupedSections, sorted]);
+
   const hasSelection = selectedContactIds.size > 0;
   const pluginContext = useMemo(() => ({ contactIds: [...selectedContactIds] }), [selectedContactIds]);
   const allSelected = sorted.length > 0 && sorted.every(c => selectedContactIds.has(c.id));
@@ -345,9 +348,17 @@ export function ContactList({
   const cursorId = focusedId && sortedIds.includes(focusedId)
     ? focusedId
     : selectedContactId && sortedIds.includes(selectedContactId) ? selectedContactId : sortedIds[0] ?? null;
+  // kitomail (r7s): on the phone only the rows around the screen are on the page.
+  const kitoWindow = useRef<KitoContactWindowHandle>(null);
   const focusRow = useCallback((id: string) => {
     setFocusedId(id);
-    const row = listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${CSS.escape(id)}"]`);
+    const find = () => listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${CSS.escape(id)}"]`);
+    const row = find();
+    if (!row && kitoWindow.current) {
+      kitoWindow.current.reveal(id);
+      requestAnimationFrame(() => requestAnimationFrame(() => find()?.focus({ preventScroll: true })));
+      return;
+    }
     row?.focus();
     row?.scrollIntoView?.({ block: "nearest" });
   }, []);
@@ -824,9 +835,10 @@ export function ContactList({
           )
         ) : (
           (() => {
-            const renderItem = (contact: ContactCard) => (
+            const renderItem = (contact: ContactCard, place?: KitoContactRowPlace) => (
               <ContactListItem
                 key={contact.id}
+                place={place}
                 contact={contact}
                 isSelected={contact.id === selectedContactId}
                 isChecked={selectedContactIds.has(contact.id)}
@@ -872,26 +884,31 @@ export function ContactList({
                 }}
               />
             );
+            if (kitoPhone) {
+              return (
+                <KitoContactWindow
+                  ref={kitoWindow}
+                  sections={kitoSections}
+                  letters={groupByLetter}
+                  density={density}
+                  startAt={selectedContactId}
+                  renderRow={renderItem}
+                />
+              );
+            }
             return groupByLetter ? (
               <div>
-                {groupedSections.map(({ letter, items }) => kitoPhone ? (
-                  // kitomail (13.12.2026, variant 2): the letter stays in a narrow column
-                  // beside the rows, covering nothing; the rows run on with a line from the name.
-                  <section key={letter} role="group" aria-label={letter} data-kito-contact-group="">
-                    <div aria-hidden data-kito-contact-letter-col=""><span data-kito-contact-letter="">{letter}</span></div>
-                    <div data-kito-contact-rows="">{items.map(renderItem)}</div>
-                  </section>
-                ) : (
+                {groupedSections.map(({ letter, items }) => (
                   <section key={letter} role="group" aria-label={letter}>
                     <div aria-hidden className="sticky top-0 z-10 px-4 py-0.5 bg-background/90 backdrop-blur-sm text-[0.6875rem] font-medium text-muted-foreground">
                       {letter}
                     </div>
-                    {items.map(renderItem)}
+                    {items.map((contact) => renderItem(contact))}
                   </section>
                 ))}
               </div>
             ) : (
-              <div>{sorted.map(renderItem)}</div>
+              <div>{sorted.map((contact) => renderItem(contact))}</div>
             );
           })()
         )}

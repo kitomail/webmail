@@ -11,6 +11,7 @@ import { CheckSquare, Square } from "@/components/icons";
 import { densityShowsAvatar, type Density } from "@/lib/density";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { SelectableAvatar } from "@/components/email/selectable-avatar";
+import type { KitoContactRowPlace } from "./kito-contact-window";
 
 interface ContactListItemProps {
   contact: ContactCard;
@@ -29,10 +30,17 @@ interface ContactListItemProps {
   onLongPress?: (row: HTMLElement) => void;
   /** The row's menu is open: it keeps the hover colour, so it's clear whose menu it is. */
   isMenuTarget?: boolean;
+  /** kitomail (r7s): the row's place in a list that draws only part of its rows. */
+  place?: KitoContactRowPlace;
 }
 
-export function ContactListItem({ contact, isSelected, isChecked, hasSelection, density, selectedContactIds, onClick, onCheckboxClick, onContextMenu, isFocused = false, onFocus, onLongPress, isMenuTarget = false }: ContactListItemProps) {
+export function ContactListItem({ contact, isSelected, isChecked, hasSelection, density, selectedContactIds, onClick, onCheckboxClick, onContextMenu, isFocused = false, onFocus, onLongPress, isMenuTarget = false, place }: ContactListItemProps) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const measureRef = place?.measureRef;
+  const setRow = useCallback((row: HTMLDivElement | null) => {
+    rowRef.current = row;
+    measureRef?.(row);
+  }, [measureRef]);
   const longPress = useLongPress(() => {
     if (rowRef.current) onLongPress?.(rowRef.current);
   }, !!onLongPress);
@@ -73,16 +81,20 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
 
   return (
     <div
-      ref={rowRef}
+      ref={setRow}
       {...(onLongPress ? longPress.handlers : {})}
       role="option"
       aria-selected={isSelected || isChecked}
       tabIndex={isFocused ? 0 : -1}
       data-contact-id={contact.id}
+      data-index={place?.index}
+      aria-posinset={place ? place.index + 1 : undefined}
+      aria-setsize={place?.count}
       data-menu-open={isMenuTarget || undefined}
       data-checked={isChecked ? "" : undefined}
       // kitomail (13.12.2026): on the phone the open contact shows only by its avatar.
       data-kito-contact-row={kitoPhone ? "" : undefined}
+      data-kito-line={place?.line ? "" : undefined}
       data-kito-active={kitoPhone && isSelected ? "" : undefined}
       onFocus={onFocus}
       draggable

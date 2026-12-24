@@ -31,9 +31,9 @@ const TYPED_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type=
  * kitomail (16.12.2026): where a tapped field is ours to focus, so that iOS does not move
  * the page - the sheets (r4a) and, on the phone, the composer. In the composer iOS moved the
  * whole page up by the keyboard's reach for Subject and the text, and the composer's head
- * (✕, clock, send) went out of sight.
+ * (✕, clock, send) went out of sight. r7s (24.12.2026): and a contact's note, for the same reason.
  */
-const OWN_FOCUS = "[data-kito-dialog-sheet], [data-composer-panels]";
+const OWN_FOCUS = "[data-kito-dialog-sheet], [data-composer-panels], [data-kito-cv-page]";
 
 /**
  * kitomail: the texts with formatting we focus ourselves (ProseMirror) - the composer's, and since
@@ -43,7 +43,7 @@ const OWN_FOCUS = "[data-kito-dialog-sheet], [data-composer-panels]";
 const OWN_TEXT = '[data-composer-panels] [contenteditable="true"], [data-kito-dialog-sheet] [contenteditable="true"]';
 
 /** kitomail: where iOS moving the page anyway is undone once it has come to rest (settle). */
-const KEPT_STILL = "[data-composer-panels], [data-kito-dialog-sheet]";
+const KEPT_STILL = "[data-composer-panels], [data-kito-dialog-sheet], [data-kito-cv-page]";
 
 /**
  * kitomail (r6v, 21.12.2026, measured): moving between the composer's fields with the keys above
@@ -183,7 +183,7 @@ const FIELD_GAP = 12;
  * Replaces 11.12.2026 (row to the top of the content window). Returns whether it moved.
  */
 export function scrollFieldIntoView(field: HTMLElement, visibleBottom: number): boolean {
-  const content = field.closest<HTMLElement>("[data-kito-dialog-sheet] [data-kito-sheet-content]");
+  const content = field.closest<HTMLElement>("[data-kito-dialog-sheet] [data-kito-sheet-content], [data-kito-cv-page]");
   if (!content) return false;
   const row = field.closest<HTMLElement>("[data-kito-row]") ?? field;
   const box = content.getBoundingClientRect();
@@ -321,7 +321,7 @@ export function KitoKeyboardHost() {
         settle();
         return;
       }
-      if (!field.closest("[data-kito-dialog-sheet]")) return;
+      if (!field.closest("[data-kito-dialog-sheet], [data-kito-cv-page]")) return;
       window.clearTimeout(lift);
       lift = window.setTimeout(() => { if (document.activeElement === field) scrollFieldIntoView(field, vv.offsetTop + vv.height); }, 350);
     };

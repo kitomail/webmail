@@ -162,50 +162,21 @@ describe('contact view on the phone', () => {
     expect(within(data).queryByRole('button', { name: 'detail.anniversary_birth' })).toBeNull(); // no copy button
   });
 
-  it('folds the card as the data scrolls: photo to the left, name and company beside it', async () => {
-    const { kitoFoldOnScroll } = await import('../contact-detail');
+  it('keeps photo, name and company in the head, outside what scrolls (r7s)', () => {
     render(<ContactDetail contact={lena} onEdit={vi.fn()} onDelete={vi.fn()} onComposeAddress={vi.fn()} isMobile />);
     const view = screen.getByTestId('kito-contact-view');
-    // The head is outside the scrolling window, so it never moves.
-    const scroller = view.querySelector<HTMLElement>('[data-kito-cv-scroll]')!;
-    expect(scroller.querySelector('[data-kito-cv-head]')).toBeNull();
-    const sticky = scroller.querySelector<HTMLElement>('[data-kito-cv-sticky]')!;
-    const card = scroller.querySelector<HTMLElement>('[data-kito-cv-card]')!;
-    const avatar = scroller.querySelector<HTMLElement>('[data-kito-cv-avatar]')!;
-    const name = scroller.querySelector<HTMLElement>('[data-kito-cv-name]')!;
-    const tail = scroller.querySelector<HTMLElement>('[data-kito-cv-tail]')!;
-    // jsdom has no layout: give the open card and the window their sizes.
-    const size = (el: HTMLElement, key: string, value: number) => Object.defineProperty(el, key, { configurable: true, get: () => value });
-    size(card, 'offsetHeight', 210); size(card, 'clientWidth', 361);
-    size(avatar, 'offsetLeft', 136); size(avatar, 'offsetTop', 16);
-    size(name, 'offsetLeft', 120); size(name, 'offsetTop', 116); size(name, 'offsetHeight', 29);
-    size(scroller, 'clientHeight', 600); size(scroller, 'scrollHeight', 520);
-    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { cb(0); return 0; });
-    vi.stubGlobal('CSS', { supports: () => false });
-    const stop = kitoFoldOnScroll(scroller);
-    expect(sticky.style.top).toBe('-122px');
-    expect(scroller.style.getPropertyValue('--kito-cv-d')).toBe('122px');
-    expect(scroller.style.getPropertyValue('--kito-cv-av-x')).toBe('-120px');
-    expect(scroller.style.getPropertyValue('--kito-cv-av-y')).toBe('122px');
-    expect(scroller.querySelectorAll('[data-kito-cv-snap]')).toHaveLength(2);
-    // A short contact: room at the end so the fold completes (600 + 122 - 520).
-    expect(tail.style.height).toBe('202px');
-    // Without scroll-driven animations (jsdom), the scroll event moves them.
-    scroller.scrollTop = 122;
-    scroller.dispatchEvent(new Event('scroll'));
-    expect(avatar.style.transform).toContain('scale(0.636');
-    // r4f (13.12.2026): the company stays and moves with the name, beside the photo.
-    const org = scroller.querySelector<HTMLElement>('[data-kito-cv-org]')!;
-    expect(org).toHaveTextContent('Acme');
-    expect(org.style.opacity).toBe('');
-    expect(org.style.transform).toContain('translate(');
-    expect(scroller.style.getPropertyValue('--kito-cv-og-x')).not.toBe('');
-    scroller.scrollTop = 0;
-    scroller.dispatchEvent(new Event('scroll'));
-    expect(avatar.style.transform).toBe('');
-    expect(org.style.transform).toBe('');
-    stop();
-    vi.unstubAllGlobals();
+    const page = view.querySelector<HTMLElement>('[data-kito-cv-page]')!;
+    const band = view.querySelector<HTMLElement>('[data-kito-cv-band]')!;
+    expect(page.contains(band)).toBe(false);
+    expect(page.querySelector('[data-kito-cv-head]')).toBeNull();
+    expect(within(band).getByRole('heading')).toHaveTextContent('Lena');
+    expect(within(band).getByTestId('kito-contact-org')).toHaveTextContent('Acme');
+    // Nothing folds any more: no measured values, no snap points, no room at the end.
+    expect(view.querySelector('[data-kito-cv-snap], [data-kito-cv-tail], [data-kito-cv-sticky]')).toBeNull();
+    page.scrollTop = 120;
+    page.dispatchEvent(new Event('scroll'));
+    expect(page.getAttribute('style')).toBeNull();
+    expect(band.getAttribute('style')).toBeNull();
   });
 
   it('read-only: no ✏', () => {

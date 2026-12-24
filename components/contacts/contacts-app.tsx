@@ -13,7 +13,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { ContactList } from "@/components/contacts/contact-list";
 import { ContactDetail } from "@/components/contacts/contact-detail";
-import { ContactForm } from "@/components/contacts/contact-form";
+import { ContactForm, firstEntryToSave } from "@/components/contacts/contact-form";
 import { ContactGroupForm } from "@/components/contacts/contact-group-form";
 import { ContactGroupDetail } from "@/components/contacts/contact-group-detail";
 import { ContactsSidebar, type ContactCategory } from "@/components/contacts/contacts-sidebar";
@@ -694,6 +694,23 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
     }
   }, [supportsSync, client, updateContact, updateLocalContact, t]);
 
+  // kitomail (r7s): the note typed right in the contact view on the phone. Quiet when it worked;
+  // the message of a failed save is the form's.
+  const handleSaveNote = useCallback(async (contactId: string, text: string) => {
+    const contact = useContactStore.getState().contacts.find((c) => c.id === contactId);
+    if (!contact) return false;
+    const notes = firstEntryToSave(contact.notes, "n0", text ? { note: text } : null);
+    try {
+      return supportsSync && client
+        ? await updateContact(client, contactId, { notes })
+        : (await updateLocalContact(contactId, { notes })) !== false;
+    } catch (error) {
+      console.error('Failed to save the note:', error);
+      toast.error(t("toast.error_update"));
+      return false;
+    }
+  }, [supportsSync, client, updateContact, updateLocalContact, t]);
+
   const handleCreateNew = () => {
     setSelectedContact(null);
     // When a specific address book is being viewed, create the new contact in
@@ -1331,6 +1348,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
             onBack={isMobile ? guard(mobileBackToList) : undefined}
             backLabel={returnToEmail ? t("back_to_email") : t("back_to_contacts")}
             headExtra={<AppSidePanelPhoneButton />}
+            onSaveNote={handleSaveNote}
             onAddToGroup={
               selectedContact
                 ? () => handleAddContactToGroup(selectedContact.id)

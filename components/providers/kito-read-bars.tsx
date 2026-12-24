@@ -23,6 +23,9 @@ import {
  * r7f (22.12.2026): after a turn of the phone they show, and the page finding its place
  * again does not send them away.
  *
+ * r7s (24.12.2026): the navigation below an open contact does the same as the contact scrolls;
+ * there is no head pill on screen for it to follow.
+ *
  * This only marks the bar (`data-kito-bar-away`); kitomail.css (1z-z189) moves it.
  */
 
@@ -31,8 +34,12 @@ export const KITO_BAR_AWAY = "data-kito-bar-away";
 const READER_BAR = '[data-viewer-top-toolbar="column"] [data-reader-toolbar-end]';
 const onScreen = (el: Element) => el.getClientRects().length > 0;
 
-/** The bar that goes with what is being scrolled: the open message's or the composer's; else none. */
+/** The bar that goes with what is being scrolled: the open message's, the open contact's or the composer's; else none. */
 export function kitoBarFor(list: HTMLElement): HTMLElement | null {
+  if (list.hasAttribute("data-kito-cv-page")) {
+    const nav = document.querySelector<HTMLElement>("nav[data-mobile-navigation]");
+    return nav && onScreen(nav) ? nav : null;
+  }
   if (list.hasAttribute("data-reader-scroll")) {
     return [...document.querySelectorAll<HTMLElement>(READER_BAR)].find(onScreen) ?? null;
   }
