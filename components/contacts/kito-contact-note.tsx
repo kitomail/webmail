@@ -16,6 +16,12 @@ export interface KitoContactNoteHandle {
  * the keyboard without leaving the field), when the app goes to the background and when the
  * contact is closed. If saving fails, the text stays in the field and goes out with the next try.
  *
+ * r7t (24.12.2026): not a textarea but an editable text, as the composer's. So the keyboard host
+ * treats it the same way (kito-keyboard-host.tsx): the keyboard opens on a tiny field at the top,
+ * the text moves above it, and only then the caret goes in; the contact ends at the keyboard and
+ * scrolls in what is left (kitomail.css, 1z-z205). With a textarea both phones pushed the page, on
+ * Android again with every key, as the field was measured anew for each.
+ *
  * Give it the contact's id as `key`: it writes to the contact it was opened with.
  */
 export function KitoContactNote({ note, label, placeholder, onSave, ref }: {
@@ -26,8 +32,7 @@ export function KitoContactNote({ note, label, placeholder, onSave, ref }: {
   onSave: (text: string) => Promise<boolean>;
   ref?: Ref<KitoContactNoteHandle>;
 }) {
-  const [text, setText] = useState(note);
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLDivElement>(null);
   const draft = useRef(note);
   const saved = useRef(note.trim());
   const running = useRef<Promise<void> | null>(null);
@@ -54,8 +59,11 @@ export function KitoContactNote({ note, label, placeholder, onSave, ref }: {
     if (draft.current.trim() !== saved.current || note.trim() === saved.current) return;
     saved.current = note.trim();
     draft.current = note;
-    setText(note);
+    if (field.current) field.current.textContent = note;
   }, [note]);
+
+  // The text is the browser's from here on; React puts it in once.
+  useLayoutEffect(() => { if (field.current) field.current.textContent = draft.current; }, []);
 
   useEffect(() => {
     const onHidden = () => { if (document.visibilityState === "hidden") void flush(); };
@@ -66,30 +74,43 @@ export function KitoContactNote({ note, label, placeholder, onSave, ref }: {
     };
   }, [flush]);
 
-  // As tall as its text; the page scrolls, not the field.
-  useLayoutEffect(() => {
-    const el = field.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-  }, [text]);
-
   return (
-    <textarea
+    <div
       ref={field}
       data-kito-cv-note-field=""
-      rows={1}
-      dir="auto"
-      value={text}
+      contentEditable="plaintext-only"
+      role="textbox"
+      aria-multiline="true"
       aria-label={label}
-      placeholder={placeholder}
-      onChange={(event) => {
-        draft.current = event.target.value;
-        setText(event.target.value);
+      aria-placeholder={placeholder}
+      data-placeholder={placeholder}
+      dir="auto"
+      onInput={(event) => {
+        const el = event.currentTarget;
+        draft.current = noteText(el);
+        // Emptied, browsers leave a line break behind: without it the placeholder shows again.
+        if (!draft.current.trim() && !draft.current.includes("\n\n") && el.childNodes.length > 0) el.textContent = "";
         if (timer.current) clearTimeout(timer.current);
         timer.current = setTimeout(() => { void flush(); }, KITO_NOTE_REST_MS);
       }}
       onBlur={() => { void flush(); }}
     />
   );
+}
+
+/** The text as it stands there, with its line breaks (jsdom has no innerText). */
+function noteText(el: HTMLElement): string {
+  return typeof el.innerText === "string" ? el.innerText : el.textContent ?? "";
+}
+
+/**
+ * Whether notes are written right in the contact view (kitomail.css sets `--kito-note-inline: 1`),
+ * else a tap on the note opens the form at the notes. Read once per contact view.
+ */
+export function useKitoNoteInline(): boolean {
+  const [inline, setInline] = useState(false);
+  useLayoutEffect(() => {
+    setInline(getComputedStyle(document.documentElement).getPropertyValue("--kito-note-inline").trim() === "1");
+  }, []);
+  return inline;
 }

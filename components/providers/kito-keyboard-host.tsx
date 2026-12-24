@@ -25,25 +25,26 @@ export function computeKeyboard(
 }
 
 /** kitomail: fields that bring up the keyboard (not the iOS date, time or choice pickers). */
-const TYPED_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="date"]):not([type="time"]):not([type="color"]):not([type="range"]), textarea, [contenteditable="true"]';
+const TYPED_FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="date"]):not([type="time"]):not([type="color"]):not([type="range"]), textarea, [contenteditable="true"], [contenteditable="plaintext-only"]';
 
 /**
  * kitomail (16.12.2026): where a tapped field is ours to focus, so that iOS does not move
  * the page - the sheets (r4a) and, on the phone, the composer. In the composer iOS moved the
  * whole page up by the keyboard's reach for Subject and the text, and the composer's head
- * (✕, clock, send) went out of sight. r7s (24.12.2026): and a contact's note, for the same reason.
+ * (✕, clock, send) went out of sight.
  */
-const OWN_FOCUS = "[data-kito-dialog-sheet], [data-composer-panels], [data-kito-cv-page]";
+const OWN_FOCUS = "[data-kito-dialog-sheet], [data-composer-panels], [data-kito-cv-note-field]";
 
 /**
  * kitomail: the texts with formatting we focus ourselves (ProseMirror) - the composer's, and since
  * r5g (17.12.2026, measured: the sheet 56 pt up) the ones in sheets, such as Signature and
  * Out of office. A tap there places the caret where it lands; iOS moves nothing.
+ * r7t (24.12.2026): and a contact's note, written right in the contact view.
  */
-const OWN_TEXT = '[data-composer-panels] [contenteditable="true"], [data-kito-dialog-sheet] [contenteditable="true"]';
+const OWN_TEXT = '[data-composer-panels] [contenteditable="true"], [data-kito-dialog-sheet] [contenteditable="true"], [data-kito-cv-note-field]';
 
 /** kitomail: where iOS moving the page anyway is undone once it has come to rest (settle). */
-const KEPT_STILL = "[data-composer-panels], [data-kito-dialog-sheet], [data-kito-cv-page]";
+const KEPT_STILL = "[data-composer-panels], [data-kito-dialog-sheet], [data-kito-cv-note-field]";
 
 /**
  * kitomail (r6v, 21.12.2026, measured): moving between the composer's fields with the keys above
@@ -183,7 +184,7 @@ const FIELD_GAP = 12;
  * Replaces 11.12.2026 (row to the top of the content window). Returns whether it moved.
  */
 export function scrollFieldIntoView(field: HTMLElement, visibleBottom: number): boolean {
-  const content = field.closest<HTMLElement>("[data-kito-dialog-sheet] [data-kito-sheet-content], [data-kito-cv-page]");
+  const content = field.closest<HTMLElement>("[data-kito-dialog-sheet] [data-kito-sheet-content]");
   if (!content) return false;
   const row = field.closest<HTMLElement>("[data-kito-row]") ?? field;
   const box = content.getBoundingClientRect();
@@ -231,7 +232,7 @@ export function KitoKeyboardHost() {
     // attachments above the text the caret could stand behind the keyboard. Same rule as for a tap:
     // only if it is covered, and only the message scrolls, never the page.
     const showCaret = (field: Element | null) => {
-      if (!(field instanceof HTMLElement) || !field.matches('[data-composer-panels] [contenteditable="true"]')) return;
+      if (!(field instanceof HTMLElement) || !field.matches('[data-composer-panels] [contenteditable="true"], [data-kito-cv-note-field]')) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (document.activeElement !== field || !root.hasAttribute("data-kito-kb")) return;
         padded = keepCaretAboveKeyboard(field, vv.offsetTop + vv.height) ?? padded;
@@ -313,7 +314,7 @@ export function KitoKeyboardHost() {
       schedule();
       const field = event.target instanceof HTMLElement ? event.target : null;
       if (!field || !field.matches(TYPED_FIELD) || !window.matchMedia(PHONE_QUERY).matches) return;
-      if (field.closest("[data-composer-panels]")) {
+      if (field.closest("[data-composer-panels], [data-kito-cv-note-field]")) {
         if (isArrowFocus(root.hasAttribute("data-kito-kb"), true, performance.now() - lastTouch)) {
           arrowUntil = performance.now() + KITO_ARROW_UNDO_FOR;
           showCaret(field);
@@ -321,7 +322,7 @@ export function KitoKeyboardHost() {
         settle();
         return;
       }
-      if (!field.closest("[data-kito-dialog-sheet], [data-kito-cv-page]")) return;
+      if (!field.closest("[data-kito-dialog-sheet]")) return;
       window.clearTimeout(lift);
       lift = window.setTimeout(() => { if (document.activeElement === field) scrollFieldIntoView(field, vv.offsetTop + vv.height); }, 350);
     };

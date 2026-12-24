@@ -723,7 +723,14 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
     setView("create");
   };
 
+  // kitomail (r7t): where the phone's form opens: at the top, or at the notes (their text tapped).
+  const [editAt, setEditAt] = useState<"note" | undefined>(undefined);
   const handleEdit = () => {
+    setEditAt(undefined);
+    setView("edit");
+  };
+  const handleEditNote = () => {
+    setEditAt("note");
     setView("edit");
   };
 
@@ -773,6 +780,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   };
 
   const handleEditContact = useCallback((id: string) => {
+    setEditAt(undefined);
     setSelectedContact(id);
     setView("edit");
   }, [setSelectedContact]);
@@ -1349,6 +1357,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
             backLabel={returnToEmail ? t("back_to_email") : t("back_to_contacts")}
             headExtra={<AppSidePanelPhoneButton />}
             onSaveNote={handleSaveNote}
+            onEditNote={handleEditNote}
+            covered={kitoFormSheet}
             onAddToGroup={
               selectedContact
                 ? () => handleAddContactToGroup(selectedContact.id)
@@ -1777,6 +1787,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
           onSave={handleSaveEdit}
           onCancel={guard(handleCancel)}
           onDirtyChange={setEditorDirty}
+          openAt={editAt}
           loadCurrentMedia={supportsSync && client ? () => fetchContactFromServer(client, selectedContact.id) : undefined}
         />
       ))}

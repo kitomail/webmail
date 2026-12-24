@@ -18,7 +18,7 @@ import { useLayoutEffect } from "react";
 
 /** Fields one types in (kitomail.css, 1z-z85: the bars at the bottom make room for the keyboard). */
 const TYPING =
-  'input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]),textarea,[contenteditable="true"],[contenteditable=""]';
+  'input:not([type="checkbox"],[type="radio"],[type="button"],[type="submit"],[type="reset"],[type="range"],[type="color"],[type="file"],[type="image"],[type="hidden"]),textarea,[contenteditable="true"],[contenteditable=""],[contenteditable="plaintext-only"]';
 
 const FOCUS_PROXY = "input[data-kito-focus-proxy]";
 

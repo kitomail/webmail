@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useRef, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { contactDateParts, formatContactDate } from "@/lib/contact-dates";
@@ -29,7 +29,7 @@ import { contactKeywordNames } from "@/lib/contacts/keywords";
 import { groupsOfContact } from "@/lib/contacts/merge";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { KitoCard, KitoGroupLabel } from "@/components/kitomail/kito-rows";
-import { KitoContactNote, type KitoContactNoteHandle } from "./kito-contact-note";
+import { KitoContactNote, useKitoNoteInline, type KitoContactNoteHandle } from "./kito-contact-note";
 
 interface ContactDetailProps {
   contact: ContactCard | null;
@@ -63,6 +63,10 @@ interface ContactDetailProps {
   headExtra?: ReactNode;
   /** kitomail (r7s): save the contact's note, typed right in the phone view. */
   onSaveNote?: (contactId: string, text: string) => Promise<boolean>;
+  /** kitomail (r7t): the phone view's note was tapped: the form, open at the notes. */
+  onEditNote?: () => void;
+  /** kitomail (r7t): the form stands over the phone view as a sheet; the head behind it goes. */
+  covered?: boolean;
 }
 
 // Contexts and phone features the contact form offers, shown with the same
@@ -103,7 +107,7 @@ function getCompletedYears(dateInput: AnniversaryDate): number | null {
 }
 
 
-export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMergeWith, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, className, readOnly = false, onComposeAddress, onBack, backLabel, headExtra, onSaveNote }: ContactDetailProps) {
+export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMergeWith, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, className, readOnly = false, onComposeAddress, onBack, backLabel, headExtra, onSaveNote, onEditNote, covered = false }: ContactDetailProps) {
   // Related contacts are stored by uid and shown by name (#1578).
   const loadedContacts = useContactStore((s) => s.contacts);
   // Until the list is in, a uid no loaded card has may still be a contact.
@@ -119,6 +123,7 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
   const kitoPhone = useKitoPhone();
   // kitomail (r7s): the note typed in the phone view, saved before the form opens.
   const kitoNote = useRef<KitoContactNoteHandle>(null);
+  const kitoNoteInline = useKitoNoteInline();
   const label = (labelKey: string) => (labelKey.startsWith("ux_pim_contact.") ? tRoot(labelKey) : t(labelKey));
   const contextLabel = (key: string) => (CONTEXT_LABEL_KEYS[key] ? label(CONTEXT_LABEL_KEYS[key]) : key);
   const featureLabel = (key: string) => (PHONE_FEATURE_LABEL_KEYS[key] ? label(PHONE_FEATURE_LABEL_KEYS[key]) : key);
@@ -197,7 +202,8 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
     // among the contact data, only when filled in.
     const kitoOrg = orgName && orgName !== name ? orgName : undefined;
     const kitoBirthdays = anniversaries.filter((a) => a.kind === "birth");
-    const kitoSaveNote = readOnly ? undefined : onSaveNote;
+    const kitoSaveNote = readOnly || !kitoNoteInline ? undefined : onSaveNote;
+    const kitoEditNote = readOnly ? undefined : onEditNote;
     const kitoEdit = () => {
       if (kitoNote.current) void kitoNote.current.flush().then(onEdit);
       else onEdit();
@@ -219,7 +225,7 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
       </button>
     );
     return (
-      <div data-kito-contact-view="" className={cn("flex flex-col h-full", className)} data-testid="kito-contact-view">
+      <div data-kito-contact-view="" data-kito-cv-covered={covered ? "" : undefined} className={cn("flex flex-col h-full", className)} data-testid="kito-contact-view">
         {kitoNavPlace && createPortal(kitoMore, kitoNavPlace)}
         <div data-kito-cv-head="" data-kito-cv-menu-below={kitoNavPlace ? "" : undefined}>
           {onBack && (
@@ -305,23 +311,47 @@ export function ContactDetail({ contact, onEdit, onDelete, onAddToGroup, onMerge
           </>
         )}
 
-        {(notes.length > 0 || kitoSaveNote) && (
+        {kitoSaveNote ? (
           <>
             <KitoGroupLabel>{t("detail.notes")}</KitoGroupLabel>
             <KitoCard testId="kito-contact-notes">
-              <div data-kito-row="" data-kito-row-static="" data-kito-cv-note="">
+              <div data-kito-row="" data-kito-row-static="" data-kito-cv-note="inline">
                 {/* Like the form, this writes the first note; further ones stay as they are. */}
-                {kitoSaveNote && (
-                  <KitoContactNote
-                    key={contact.id}
-                    ref={kitoNote}
-                    note={notes[0]?.note ?? ""}
-                    label={t("detail.notes")}
-                    placeholder={t("form.note_placeholder")}
-                    onSave={(text) => kitoSaveNote(contact.id, text)}
-                  />
-                )}
-                {(kitoSaveNote ? notes.slice(1) : notes).map((n, i) => <p key={i}>{n.note}</p>)}
+                <KitoContactNote
+                  key={contact.id}
+                  ref={kitoNote}
+                  note={notes[0]?.note ?? ""}
+                  label={t("detail.notes")}
+                  placeholder={t("form.note_placeholder")}
+                  onSave={(text) => kitoSaveNote(contact.id, text)}
+                />
+                {notes.slice(1).map((n, i) => <p key={i}>{n.note}</p>)}
+              </div>
+            </KitoCard>
+          </>
+        ) : notes.length > 0 && (
+          <>
+            <KitoGroupLabel>{t("detail.notes")}</KitoGroupLabel>
+            <KitoCard testId="kito-contact-notes">
+              {/* r7t (24.12.2026): a tap opens the form at the notes. Not a button element, so a
+                  long press still marks and copies the text. */}
+              <div
+                data-kito-row=""
+                data-kito-row-static=""
+                data-kito-cv-note=""
+                {...(kitoEditNote ? {
+                  role: "button",
+                  tabIndex: 0,
+                  title: t("form.edit_title"),
+                  onClick: () => { if (document.getSelection()?.isCollapsed !== false) kitoEditNote(); },
+                  onKeyDown: (e: KeyboardEvent) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    kitoEditNote();
+                  },
+                } : {})}
+              >
+                {notes.map((n, i) => <p key={i}>{n.note}</p>)}
               </div>
             </KitoCard>
           </>

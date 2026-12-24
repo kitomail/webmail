@@ -126,6 +126,8 @@ interface ContactFormProps {
   loadCurrentMedia?: () => Promise<Pick<ContactCard, "media"> | null>;
   /** Reports whether the form holds changes not yet saved. */
   onDirtyChange?: (dirty: boolean) => void;
+  /** kitomail (r7t): where the phone's sheet starts: at the notes, unfolded and in view. */
+  openAt?: "note";
 }
 
 /** What the user did to the photo: nothing, picked a new one (a data: URI), or removed it. */
@@ -306,7 +308,22 @@ function Select({ value, onChange, children, className, id, "aria-label": ariaLa
   );
 }
 
-export function ContactForm({ contact, addressBooks, allKeywords, allOrganizations, defaultAddressBookId, prefill, onSave, onCancel, loadCurrentMedia, onDirtyChange }: ContactFormProps) {
+/**
+ * kitomail (r7t): a ref for the row the sheet starts at: as soon as it is there, before anything is
+ * painted, it stands at the top of what scrolls, below the sheet's head. Once per sheet.
+ */
+function useKitoStartInView(start: boolean) {
+  const done = useRef(!start);
+  return useCallback((row: HTMLElement | null) => {
+    const content = row?.closest<HTMLElement>("[data-kito-sheet-content]");
+    if (done.current || !row || !content) return;
+    done.current = true;
+    const head = parseFloat(getComputedStyle(content).paddingTop) || 0;
+    content.scrollTop += row.getBoundingClientRect().top - content.getBoundingClientRect().top - head;
+  }, []);
+}
+
+export function ContactForm({ contact, addressBooks, allKeywords, allOrganizations, defaultAddressBookId, prefill, onSave, onCancel, loadCurrentMedia, onDirtyChange, openAt }: ContactFormProps) {
   const shownName = useCollectionNames();
   const t = useTranslations("contacts.form");
   const tx = useTranslations("ux_pim_contact");
@@ -608,7 +625,8 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
     return () => { alive = false; };
   }, [kitoPhone]);
   const [kitoAddressOpen, setKitoAddressOpen] = useState(() => addresses.length > 0);
-  const [kitoNoteOpen, setKitoNoteOpen] = useState(() => !!note);
+  const [kitoNoteOpen, setKitoNoteOpen] = useState(() => !!note || openAt === "note");
+  const kitoNoteRow = useKitoStartInView(openAt === "note");
   // kitomail (13.12.2026): "Online" (Bulwark's online services) folds like the address.
   const [kitoOnlineOpen, setKitoOnlineOpen] = useState(() => onlineServices.length > 0);
   const [hasMoreFields] = useState(() => onlineServices.length > 0 || personalInfoEntries.length > 0
@@ -1083,7 +1101,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
                 <span data-kito-row-value="" data-empty={birthday ? undefined : ""}>{birthday ? birthdayText(birthday) : t("anniversary_date")}</span>
                 <input type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(e) => setBirthday(e.target.value)} aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
               </label>
-              <button type="button" data-kito-row="" onClick={() => setKitoNoteOpen((o) => !o)} aria-expanded={kitoNoteOpen} data-testid="kito-contact-note-toggle">
+              <button ref={kitoNoteRow} type="button" data-kito-row="" onClick={() => setKitoNoteOpen((o) => !o)} aria-expanded={kitoNoteOpen} data-testid="kito-contact-note-toggle">
                 <span data-kito-row-label="">{t("note")}</span>
                 {kitoNoteOpen ? <ChevronDown aria-hidden="true" data-kito-row-chevron="" /> : <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
               </button>

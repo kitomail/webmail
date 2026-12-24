@@ -659,3 +659,41 @@ describe('the text has the focus before the keyboard is there, with attachments 
     expect(main.scrollTop).toBe(600 - (424 - 48));
   });
 });
+
+describe("a contact's note in the contact view: as the composer's text (r7t, 24.12.2026)", () => {
+  it('opens the keyboard on the small field, moves the note above it, then puts the caret at the tap', () => {
+    const listeners: Record<string, () => void> = {};
+    const vv = { height: 793, offsetTop: 0, addEventListener: (type: string, fn: () => void) => { listeners[type] = fn; }, removeEventListener() {} };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv });
+    Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 793 });
+    render(<KitoKeyboardHost />);
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="page" data-kito-cv-page style="overflow-y:auto"><div id="note" data-kito-cv-note-field contenteditable="plaintext-only">Hello</div></div>`);
+    const page = document.getElementById('page')!;
+    Object.defineProperty(page, 'scrollHeight', { configurable: true, value: 1200 });
+    Object.defineProperty(page, 'clientHeight', { configurable: true, value: 424 });
+    const note = document.getElementById('note')!;
+    const range = document.createRange();
+    range.setStart(note.firstChild!, 4);
+    range.collapse(true);
+    (range as unknown as { getBoundingClientRect: () => DOMRect }).getBoundingClientRect = () => ({ bottom: 600 } as DOMRect);
+    Object.defineProperty(document, 'caretRangeFromPoint', { configurable: true, value: () => range });
+    const order: string[] = [];
+    const focus = note.focus.bind(note);
+    vi.spyOn(note, 'focus').mockImplementation((options) => { order.push(`focus at ${page.scrollTop}`); focus(options); });
+    fireEvent.touchStart(note, { touches: [{ clientX: 40, clientY: 600 }] });
+    expect(fireEvent.touchEnd(note, { touches: [] })).toBe(false);
+    expect(order).toEqual([]);
+    expect(document.activeElement?.hasAttribute('data-kito-focus-proxy')).toBe(true);
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 0; });
+    vv.height = 424;
+    listeners.resize();
+    raf.mockRestore();
+    // 600 - (424 - 48) = 224: moved before the focus.
+    expect(order).toEqual(['focus at 224']);
+    expect(document.getSelection()!.anchorOffset).toBe(4);
+    delete (document as unknown as Record<string, unknown>).caretRangeFromPoint;
+    vv.height = 793;
+  });
+});
