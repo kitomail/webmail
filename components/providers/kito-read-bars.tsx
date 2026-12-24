@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { KITO_PHONE_QUERY } from "@/hooks/use-kito-phone";
+import { KITO_LINE_MOVING } from "@/lib/kito-line-snap";
 import { MIZU_NAV_PINNED_EVENT, readMizuNavPinned } from "@/hooks/use-mizu-nav-pinned";
 import {
   KITO_HEAD_GAP,
@@ -25,6 +26,9 @@ import {
  *
  * r7s (24.12.2026): the navigation below an open contact does the same as the contact scrolls;
  * there is no head pill on screen for it to follow.
+ *
+ * r7w (24.12.2026): the last few pixels a message's line is drawn to the head's line by
+ * itself (lib/kito-line-snap.ts) are no scrolling: the bar keeps its state.
  *
  * This only marks the bar (`data-kito-bar-away`); kitomail.css (1z-z189) moves it.
  */
@@ -52,7 +56,7 @@ export function kitoBarFor(list: HTMLElement): HTMLElement | null {
 }
 
 /** The documents of the HTML messages in `list` (each in a frame of its own). */
-function frames(list: HTMLElement): Document[] {
+export function kitoFrames(list: HTMLElement): Document[] {
   return [...list.querySelectorAll("iframe")].flatMap((frame) => {
     try {
       return frame.contentDocument ? [frame.contentDocument] : [];
@@ -66,7 +70,7 @@ function frames(list: HTMLElement): Document[] {
 export function kitoTextMarked(list: HTMLElement): boolean {
   const own = document.getSelection();
   if (own && !own.isCollapsed && own.rangeCount > 0 && list.contains(own.getRangeAt(0).commonAncestorContainer)) return true;
-  return frames(list).some((doc) => {
+  return kitoFrames(list).some((doc) => {
     const marked = doc.getSelection();
     return !!marked && !marked.isCollapsed && marked.rangeCount > 0;
   });
@@ -95,7 +99,7 @@ export function watchKitoReadBars(): () => void {
     const away = bar;
     away.setAttribute(KITO_BAR_AWAY, "");
     const onMarked = () => { if (kitoTextMarked(list)) bring(); };
-    const docs = [document, ...frames(list)];
+    const docs = [document, ...kitoFrames(list)];
     for (const doc of docs) doc.addEventListener("selectionchange", onMarked);
     const unwatch = watchKitoList(list, () => {
       if (!list.isConnected || kitoScrollRange(list) < away.offsetHeight + KITO_HEAD_GAP) bring();
@@ -136,7 +140,7 @@ export function watchKitoReadBars(): () => void {
       bring();
       return;
     }
-    if (performance.now() < settleUntil) return;
+    if (performance.now() < settleUntil || list.hasAttribute(KITO_LINE_MOVING)) return;
     const was = state.away;
     state = kitoHeadNext(state, top, delta);
     if (state.away) send(list);

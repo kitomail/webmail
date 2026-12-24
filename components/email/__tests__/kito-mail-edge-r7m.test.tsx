@@ -120,6 +120,15 @@ describe('kitomail: one edge for every mail, and a conversation that looks like 
     expect(container.querySelector<HTMLElement>('.email-content-text')!.style.paddingInline).toBe('1rem');
   });
 
+  it('a plain text message in the conversation has the open message\'s text size and lines (r7w)', () => {
+    const { container, older } = show({});
+    const open = container.querySelector<HTMLElement>('.email-content-text')!;
+    const other = older.querySelector<HTMLElement>('[data-plugin-source="email-body"]')!;
+    expect(open.style.fontSize).not.toBe('');
+    expect(other.style.fontSize).toBe(open.style.fontSize);
+    expect(other.style.lineHeight).toBe(open.style.lineHeight);
+  });
+
   it('shows the files of another message with the open message\'s cards', () => {
     const { older } = show({ attachments: FILES, hasAttachment: true });
     expect(older.hasAttribute('data-kito-like-open')).toBe(true);

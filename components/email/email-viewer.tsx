@@ -51,6 +51,8 @@ import { rememberedTrashOrigin } from "@/lib/trash-origin";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
 import { KITO_MAIL_EDGE, isWordMailHtml, kitoMailFrameCss, kitoQuoteAttribute, mailDropsGutter, paintKitoQuoteToggle, useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
 import { subjectWanderProgress, subjectWanderStep, canSubjectWander, subjectWanderSnapTarget, mix } from "@/lib/kito-subject-wander";
+import { KITO_LINE_MOVING, KITO_LINE_SWING_MS, lineSnapFrames, lineSnapPosition, lineSnapRoom, lineSnapTarget, messageLineBottom, messageLinePositions, readerHeadEdge } from "@/lib/kito-line-snap";
+import { kitoFrames, kitoTextMarked } from "@/components/providers/kito-read-bars";
 import { useMessageActionList, type MessageActionEntry, type MessageActionKey, type MessageActionOptions, type MessageSubmenuKey } from "./message-actions";
 import { useMessageActionShortcut } from "./message-action-shortcuts";
 import { useQuickReplyRestoreStore } from "@/stores/quick-reply-restore-store";
@@ -1856,7 +1858,10 @@ export function EmailViewer({
       if (!card || !pane) return;
       // Bring the newest message's start into view when it's below the fold.
       const cardTop = card.getBoundingClientRect().top - pane.getBoundingClientRect().top;
-      if (cardTop > pane.clientHeight - 96) pane.scrollTop += cardTop - 8;
+      if (cardTop <= pane.clientHeight - 96) return;
+      // kitomail (r7w): on the phone under the glass head, its line at the head's.
+      const edge = readerHeadEdge(pane);
+      pane.scrollTop = edge === null ? pane.scrollTop + cardTop - 8 : lineSnapPosition(pane.scrollTop, messageLineBottom(card), edge);
     });
     return () => cancelAnimationFrame(frame);
   }, [mvNewestToShow]);
@@ -2434,6 +2439,8 @@ export function EmailViewer({
   // on the way. The bar's own title stays hidden (kitomail.css). Too short a
   // message keeps its subject (no data-kito-subject-wander); a scroll that
   // stops halfway settles at the nearer end.
+  // r7w: the line above a message settles too, exactly at the glass head's
+  // line and with a soft swing (lib/kito-line-snap.ts).
   const mizuReader = useKitoDesign() === KITO_DESIGN_MIZU;
   // kitomail (r7m): the text starts where the subject does (hooks/use-kito-mail-edge.ts).
   const kitoMailEdge = useKitoMailEdge(mvMobileViewer && mizuReader);
@@ -2453,6 +2460,9 @@ export function EmailViewer({
     let frame = 0;
     let touching = 0;
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    const content = scroll.firstElementChild;
+    const roomEl = scroll.querySelector<HTMLElement>(':scope > [data-kito-line-room]');
+    let swing: Animation | null = null;
     const draw = () => {
       frame = 0;
       const p = wander ? subjectWanderProgress(scroll.scrollTop, distance) : 0;
@@ -2472,8 +2482,14 @@ export function EmailViewer({
       root.style.setProperty('--kito-subject-rest', step.rest.toFixed(3));
     };
     const measure = () => {
+      watchFrames();
       const barRect = bar.getBoundingClientRect();
       const scrollRect = scroll.getBoundingClientRect();
+      // The page's end brings the next line into place where it is short of a few pixels.
+      if (roomEl && content && !swing) {
+        const end = content.getBoundingClientRect().bottom - scrollRect.bottom + scroll.scrollTop + (parseFloat(getComputedStyle(scroll).paddingBottom) || 0);
+        roomEl.style.height = `${lineSnapRoom(messageLinePositions(scroll), end).toFixed(2)}px`;
+      }
       const headingRect = heading.getBoundingClientRect();
       const titleRect = title.getBoundingClientRect();
       // Safari leaves the font shorthand empty: the parts one by one.
@@ -2500,12 +2516,34 @@ export function EmailViewer({
       root.toggleAttribute('data-kito-subject-wander', wander);
       draw();
     };
+    // The last few pixels: the page is there at once, its content swings into place.
+    const swingTo = (target: number, reduce: boolean) => {
+      const before = scroll.scrollTop;
+      scroll.setAttribute(KITO_LINE_MOVING, '');
+      scroll.scrollTop = target;
+      const off = scroll.scrollTop - before;
+      requestAnimationFrame(() => requestAnimationFrame(() => scroll.removeAttribute(KITO_LINE_MOVING)));
+      if (reduce || off === 0 || typeof content?.animate !== 'function') return;
+      const running = content.animate(lineSnapFrames(off), { duration: KITO_LINE_SWING_MS, easing: 'linear' });
+      swing = running;
+      running.onfinish = () => {
+        swing = null;
+        measure();
+        // Scrolled on by hand meanwhile: that comes to rest as well.
+        settleLater();
+      };
+    };
     const settle = () => {
-      if (!wander || touching > 0) return;
-      const target = subjectWanderSnapTarget(scroll.scrollTop, distance);
-      if (target === null) return;
+      settleTimer = undefined;
+      if (touching > 0 || swing) return;
+      const max = scroll.scrollHeight - scroll.clientHeight;
+      const at = Math.min(Math.max(scroll.scrollTop, 0), max);
+      const end = wander ? subjectWanderSnapTarget(at, distance) : null;
       const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scroll.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
+      const busy = kitoTextMarked(scroll) || (scroll.contains(document.activeElement) && !!document.activeElement?.matches('input, textarea, [contenteditable="true"]'));
+      const line = busy || end === 0 ? null : lineSnapTarget(end ?? at, messageLinePositions(scroll), max, wander ? distance : 0);
+      if (end !== null) scroll.scrollTo({ top: line ?? end, behavior: reduce ? 'auto' : 'smooth' });
+      else if (line !== null) swingTo(line, reduce);
     };
     const hasScrollEnd = 'onscrollend' in scroll;
     const settleLater = () => {
@@ -2515,12 +2553,23 @@ export function EmailViewer({
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(draw);
       // Safari before 26.2 has no scrollend: settle once the scroll has rested.
-      if (!hasScrollEnd) settleLater();
+      if (!hasScrollEnd || settleTimer) settleLater();
     };
     const onTouchStart = (e: TouchEvent) => { touching = e.touches.length; };
     const onTouchEnd = (e: TouchEvent) => {
       touching = e.touches.length;
       if (!hasScrollEnd && touching === 0) settleLater();
+    };
+    // A finger on an HTML message is felt in its frame only.
+    const watched = new Set<Document>();
+    const watchFrames = () => {
+      for (const doc of kitoFrames(scroll)) {
+        if (watched.has(doc)) continue;
+        watched.add(doc);
+        doc.addEventListener('touchstart', onTouchStart, { passive: true });
+        doc.addEventListener('touchend', onTouchEnd, { passive: true });
+        doc.addEventListener('touchcancel', onTouchEnd, { passive: true });
+      }
     };
     measure();
     scroll.addEventListener('scroll', onScroll, { passive: true });
@@ -2541,8 +2590,15 @@ export function EmailViewer({
       scroll.removeEventListener('touchstart', onTouchStart);
       scroll.removeEventListener('touchend', onTouchEnd);
       scroll.removeEventListener('touchcancel', onTouchEnd);
+      for (const doc of watched) {
+        doc.removeEventListener('touchstart', onTouchStart);
+        doc.removeEventListener('touchend', onTouchEnd);
+        doc.removeEventListener('touchcancel', onTouchEnd);
+      }
       if (frame) cancelAnimationFrame(frame);
       if (settleTimer) clearTimeout(settleTimer);
+      if (swing) { swing.onfinish = null; swing.cancel(); }
+      scroll.removeAttribute(KITO_LINE_MOVING);
       root.removeAttribute('data-kito-subject-wander');
       root.removeAttribute('data-kito-subject-arrived');
       root.style.removeProperty('--kito-subject-line');
@@ -6242,6 +6298,7 @@ export function EmailViewer({
           className={cn("desk:hidden bg-background border-b border-border px-4", mvOpenIndex >= 0 && "cursor-pointer", mvOpenIndex >= 0 && mvBefore.length > 0 && "border-t")}
           style={{ paddingBlock: 'var(--density-header-py)' }}
           data-mv-open-header-mobile={mvOpenIndex >= 0 ? "" : undefined}
+          data-kito-message-start=""
           data-plugin-list-avoid=""
           onClick={mvOpenIndex >= 0 ? (e) => {
             if (ignoreConversationHeaderClick(e.target, e.currentTarget)) return;
@@ -6832,6 +6889,8 @@ export function EmailViewer({
           </div>)}
         </div>
       </div>
+      {/* kitomail (r7w): the few pixels the page is short of bringing a message's line to the head's. */}
+      {mvMobileViewer && mizuReader && <div data-kito-line-room="" aria-hidden="true" />}
       </div>
 
       {/* Mounted only while open: the reader renders on every message it opens. */}
