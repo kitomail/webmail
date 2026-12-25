@@ -61,12 +61,14 @@ const SEPARATOR = '[role="separator"]';
 const ICON = ':scope > svg:first-child, :scope > [role="menuitem"] > svg:first-child';
 
 const ENTRY = ':is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"])';
+const ENTRY_OR_OPTION = ':is([role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"],[role="option"])';
 
 /**
  * In such a menu, `data-kito-sep` on the separators, `data-kito-plain` on the entries without an
  * icon and `data-kito-wrap` on a box around an entry: kitomail.css draws the lines and corners by
  * what stands before an entry, and `[role="separator"] + *` made Chrome restyle a whole list for
- * every row added to it.
+ * every row added to it. For the same reason `data-kito-after-entry` (r7x, 25.12.2026) on an entry
+ * right behind another one, instead of `[role="menuitem"] + [role="menuitem"]`.
  */
 function markMenuPage(page: Element): void {
   for (const line of page.querySelectorAll(SEPARATOR)) write(line, "data-kito-sep", "");
@@ -76,12 +78,31 @@ function markMenuPage(page: Element): void {
   for (const entry of page.children) {
     write(entry, "data-kito-plain", entry.matches(SEPARATOR) || entry.querySelector(ICON) ? null : "");
   }
+  for (const entry of page.querySelectorAll(`${ENTRY_OR_OPTION}, [data-kito-after-entry]`)) {
+    write(entry, "data-kito-after-entry", entry.matches(ENTRY_OR_OPTION) && entry.previousElementSibling?.matches(ENTRY_OR_OPTION) ? "" : null);
+  }
+}
+
+const FOOTER = "[data-composer-footer]";
+let marksAboveFooter = false;
+
+/**
+ * kitomail (r7x, 25.12.2026): `data-kito-above-footer` on what stands right above the composer's bar,
+ * which keeps room for it (kitomail.css). `:has(+ [data-composer-footer])` there cost a mail list the
+ * same as the rules above.
+ */
+function markAboveFooter(doc: Document, footers: Element[]): void {
+  if (footers.length === 0 && !marksAboveFooter) return;
+  const above = new Set(footers.map((footer) => footer.previousElementSibling));
+  for (const el of doc.querySelectorAll("[data-kito-above-footer]")) if (!above.has(el)) el.removeAttribute("data-kito-above-footer");
+  for (const el of above) if (el && !el.matches(FOOTER)) write(el, "data-kito-above-footer", "");
+  marksAboveFooter = footers.length > 0;
 }
 
 export type KitoPageMark = keyof typeof KITO_PAGE_MARKS | "mail-head" | "typing" | "focus-proxy";
 
 const MARKS = Object.entries(KITO_PAGE_MARKS) as [keyof typeof KITO_PAGE_MARKS, string][];
-const ANY = [...MARKS.map(([, selector]) => selector), MAIL_HEAD, CARD].join(",");
+const ANY = [...MARKS.map(([, selector]) => selector), MAIL_HEAD, CARD, FOOTER].join(",");
 
 export function kitoMarkAttribute(name: KitoPageMark): string {
   return `data-kito-has-${name}`;
@@ -121,6 +142,7 @@ export function syncKitoPageMarks(doc: Document): Element[] {
     write(card, "data-kito-holds", holds.length > 0 ? holds.join(" ") : null);
   }
   if (root.hasAttribute(kitoMarkAttribute("sheet"))) doc.querySelectorAll(MENU_PAGE).forEach(markMenuPage);
+  markAboveFooter(doc, found.filter((el) => el.matches(FOOTER)));
   syncKitoFocusMarks(doc);
   return heads;
 }

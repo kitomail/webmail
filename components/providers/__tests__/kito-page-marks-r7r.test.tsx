@@ -143,6 +143,35 @@ describe('kitomail: marks on <html> for what is on the page (r7r)', () => {
     expect(entries[3].hasAttribute('data-kito-wrap')).toBe(false);
   });
 
+  it('marks an entry right behind another one in such a menu (r7x)', async () => {
+    render(<KitoPageMarks />);
+    const page = '<div data-kito-sheet-page=""><p>Title</p><button role="menuitem">A</button><button role="menuitemradio">B</button><div role="separator"></div><button role="menuitem">C</button><div><button role="option">D</button><button role="option">E</button></div></div>';
+    const other = add(`<div role="menu">${page}</div>`);
+    const sheet = add(`<div role="menu" data-kito-sheet="">${page}</div>`);
+    await flush();
+    const after = () => [...sheet.querySelectorAll('[data-kito-after-entry]')].map((entry) => entry.textContent);
+    expect(other.querySelectorAll('[data-kito-after-entry]').length).toBe(0);
+    expect(after()).toEqual(['B', 'E']);
+    sheet.querySelector('[role="separator"]')!.remove();
+    sheet.querySelector('[role="option"]')!.remove();
+    await flush();
+    expect(after()).toEqual(['B', 'C']);
+  });
+
+  it("marks what stands right above the composer's bar, and only as long as it does (r7x)", async () => {
+    render(<KitoPageMarks />);
+    const box = add('<div><div class="text"></div><div class="files"></div><div data-composer-footer=""></div></div>');
+    await flush();
+    const above = () => [...document.querySelectorAll('[data-kito-above-footer]')].map((el) => el.className);
+    expect(above()).toEqual(['files']);
+    box.querySelector('.files')!.remove();
+    await flush();
+    expect(above()).toEqual(['text']);
+    box.querySelector('[data-composer-footer]')!.remove();
+    await flush();
+    expect(above()).toEqual([]);
+  });
+
   it('writes nothing when nothing that counts has changed', async () => {
     render(<KitoPageMarks />);
     add(EXAMPLES.nav);

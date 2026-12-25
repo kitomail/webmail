@@ -4,6 +4,7 @@ import { Node as TiptapNode, mergeAttributes, type Editor } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
 import { DOMParser as ProseMirrorDOMParser } from "@tiptap/pm/model";
 import { parseHtmlSafely, sanitizeComposerIslandHtml } from "@/lib/email-sanitization";
+import { KITO_DARK_LINK_CSS, markDarkLinks } from "@/lib/kito-signature-links";
 
 import { SIGNATURE_BLOCK_MARKER } from "./signature-markers";
 
@@ -135,6 +136,11 @@ export const SignatureBlock = TiptapNode.create({
       let appliedHtml = node.attrs.html || "";
       inner.innerHTML = appliedHtml;
       forceLinksToNewTab(inner);
+      // kitomail (r7x): dark links readable on the dark page; only in this copy, never in the mail.
+      markDarkLinks(inner);
+      const linkStyle = document.createElement("style");
+      linkStyle.textContent = KITO_DARK_LINK_CSS;
+      shadow.appendChild(linkStyle);
       shadow.appendChild(inner);
 
       return {
@@ -151,6 +157,7 @@ export const SignatureBlock = TiptapNode.create({
             appliedHtml = nextHtml;
             inner.innerHTML = nextHtml;
             forceLinksToNewTab(inner);
+            markDarkLinks(inner);
           }
           return true;
         },
