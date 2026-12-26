@@ -26,11 +26,12 @@ export function useKitoCalOwn(): boolean {
 
 /**
  * Bulwark's "free scrolling" setting as the calendar has to see it (calendar-app.tsx): on in the
- * block's month, which loads more as it scrolls, whatever the setting says for the other views.
+ * block's views, which load the page before and the next, or more as they scroll, whatever the
+ * setting says for Bulwark's own.
  */
 export function useKitoCalFreeScroll(setting: boolean, view: CalendarViewMode): boolean {
   const own = useKitoCalOwn();
-  return setting || (own && view === "month");
+  return setting || (own && view !== "tasks");
 }
 
 /** Settings > Accessibility > Font size, as a factor; the rows are positioned in pixels and grow with it. */

@@ -87,6 +87,7 @@ function KitoCalMonthScroll({
   form,
   shown,
   focus,
+  selectedDate,
   events,
   calendars,
   tasks,
@@ -114,8 +115,11 @@ function KitoCalMonthScroll({
     () => ({ name: Math.round(NAME_HEIGHT * scale), week: Math.round(WEEK_HEIGHT[form] * scale) }),
     [form, scale],
   );
-  // Another form was on screen until now: this one starts with its month.
-  const [start] = useState(() => (shown.current && monthKey(shown.current) !== monthKey(focus.date) ? shown.current : focus.date));
+  // Another form was on screen until now: this one starts with its month. From another view (r8c) with the day picked there.
+  const [start] = useState(() => {
+    const day = shown.current ?? selectedDate;
+    return monthKey(day) !== monthKey(focus.date) ? day : focus.date;
+  });
   const [middle, setMiddle] = useState(() => startOfMonth(start));
   const months = useMemo(() => layoutMonths(middle, weekStartsOn, size), [middle, weekStartsOn, size]);
   const rows = useMemo(() => rowsOfMonths(months, size), [months, size]);

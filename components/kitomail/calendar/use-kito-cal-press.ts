@@ -9,6 +9,12 @@ const SLACK = 10;
 /** The finger lifting after a long press or a swipe is no tap (ms). */
 const NO_TAP_MS = 400;
 
+/** Where the finger is on the screen (px). */
+export interface KitoPoint {
+  x: number;
+  y: number;
+}
+
 /** The page's own swipe (calendar-app.tsx) turns pages; the block's views do that themselves or not at all. */
 export const KITO_CAL_OWN_TOUCH = {
   onTouchStart: (e: ReactTouchEvent) => e.stopPropagation(),
@@ -21,7 +27,7 @@ export const KITO_CAL_OWN_TOUCH = {
  */
 export function useKitoCalPress(
   ref: RefObject<HTMLElement | null>,
-  { onTap, onPress }: { onTap: (target: Element) => void; onPress?: (target: Element) => void },
+  { onTap, onPress }: { onTap: (target: Element) => void; onPress?: (target: Element, point: KitoPoint) => void },
 ) {
   const handlers = useRef({ onTap, onPress });
   useEffect(() => {
@@ -42,11 +48,12 @@ export function useKitoCalPress(
       stop();
       if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || !handlers.current.onPress) return;
       const target = e.target;
-      start = { x: e.clientX, y: e.clientY };
+      const point = { x: e.clientX, y: e.clientY };
+      start = point;
       timer = setTimeout(() => {
         stop();
         quietUntil = Infinity;
-        handlers.current.onPress?.(target);
+        handlers.current.onPress?.(target, point);
       }, KITO_CAL_PRESS_MS);
     };
     const onMove = (e: PointerEvent) => {

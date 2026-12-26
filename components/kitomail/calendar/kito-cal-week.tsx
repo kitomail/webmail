@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import {
   fitMonthWeek,
   getPrimaryCalendarId,
+  gridReplyState,
   isDeclinedByUser,
   useCvdColor,
   useReplyEmailsFor,
@@ -22,7 +23,8 @@ const DOTS = 3;
 
 /** What every week needs to draw itself; one object for all of them, so they are drawn anew together. */
 export interface KitoWeekData {
-  form: KitoMonthForm;
+  /** r8c: "days" draws the numbers alone (the week's head), "list" with dots (the day's and the agenda's). */
+  form: KitoMonthForm | "days";
   today: string;
   /** The picked day (Month: list). */
   selected?: string;
@@ -43,10 +45,14 @@ export function useKitoEventLook(calendars: Map<string, Calendar>, emails: strin
     event: (event: CalendarEvent) => {
       const id = getPrimaryCalendarId(event);
       const calendar = id ? calendars.get(id) : undefined;
+      const own = emailsFor(event, calendar);
+      const off = event.status === "cancelled" || isDeclinedByUser(event, own);
       return {
         calendar,
         color: paint(event.color || calendar?.color || FALLBACK_COLOR),
-        off: event.status === "cancelled" || isDeclinedByUser(event, emailsFor(event, calendar)),
+        off,
+        /** An invitation not answered yet, or answered with maybe. */
+        open: off ? null : gridReplyState(event, own),
       };
     },
     task: (task: CalendarTask) => {
@@ -57,8 +63,8 @@ export function useKitoEventLook(calendars: Map<string, Calendar>, emails: strin
   }), [calendars, paint, emailsFor]);
 }
 
-/** One week: seven days to tap and, by form, dots under the numbers or the events' titles as bars. */
-export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }: { first: Date; month: string; data: KitoWeekData; top?: number }) {
+/** One week: seven days to tap and, by form, dots under the numbers or the events' titles as bars. `month` greys the days of others. */
+export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }: { first: Date; month?: string; data: KitoWeekData; top?: number }) {
   const t = useTranslations("calendar");
   const look = useKitoEventLook(data.calendars, data.emails);
   const { form, today, selected, events, tasks, recentEventId, fullDate } = data;
@@ -82,32 +88,35 @@ export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }
     };
   }, [first, key, events, tasks, recentEventId, titles]);
 
-  const eventsOf = (i: number) => segments.filter((part) => i >= part.startIndex && i < part.startIndex + part.span);
   const nameOf = (title: string | undefined, none: string) => title || none;
+  // The same for a picked day as for any other: worked out once.
+  const perDay = useMemo(() => days.map((day, i) => {
+    const parts = segments.filter((part) => i >= part.startIndex && i < part.startIndex + part.span);
+    const names = [
+      ...parts.map((part) => part.item.event.title || t("events.no_title")),
+      ...dayTasks[i].map((task) => task.title || t("tasks.no_title")),
+    ];
+    return { date: dayKey(day), parts, label: [fullDate(day), ...names].join(", ") };
+  }), [days, segments, dayTasks, fullDate, t]);
 
   return (
     <div data-kito-kal-woche={key} data-kito-kal-in={month} style={top === undefined ? undefined : { top }}>
       {days.map((day, i) => {
-        const date = dayKey(day);
-        const parts = eventsOf(i);
-        const names = [
-          ...parts.map((part) => nameOf(part.item.event.title, t("events.no_title"))),
-          ...dayTasks[i].map((task) => nameOf(task.title, t("tasks.no_title"))),
-        ];
+        const { date, parts, label } = perDay[i];
         const isToday = date === today;
         return (
           <button
             key={date}
             type="button"
             data-kito-kal-tag={date}
-            data-aus={monthKey(day) === month ? undefined : ""}
+            data-aus={!month || monthKey(day) === month ? undefined : ""}
             data-gewaehlt={date === selected ? "" : undefined}
-            aria-label={[fullDate(day), ...names].join(", ")}
+            aria-label={label}
             aria-current={isToday ? "date" : undefined}
             aria-pressed={selected === undefined ? undefined : date === selected}
           >
             <span data-kito-kal-zahl="">{day.getDate()}</span>
-            {!titles && (
+            {!titles && form !== "days" && (
               <span data-kito-kal-punkte="" aria-hidden="true">
                 {parts.slice(0, DOTS).map((part) => {
                   const { color, off } = look.event(part.item.event);

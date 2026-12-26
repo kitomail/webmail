@@ -3,27 +3,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
-import { addDays, addMonths, differenceInCalendarDays, format, startOfMonth } from "date-fns";
+import { addDays, addMonths, startOfMonth } from "date-fns";
 import {
   ChevronRight,
   agendaDayPart,
-  getEventEndDate,
-  getEventStartDate,
-  primaryLocationName,
   useCalendarLocale,
   useCalendarStore,
-  useCollectionNames,
-  useDisplayDateFormatter,
   useSettingsStore,
-  type CalendarEvent,
-  type CalendarTask,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import type { KitoCalMonthProps } from "@/components/kitomail/calendar/kito-cal-month";
 import { byWeek, dayKey, monthKey, parseDay, weeksOfMonth } from "@/components/kitomail/calendar/kito-cal-months";
+import { KitoEventRow, KitoTaskRow } from "@/components/kitomail/calendar/kito-cal-rows";
 import { useKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
-import { KitoCalWeek, useKitoEventLook, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
+import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
-import { daysOf, useKitoCalEvents, useKitoCalItems, useKitoCalTasks, widenWindow } from "@/components/kitomail/calendar/use-kito-cal-events";
+import { useKitoCalEvents, useKitoCalItems, useKitoCalTasks, widenWindow } from "@/components/kitomail/calendar/use-kito-cal-events";
 import { useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { useKitoCalPager, useKitoCalSwipe } from "@/components/kitomail/calendar/use-kito-cal-pager";
 import { KITO_CAL_OWN_TOUCH, useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
@@ -192,9 +186,9 @@ export function KitoCalMonthList({
             <ChevronRight aria-hidden="true" />
           </button>
           {dayEvents.map(({ event, part }) => (
-            <EventRow key={event.id} event={event} part={part.kind} day={parseDay(selected)} data={data} />
+            <KitoEventRow key={event.id} event={event} part={part.kind} day={parseDay(selected)} data={data} />
           ))}
-          {due.map((task) => <TaskRow key={`${task.id}-${task.due}`} task={task} data={data} />)}
+          {due.map((task) => <KitoTaskRow key={`${task.id}-${task.due}`} task={task} data={data} />)}
           {dayEvents.length + due.length === 0 && <p data-kito-kal-leer="">{t("events.no_events")}</p>}
         </div>
       </div>
@@ -242,55 +236,5 @@ function MonthPager({ pages, height, scale, data, onPick, onTurn, onCreate }: {
         ))}
       </div>
     </div>
-  );
-}
-
-function useClock(): (date: Date) => string {
-  const intl = useDisplayDateFormatter();
-  const twelve = useSettingsStore((state) => state.timeFormat) === "12h";
-  return (date) => (twelve ? intl.dateTime(date, { hour: "numeric", minute: "2-digit", hour12: true }) : format(date, "HH:mm"));
-}
-
-function EventRow({ event, part, day, data }: { event: CalendarEvent; part: "all-day" | "range" | "until"; day: Date; data: KitoWeekData }) {
-  const t = useTranslations("calendar");
-  const tAgenda = useTranslations("ux_p3_pim_cal");
-  const clock = useClock();
-  const names = useCollectionNames();
-  const { calendar, color, off } = useKitoEventLook(data.calendars, data.emails).event(event);
-  const place = primaryLocationName(event) ?? (calendar ? names.calendar(calendar) : "");
-  const days = daysOf(event);
-  const length = days ? differenceInCalendarDays(days.endDay, days.startDay) + 1 : 1;
-  const which = days && length > 1 ? `${differenceInCalendarDays(day, days.startDay) + 1}/${length}` : "";
-  return (
-    <button type="button" data-kito-kal-zeile="" data-termin={event.id} data-aus={off ? "" : undefined}>
-      <span data-uhr="">
-        {part === "all-day" && t("events.all_day")}
-        {part === "until" && tAgenda("agenda_until", { time: clock(getEventEndDate(event)) })}
-        {part === "range" && <>{clock(getEventStartDate(event))}<span>{clock(getEventEndDate(event))}</span></>}
-      </span>
-      <i aria-hidden="true" style={{ backgroundColor: color }} />
-      <span>
-        <b dir="auto">{event.title || t("events.no_title")}</b>
-        <small dir="auto">{[place, which].filter(Boolean).join(" · ")}</small>
-      </span>
-    </button>
-  );
-}
-
-function TaskRow({ task, data }: { task: CalendarTask; data: KitoWeekData }) {
-  const t = useTranslations("calendar");
-  const clock = useClock();
-  const names = useCollectionNames();
-  const { calendar, color, off } = useKitoEventLook(data.calendars, data.emails).task(task);
-  const due = task.due && !task.showWithoutTime ? new Date(task.due) : null;
-  return (
-    <button type="button" data-kito-kal-zeile="" data-aufgabe={task.id} data-aus={off ? "" : undefined}>
-      <span data-uhr="">{due && !Number.isNaN(due.getTime()) ? clock(due) : ""}</span>
-      <i aria-hidden="true" style={{ borderColor: color }} />
-      <span>
-        <b dir="auto">{task.title || t("tasks.no_title")}</b>
-        <small dir="auto">{calendar ? names.calendar(calendar) : ""}</small>
-      </span>
-    </button>
   );
 }

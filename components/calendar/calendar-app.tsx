@@ -27,9 +27,7 @@ import { TasksSkeleton, TasksSkeletonBody, TasksListSkeleton, tasksSkeletonText 
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
 import { KitoCalToolbar as CalendarToolbar } from "@/components/kitomail/calendar/kito-cal-toolbar";
 import { KitoCalMonth as CalendarMonthView } from "@/components/kitomail/calendar/kito-cal-month";
-import { CalendarWeekView } from "@/components/calendar/calendar-week-view";
-import { CalendarDayView } from "@/components/calendar/calendar-day-view";
-import { CalendarAgendaView } from "@/components/calendar/calendar-agenda-view";
+import { KitoCalWeekOf as CalendarWeekView, KitoCalDayOf as CalendarDayView, KitoCalAgendaOf as CalendarAgendaView } from "@/components/kitomail/calendar/kito-cal-views";
 import { TaskListView, filterTasksForList, defaultTaskList } from "@/components/calendar/task-list-view";
 import { CalendarLoadErrorNotice } from "@/components/calendar/calendar-load-error-notice";
 import { TaskToolbar } from "@/components/calendar/task-toolbar";
@@ -608,7 +606,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   );
   // With free scrolling off, every view shows exactly one period around the
   // focus and the edges never widen it.
-  // kitomail (r8a): the phone's own month always loads more as it scrolls.
+  // kitomail (r8a, r8c): the phone's own views always load more as they scroll.
   const calendarFreeScroll = useKitoCalFreeScroll(useSettingsStore((s) => s.calendarFreeScroll), normalizedViewMode);
   const focusKey = format(focus.date, "yyyy-MM-dd");
   const fixedWindowState = useMemo(
@@ -2450,6 +2448,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           return (
             <CalendarWeekView
               {...scrollViewProps}
+              onJump={jumpTo}
               selectedDate={selectedDate}
               events={visibleEvents}
               calendars={allCalendars}
@@ -2481,6 +2480,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           return (
             <CalendarDayView
               {...scrollViewProps}
+              onJump={jumpTo}
               selectedDate={selectedDate}
               events={visibleEvents}
               calendars={allCalendars}
@@ -2508,6 +2508,10 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           return (
             <CalendarAgendaView
               {...scrollViewProps}
+              isMobile={isMobile}
+              selectedDate={selectedDate}
+              onJump={jumpTo}
+              onCreateAtTime={canCreateEvents ? handleGridCreate : undefined}
               events={visibleEvents}
               calendars={allCalendars}
               onSelectEvent={handleSelectEvent}

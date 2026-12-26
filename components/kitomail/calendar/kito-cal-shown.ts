@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { monthKey } from "@/components/kitomail/calendar/kito-cal-months";
 
 /**
  * kitomail (r8a, 26.12.2026): the month the list is at, for the head. It follows the finger at once;
@@ -22,4 +23,13 @@ function subscribe(listener: () => void): () => void {
 
 export function useKitoCalShown(): Date | null {
   return useSyncExternalStore(subscribe, () => shown, () => null);
+}
+
+/** r8c: only its month (yyyy-MM): in the agenda the day changes all the time, and the head names the month. */
+export function useKitoCalShownMonth(): string | null {
+  return useSyncExternalStore(subscribe, () => shown && monthKey(shown), () => null);
+}
+
+export function kitoCalShown(): Date | null {
+  return shown;
 }

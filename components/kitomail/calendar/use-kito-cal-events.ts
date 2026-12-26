@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { differenceInCalendarDays, endOfMonth, startOfMonth } from "date-fns";
+import { differenceInCalendarDays } from "date-fns";
 import {
   getEventDayBounds,
   getEventStartDate,
@@ -11,7 +11,8 @@ import {
   type CalendarEvent,
   type CalendarTask,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
-import { dayKey, parseDay, type KitoCalItem } from "@/components/kitomail/calendar/kito-cal-months";
+import { dayKey, parseDay, type KitoCalItem, type WeekStart } from "@/components/kitomail/calendar/kito-cal-months";
+import { daysOfWindow } from "@/components/kitomail/calendar/kito-cal-time";
 
 interface Kept {
   account: string | null;
@@ -54,7 +55,7 @@ export function useKitoCalTasks(tasks: CalendarTask[] | undefined, from: string,
 
 /**
  * How often Bulwark's window has to be widened on one side so that it holds `needed` days beyond
- * the month it was started for, when it holds `have` (lib/calendar-scroll-window.ts: 30 days first,
+ * the days it was started for, when it holds `have` (lib/calendar-scroll-window.ts: 30 days first,
  * then twice as many, at most a year).
  */
 export function widenSteps(have: number, needed: number): number {
@@ -64,9 +65,10 @@ export function widenSteps(have: number, needed: number): number {
 }
 
 /** Widens Bulwark's window of days to `from`…`to` (yyyy-MM-dd), at once, so that it is loaded once. */
-export function widenWindow({ windowKey, rangeStart, rangeEnd, from, to, onExtendStart, onExtendEnd }: {
-  /** "month:yyyy-MM-dd", the day the window was started for. */
+export function widenWindow({ windowKey, weekStartsOn = 1, rangeStart, rangeEnd, from, to, onExtendStart, onExtendEnd }: {
+  /** "month:yyyy-MM-dd", the view and the day the window was started for. */
   windowKey: string;
+  weekStartsOn?: WeekStart;
   rangeStart: Date;
   rangeEnd: Date;
   from: string;
@@ -74,9 +76,7 @@ export function widenWindow({ windowKey, rangeStart, rangeEnd, from, to, onExten
   onExtendStart?: () => void;
   onExtendEnd?: () => void;
 }): void {
-  const anchor = parseDay(windowKey.slice(windowKey.indexOf(":") + 1));
-  const first = startOfMonth(anchor);
-  const last = endOfMonth(anchor);
+  const { first, last } = daysOfWindow(windowKey, weekStartsOn);
   // What it holds may be up to a week more than what was asked for: whole weeks. One step too many costs nothing.
   const before = widenSteps(differenceInCalendarDays(first, rangeStart) - 6, differenceInCalendarDays(first, parseDay(from)));
   const after = widenSteps(differenceInCalendarDays(rangeEnd, last) - 6, differenceInCalendarDays(parseDay(to), last));
@@ -111,7 +111,7 @@ export function keptEventsFor(
 }
 
 /**
- * kitomail (r8a, 26.12.2026): the month's events. Bulwark holds the events of the days it loaded
+ * kitomail (r8a, 26.12.2026): the events of the days on screen. Bulwark holds the events of the days it loaded
  * last: back from a day the month would stand empty until it is loaded again. Until then it shows
  * what it showed before. Kept in memory only, and only for the account it was read for.
  */

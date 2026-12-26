@@ -21,17 +21,24 @@ export function pageOfSwipe(dx: number, ms: number, width: number): -1 | 0 | 1 {
   return dx < 0 ? 1 : -1;
 }
 
+/** Ends the slide under way: one page turns at a time, whichever part of the view the finger is on. */
+let finishSlide: (() => void) | null = null;
+
 /**
  * kitomail (r8a, 26.12.2026): turns pages sideways. `window` holds `track` with three pages beside
  * each other; the track follows the finger and slides on to the next page or back. The finger moves
  * one element and nothing is drawn anew until the page is turned. Up and down stays the browser's
  * (touch-action: pan-y in kitomail.css). `page` names the page in the middle.
+ *
+ * r8c: `along` is the track of another part of the view that goes with it (the week's days above
+ * its hours); it has a pager of its own for a finger there.
  */
 export function useKitoCalPager(
   frame: RefObject<HTMLElement | null>,
   track: RefObject<HTMLElement | null>,
   page: string,
   onPage: (step: -1 | 1) => void,
+  along?: RefObject<HTMLElement | null>,
 ) {
   const turn = useRef(onPage);
   useEffect(() => {
@@ -47,13 +54,19 @@ export function useKitoCalPager(
 
   useEffect(() => {
     const root = frame.current;
-    const el = track.current;
-    if (!root || !el) return;
+    if (!root || !track.current) return;
+    // The other part may be drawn later than this one.
+    const move = (transform: string, transition = "none") => {
+      for (const el of [track.current, along?.current]) {
+        if (!el) continue;
+        el.style.transition = transition;
+        el.style.transform = transform;
+      }
+    };
     let start: { id: number; x: number; y: number; t: number } | null = null;
     let sideways: boolean | null = null;
     let dx = 0;
     let quietUntil = 0;
-    let finish: (() => void) | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const rtl = () => getComputedStyle(root).direction === "rtl";
 
@@ -61,23 +74,21 @@ export function useKitoCalPager(
       const done = () => {
         if (timer) clearTimeout(timer);
         timer = null;
-        finish = null;
+        if (finishSlide === done) finishSlide = null;
         if (step) turn.current(rtl() ? (-step as -1 | 1) : step);
       };
       if (prefersReducedMotion()) {
-        el.style.transition = "none";
-        el.style.transform = "";
+        move("");
         done();
         return;
       }
-      el.style.transition = `transform ${KITO_CAL_PAGE_MS}ms ${EASING}`;
-      el.style.transform = step ? `translateX(${-step * 100}%)` : "";
-      finish = done;
+      move(step ? `translateX(${-step * 100}%)` : "", `transform ${KITO_CAL_PAGE_MS}ms ${EASING}`);
+      finishSlide = done;
       timer = setTimeout(done, KITO_CAL_PAGE_MS);
     };
     const onDown = (e: PointerEvent) => {
       // The next swipe starts before the last page has come to rest.
-      finish?.();
+      finishSlide?.();
       if (!e.isPrimary || e.button !== 0) return;
       start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
       sideways = null;
@@ -93,8 +104,7 @@ export function useKitoCalPager(
         if (sideways) root.setPointerCapture?.(e.pointerId);
       }
       if (!sideways) return;
-      el.style.transition = "none";
-      el.style.transform = `translateX(${dx}px)`;
+      move(`translateX(${dx}px)`);
     };
     const onEnd = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
@@ -118,14 +128,17 @@ export function useKitoCalPager(
     root.addEventListener("pointercancel", onEnd, { passive: true });
     root.addEventListener("click", onClick, { capture: true });
     return () => {
-      if (timer) clearTimeout(timer);
+      if (timer) {
+        clearTimeout(timer);
+        finishSlide = null;
+      }
       root.removeEventListener("pointerdown", onDown);
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerup", onEnd);
       root.removeEventListener("pointercancel", onEnd);
       root.removeEventListener("click", onClick, { capture: true });
     };
-  }, [frame, track]);
+  }, [frame, track, along]);
 }
 
 /**
