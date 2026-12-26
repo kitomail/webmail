@@ -5833,3 +5833,13 @@ html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!imp
 @media (max-width:767px) and (min-resolution:2.9dppx){:root{--kito-haar:calc(var(--kito-haar-punkte) * 1px / 3)}}
 @media (max-width:767px) and (min-resolution:3.4dppx){:root{--kito-haar:calc(var(--kito-haar-punkte) * 1px / 3.5)}}
 @media (max-width:767px) and (min-resolution:3.9dppx){:root{--kito-haar:calc(var(--kito-haar-punkte) * 1px / 4)}}
+
+/* === Rubrik 1z-z218 (Test LXC 107, 26.12.2026): Handy – Leiste in „Mail lesen“ auf älteren iPhones unten statt oben. Desktop unverändert.
+   Ursache: Die Zeile, in der die Leiste steckt, ist ein Container für Größenabfragen (container-type:inline-size). In älteren Browsern richtet sich eine feste Leiste (position:fixed)
+   dann nach dieser Zeile oben statt nach dem Bildschirm. Neuere Browser machen das nicht mehr.
+   Lösung: Am Handy ist die Zeile kein Container. Die Abfragen daran (Beschriftungen ab 30rem) greifen in der Handy-Leiste ohnehin nicht.
+   Regel für neue Leisten: Über einem Element mit position:fixed darf kein Container stehen.
+   Rückweg: kitomail.css 1z-z217. === */
+@media (max-width:767px){
+  html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] > div > div{container-type:initial!important}
+}
