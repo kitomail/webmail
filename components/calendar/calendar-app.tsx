@@ -25,7 +25,7 @@ import { CalendarSkeleton, CalendarSkeletonBody, CalendarViewSkeleton, calendarS
 import { SkeletonRegion } from "@/components/boot-skeleton/kit";
 import { TasksSkeleton, TasksSkeletonBody, TasksListSkeleton, tasksSkeletonText } from "@/components/boot-skeleton/tasks-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
-import { CalendarToolbar } from "@/components/calendar/calendar-toolbar";
+import { KitoCalToolbar as CalendarToolbar } from "@/components/kitomail/calendar/kito-cal-toolbar";
 import { CalendarMonthView } from "@/components/calendar/calendar-month-view";
 import { CalendarWeekView } from "@/components/calendar/calendar-week-view";
 import { CalendarDayView } from "@/components/calendar/calendar-day-view";

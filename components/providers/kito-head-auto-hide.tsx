@@ -7,8 +7,8 @@ import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-hea
 /**
  * kitomail (r6g, 19.12.2026, phone, Mizu): the head pill gives the list its room. Scrolling
  * down slides it up out of sight, scrolling up brings it straight back; at the top of a list
- * it always shows. Mail, Contacts, Files and the settings list (r6j, 20.12.2026) - the calendar
- * keeps its pill in place.
+ * it always shows. Mail, Contacts, Files, the settings list (r6j, 20.12.2026) and the calendar
+ * (r7z, 26.12.2026).
  *
  * This only marks the pill (`data-kito-head-away`) and says how far it has to go
  * (`--kito-head-away`); kitomail.css moves it, with the timings set there (--mz-kopf-*).
@@ -42,6 +42,12 @@ import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-hea
  * r7g (22.12.2026): the two switches count each for its own part. "Always show search bar"
  * holds the pill alone; navigation, Compose and "+" still go and come back with the
  * scrolling. "Always show navigation" holds the bars at the bottom alone (kitomail.css).
+ *
+ * r7z (26.12.2026): the calendar too (components/kitomail/calendar). Its head marks itself with
+ * `data-kito-kal-weg` while its pill is away, so that kitomail.css moves the row below the pill
+ * and makes it glass. Another view and Today bring everything back (kitoHeadRest): the view's own
+ * way to a day or hour is no scrolling of the user's. The calendar's head of the other design
+ * ([data-kito-cal-head]) keeps its pill in place.
  */
 
 /** How far a list must scroll one way before the pill goes or comes back (px). */
@@ -58,6 +64,10 @@ export const KITO_TURN_SETTLE_MS = 800;
 export const KITO_TURN_LOOK_MS = 3000;
 /** How long a list's size must rest before it is asked whether it still scrolls (ms). */
 export const KITO_LIST_REST_MS = 150;
+/** On the calendar's head while its pill is away. */
+export const KITO_CAL_AWAY = "data-kito-kal-weg";
+const KITO_CAL_HEAD = "[data-kito-kal-kopf]";
+const KITO_HEAD_REST_EVENT = "kito-head-rest";
 /** On <body> while the list on screen is scrolled down: the bars at the bottom are away. */
 export const KITO_FOOT_AWAY = "data-kito-foot-away";
 
@@ -65,7 +75,12 @@ const PILLS = "header[data-mobile-mail-header], [data-kito-files-head], [data-ki
 /** Scrolling inside these moves no pill. */
 export const KITO_OWN_SCROLL = '[role="dialog"], [role="menu"], [data-kito-dialog-sheet], [data-kito-action-sheet]';
 
-/** The head pill on screen now; none in the calendar. */
+/** Brings the pill and the bars back; the scrolling just after is the page's own and moves nothing. */
+export function kitoHeadRest(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(KITO_HEAD_REST_EVENT));
+}
+
+/** The head pill on screen now; none in a calendar whose pill stays ([data-kito-cal-head]). */
 export function kitoHeadPill(root: ParentNode): HTMLElement | null {
   const pills = root.querySelectorAll<HTMLElement>(PILLS);
   for (const pill of pills) {
@@ -75,14 +90,14 @@ export function kitoHeadPill(root: ParentNode): HTMLElement | null {
   return null;
 }
 
-/** The pill of the page at hand, also while it is hidden behind an open message; none in the calendar. */
+/** The pill of the page at hand, also while it is hidden behind an open message; none in a calendar whose pill stays. */
 export function kitoHeadPillAny(root: ParentNode): HTMLElement | null {
   const visible = kitoHeadPill(root);
   if (visible) return visible;
   return [...root.querySelectorAll<HTMLElement>(PILLS)].find((pill) => !pill.closest("[data-kito-cal-head]")) ?? null;
 }
 
-const MOVES_ALONG = "nav[data-mobile-navigation], [data-floating-compose], [data-kito-plus], button[data-kito-empty-fab]";
+const MOVES_ALONG = 'nav[data-mobile-navigation], [data-floating-compose], [data-kito-plus], button[data-kito-empty-fab], button[data-tour="create-event-button"]';
 
 /** Runs `change` with the pill and the bars standing still: they are there or away at once, without a slide. */
 export function withoutKitoSlide(pill: HTMLElement, change: () => void): void {
@@ -100,7 +115,7 @@ export function withoutKitoSlide(pill: HTMLElement, change: () => void): void {
  */
 export function kitoHeadStays(pill: HTMLElement, active: Element | null): boolean {
   if (pill.hasAttribute("data-kito-select-head")) return true;
-  if (pill.closest("[data-kito-search-page]")) return true;
+  if (pill.closest("[data-kito-search-page], [data-kito-kal-suche]")) return true;
   if (active && pill.contains(active) && active.matches("input, textarea, [contenteditable='true']")) return true;
   return !!pill.querySelector('[aria-expanded="true"]');
 }
@@ -164,12 +179,18 @@ export function kitoHeadRestingBottom(pill: HTMLElement): number {
 
 function show(pill: HTMLElement | null) {
   pill?.removeAttribute("data-kito-head-away");
+  pill?.closest(KITO_CAL_HEAD)?.removeAttribute(KITO_CAL_AWAY);
 }
 
 function hide(pill: HTMLElement) {
   if (pill.hasAttribute("data-kito-head-away")) return;
   pill.style.setProperty("--kito-head-away", `${-Math.round(kitoHeadRestingBottom(pill) + KITO_HEAD_GAP)}px`);
+  setAway(pill);
+}
+
+function setAway(pill: HTMLElement) {
   pill.setAttribute("data-kito-head-away", "");
+  pill.closest(KITO_CAL_HEAD)?.setAttribute(KITO_CAL_AWAY, "");
 }
 
 export function KitoHeadAutoHide() {
@@ -231,6 +252,12 @@ export function KitoHeadAutoHide() {
       if (pinned) show(current);
     };
 
+    const onRest = () => {
+      state = { run: 0, away: false };
+      settleUntil = now() + KITO_HEAD_SETTLE_MS;
+      bring();
+    };
+
     const hiddenWatch = typeof ResizeObserver === "function"
       ? new ResizeObserver((entries) => {
           for (const entry of entries) {
@@ -257,7 +284,7 @@ export function KitoHeadAutoHide() {
       withoutKitoSlide(pill, () => {
         if (!pinned && was.shift) {
           pill.style.setProperty("--kito-head-away", was.shift);
-          pill.setAttribute("data-kito-head-away", "");
+          setAway(pill);
         }
         state = { run: 0, away: true };
         awayFor = was;
@@ -352,12 +379,14 @@ export function KitoHeadAutoHide() {
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
     window.addEventListener("storage", onPinned);
+    window.addEventListener(KITO_HEAD_REST_EVENT, onRest);
     return () => {
       stopLooking?.();
       phone.removeEventListener?.("change", onTurn);
       document.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
       window.removeEventListener("storage", onPinned);
+      window.removeEventListener(KITO_HEAD_REST_EVENT, onRest);
       hiddenWatch?.disconnect();
       bring();
       document.body?.removeAttribute(KITO_FOOT_AWAY);

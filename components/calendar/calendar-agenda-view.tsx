@@ -171,7 +171,8 @@ export function CalendarAgendaView({
     const target = focusRowRef.current;
     if (!el) return;
     el.scrollTop = target
-      ? el.scrollTop + target.getBoundingClientRect().top - el.getBoundingClientRect().top
+      // kitomail (r7z): below the list's own padding, which on the phone is under the calendar's head.
+      ? el.scrollTop + target.getBoundingClientRect().top - el.getBoundingClientRect().top - (parseFloat(getComputedStyle(el).paddingTop) || 0)
       : 0;
   }, []);
 

@@ -1,9 +1,9 @@
 import { act, render, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KitoHeadAutoHide, kitoHeadNext, kitoHeadPill, kitoHeadStays, kitoTranslateY, KITO_HEAD_SETTLE_MS, KITO_HEAD_THRESHOLD } from '../kito-head-auto-hide';
+import { KitoHeadAutoHide, kitoHeadNext, kitoHeadPill, kitoHeadRest, kitoHeadStays, kitoTranslateY, KITO_CAL_AWAY, KITO_FOOT_AWAY, KITO_HEAD_SETTLE_MS, KITO_HEAD_THRESHOLD } from '../kito-head-auto-hide';
 
 // kitomail (r6g, 19.12.2026, phone, Mizu): the head pill slides away while a list scrolls down
-// and comes back when it scrolls up - in Mail, Contacts and Files, not in the calendar.
+// and comes back when it scrolls up - in Mail, Contacts, Files and the calendar (r7z).
 
 function shown(el: Element, on = true) {
   (el as HTMLElement).getClientRects = () => (on ? [{}] : []) as unknown as DOMRectList;
@@ -81,6 +81,37 @@ describe('kitomail: head pill gives the list its room (r6g)', () => {
 
   it('leaves the calendar\'s pill in place', () => {
     const list = page('<div data-kito-cal-head=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
+    render(<KitoHeadAutoHide />);
+    scrollTo(list, 100); scrollTo(list, 200);
+    expect(away()).toBe(false);
+  });
+
+  it('moves the calendar\'s own head in Mizu, which marks itself (r7z)', () => {
+    const list = page('<div data-kito-kal-kopf=""><header data-mobile-mail-header=""></header><div data-kito-kal-band=""></div></div><div data-list=""></div>');
+    const head = document.querySelector('[data-kito-kal-kopf]')!;
+    render(<KitoHeadAutoHide />);
+    scrollTo(list, 100); scrollTo(list, 200);
+    expect(away()).toBe(true);
+    expect(head.hasAttribute(KITO_CAL_AWAY)).toBe(true);
+    scrollTo(list, 150);
+    expect(away()).toBe(false);
+    expect(head.hasAttribute(KITO_CAL_AWAY)).toBe(false);
+  });
+
+  it('another view or Today brings everything back, and the page\'s own scrolling after it moves nothing (r7z)', () => {
+    const list = page('<div data-kito-kal-kopf=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
+    render(<KitoHeadAutoHide />);
+    scrollTo(list, 100); scrollTo(list, 200);
+    expect(document.body.hasAttribute(KITO_FOOT_AWAY)).toBe(true);
+    kitoHeadRest();
+    expect(away()).toBe(false);
+    expect(document.body.hasAttribute(KITO_FOOT_AWAY)).toBe(false);
+    scrollTo(list, 700);
+    expect(away()).toBe(false);
+  });
+
+  it('keeps the calendar\'s pill while its search is open (r7z)', () => {
+    const list = page('<div data-kito-kal-kopf="" data-kito-kal-suche=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
     render(<KitoHeadAutoHide />);
     scrollTo(list, 100); scrollTo(list, 200);
     expect(away()).toBe(false);
