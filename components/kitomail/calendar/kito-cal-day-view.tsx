@@ -100,8 +100,8 @@ export function KitoCalDayView(props: CalendarDayViewProps & { onJump?: (date: D
           />
           <KitoCalDayInfo track={hoursTrack} page={selected} onTurn={(step) => go(addDays(day, step))}>
             <div data-kito-kal-datum="" style={{ height: dateHeight }}>
-              <span>{data.fullDate(day)}</span>
               {allHours}
+              <span>{data.fullDate(day)}</span>
             </div>
             {count > 0 && (
               <KitoCalWholeDay

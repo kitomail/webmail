@@ -103,6 +103,13 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     expect(screen.queryByRole('button', { name: 'views.today' })).toBeNull();
   });
 
+  it('Tasks have no weekdays, but room for their filters (r8d)', () => {
+    const { container } = setup({ viewMode: 'tasks' });
+    expect(container.querySelector('[data-kito-kal-kopf]')?.getAttribute('data-kito-kal-form')).toBe('tasks');
+    expect(container.querySelector('[data-kito-kal-tage]')).toBeNull();
+    expect(container.querySelector('[data-kito-kal-fach]')).not.toBeNull();
+  });
+
   it('brings the bars back with another view and with Today', () => {
     const { rerender, props } = setup();
     expect(rest).not.toHaveBeenCalled();

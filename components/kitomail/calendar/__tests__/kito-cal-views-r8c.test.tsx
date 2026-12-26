@@ -5,6 +5,7 @@ import { useCalendarStore } from '@/stores/calendar-store';
 import { useSettingsStore } from '@/stores/settings-store';
 import { keepKitoCalHour, takeKitoCalHour } from '../kito-cal-hour-kept';
 import { kitoCalShown, setKitoCalShown } from '../kito-cal-shown';
+import { KITO_HOUR_HEIGHT as HOUR } from '../kito-cal-hours';
 import { setKitoCalSlot } from '../kito-cal-slot';
 import { KitoCalAgendaOf, KitoCalDayOf, KitoCalWeekOf } from '../kito-cal-views';
 import { forgetKitoCalEvents } from '../use-kito-cal-events';
@@ -72,6 +73,10 @@ function swipe(target: Element, from: number, to: number) {
   act(() => { vi.advanceTimersByTime(400); });
 }
 
+/** jsdom lays nothing out: a view with a height is one that is on screen. */
+const high = { value: 1 };
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => high.value });
+
 let slot: HTMLElement;
 const onScreen = '[data-kito-kal-spalten]:not([inert])';
 const columns = () => [...document.querySelectorAll<HTMLElement>(`${onScreen} [data-kito-kal-spalte]`)].map((el) => el.dataset.kitoKalSpalte);
@@ -130,8 +135,8 @@ describe('the week', () => {
 
   it('puts an event at its time, by its length', () => {
     week();
-    expect(block('Zahnarzt').style.getPropertyValue('--o')).toBe(`${9.5 * 64 + 1}px`);
-    expect(block('Zahnarzt').style.getPropertyValue('--h')).toBe('62px');
+    expect(block('Zahnarzt').style.getPropertyValue('--o')).toBe(`${9.5 * HOUR + 1}px`);
+    expect(block('Zahnarzt').style.getPropertyValue('--h')).toBe(`${HOUR - 2}px`);
     expect(block('Zahnarzt').getAttribute('aria-label')).toBe('Zahnarzt, 09:30 – 10:30');
     expect(block('Absage').dataset.aus).toBe('');
     expect(block('Garten').dataset.lang).toBe('');
@@ -185,7 +190,7 @@ describe('the week', () => {
     useSettingsStore.setState({ defaultEventLength: 60 } as never);
     const { props } = week();
     const column = document.querySelector(`${onScreen} [data-kito-kal-spalte="2027-01-13"]`)!;
-    finger(column, 'pointerdown', 150, 12 * 64 + 40);
+    finger(column, 'pointerdown', 150, 12.6 * HOUR);
     act(() => { vi.advanceTimersByTime(600); });
     expect(props.onCreateAtTime).toHaveBeenCalledWith(new Date(2027, 0, 13, 12, 30), new Date(2027, 0, 13, 13, 30));
   });

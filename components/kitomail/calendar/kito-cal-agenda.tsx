@@ -20,6 +20,7 @@ import { setKitoCalShown, useKitoCalShown } from "@/components/kitomail/calendar
 import { useKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
 import { KITO_STRIP_HEIGHT, KitoCalStrip } from "@/components/kitomail/calendar/kito-cal-strip";
 import type { KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
+import { isKitoCalOut } from "@/components/kitomail/calendar/use-kito-cal-near";
 import { useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { KITO_CAL_OWN_TOUCH, useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
 
@@ -117,7 +118,7 @@ export function KitoCalAgenda(props: CalendarAgendaViewProps & {
   const lift = useRef<HTMLDivElement>(null);
   const read = useCallback(() => {
     const el = list.current;
-    if (!el || days.length === 0) return;
+    if (!el || days.length === 0 || isKitoCalOut(el)) return;
     const top = el.scrollTop;
     // The day whose heading stands right under the head, which is the one marked in the head's week.
     const away = !!lift.current && !!document.querySelector("[data-kito-kal-kopf][data-kito-kal-weg]");
@@ -132,7 +133,7 @@ export function KitoCalAgenda(props: CalendarAgendaViewProps & {
   const ownJump = useRef(false);
   const rest = useCallback(() => {
     const el = list.current;
-    if (!el || !place.current) return;
+    if (!el || !place.current || isKitoCalOut(el)) return;
     draw(el.scrollTop, AHEAD / 2);
     onVisibleDateChange?.(parseDay(place.current.key));
     if (!moved.current || isLoading) return;

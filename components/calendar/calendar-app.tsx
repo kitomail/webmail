@@ -21,16 +21,16 @@ import { toast, useToastStore } from "@/stores/toast-store";
 import { useIsFullDesktop, useIsMobile } from "@/hooks/use-media-query";
 import { useAccountPrincipalEmails } from "@/hooks/use-account-principal-emails";
 import { Button } from "@/components/ui/button";
-import { CalendarSkeleton, CalendarSkeletonBody, CalendarViewSkeleton, calendarSkeletonText } from "@/components/boot-skeleton/calendar-skeleton";
+import { CalendarSkeleton, CalendarSkeletonBody, calendarSkeletonText } from "@/components/boot-skeleton/calendar-skeleton";
 import { SkeletonRegion } from "@/components/boot-skeleton/kit";
 import { TasksSkeleton, TasksSkeletonBody, TasksListSkeleton, tasksSkeletonText } from "@/components/boot-skeleton/tasks-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
 import { KitoCalToolbar as CalendarToolbar } from "@/components/kitomail/calendar/kito-cal-toolbar";
 import { KitoCalMonth as CalendarMonthView } from "@/components/kitomail/calendar/kito-cal-month";
-import { KitoCalWeekOf as CalendarWeekView, KitoCalDayOf as CalendarDayView, KitoCalAgendaOf as CalendarAgendaView } from "@/components/kitomail/calendar/kito-cal-views";
-import { TaskListView, filterTasksForList, defaultTaskList } from "@/components/calendar/task-list-view";
+import { KitoCalWeekOf as CalendarWeekView, KitoCalDayOf as CalendarDayView, KitoCalAgendaOf as CalendarAgendaView, KitoCalViewSkeletonOf as CalendarViewSkeleton } from "@/components/kitomail/calendar/kito-cal-views";
+import { filterTasksForList, defaultTaskList } from "@/components/calendar/task-list-view";
 import { CalendarLoadErrorNotice } from "@/components/calendar/calendar-load-error-notice";
-import { TaskToolbar } from "@/components/calendar/task-toolbar";
+import { KitoCalTaskToolbar as TaskToolbar, KitoCalTaskListOf as TaskListView } from "@/components/kitomail/calendar/kito-cal-tasks";
 import { TasksSidebarFilters } from "@/components/calendar/tasks-sidebar-filters";
 import { PluginActions } from "@/components/plugins/plugin-actions";
 import { PluginTaskView, usePluginTaskView } from "@/components/plugins/plugin-task-view";
@@ -2392,7 +2392,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
     // where the real one is about to be drawn.
     if (isLoading && calendars.length === 0) {
       if (tasksSurface) return <TasksListSkeleton label={t("status.loading_calendars")} text={tasksText} />;
-      return <CalendarViewSkeleton view={normalizedViewMode} label={t("status.loading_calendars")} text={skeletonText} />;
+      return <CalendarViewSkeleton isMobile={isMobile} view={normalizedViewMode} label={t("status.loading_calendars")} text={skeletonText} />;
     }
 
     const viewContent = (() => {
@@ -2527,6 +2527,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         case "tasks": {
           const taskList = (
             <TaskListView
+              isMobile={isMobile}
               tasks={taskStore.tasks}
               calendars={displayCalendars}
               filter={taskStore.filter}

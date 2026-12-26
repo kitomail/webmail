@@ -6,6 +6,8 @@ import { useCalendarStore } from '@/stores/calendar-store';
 import { setKitoMonthForm } from '../kito-cal-form';
 import { KitoCalMonth } from '../kito-cal-month';
 import { keepKitoCalPlace, takeKitoCalPlace } from '../kito-cal-place';
+import { monthKey } from '../kito-cal-months';
+import { kitoCalShown } from '../kito-cal-shown';
 import { setKitoCalSlot } from '../kito-cal-slot';
 import { forgetKitoCalEvents } from '../use-kito-cal-events';
 
@@ -58,6 +60,10 @@ function finger(target: Element, type: string, x = 0, y = 0) {
   Object.defineProperties(e, { isPrimary: { value: true }, pointerId: { value: 1 } });
   act(() => { target.dispatchEvent(e); });
 }
+
+/** jsdom lays nothing out: a view with a height is one that is on screen. */
+const high = { value: 1 };
+Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => high.value });
 
 let slot: HTMLElement;
 beforeEach(() => {
@@ -163,6 +169,30 @@ describe('the month of its own (kitomail r8a)', () => {
     expect(told).not.toHaveBeenCalled();
     move(10);
     expect(told).toHaveBeenCalledWith(new Date(2027, 1, 1));
+  });
+
+  it('keeps its place while it is put away as a whole, as printing does (r8d)', () => {
+    let resized = () => {};
+    vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { resized = cb; } observe() {} disconnect() {} });
+    try {
+      const { container } = setup();
+      const list = container.querySelector<HTMLElement>('[data-kito-kal-monat]')!;
+      const place = list.scrollTop;
+      expect(monthKey(kitoCalShown()!)).toBe('2027-01');
+      // Without a height the list says it is at its start. It used to load earlier months for that, without end.
+      high.value = 0;
+      list.scrollTop = 0;
+      act(() => resized());
+      fireEvent.scroll(list);
+      expect(monthKey(kitoCalShown()!)).toBe('2027-01');
+      high.value = 1;
+      act(() => resized());
+      expect(list.scrollTop).toBe(place);
+      expect(monthKey(kitoCalShown()!)).toBe('2027-01');
+    } finally {
+      high.value = 1;
+      vi.unstubAllGlobals();
+    }
   });
 
   it('starts a window of its own where Bulwark\'s ends', () => {

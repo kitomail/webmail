@@ -49,6 +49,8 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  * r8c: the week, the day and the agenda are the block's own as well and put their days there; the
  * form then names the view. Another view starts with what is on screen, also after scrolling.
  *
+ * r8d: the tasks as well; they have no weekdays and put their filters there.
+ *
  * r8b (26.12.2026): opening the search changes the pill alone. Until something is typed the view is
  * still there, and so are its month, Today, the view menu and the weekdays (`data-kito-kal-sucht`
  * keeps the pill in place meanwhile); the view does not jump.
@@ -89,7 +91,9 @@ export function KitoCalHead({
   const searching = !!mobileSearchField;
   const results = searching && found;
   const inMonth = viewMode === "month";
-  const form = !own || viewMode === "tasks" || title ? undefined : inMonth ? monthForm : viewMode;
+  // The tasks have no weekdays, and are the block's own with every calendar.
+  const inTasks = viewMode === "tasks";
+  const form = inTasks ? viewMode : !own || title ? undefined : inMonth ? monthForm : viewMode;
 
   // Another view starts with everything in place; its own way to its first position is no scrolling.
   const view = own && inMonth ? `${viewMode}:${monthForm}` : viewMode;
@@ -104,10 +108,10 @@ export function KitoCalHead({
     if (viewMode !== "month" && viewMode !== "day") keepKitoCalPlace(null);
   }, [viewMode]);
 
-  const hasDates = viewMode !== "tasks" && !title;
+  const hasDates = !inTasks && !title;
   // What is on screen, which may have been scrolled away from the selected day.
   const shownMonth = useKitoCalShownMonth();
-  const shown = form && shownMonth ? parseDay(`${shownMonth}-01`) : visibleDate ?? selectedDate;
+  const shown = form && hasDates && shownMonth ? parseDay(`${shownMonth}-01`) : visibleDate ?? selectedDate;
   const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(shown);
   const views = enableCalendarTasks ? [...VIEWS, "tasks" as const] : VIEWS;
   const letters = useMemo(() => {
@@ -122,7 +126,7 @@ export function KitoCalHead({
   const leaveTo = (mode: CalendarViewMode) => {
     // Scrolled away from the picked day: the other view starts there. A month stands for today, or its first day.
     const scrolledTo = kitoCalShown();
-    if (form && scrolledTo) {
+    if (form && hasDates && scrolledTo) {
       const day = !inMonth ? scrolledTo : monthKey(scrolledTo) === monthKey(selectedDate) ? selectedDate
         : monthKey(scrolledTo) === today.slice(0, 7) ? parseDay(today) : scrolledTo;
       if (dayKey(day) !== dayKey(selectedDate)) useCalendarStore.getState().setSelectedDate(day);
@@ -207,9 +211,11 @@ export function KitoCalHead({
       )}
       {!results && form && (
         <>
-          <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
-            {letters.map((letter, i) => <span key={i}>{letter}</span>)}
-          </div>
+          {hasDates && (
+            <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
+              {letters.map((letter, i) => <span key={i}>{letter}</span>)}
+            </div>
+          )}
           <div ref={setKitoCalSlot} data-kito-kal-fach="" data-kito-kal-gleitet="" />
         </>
       )}

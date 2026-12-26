@@ -23,7 +23,7 @@ export interface KitoBlock<T> {
 }
 
 /** How much of a narrow column the first of three or more events at the same time keeps. */
-export const KITO_FIRST_LANE = 0.62;
+export const KITO_FIRST_LANE = 0.56;
 
 /** Splits what overlaps from what does not; `sorted` by start. */
 export function overlapGroups<T extends { startMinutes: number; endMinutes: number }>(sorted: T[]): T[][] {

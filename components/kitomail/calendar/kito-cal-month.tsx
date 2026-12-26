@@ -31,6 +31,7 @@ import { keepKitoCalPlace, takeKitoCalPlace } from "@/components/kitomail/calend
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
 import { useKitoCalEvents, useKitoCalItems, useKitoCalTasks, widenWindow } from "@/components/kitomail/calendar/use-kito-cal-events";
+import { isKitoCalOut } from "@/components/kitomail/calendar/use-kito-cal-near";
 import { useKitoCalOwn, useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { KITO_CAL_OWN_TOUCH, useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
 
@@ -161,7 +162,7 @@ function KitoCalMonthScroll({
   // names the month. Bulwark hears of it, and loads what is further away, when it has come to rest.
   const read = useCallback(() => {
     const el = list.current;
-    if (!el) return;
+    if (!el || isKitoCalOut(el)) return;
     const top = el.scrollTop;
     const index = rowIndexAt(months, top + NEAR_HEAD * scale);
     const month = months[index];
@@ -185,7 +186,7 @@ function KitoCalMonthScroll({
       reported.current = place.month;
       onVisibleDateChange?.(parseDay(`${place.month}-01`));
     }
-    if (list.current) draw(list.current.scrollTop, AHEAD / 2);
+    if (list.current && !isKitoCalOut(list.current)) draw(list.current.scrollTop, AHEAD / 2);
     setSettled(place.month);
     const index = Math.max(0, months.findIndex((month) => month.key === place.month));
     need.current(dayKey(months[Math.max(0, index - 1)].weeks[0]), lastDay(months[Math.min(months.length - 1, index + 2)]));
@@ -289,8 +290,18 @@ function KitoCalMonthScroll({
   useEffect(() => {
     const el = list.current;
     if (!el) return;
+    let out = false;
     const measure = () => {
+      if (isKitoCalOut(el)) {
+        out = true;
+        return;
+      }
       height.current = inView();
+      // There again: where it was.
+      const place = out ? at.current : null;
+      const month = place && lay.current.months.find((m) => m.key === place.month);
+      if (place && month) el.scrollTop = monthStart(month, lay.current.size) + place.offset;
+      out = false;
       read();
     };
     measure();

@@ -27,8 +27,8 @@ import { useKitoEventLook, type KitoWeekData } from "@/components/kitomail/calen
 import { useKitoCalPager } from "@/components/kitomail/calendar/use-kito-cal-pager";
 import { useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
 
-/** An hour's height at the normal font size (px); decided 26.12.2026. */
-export const KITO_HOUR_HEIGHT = 64;
+/** An hour's height at the normal font size (px); r8d: 76 instead of 64, decided 26.12.2026. */
+export const KITO_HOUR_HEIGHT = 76;
 /** A block is never lower than this (px). */
 const LEAST_HEIGHT = 20;
 /** From this length on (minutes) an event has room for its time under its title. */

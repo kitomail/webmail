@@ -26,6 +26,7 @@ import {
 } from "@/components/icons";
 import type { CalendarViewMode } from "@/stores/calendar-store";
 import { cn } from "@/lib/cn";
+import { KitoCalBoot } from "@/components/kitomail/calendar-boot/kito-cal-boot";
 import { Bar, Block, Circle, repeat, textWidth } from "./kit";
 import { AppShellSkeleton, type RailLabels } from "./shell";
 
@@ -603,6 +604,8 @@ export function CalendarSkeletonBody({ embedded = false, text }: { embedded?: bo
       <div className="flex flex-1 min-w-0 min-h-0">
         <SidebarSkeleton text={text} />
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          {/* kitomail (r8d): the phone's calendar in Mizu; kitomail.css shows it there and hides the rest. */}
+          <KitoCalBoot text={text} />
           <ToolbarSkeleton text={text} />
           <div className="relative flex flex-1 overflow-hidden isolate">
             <div className="flex flex-1 min-w-0">
