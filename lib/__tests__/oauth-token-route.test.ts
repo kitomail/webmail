@@ -24,13 +24,21 @@ const getTokenEndpoint = vi.fn();
 const buildOAuthParams = vi.fn();
 const getMetadata = vi.fn();
 const getRequiredConfig = vi.fn();
+// The sign-in routes read the server a code is for (lib/auth/extra-account.ts).
+getRequiredConfig.mockImplementation(() => ({ clientId: 'webmail', serverUrl: 'https://mail.example.com' }));
 const exchangeCodeForTokens = vi.fn();
 const defaultClientOptions = vi.fn(async (_serverId?: unknown) => ({ fallbackClientId: 'bulwark-webmail' }));
+// Every host in this test counts as a public address.
+vi.mock('@/lib/security/url-guard', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/security/url-guard')>()),
+  fetchPublicUrl: (url: string, init: RequestInit) => fetch(url, init),
+}));
+
 vi.mock('@/lib/oauth/token-exchange', () => ({
   exchangeCodeForTokens: (...args: unknown[]) => exchangeCodeForTokens(...args),
   buildOAuthParams: (...args: unknown[]) => buildOAuthParams(...args),
   getMetadata: (...args: unknown[]) => getMetadata(...args),
-  getRequiredConfig: (...args: unknown[]) => getRequiredConfig(...args),
+  getRequiredConfig: (...args: unknown[]) => ({ discoveryUrl: 'https://auth.example.com', ...getRequiredConfig(...args) }),
   getTokenEndpoint: (...args: unknown[]) => getTokenEndpoint(...args),
   defaultClientOptions: (serverId: unknown) => defaultClientOptions(serverId),
   DEFAULT_CLIENT_ID: 'bulwark-webmail',
@@ -39,6 +47,7 @@ vi.mock('@/lib/oauth/token-exchange', () => ({
 let configValues: Record<string, unknown> = {};
 vi.mock('@/lib/admin/config-manager', () => ({
   configManager: {
+    ensureLoaded: async () => {},
     get: (key: string, fallback?: unknown) => (key in configValues ? configValues[key] : fallback),
   },
 }));
@@ -126,6 +135,16 @@ describe('oauth token route - access token cache (#552)', () => {
     // The whole point: no refresh is spent, so an nbf-gated IdP never sees an
     // early redemption attempt.
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('names the mail server of the token, cached or renewed', async () => {
+    getRequiredConfig.mockImplementation(() => ({ clientId: 'webmail', serverUrl: 'https://mail.example.com' }));
+    cookieStore.set('jmap_rt', 'refresh-token');
+    seedCachedToken('cached-access', 1800);
+    expect((await callPut()).body).toMatchObject({ access_token: 'cached-access', server_url: 'https://mail.example.com' });
+
+    fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ access_token: 'fresh', expires_in: 3600 }), text: async () => '{"access_token":"fresh","expires_in":3600}' });
+    expect((await callPut({ force: 'true' })).body).toMatchObject({ access_token: 'fresh', server_url: 'https://mail.example.com' });
   });
 
   it('reports remaining lifetime, not the original lifetime', async () => {

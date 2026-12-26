@@ -19,6 +19,7 @@ import {
 import { signInIssuerRule } from '@/lib/oauth/sign-in-servers';
 import { callbackIssuerAccepted, type OAuthMetadata } from '@/lib/oauth/discovery';
 import { answerFields, loggableError } from '@/lib/oauth/answer-summary';
+import { fetchProviderEndpoint } from '@/lib/oauth/provider-fetch';
 import { getCookieOptions, getSignInCookieOptions } from '@/lib/oauth/cookie-config';
 import {
   buildEndSessionUrl,
@@ -29,7 +30,7 @@ import {
   isRevokeOnSignOutEnabled,
   storeIdToken,
 } from '@/lib/oauth/end-session';
-import { cacheAccessToken, noteSignedOut, redeemRefreshToken, refreshTokenServer, storeRenewedTokens } from '@/lib/oauth/slot-renewal';
+import { cacheAccessToken, noteSignedOut, redeemRefreshToken, refreshTokenServer, storeRenewedTokens, tokenServerUrl } from '@/lib/oauth/slot-renewal';
 import { MAX_ACCOUNT_SLOTS } from '@/lib/account-utils';
 import { rejectCrossOriginRequest } from '@/lib/security/same-origin';
 import { rejectNonJsonBody } from '@/app/api/auth/json-request';
@@ -46,6 +47,8 @@ import { accountSlotFromBody } from '@/lib/stalwart/credentials';
 import { IS_DESKTOP_BUILD } from '@/lib/desktop/flag';
 import { devicePolicyServerRefusal } from '@/lib/desktop/server-policy';
 import { revokeWopiTokens } from '@/lib/wopi/revocation';
+import { checkExtraAccountSignIn } from '@/lib/auth/extra-account';
+import { OTHER_SIGN_IN, SIGNED_IN_AT_HEADER } from '@/lib/session-policy/constants';
 import {
   clearCustomUpstream,
   readCustomUpstream,
@@ -78,15 +81,16 @@ async function revokeRefreshToken(token: string, serverId: string | null, metada
   }, serverId, await defaultClientOptions(serverId, upstream).catch(() => ({ fallbackClientId: DEFAULT_CLIENT_ID })));
 
   try {
+    const { discoveryUrl } = getRequiredConfig(serverId, upstream ? { upstream } : { fallbackClientId: DEFAULT_CLIENT_ID });
     // Never follow a redirect with the refresh token and client secret in
     // the body: the endpoint was validated, its redirect target was not.
-    const revocationResponse = await observeUpstream('oauth', () => fetch(revocationEndpoint, {
+    const revocationResponse = await observeUpstream('oauth', () => fetchProviderEndpoint(revocationEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString(),
       signal: AbortSignal.timeout(REVOCATION_TIMEOUT_MS),
       redirect: 'error',
-    }));
+    }, { discoveryUrl, upstream }));
     if (!revocationResponse.ok) {
       logger.warn('Token revocation returned error', { status: revocationResponse.status });
     }
@@ -163,6 +167,11 @@ export async function POST(request: NextRequest) {
       logger.warn('Token exchange: the answer came from another issuer than the one asked');
       return NextResponse.json({ error: 'Issuer mismatch' }, { status: 400 });
     }
+
+    // Only as an extra account: needs a sign-in to another server here (#1687).
+    const signInServer = customUpstream ? customUpstream.serverUrl : getRequiredConfig(serverId).serverUrl;
+    const extraAccount = await checkExtraAccountSignIn(signInServer, '');
+    if (!extraAccount.ok) return extraAccount.response;
 
     const tokens = await exchangeCodeForTokens(code, code_verifier, redirect_uri, serverId, customUpstream ? { upstream: customUpstream } : undefined);
     // A sign-in: the maximum session length counts from here, on the server
@@ -271,7 +280,23 @@ export async function PUT(request: NextRequest) {
         }, getSignInCookieOptions(age.stamp?.remember ?? remember));
       }
     }
-    const signedIn = age ? { signed_in_at: age.signedInAt } : {};
+    // Which sign-in the token is from. The page compares it with the account it
+    // asks for (stores/auth/slot-credentials.ts).
+    const server_url = tokenServerUrl(bound);
+    const signedIn = {
+      ...(age ? { signed_in_at: age.signedInAt } : {}),
+      // Null: a sign-in that got no name in ten minutes gets none any more.
+      ...(age?.stamp?.account ? { account: age.stamp.account } : age?.stamp && Date.now() - age.signedInAt > 10 * 60_000 ? { account: null } : {}),
+      // Without a readable stamp the time is only the limit's start, nobody's sign-in time.
+      ...(age && !age.stamp ? { unstamped: true } : {}),
+      ...(server_url ? { server_url } : {}),
+    };
+    // A page open since before the slot went to another sign-in: it gets no
+    // token, and the other sign-in's is not spent on its behalf.
+    const expected = request.headers.get(SIGNED_IN_AT_HEADER);
+    if (expected && age?.stamp && expected !== String(age.signedInAt)) {
+      return NextResponse.json({ error: OTHER_SIGN_IN, ...signedIn }, { status: 409 });
+    }
 
     // A session restore calls this to get its token back, not because the
     // current one expired. Serving the cached token avoids spending a refresh

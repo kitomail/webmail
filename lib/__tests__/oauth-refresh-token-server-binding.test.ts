@@ -21,6 +21,7 @@ vi.mock('@/lib/telemetry/login-tracker', () => ({ recordLogin: () => {} }));
 vi.mock('@/lib/security/url-guard', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/security/url-guard')>()),
   isPublicHttpUrl: async () => true,
+  fetchPublicUrl: (url: string, init: RequestInit) => fetch(url, init),
 }));
 // The sign-in itself is not under test: the typed server accepts the password and code.
 vi.mock('@/lib/auth/stalwart-password-login', () => ({
@@ -157,6 +158,35 @@ describe('a refresh token only goes to the server that issued it', () => {
     expect((await renew()).status).toBe(200);
     expect(sentTo('b.example', 'RT-ISSUED-BY-a.example')).toEqual([]);
     expect(sentTo('a.example', 'RT-ISSUED-BY-a.example')).toHaveLength(1);
+  });
+
+  it('is not renewed for a page that knows another sign-in on the slot', async () => {
+    config = TWO_SERVERS;
+    await signInAtA();
+    const { PUT } = await import('@/app/api/auth/token/route');
+    const ask = (signedInAt: unknown) => PUT(new NextRequest('https://webmail.example/api/auth/token?slot=0&force=true', {
+      method: 'PUT', headers: { ...SAME_ORIGIN, 'X-Signed-In-At': String(signedInAt) },
+    }));
+    const { signed_in_at } = await (await renew()).json();
+    (await import('@/lib/oauth/slot-renewal')).resetRedemptionsForTests();
+    received = [];
+
+    const refused = await ask(signed_in_at - 1);
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: 'other_sign_in', signed_in_at, server_url: 'https://a.example' });
+    expect(sentAnywhere('RT-ISSUED-BY-a.example')).toEqual([]);
+    expect(jar.get('jmap_rt')).toBe('RT-ISSUED-BY-a.example');
+
+    expect((await ask(signed_in_at)).status).toBe(200);
+
+    // After a new session secret nobody can read the sign-in's time any more: the account goes on.
+    for (const name of [...jar.keys()].filter((name) => name.startsWith('jmap_') && !['jmap_rt', 'jmap_rts'].includes(name))) jar.set(name, 'sealed-with-an-earlier-secret');
+    jar.delete('jmap_rts');
+    config = { jmapServerUrl: 'https://a.example', oauthClientId: 'webmail-a' };
+    (await import('@/lib/oauth/slot-renewal')).resetRedemptionsForTests();
+    const unreadable = await ask(signed_in_at);
+    expect(unreadable.status).toBe(200);
+    expect(await unreadable.json()).toMatchObject({ unstamped: true, server_url: 'https://a.example' });
   });
 
   it('is not revoked at another server when signing out with a changed cookie', async () => {
