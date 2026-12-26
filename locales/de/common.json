@@ -5068,6 +5068,9 @@
     "mini_next_years": "Spätere Jahre",
     "views": {
       "month": "Monat",
+      "kito_month_dots": "Monat: Punkte",
+      "kito_month_titles": "Monat: Titel",
+      "kito_month_list": "Monat: Liste",
       "week": "Woche",
       "day": "Tag",
       "agenda": "Agenda",

@@ -69,7 +69,7 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     expect(screen.queryByRole('button', { name: 'nav_next' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'views.today' }));
     expect(props.onToday).toHaveBeenCalledTimes(1);
-    expect(select()?.options).toHaveLength(5);
+    expect([...select()!.options].map((o) => o.value)).toEqual(['month:dots', 'month:titles', 'month:list', 'week', 'day', 'agenda', 'tasks']);
     fireEvent.change(select()!, { target: { value: 'agenda' } });
     expect(props.onViewModeChange).toHaveBeenCalledWith('agenda');
   });

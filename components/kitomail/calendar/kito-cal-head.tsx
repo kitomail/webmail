@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CalendarDays,
@@ -14,9 +14,16 @@ import {
   RefreshCw,
   Upload,
   kitoHeadRest,
+  useCalendarLocale,
   type CalendarToolbarProps,
   type CalendarViewMode,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
+import { KITO_MONTH_FORMS, setKitoMonthForm, useKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
+import { weekDays, weeksOfMonth } from "@/components/kitomail/calendar/kito-cal-months";
+import { keepKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
+import { useKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
+import { setKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
+import { useKitoCalOwn } from "@/components/kitomail/calendar/use-kito-cal-own";
 
 const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
 
@@ -31,6 +38,10 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  * pill there it is opaque.
  *
  * `data-kito-kal-ansicht` names the view for the stylesheet, `data-kito-kal-suche` the open search.
+ *
+ * r8a: with the block's own month the menu offers its three forms, the head carries the letters of
+ * the weekdays (`data-kito-kal-form` names the form), and a view may put something of its own under
+ * them (kito-cal-slot.ts). `data-kito-kal-gleitet` marks what goes with the pill.
  */
 export function KitoCalHead({
   selectedDate,
@@ -60,21 +71,41 @@ export function KitoCalHead({
   const locale = useLocale();
   const [myCalendarsOpen, setMyCalendarsOpen] = useState(false);
 
-  // Another view starts with everything in place; its own way to its first position is no scrolling.
-  const shownView = useRef(viewMode);
-  useEffect(() => {
-    if (shownView.current === viewMode) return;
-    shownView.current = viewMode;
-    kitoHeadRest();
-  }, [viewMode]);
-
+  const ownMonth = useKitoCalOwn();
+  const monthForm = useKitoMonthForm();
+  const { weekStartsOn } = useCalendarLocale();
   const searching = !!mobileSearchField;
   const inMonth = viewMode === "month";
+  const form = ownMonth && inMonth ? monthForm : undefined;
+
+  // Another view starts with everything in place; its own way to its first position is no scrolling.
+  const view = form ? `${viewMode}:${form}` : viewMode;
+  const shownView = useRef(view);
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    kitoHeadRest();
+  }, [view]);
+  // The month keeps its place for the way back from a day, not from anywhere else.
+  useEffect(() => {
+    if (viewMode !== "month" && viewMode !== "day") keepKitoCalPlace(null);
+  }, [viewMode]);
+
   const hasDates = viewMode !== "tasks" && !title;
   // What is on screen, which may have been scrolled away from the selected day.
-  const shown = visibleDate ?? selectedDate;
+  const scrolledTo = useKitoCalShown();
+  const shown = (form && scrolledTo) || (visibleDate ?? selectedDate);
   const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(shown);
   const views = enableCalendarTasks ? [...VIEWS, "tasks" as const] : VIEWS;
+  const letters = useMemo(() => {
+    const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    return weekDays(weeksOfMonth(new Date(2027, 0, 1), weekStartsOn)[0]).map((day) => narrow.format(day));
+  }, [locale, weekStartsOn]);
+  const pickView = (value: string) => {
+    const [mode, picked] = value.split(":") as [CalendarViewMode, KitoMonthForm | undefined];
+    if (picked) setKitoMonthForm(picked);
+    if (mode !== viewMode) onViewModeChange(mode);
+  };
   const canPickCalendars = !!(calendars && selectedCalendarIds && onToggleVisibility);
   const menuItems = canPickCalendars || onImport || onSubscribe || onRefresh || onPrint ? (close: () => void) => {
     const pick = (action: () => void) => () => { close(); action(); };
@@ -90,7 +121,12 @@ export function KitoCalHead({
   } : undefined;
 
   return (
-    <div data-kito-kal-kopf="" data-kito-kal-ansicht={viewMode} data-kito-kal-suche={searching ? "" : undefined}>
+    <div
+      data-kito-kal-kopf=""
+      data-kito-kal-ansicht={viewMode}
+      data-kito-kal-form={searching ? undefined : form}
+      data-kito-kal-suche={searching ? "" : undefined}
+    >
       <MobileHeader
         // Without a search (Tasks) the pill names the app; the view has its name in the row below.
         title={title ?? t("title")}
@@ -103,7 +139,7 @@ export function KitoCalHead({
         menuItems={menuItems}
       />
       {!searching && (
-        <div data-kito-kal-band="">
+        <div data-kito-kal-band="" data-kito-kal-gleitet="">
           {!hasDates || inMonth ? (
             <div data-kito-kal-titel="">
               <span>{hasDates ? monthName : title ?? t("views.tasks")}</span>
@@ -132,17 +168,26 @@ export function KitoCalHead({
               <ChevronDown aria-hidden="true" />
               <select
                 data-kito-kal-wahl=""
-                value={viewMode}
-                onChange={(e) => onViewModeChange(e.target.value as CalendarViewMode)}
+                value={view}
+                onChange={(e) => pickView(e.target.value)}
                 aria-label={t("toolbar.select_view", { view: t(`views.${viewMode}`) })}
               >
-                {views.map((v) => (
-                  <option key={v} value={v}>{t(`views.${v}`)}</option>
+                {views.flatMap((v) => (v === "month" && ownMonth
+                  ? KITO_MONTH_FORMS.map((f) => <option key={f} value={`month:${f}`}>{t(`views.kito_month_${f}`)}</option>)
+                  : <option key={v} value={v}>{t(`views.${v}`)}</option>
                 ))}
               </select>
             </label>
           )}
         </div>
+      )}
+      {!searching && form && (
+        <>
+          <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
+            {letters.map((letter, i) => <span key={i}>{letter}</span>)}
+          </div>
+          <div ref={setKitoCalSlot} data-kito-kal-fach="" data-kito-kal-gleitet="" />
+        </>
       )}
       {canPickCalendars && (
         <KitoMyCalendarsSheet

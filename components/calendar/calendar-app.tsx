@@ -26,7 +26,7 @@ import { SkeletonRegion } from "@/components/boot-skeleton/kit";
 import { TasksSkeleton, TasksSkeletonBody, TasksListSkeleton, tasksSkeletonText } from "@/components/boot-skeleton/tasks-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
 import { KitoCalToolbar as CalendarToolbar } from "@/components/kitomail/calendar/kito-cal-toolbar";
-import { CalendarMonthView } from "@/components/calendar/calendar-month-view";
+import { KitoCalMonth as CalendarMonthView } from "@/components/kitomail/calendar/kito-cal-month";
 import { CalendarWeekView } from "@/components/calendar/calendar-week-view";
 import { CalendarDayView } from "@/components/calendar/calendar-day-view";
 import { CalendarAgendaView } from "@/components/calendar/calendar-agenda-view";
@@ -51,6 +51,8 @@ import { EmptySpaceContextMenu } from "@/components/calendar/empty-space-context
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
 import { isKitoSwipe } from "@/lib/kito-phone-swipe";
+import { kitoShowSavedCalendar } from "@/lib/kito-show-saved-calendar";
+import { useKitoCalFreeScroll } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { useCalendarPushRefresh } from "@/hooks/use-calendar-push-refresh";
 import { downloadEventICS } from "@/lib/calendar-ics-export";
 import { isForwardableMeeting } from "@/lib/calendar-forward";
@@ -606,7 +608,8 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   );
   // With free scrolling off, every view shows exactly one period around the
   // focus and the edges never widen it.
-  const calendarFreeScroll = useSettingsStore((s) => s.calendarFreeScroll);
+  // kitomail (r8a): the phone's own month always loads more as it scrolls.
+  const calendarFreeScroll = useKitoCalFreeScroll(useSettingsStore((s) => s.calendarFreeScroll), normalizedViewMode);
   const focusKey = format(focus.date, "yyyy-MM-dd");
   const fixedWindowState = useMemo(
     () => (scrollMode ? fixedScrollWindowState(scrollMode, parseISO(focusKey)) : null),
@@ -699,11 +702,12 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   }, [scrollWindow]);
 
   // Fetch tasks when tasks view is active or when tasks are shown on calendar grid
+  // kitomail (r8a): once, not with every change of view - the server has no query for tasks, so
+  // each time every entry of the account was read. Changes come by push, and Refresh reads them too.
+  const needsTasks = enableCalendarTasks && (normalizedViewMode === "tasks" || showTasksOnCalendar);
   useEffect(() => {
-    if (client && enableCalendarTasks && (normalizedViewMode === "tasks" || showTasksOnCalendar)) {
-      fetchTasksFn(client);
-    }
-  }, [client, enableCalendarTasks, normalizedViewMode, showTasksOnCalendar, fetchTasksFn]);
+    if (client && needsTasks) fetchTasksFn(client);
+  }, [client, needsTasks, fetchTasksFn]);
 
   useEffect(() => {
     if (isEmbedded || proInterfaceActive) return;
@@ -1415,8 +1419,9 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
       calendarRefresh,
       refetchCurrentRange(),
       refreshAllSubscriptions(client),
+      needsTasks ? fetchTasksFn(client) : undefined,
     ]);
-  }, [client, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsCalendarsFn, fetchCalendars, refetchCurrentRange, refreshAllSubscriptions]);
+  }, [client, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsCalendarsFn, fetchCalendars, refetchCurrentRange, refreshAllSubscriptions, needsTasks, fetchTasksFn]);
   const { indicator: refreshIndicator } = useRefreshGesture({
     // kitomail (12.12.2026): no pull to refresh in the phone's calendar; the
     // content bounces there instead, and push keeps it up to date.
@@ -1485,6 +1490,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           }
           // false: a plugin stopped it and said why; the form stays open.
           if (!(await updateEvent(client, editEvent.id, data, sendSchedulingMessages))) return;
+          kitoShowSavedCalendar(data.calendarIds);
           if (data.start) {
             focusCalendarOnEvent({ start: data.start });
           }
@@ -1499,6 +1505,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           const pickedId = Object.keys(data.calendarIds ?? {})[0];
           const picked = pickedId ? useCalendarStore.getState().calendars.find((c) => c.id === pickedId) : undefined;
           if (picked) rememberEventCalendar(picked);
+          kitoShowSavedCalendar(created.calendarIds);
           focusCalendarOnEvent(created);
           setJustSaved({ id: created.id, marked: true });
           if (sendSchedulingMessages) {
@@ -2423,6 +2430,8 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
               onReplyEvent={handleReplyEvent}
               onCreateAllDay={canCreateEvents ? handleGridCreateAllDay : undefined}
               onCreateRange={canCreateEvents ? handleGridCreateDays : undefined}
+              onCreateAtTime={canCreateEvents ? handleGridCreate : undefined}
+              onJump={jumpTo}
               firstDayOfWeek={firstDayOfWeek}
               isMobile={isMobile}
               pendingPreview={gridPreview}

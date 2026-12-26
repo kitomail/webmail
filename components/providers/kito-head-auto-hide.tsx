@@ -48,6 +48,9 @@ import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-hea
  * and makes it glass. Another view and Today bring everything back (kitoHeadRest): the view's own
  * way to a day or hour is no scrolling of the user's. The calendar's head of the other design
  * ([data-kito-cal-head]) keeps its pill in place.
+ *
+ * r8a (26.12.2026): the month comes back from one of its days the way it was left, with the bars
+ * away if they were (kitoHeadAway), without a slide.
  */
 
 /** How far a list must scroll one way before the pill goes or comes back (px). */
@@ -68,6 +71,7 @@ export const KITO_LIST_REST_MS = 150;
 export const KITO_CAL_AWAY = "data-kito-kal-weg";
 const KITO_CAL_HEAD = "[data-kito-kal-kopf]";
 const KITO_HEAD_REST_EVENT = "kito-head-rest";
+const KITO_HEAD_AWAY_EVENT = "kito-head-away";
 /** On <body> while the list on screen is scrolled down: the bars at the bottom are away. */
 export const KITO_FOOT_AWAY = "data-kito-foot-away";
 
@@ -78,6 +82,11 @@ export const KITO_OWN_SCROLL = '[role="dialog"], [role="menu"], [data-kito-dialo
 /** Brings the pill and the bars back; the scrolling just after is the page's own and moves nothing. */
 export function kitoHeadRest(): void {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(KITO_HEAD_REST_EVENT));
+}
+
+/** The pill and the bars are away for `list` at once, without a slide: a list that is back the way it was left. */
+export function kitoHeadAway(list: HTMLElement): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(KITO_HEAD_AWAY_EVENT, { detail: list }));
 }
 
 /** The head pill on screen now; none in a calendar whose pill stays ([data-kito-cal-head]). */
@@ -97,7 +106,7 @@ export function kitoHeadPillAny(root: ParentNode): HTMLElement | null {
   return [...root.querySelectorAll<HTMLElement>(PILLS)].find((pill) => !pill.closest("[data-kito-cal-head]")) ?? null;
 }
 
-const MOVES_ALONG = 'nav[data-mobile-navigation], [data-floating-compose], [data-kito-plus], button[data-kito-empty-fab], button[data-tour="create-event-button"]';
+const MOVES_ALONG = 'nav[data-mobile-navigation], [data-floating-compose], [data-kito-plus], button[data-kito-empty-fab], button[data-tour="create-event-button"], [data-kito-kal-gleitet]';
 
 /** Runs `change` with the pill and the bars standing still: they are there or away at once, without a slide. */
 export function withoutKitoSlide(pill: HTMLElement, change: () => void): void {
@@ -258,6 +267,23 @@ export function KitoHeadAutoHide() {
       bring();
     };
 
+    const onAway = (event: Event) => {
+      const list = (event as CustomEvent).detail;
+      if (!(list instanceof HTMLElement) || !phone.matches || document.body?.getAttribute("data-theme-skin") !== "mizu") return;
+      const pill = kitoHeadPill(document);
+      if (!pill || kitoHeadStays(pill, document.activeElement) || list.scrollTop < KITO_HEAD_TOP) return;
+      if (pill !== current) {
+        bring();
+        if (current) hiddenWatch?.unobserve(current);
+        current = pill;
+        hiddenWatch?.observe(pill);
+      }
+      wasHidden = false;
+      settleUntil = now() + KITO_HEAD_SETTLE_MS;
+      state = { run: 0, away: true };
+      withoutKitoSlide(pill, () => send(pill, list));
+    };
+
     const hiddenWatch = typeof ResizeObserver === "function"
       ? new ResizeObserver((entries) => {
           for (const entry of entries) {
@@ -380,6 +406,7 @@ export function KitoHeadAutoHide() {
     window.addEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
     window.addEventListener("storage", onPinned);
     window.addEventListener(KITO_HEAD_REST_EVENT, onRest);
+    window.addEventListener(KITO_HEAD_AWAY_EVENT, onAway);
     return () => {
       stopLooking?.();
       phone.removeEventListener?.("change", onTurn);
@@ -387,6 +414,7 @@ export function KitoHeadAutoHide() {
       window.removeEventListener(MIZU_HEAD_PINNED_EVENT, onPinned);
       window.removeEventListener("storage", onPinned);
       window.removeEventListener(KITO_HEAD_REST_EVENT, onRest);
+      window.removeEventListener(KITO_HEAD_AWAY_EVENT, onAway);
       hiddenWatch?.disconnect();
       bring();
       document.body?.removeAttribute(KITO_FOOT_AWAY);

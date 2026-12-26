@@ -1,6 +1,6 @@
 import { act, render, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KitoHeadAutoHide, kitoHeadNext, kitoHeadPill, kitoHeadRest, kitoHeadStays, kitoTranslateY, KITO_CAL_AWAY, KITO_FOOT_AWAY, KITO_HEAD_SETTLE_MS, KITO_HEAD_THRESHOLD } from '../kito-head-auto-hide';
+import { KitoHeadAutoHide, kitoHeadAway, kitoHeadNext, kitoHeadPill, kitoHeadRest, kitoHeadStays, kitoTranslateY, KITO_CAL_AWAY, KITO_FOOT_AWAY, KITO_HEAD_SETTLE_MS, KITO_HEAD_THRESHOLD } from '../kito-head-auto-hide';
 
 // kitomail (r6g, 19.12.2026, phone, Mizu): the head pill slides away while a list scrolls down
 // and comes back when it scrolls up - in Mail, Contacts, Files and the calendar (r7z).
@@ -109,6 +109,26 @@ describe('kitomail: head pill gives the list its room (r6g)', () => {
     scrollTo(list, 700);
     expect(away()).toBe(false);
   });
+  it('a list that is back the way it was left has the bars away at once, and scrolling up brings them (r8a)', () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    const list = page('<div data-kito-kal-kopf=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
+    render(<KitoHeadAutoHide />);
+    kitoHeadAway(list);
+    // At its top a list always has them.
+    expect(document.body.hasAttribute(KITO_FOOT_AWAY)).toBe(false);
+    list.scrollTop = 400;
+    kitoHeadAway(list);
+    expect(away()).toBe(true);
+    expect(document.querySelector(`[${KITO_CAL_AWAY}]`)).not.toBeNull();
+    expect(document.body.hasAttribute(KITO_FOOT_AWAY)).toBe(true);
+    scrollTo(list, 380);
+    expect(away()).toBe(true);
+    vi.advanceTimersByTime(KITO_HEAD_SETTLE_MS + 1);
+    scrollTo(list, 360);
+    expect(away()).toBe(false);
+    vi.useRealTimers();
+  });
+
 
   it('keeps the calendar\'s pill while its search is open (r7z)', () => {
     const list = page('<div data-kito-kal-kopf="" data-kito-kal-suche=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
