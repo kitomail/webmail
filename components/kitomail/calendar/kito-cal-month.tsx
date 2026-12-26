@@ -51,8 +51,11 @@ const WEEK_HEIGHT = { dots: 64, titles: 104 } as const;
  */
 const AHEAD = 1600;
 const MARGIN = 400;
-/** The month whose name is this close under the head is the one the head names (px). */
-const NEAR_HEAD = 90;
+/**
+ * The head names a month from where its name reaches the head with the pill there. The same place
+ * counts with the pill away: the name would change to and fro as the pill comes and goes.
+ */
+const NEAR_HEAD = 1;
 /** Nearer than this to the first or last month, the list is laid out around the month on screen again. */
 const EDGE = 3;
 /** What the bars at the bottom cover (px). */

@@ -145,6 +145,26 @@ describe('the month of its own (kitomail r8a)', () => {
     expect(told).toHaveBeenCalledWith(new Date(2027, 1, 1));
   });
 
+  it('names a month at the head from where its name reaches the head, not before (r8b)', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    const { container, props } = setup();
+    act(() => { vi.advanceTimersByTime(300); });
+    const told = vi.mocked(props.onVisibleDateChange!);
+    told.mockClear();
+    const list = container.querySelector<HTMLElement>('[data-kito-kal-monat]')!;
+    // The list starts where the week of January 12 is on screen, 207 px below the head of the month's
+    // five weeks: with a part of the last one still on screen it is January.
+    const move = (by: number) => {
+      list.scrollTop += by;
+      fireEvent.scroll(list);
+      act(() => { vi.advanceTimersByTime(300); });
+    };
+    move(5 * 104 - 207 - 10);
+    expect(told).not.toHaveBeenCalled();
+    move(10);
+    expect(told).toHaveBeenCalledWith(new Date(2027, 1, 1));
+  });
+
   it('starts a window of its own where Bulwark\'s ends', () => {
     const { props } = setup({ onExtendStart: undefined, rangeStart: new Date(2027, 0, 25), rangeEnd: new Date(2028, 0, 30) });
     expect(props.onJump).toHaveBeenCalledTimes(1);

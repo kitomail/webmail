@@ -49,6 +49,8 @@ import { MIZU_HEAD_PINNED_EVENT, readMizuHeadPinned } from "@/hooks/use-mizu-hea
  * way to a day or hour is no scrolling of the user's. The calendar's head of the other design
  * ([data-kito-cal-head]) keeps its pill in place.
  *
+ * r8b (26.12.2026): the calendar's open search is marked `data-kito-kal-sucht`, with or without results.
+ *
  * r8a (26.12.2026): the month comes back from one of its days the way it was left, with the bars
  * away if they were (kitoHeadAway), without a slide.
  */
@@ -124,7 +126,7 @@ export function withoutKitoSlide(pill: HTMLElement, change: () => void): void {
  */
 export function kitoHeadStays(pill: HTMLElement, active: Element | null): boolean {
   if (pill.hasAttribute("data-kito-select-head")) return true;
-  if (pill.closest("[data-kito-search-page], [data-kito-kal-suche]")) return true;
+  if (pill.closest("[data-kito-search-page], [data-kito-kal-sucht]")) return true;
   if (active && pill.contains(active) && active.matches("input, textarea, [contenteditable='true']")) return true;
   return !!pill.querySelector('[aria-expanded="true"]');
 }

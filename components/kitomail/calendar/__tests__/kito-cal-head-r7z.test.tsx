@@ -112,11 +112,18 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     expect(rest).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps only the pill while searching', () => {
+  it('keeps its row with the search open until there are results, then only the pill (r8b)', () => {
     const onCloseSearch = vi.fn();
-    const { container } = setup({ mobileSearchField: <input aria-label="q" />, onCloseSearch });
-    expect(container.querySelector('[data-kito-kal-kopf]')?.hasAttribute('data-kito-kal-suche')).toBe(true);
+    const { container, props, rerender } = setup({ mobileSearchField: <input aria-label="q" />, onCloseSearch });
+    const head = container.querySelector('[data-kito-kal-kopf]')!;
+    expect(head.hasAttribute('data-kito-kal-sucht')).toBe(true);
+    expect(head.hasAttribute('data-kito-kal-suche')).toBe(false);
+    expect(container.querySelector('[data-kito-kal-band]')).not.toBeNull();
+    expect(container.querySelector('[data-kito-kal-tage]')).not.toBeNull();
+    rerender(<KitoCalToolbar {...props} found />);
+    expect(head.hasAttribute('data-kito-kal-suche')).toBe(true);
     expect(container.querySelector('[data-kito-kal-band]')).toBeNull();
+    expect(container.querySelector('[data-kito-kal-tage]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'search.close' }));
     expect(onCloseSearch).toHaveBeenCalledTimes(1);
   });

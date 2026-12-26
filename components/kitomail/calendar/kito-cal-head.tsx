@@ -37,11 +37,16 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  * `data-kito-kal-weg`: kitomail.css (1z-z219) then moves the row up and makes it glass; with the
  * pill there it is opaque.
  *
- * `data-kito-kal-ansicht` names the view for the stylesheet, `data-kito-kal-suche` the open search.
+ * `data-kito-kal-ansicht` names the view for the stylesheet, `data-kito-kal-suche` a search that has
+ * taken the view's place.
  *
  * r8a: with the block's own month the menu offers its three forms, the head carries the letters of
  * the weekdays (`data-kito-kal-form` names the form), and a view may put something of its own under
  * them (kito-cal-slot.ts). `data-kito-kal-gleitet` marks what goes with the pill.
+ *
+ * r8b (26.12.2026): opening the search changes the pill alone. Until something is typed the view is
+ * still there, and so are its month, Today, the view menu and the weekdays (`data-kito-kal-sucht`
+ * keeps the pill in place meanwhile); the view does not jump.
  */
 export function KitoCalHead({
   selectedDate,
@@ -65,7 +70,8 @@ export function KitoCalHead({
   onCloseSearch,
   title,
   showViewSwitcher = true,
-}: CalendarToolbarProps) {
+  found = false,
+}: CalendarToolbarProps & { found?: boolean }) {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -75,6 +81,7 @@ export function KitoCalHead({
   const monthForm = useKitoMonthForm();
   const { weekStartsOn } = useCalendarLocale();
   const searching = !!mobileSearchField;
+  const results = searching && found;
   const inMonth = viewMode === "month";
   const form = ownMonth && inMonth ? monthForm : undefined;
 
@@ -124,8 +131,9 @@ export function KitoCalHead({
     <div
       data-kito-kal-kopf=""
       data-kito-kal-ansicht={viewMode}
-      data-kito-kal-form={searching ? undefined : form}
-      data-kito-kal-suche={searching ? "" : undefined}
+      data-kito-kal-form={results ? undefined : form}
+      data-kito-kal-suche={results ? "" : undefined}
+      data-kito-kal-sucht={searching ? "" : undefined}
     >
       <MobileHeader
         // Without a search (Tasks) the pill names the app; the view has its name in the row below.
@@ -138,7 +146,7 @@ export function KitoCalHead({
         searchField={mobileSearchField ?? undefined}
         menuItems={menuItems}
       />
-      {!searching && (
+      {!results && (
         <div data-kito-kal-band="" data-kito-kal-gleitet="">
           {!hasDates || inMonth ? (
             <div data-kito-kal-titel="">
@@ -181,7 +189,7 @@ export function KitoCalHead({
           )}
         </div>
       )}
-      {!searching && form && (
+      {!results && form && (
         <>
           <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
             {letters.map((letter, i) => <span key={i}>{letter}</span>)}

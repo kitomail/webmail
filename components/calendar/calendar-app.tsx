@@ -2680,6 +2680,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         />
       ) : null}
       onCloseSearch={leaveSearch}
+      found={!!searchResults && normalizedViewMode !== "tasks"}
       panelToggle={sidePanel.toggle}
     />
   );

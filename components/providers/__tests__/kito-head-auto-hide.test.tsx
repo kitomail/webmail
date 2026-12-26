@@ -131,7 +131,7 @@ describe('kitomail: head pill gives the list its room (r6g)', () => {
 
 
   it('keeps the calendar\'s pill while its search is open (r7z)', () => {
-    const list = page('<div data-kito-kal-kopf="" data-kito-kal-suche=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
+    const list = page('<div data-kito-kal-kopf="" data-kito-kal-sucht=""><header data-mobile-mail-header=""></header></div><div data-list=""></div>');
     render(<KitoHeadAutoHide />);
     scrollTo(list, 100); scrollTo(list, 200);
     expect(away()).toBe(false);
