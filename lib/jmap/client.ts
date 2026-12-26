@@ -12014,6 +12014,8 @@ export class JMAPClient implements IJMAPClient {
   // True between connectSSE and closePushNotifications: this client wants a
   // live stream and may be promoted into one when a slot frees up.
   private sseWanted = false;
+  // kitomail (r8b): how often in a row the stream did not open.
+  private sseConnectFailures = 0;
 
   private static acquireSSESlot(client: JMAPClient): boolean {
     if (JMAPClient.sseHolders.has(client)) return true;
@@ -12086,6 +12088,11 @@ export class JMAPClient implements IJMAPClient {
   private static readonly SSE_PING_TIMEOUT = 90_000; // 3x the 30s ping interval
   // The 30s ping interval the stream is opened with, plus slack for a late one.
   private static readonly SSE_LIVE_WINDOW = 45_000;
+  // kitomail (r8b, as in Bulwark 1.23.0): how long the stream may take to open. It answers with its
+  // first event or ping, which can take longer than any other request may.
+  private static readonly SSE_CONNECT_TIMEOUT = JMAPClient.SSE_PING_TIMEOUT;
+  // The longest wait before a stream that did not open is tried again.
+  private static readonly SSE_RETRY_MAX_DELAY = 300_000;
 
   setupPushNotifications(): boolean {
     // Nothing to listen to without the server.
@@ -12144,6 +12151,9 @@ export class JMAPClient implements IJMAPClient {
     if (!JMAPClient.acquireSSESlot(this)) {
       JMAPClient.enqueueSSEWaiter(this);
       this.startSlowPoll();
+      // kitomail (r8b): a login whose stream did not open and that now waits for its turn needs
+      // the slow poll alone.
+      this.stopStandInPoll();
       return;
     }
 
@@ -12184,12 +12194,16 @@ export class JMAPClient implements IJMAPClient {
     this.authenticatedFetch(url, {
       headers: { 'Accept': 'text/event-stream' },
       signal: controller.signal,
-    }).then(response => {
+    }, { timeoutMs: JMAPClient.SSE_CONNECT_TIMEOUT }).then(response => {
       if (controller.signal.aborted) return;
       if (!response.ok || !response.body) {
         this.fallbackToPolling();
+        this.retrySSELater();
         return;
       }
+      this.sseConnectFailures = 0;
+      // The stream is back: the poll that stood in for it stops.
+      this.stopStandInPoll();
       this.readSSEStream(response.body, controller);
       // A reopened stream does not replay missed events. Reuse the guarded,
       // bounded state poll once per successful connection, without awaiting it.
@@ -12204,8 +12218,35 @@ export class JMAPClient implements IJMAPClient {
         this.scheduleSSEReconnect();
         return;
       }
+      // Poll meanwhile, and try the stream again rather than poll for good.
       this.fallbackToPolling();
+      this.retrySSELater();
     });
+  }
+
+  private stopStandInPoll(): void {
+    if (!this.pollingInterval) return;
+    clearInterval(this.pollingInterval);
+    this.pollingInterval = null;
+  }
+
+  /**
+   * kitomail (r8b, as in Bulwark 1.23.0): opens the stream again after a failed open, with a growing
+   * delay. Until then one failure, a phone without a network for a moment, left the app polling
+   * every three seconds until it was started anew.
+   */
+  private retrySSELater(): void {
+    if (this.intentionallyDisconnected || !this.sseWanted) return;
+    const delay = Math.min(JMAPClient.SSE_RECONNECT_DELAY * 2 ** this.sseConnectFailures, JMAPClient.SSE_RETRY_MAX_DELAY);
+    this.sseConnectFailures += 1;
+    if (this.sseReconnectTimeout) clearTimeout(this.sseReconnectTimeout);
+    this.sseReconnectTimeout = setTimeout(() => {
+      this.sseReconnectTimeout = null;
+      // Closed meanwhile, or opened again by another path (back online).
+      if (this.intentionallyDisconnected || !this.sseWanted || this.sseAbortController) return;
+      const url = this.getEventSourceUrl();
+      if (url) this.connectSSE(url);
+    }, delay);
   }
 
   private async readSSEStream(body: ReadableStream<Uint8Array>, controller: AbortController): Promise<void> {

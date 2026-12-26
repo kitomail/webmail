@@ -269,6 +269,11 @@ export const useAccountStore = create<AccountState>()(
       },
 
       updateAccount: (accountId, updates) => {
+        // kitomail (r8b, as in Bulwark 1.23.0, #2004): nothing new, so the list stays as it is.
+        // Everything keyed on it loaded again with each 30s sign of life of a login: with six
+        // logins the open calendar read all their calendars four times over, twice a minute.
+        const current = get().accounts.find((a) => a.id === accountId);
+        if (!current || (Object.keys(updates) as (keyof AccountEntry)[]).every((key) => Object.is(current[key], updates[key]))) return;
         set((s) => ({
           accounts: s.accounts.map((a) =>
             a.id === accountId ? { ...a, ...updates } : a
