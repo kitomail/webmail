@@ -5843,3 +5843,437 @@ html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!imp
 @media (max-width:767px){
   html[data-interface-layout="mountain-view"] [data-viewer-top-toolbar="column"] > div > div{container-type:initial!important}
 }
+
+/* === Rubrik 1z-z219 (Test LXC 107, 26.12.2026, zu Code r7z): Mizu am Handy – neuer Kalender, Stufe 1: Kopf mit einer Zeile, Leisten gleiten, Glas nur beim Runterscrollen, Heute-Kreis (Plan Kalender 2026-12-26, Vorschau „Neu“, Freigabe 26.12.2026). Desktop unverändert.
+   Element: eigener Kopf des Kalenders ([data-kito-kal-kopf], components/kitomail/calendar): Suchpille wie in Mail, darunter die Zeile ([data-kito-kal-band]) mit Monatsname, „Heute“ und Ansichtsmenü.
+   1) Maße: Zeile 46 px, Titel 26 px/700, Jahr 17 px, Pillen 32 px mit 15 px/600. Die Zeile sitzt 70 px unter --k-kopf-oben. Passt das Jahr nicht mehr hin, entfällt es. Unter 375 px Bildschirmbreite Titel 24 px, damit „September“ neben „Agenda“ passt.
+   2) Gleiten: r7z setzt data-kito-kal-weg am Kopf, solange die Suchpille weg ist (gleiche Logik und Zeiten wie in Mail, 1z-z158/1z-z189). Die Zeile rückt um --kal-weg nach oben, „+“ geht mit der Navigation. „Suchleiste immer zeigen“ und „Navigation immer zeigen“ gelten damit auch hier.
+   3) Fläche: mit Suchpille deckend in der Farbe der Seite. Ohne Suchpille Glas: hell --mz-kopf-glas, dunkel #0A0A0C 70 %, Unschärfe 2 px, oben 24 px Übergang zur Statusleiste. Glas gibt es nur in diesem Zustand.
+   Tempo (gemessen 26.12.2026): Das Glas ist eine stehende Fläche hinter der Zeile, nicht die Zeile selbst, und die weggeglittene Suchpille hat keines. Glas in einem bewegten Element oder außerhalb des Bilds kostet bei jedem Bild Rechenzeit.
+   4) Heute: Kreis in der Schriftfarbe (#1A191E, dunkel #FAFAFD) in Monat, Woche und Tag. Im Monat war er weiß.
+   5) Übergang bis Stufe 2 bis 4: Die bisherigen Ansichten Woche, Tag, Agenda und Aufgaben laufen unter dem Kopf durch. Glas zeigt vorerst nur die Agenda. Diese Regeln stehen am Ende und fallen mit den eigenen Ansichten weg.
+   Braucht Code r7z. Rückweg: Image r7y und kitomail.css 1z-z218, beides zusammen. === */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]{
+    --kal-oben:calc(var(--k-kopf-oben) + 70px);--kal-kopf:calc(var(--kal-oben) + 46px);--kal-weg:calc(var(--k-kopf-oben) + 58px);
+    --kal-seite:#FFFFFF;--kal-ink:#1A191E;--kal-gegen:#FFFFFF;--kal-mut:#5B5A60;--kal-pille:#FFFFFF;--kal-pille-rand:#E3E2E6;--kal-glas:var(--mz-kopf-glas);--kal-filter:blur(2px);--kal-glas-hoehe:calc(var(--kal-kopf) - var(--kal-weg));
+    --kal-hin:var(--mz-kopf-weg) cubic-bezier(.4,0,1,1);--kal-her:var(--mz-kopf-zurueck) cubic-bezier(.32,.72,0,1)}
+  html.dark body[data-theme-skin="mizu"]{--kal-seite:#0A0A0C;--kal-ink:#FAFAFD;--kal-gegen:#1A191E;--kal-mut:#AEACB3;--kal-pille:#26252A;--kal-pille-rand:#2E2D32;--kal-glas:rgba(10,10,12,.70)}
+
+  /* Kopf */
+  [data-kito-kal-kopf]{position:relative;z-index:20;flex:none;height:var(--kal-kopf);margin-top:calc(-1 * var(--k-kopf-oben));pointer-events:none}
+  [data-kito-kal-kopf] > *{pointer-events:auto}
+  [data-kito-kal-kopf][data-kito-kal-suche]{height:auto;padding-bottom:.25rem}
+  [data-kito-kal-kopf]:not([data-kito-kal-suche])::before{content:"";position:absolute;left:0;right:0;top:0;height:24px;background:linear-gradient(var(--kal-seite),transparent);pointer-events:none}
+  [data-kito-kal-kopf][data-kito-kal-weg]::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--kal-glas-hoehe);background-color:var(--kal-glas);-webkit-backdrop-filter:var(--kal-filter);backdrop-filter:var(--kal-filter);pointer-events:none}
+  [data-kito-kal-band]{position:absolute;z-index:1;left:0;right:0;top:0;height:var(--kal-kopf);box-sizing:border-box;padding:var(--kal-oben) 16px 0 20px;display:flex;align-items:center;gap:8px;background-color:var(--kal-seite);color:var(--kal-ink);transition:transform var(--kal-her)}
+  [data-kito-kal-weg] [data-kito-kal-band]{transform:translateY(calc(-1 * var(--kal-weg)));background-color:transparent;transition:transform var(--kal-hin),background-color var(--mz-kopf-weg) linear}
+  html body [data-kito-kal-weg] header[data-mobile-mail-header]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  [data-kito-kal-kopf]:is([data-kito-kal-ansicht="agenda"]) [data-kito-kal-band]{border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+
+  html body [data-kito-kal-titel]:not(#k1):not(#k2):not(#k3):not(#k4){flex:1;min-width:0;height:32px;min-height:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin:0;padding:0;border:0;background:none;box-shadow:none;overflow:hidden;color:var(--kal-ink)!important;font-size:26px;font-weight:700;line-height:32px;letter-spacing:-.2px;text-align:start;white-space:nowrap}
+  html body button[data-kito-kal-titel]:not(#k1):not(#k2):not(#k3):not(#k4){flex-wrap:nowrap;align-items:center;gap:0;margin-inline-start:-8px}
+  [data-kito-kal-titel] > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  [data-kito-kal-titel] > small{font-size:17px;font-weight:400;letter-spacing:0;color:var(--kal-mut)}
+  html body [data-kito-kal-titel] > svg:not(#k1):not(#k2){flex:none;width:28px;height:28px;margin-inline-end:-2px}
+  html body [data-kito-kal-knopf]:not(#k1):not(#k2):not(#k3):not(#k4){position:relative;flex:none;height:32px;min-height:0;width:auto;min-width:0;display:flex;align-items:center;gap:4px;margin:0;padding:0 12px;border:var(--kito-haar,.5px) solid var(--kal-pille-rand)!important;border-radius:9999px!important;background:var(--kal-pille)!important;box-shadow:0 1px 2px rgba(10,10,12,.06);color:var(--kal-ink)!important;font-size:15px;font-weight:600;line-height:1;white-space:nowrap}
+  html.dark body [data-kito-kal-knopf]:not(#k1):not(#k2):not(#k3):not(#k4){box-shadow:none}
+  html body [data-kito-kal-knopf] svg:not(#k1){width:15px;height:15px;flex:none}
+  html body [data-kito-kal-wahl]:not(#k1):not(#k2){position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;border:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer}
+
+  /* „+“ geht mit der Navigation */
+  html body[data-theme-skin="mizu"] [data-kito-kal-kopf] ~ * button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html body[data-theme-skin="mizu"] [data-kito-kal-kopf] ~ button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-gleiten-zurueck)!important}
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] [data-kito-kal-kopf] ~ * button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] [data-kito-kal-kopf] ~ button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 calc(var(--mz-fab-unten) + var(--mz-schwebe) + var(--mz-leiste-luft));transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-gleiten-weg)!important}
+
+  /* Heute */
+  html body[data-theme-skin="mizu"] [data-tour="calendar-view"] :is([data-day-button],[role="columnheader"] > *)[aria-current="date"]:not(#k1):not(#k2):not(#k3):not(#k4){background:var(--kal-ink)!important;color:var(--kal-gegen)!important}
+
+  /* Übergang: die bisherigen Ansichten unter dem neuen Kopf. Woche, Tag und Aufgaben haben eine zweite Kopfzeile, die mitgleitet; Glas würde dort bremsen, deshalb ist ihr Kopf vorerst auch ohne Suchpille deckend. */
+  [data-kito-kal-kopf]:is([data-kito-kal-ansicht="week"],[data-kito-kal-ansicht="day"],[data-kito-kal-ansicht="tasks"])[data-kito-kal-weg]::after{background-color:var(--kal-seite);-webkit-backdrop-filter:none;backdrop-filter:none}
+  [data-kito-kal-kopf]:is([data-kito-kal-ansicht="week"],[data-kito-kal-ansicht="day"],[data-kito-kal-ansicht="agenda"],[data-kito-kal-ansicht="tasks"]):not([data-kito-kal-suche]) ~ [data-tour="calendar-view"]{margin-top:calc(-1 * var(--kal-kopf))}
+  [data-kito-kal-kopf]:is([data-kito-kal-ansicht="week"],[data-kito-kal-ansicht="day"]):not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [role="grid"]{padding-top:var(--kal-kopf)}
+  [data-kito-kal-kopf]:is([data-kito-kal-ansicht="week"],[data-kito-kal-ansicht="day"]):not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [role="grid"] > div > .sticky{border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante);transition:transform var(--kal-her)}
+  [data-kito-kal-kopf][data-kito-kal-weg] ~ [data-tour="calendar-view"] [role="grid"] > div > .sticky{transform:translateY(calc(-1 * var(--kal-weg)));transition:transform var(--kal-hin)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="agenda"]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] .overflow-y-auto{padding-top:var(--kal-kopf)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="agenda"]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [data-agenda-day] > .sticky{transition:transform var(--kal-her)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="agenda"][data-kito-kal-weg] ~ [data-tour="calendar-view"] [data-agenda-day] > .sticky{transition:transform var(--kal-hin)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] .h-full{position:relative}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] .h-full > .min-h-14{position:absolute;left:0;right:0;top:var(--kal-kopf);z-index:5;background-color:var(--kal-seite);border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante);transition:transform var(--kal-her)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] .h-full > .min-h-14{height:3.5rem;box-sizing:border-box;flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none}
+  html body [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] .h-full > .min-h-14 > button:not(#k1){display:none!important} /* „Neue Aufgabe“: dafür gibt es das „+“ */
+  [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] .h-full > .overflow-y-auto{padding-top:calc(var(--kal-kopf) + 3.5rem)}
+  [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"][data-kito-kal-weg] ~ [data-tour="calendar-view"] .h-full > .min-h-14{transform:translateY(calc(-1 * var(--kal-weg)));transition:transform var(--kal-hin)}
+}
+@media (max-width:374px){
+  html body [data-kito-kal-titel]:not(#k1):not(#k2):not(#k3):not(#k4){font-size:24px}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] :is([data-kito-kal-band],[data-kito-kal-kopf] ~ [data-tour="calendar-view"] .sticky,button[data-tour="create-event-button"]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10){transition:none!important}
+}
+
+/* === Rubrik 1z-z220 (Test LXC 107, 26.12.2026, zu Code r8a): Mizu am Handy – neuer Kalender, Stufe 2: eigener Monat mit Titeln, Punkten oder Liste (Plan Kalender 2026-12-26, Vorschau „Neu“, Freigabe 26.12.2026). Desktop unverändert.
+   Element: [data-kito-kal-monat] (Titel, Punkte) und [data-kito-kal-liste] mit dem kleinen Monat im Kopf ([data-kito-kal-fach]), components/kitomail/calendar.
+   1) Kopf im Monat: unter der Zeile die Wochentage, 22 px, 13 px Schrift. Sie gleiten mit und gehören zur Glasfläche. Mit Liste bleibt der Kopf immer deckend.
+   2) Monat: gezeichnet werden nur die Wochen am Bildschirm und bis 1600 px davor und danach, neue möglichst erst bei Stillstand. Monatsname 18,2 px/600 in 46 px. Woche mit Titeln 104 px, mit Punkten 64 px, in der Liste 46 px. Die Höhen stehen auch im Code (kito-cal-month.tsx, kito-cal-month-list.tsx) und wachsen mit der Schriftgröße (--kal-t), die Tageszahlen höchstens auf das Anderthalbfache.
+   3) Titel: Balken 16 px hoch, 11 px Schrift, Kante 2 px in der Farbe des Kalenders, Fläche 18 % (dunkel 34 %) davon. Vier Zeilen je Woche, danach „+2“. Aufgaben stehen mit einem Ring statt einer Fläche, wie bei den Punkten.
+   4) Liste: Uhrzeit 58 px (78 px mit 12-Stunden-Uhr), Farbbalken 4 px, Titel 18,2 px/500, darunter Ort oder Kalender in 15,6 px.
+   5) Federn: das normale des iPhones. Die Sperre aus 1z-z44 gilt nur noch für Woche, Tag und Agenda.
+   6) Der Hinweis „Termine konnten nicht geladen werden“ steht in jeder Ansicht unter dem Kopf statt dahinter und gleitet mit.
+   Tempo: Die Balken liegen in einem Raster und nicht einzeln über der Seite. Jedes frei liegende Element ist für den Browser eine eigene Ebene, die er bei jedem Bild prüft.
+   Braucht Code r8a. Rückweg: Image r7z und kitomail.css 1z-z219, beides zusammen. === */
+@media (max-width:767px){
+  /* Kopf im Monat */
+  [data-kito-kal-kopf][data-kito-kal-form],[data-kito-kal-kopf][data-kito-kal-form] ~ [data-tour="calendar-view"]{--kal-kopf:calc(var(--kal-oben) + 68px);--kal-glas-hoehe:calc(var(--kal-kopf) - var(--kal-weg))}
+  [data-kito-kal-kopf][data-kito-kal-form] [data-kito-kal-band]{padding-bottom:22px}
+  [data-kito-kal-kopf][data-kito-kal-form]:not([data-kito-kal-form="list"]) [data-kito-kal-band]{border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+  [data-kito-kal-tage]{position:absolute;z-index:2;left:0;right:0;top:calc(var(--kal-oben) + 46px);height:22px;display:grid;grid-template-columns:repeat(7,1fr);font-size:13px;line-height:22px;text-align:center;color:var(--kal-mut);pointer-events:none!important;transition:transform var(--kal-her)}
+  [data-kito-kal-fach]{position:absolute;z-index:1;left:0;right:0;top:var(--kal-kopf);background-color:var(--kal-seite);color:var(--kal-ink);transition:transform var(--kal-her)}
+  [data-kito-kal-fach]:not(:empty){border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+  [data-kito-kal-weg] :is([data-kito-kal-tage],[data-kito-kal-fach]){transform:translateY(calc(-1 * var(--kal-weg)));transition:transform var(--kal-hin)}
+  [data-kito-kal-kopf][data-kito-kal-form="list"][data-kito-kal-weg]::after{background-color:var(--kal-seite);-webkit-backdrop-filter:none;backdrop-filter:none}
+  [data-kito-kal-kopf][data-kito-kal-form] ~ [data-tour="calendar-view"]{margin-top:calc(-1 * var(--kal-kopf))}
+
+  /* Monat: Fläche und Blöcke */
+  html body :is([data-kito-kal-monat],[data-kito-kal-liste]):not(#k1){position:relative;background-color:var(--kal-seite);color:var(--kal-ink);scrollbar-width:none;overscroll-behavior-y:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+  :is([data-kito-kal-monat],[data-kito-kal-liste])::-webkit-scrollbar{display:none}
+  [data-kito-kal-form] ~ [data-tour="calendar-view"] [data-kito-kal-monat]{padding-top:var(--kal-kopf)}
+  [data-kito-kal-laenge]{position:relative}
+  [data-kito-kal-laenge] > *{position:absolute!important;left:0;right:0}
+  [data-kito-kal-name]{box-sizing:border-box;height:var(--kal-na);margin:0;padding:calc(14px * var(--kal-t)) 20px 0;font-size:calc(18.2px * var(--kal-t));font-weight:600;line-height:calc(26px * var(--kal-t));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  [data-kito-kal-woche]{position:relative;box-sizing:border-box;height:var(--kal-wo);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  body[data-theme-skin="mizu"]{--kal-linie:rgba(26,25,30,.10);--kal-ton:18%}
+  html.dark body[data-theme-skin="mizu"]{--kal-linie:#2E2D32;--kal-ton:34%}
+  html body [data-kito-kal-tag]:not(#k1):not(#k2):not(#k3){width:auto;min-width:0;height:100%;min-height:0;margin:0;padding:calc(4px * var(--kal-t)) 0 0;border:0;border-radius:0;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;color:inherit;font-weight:500;line-height:1}
+  [data-kito-kal-zahl]{flex:none;box-sizing:border-box;width:calc(34px * min(var(--kal-t),1.5));height:calc(34px * min(var(--kal-t),1.5));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(18.2px * min(var(--kal-t),1.5));font-weight:500;font-variant-numeric:tabular-nums}
+  [data-kito-kal-tag][data-aus] [data-kito-kal-zahl]{color:var(--kal-mut);opacity:.55;font-weight:400}
+  [data-kito-kal-tag][data-gewaehlt] [data-kito-kal-zahl]{background-color:var(--kal-pille-rand);opacity:1}
+  [data-kito-kal-tag][aria-current="date"] [data-kito-kal-zahl]{background-color:var(--kal-ink);color:var(--kal-gegen);font-weight:600;opacity:1}
+  [data-kito-kal-tag][aria-current="date"][aria-pressed="false"] [data-kito-kal-zahl]{background:none;color:var(--kal-ink);box-shadow:inset 0 0 0 2px var(--kal-ink)}
+  [data-kito-kal-punkte]{display:flex;gap:3px;height:6px;margin-top:3px}
+  [data-kito-kal-punkte] > i{box-sizing:border-box;width:6px;height:6px;border-radius:50%}
+  [data-kito-kal-punkte] > i[data-aufgabe]{border:1px solid}
+  [data-kito-kal-punkte] > i[data-matt]{opacity:.4}
+  [data-kito-kal-tag][data-aus] [data-kito-kal-punkte]{opacity:.5}
+
+  /* Monat: Titel */
+  html body [data-kito-kal-monat="titles"] [data-kito-kal-tag]:not(#k1):not(#k2):not(#k3){padding-top:calc(3px * var(--kal-t))}
+  [data-kito-kal-monat="titles"] [data-kito-kal-zahl]{width:calc(26px * var(--kal-t));height:calc(26px * var(--kal-t));font-size:calc(15px * var(--kal-t))}
+  [data-kito-kal-balken]{position:absolute;left:0;right:0;top:calc(30px * var(--kal-t));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:calc(18px * var(--kal-t));pointer-events:none}
+  [data-kito-kal-balken] > *{box-sizing:border-box;grid-column:calc(var(--x) + 1) / span var(--b,1);grid-row:calc(var(--z) + 1);min-width:0;margin:0 2px;font-size:calc(11px * var(--kal-t));white-space:nowrap;overflow:hidden;overflow:clip}
+  [data-kito-kal-balken] > span{height:calc(16px * var(--kal-t));padding:0 3px;border-inline-start:2px solid var(--f);border-radius:3px;background-color:color-mix(in srgb,var(--f) var(--kal-ton),transparent);color:var(--kal-ink);font-weight:500;line-height:calc(16px * var(--kal-t))}
+  [data-kito-kal-balken] > span[data-aufgabe]{border:0;padding-inline-start:2px;background:none}
+  [data-kito-kal-balken] > span[data-aufgabe]::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:3px;box-sizing:border-box;border:1px solid var(--f);border-radius:50%;vertical-align:1px}
+  [data-kito-kal-balken] > span[data-aus]{opacity:.55;text-decoration:line-through}
+  [data-kito-kal-balken] > small{margin-top:1px;color:var(--kal-mut);line-height:calc(14px * var(--kal-t));text-align:center}
+
+  /* Monat: Liste */
+  [data-kito-kal-fenster]{position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  [data-kito-kal-bahn]{position:absolute;inset:0}
+  [data-kito-kal-bahn] > div{position:absolute;top:0;width:100%;height:100%}
+  [data-kito-kal-fenster] [data-kito-kal-woche]{border-top:0}
+  html body [data-kito-kal-liste]:not(#k1){padding-top:var(--kal-fach)}
+  html body [data-kito-kal-form] ~ [data-tour="calendar-view"] [data-kito-kal-liste]:not(#k1){padding-top:calc(var(--kal-kopf) + var(--kal-fach))}
+  [data-kito-kal-inhalt]{min-height:calc(100% + 1px)}
+  html body [data-kito-kal-tagname]:not(#k1):not(#k2):not(#k3){width:100%;min-height:0;height:auto;margin:0;padding:14px 20px 4px;border:0;border-radius:0;background:none;box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:4px;color:var(--kal-ink);font-size:calc(15.6px * var(--kal-t));font-weight:600;line-height:1.45;text-align:start}
+  html body [data-kito-kal-tagname] > svg:not(#k1){flex:none;width:20px;height:20px;color:var(--kal-mut)}
+  html body [data-kito-kal-zeile]:not(#k1):not(#k2):not(#k3){position:relative;width:100%;min-height:0;height:auto;margin:0;padding:9px 20px;border:0;border-radius:0;background:none;box-shadow:none;display:grid;grid-template-columns:calc(var(--kal-uhr,58px) * var(--kal-t)) 4px minmax(0,1fr);gap:0 12px;align-items:stretch;color:var(--kal-ink);font-weight:400;text-align:start}
+  [data-kito-kal-zeile] + [data-kito-kal-zeile]::before{content:"";position:absolute;inset-inline-start:20px;inset-inline-end:0;top:0;height:0;border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  [data-kito-kal-zeile] > [data-uhr]{font-size:calc(15.6px * var(--kal-t));line-height:calc(24px * var(--kal-t));font-variant-numeric:tabular-nums;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+  [data-kito-kal-zeile] > [data-uhr] > span{display:block;color:var(--kal-mut)}
+  [data-kito-kal-zeile] > i{border-radius:2px}
+  [data-kito-kal-zeile][data-aufgabe] > i{width:12px;height:12px;margin:calc(6px * var(--kal-t)) 0 0 -4px;box-sizing:border-box;border:1.5px solid;border-radius:50%}
+  [data-kito-kal-zeile] > span:last-child{min-width:0}
+  [data-kito-kal-zeile] :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-kito-kal-zeile] b{font-size:calc(18.2px * var(--kal-t));font-weight:500;line-height:calc(24px * var(--kal-t))}
+  [data-kito-kal-zeile] small{min-height:calc(22px * var(--kal-t));font-size:calc(15.6px * var(--kal-t));line-height:calc(22px * var(--kal-t));color:var(--kal-mut)}
+  [data-kito-kal-zeile][data-aus] :is(b,i){opacity:.55}
+  [data-kito-kal-zeile][data-aus] b{text-decoration:line-through}
+  [data-kito-kal-leer]{margin:0;padding:10px 20px 14px;font-size:calc(15.6px * var(--kal-t));color:var(--kal-mut)}
+
+  /* Hinweis „konnten nicht geladen werden“ unter dem Kopf, in jeder Ansicht; was darunter liegt, rückt um seine Höhe */
+  [data-kito-kal-kopf] ~ [data-tour="calendar-view"]{--kal-hinweis:104px}
+  html body [data-kito-kal-kopf]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [role="alert"]:not(#k1){position:absolute;z-index:60;left:0;right:0;top:calc(var(--kal-kopf) + var(--kal-fach,0px));box-sizing:border-box;min-height:var(--kal-hinweis);display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:6px 10px;padding:8px 16px 8px 20px;font-size:15.6px;line-height:20px;border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante);background-image:linear-gradient(var(--color-warning-soft,rgba(234,179,8,.10)),var(--color-warning-soft,rgba(234,179,8,.10)));background-color:var(--kal-seite);transition:transform var(--kal-her)}
+  html body [data-kito-kal-kopf]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [role="alert"] > button:not(#k1):not(#k2){grid-column:2;justify-self:start;height:32px;min-height:0;padding:0 14px;font-size:15px}
+  html body [data-kito-kal-kopf][data-kito-kal-weg] ~ [data-tour="calendar-view"] [role="alert"]:not(#k1){transform:translateY(calc(-1 * var(--kal-weg)));transition:transform var(--kal-hin)}
+  html body [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] [role="alert"]:not(#k1){top:calc(var(--kal-kopf) + 3.5rem)}
+  html body [data-kito-kal-kopf]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [role="alert"] ~ :is([role="grid"],[data-kito-kal-monat]):not(#k1),
+  html body [data-kito-kal-kopf]:not([data-kito-kal-suche])[data-kito-kal-ansicht="agenda"] ~ [data-tour="calendar-view"] [role="alert"] ~ *:not(#k1) .overflow-y-auto,
+  html body [data-kito-kal-kopf]:not([data-kito-kal-suche])[data-kito-kal-ansicht="agenda"] ~ [data-tour="calendar-view"] [role="alert"] ~ .overflow-y-auto:not(#k1){padding-top:calc(var(--kal-kopf) + var(--kal-hinweis))}
+  html body [data-kito-kal-form] ~ [data-tour="calendar-view"] [role="alert"] ~ [data-kito-kal-liste]:not(#k1):not(#k2){padding-top:calc(var(--kal-kopf) + var(--kal-fach) + var(--kal-hinweis))}
+  html body [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] [role="alert"] ~ .overflow-y-auto:not(#k1){padding-top:calc(var(--kal-kopf) + 3.5rem + var(--kal-hinweis))}
+
+  /* Ladebild unter dem Kopf */
+  [data-kito-kal-kopf]:not([data-kito-kal-suche]) ~ [data-tour="calendar-view"] [data-calendar-view-skeleton]{padding-top:var(--kal-kopf)}
+  [data-kito-kal-kopf][data-kito-kal-form] ~ [data-tour="calendar-view"] [data-calendar-view-skeleton="month"] .sk-cal-month > :first-child{display:none}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] :is([data-kito-kal-gleitet],[data-tour="calendar-view"] [role="alert"]):not(#k1):not(#k2){transition:none!important}
+}
+
+/* === Rubrik 1z-z221 (Test LXC 107, 26.12.2026, zu Code r8c): Mizu am Handy – neuer Kalender, Stufe 3: Woche mit sieben Tagen, Tag und Agenda (Plan Kalender 2026-12-26, Vorschau „Neu“; „+3“ und Knopf ↕ freigegeben 26.12.2026). Desktop unverändert.
+   Element: [data-kito-kal-zeit] (Woche und Tag), [data-kito-kal-agenda] und im Kopf [data-kito-kal-fach] mit Wochenstreifen, Datum und Ganztägigem, components/kitomail/calendar.
+   1) Kopf: Buchstaben, Tage und Ganztägiges gehören zum Kopf. Mit Suchpille ist er deckend, beim Runterscrollen Glas wie im Monat. Die Suchpille selbst hat im Kalender kein Glas mehr: Hinter ihr liegt der deckende Kopf, man sah es nie.
+   2) Maße: 64 px je Stunde, Uhrzeitspalte 36 px. Streifen 44 px (Woche) und 52 px (mit Punkten), Datumszeile 40 px, Ganztägiges 20 px je Zeile (Tag 28 px). Die Höhen stehen auch im Code (kito-cal-week-view.tsx, kito-cal-day-view.tsx, kito-cal-agenda.tsx) und wachsen mit der Schriftgröße.
+   3) Termine: Kante 3 px in der Farbe des Kalenders, Fläche 15 % (dunkel 30 %) davon. Woche 11 px, Tag 15 px mit Uhrzeit. Ab drei gleichzeitigen Terminen steht in der Woche „+3“.
+   4) Agenda: Termin 66 px, Tageszeile 42 px. Die Tageszeile bleibt unter dem Kopf stehen; ihr Abstand von oben zählt ab dem Innenabstand der Liste.
+   5) Wischen: Datum und Ganztägiges im Tag blättern wie die Stunden (touch-action), sonst geht der Browser von Android eine Seite zurück.
+   6) Das Ansichtsmenü liegt genau auf seiner Pille. Es ragte unsichtbar über den rechten Rand, dadurch konnte die Seite seitlich verrutschen.
+   Tempo: Die Termine liegen in einem Raster und nicht einzeln über der Seite. Nur Termine ab drei Stunden halten ihren Titel beim Scrollen im Bild.
+   Die Regeln „Übergang“ aus 1z-z219 gelten nur noch für die Aufgaben und den persischen Kalender.
+   Braucht Code r8c. Rückweg: Image r8b und kitomail.css 1z-z220, beides zusammen. === */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]{--kal-fuell:15%;--kal-jetzt:#DC2626}
+  html.dark body[data-theme-skin="mizu"]{--kal-fuell:30%;--kal-jetzt:#EF4444}
+
+  /* Kopf */
+  html body [data-kito-kal-kopf][data-kito-kal-form] header[data-mobile-mail-header]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9){-webkit-backdrop-filter:none!important;backdrop-filter:none!important} /* hinter der Suchpille ist der Kopf deckend, ihr Glas zeigte nichts */
+  [data-kito-kal-kopf]:is([data-kito-kal-form="week"],[data-kito-kal-form="day"],[data-kito-kal-form="agenda"]){--kal-glas-hoehe:calc(var(--kal-kopf) - var(--kal-weg) + var(--kal-fach,0px))}
+  [data-kito-kal-kopf]:is([data-kito-kal-form="week"],[data-kito-kal-form="day"],[data-kito-kal-form="agenda"]):not([data-kito-kal-form="list"]) [data-kito-kal-band]{border-bottom:0}
+  [data-kito-kal-kopf][data-kito-kal-form="week"] [data-kito-kal-tage]{padding-inline-start:36px}
+  [data-kito-kal-kopf]:is([data-kito-kal-form="week"],[data-kito-kal-form="day"],[data-kito-kal-form="agenda"])[data-kito-kal-ansicht][data-kito-kal-weg]::after{background-color:var(--kal-glas);-webkit-backdrop-filter:var(--kal-filter);backdrop-filter:var(--kal-filter)}
+  [data-kito-kal-kopf]:is([data-kito-kal-form="week"],[data-kito-kal-form="day"],[data-kito-kal-form="agenda"])[data-kito-kal-weg] [data-kito-kal-fach]{background-color:transparent;transition:transform var(--kal-hin),background-color var(--mz-kopf-weg) linear}
+  html body [data-kito-kal-wahl]:not(#k1):not(#k2):not(#k3){min-width:0} /* war 208 px breit und ragte über den Rand */
+  :is([data-kito-kal-info],[data-kito-kal-ganztag]){touch-action:pan-y} /* seitlich blättert der Tag, nicht der Browser */
+  [data-kito-kal-wochenkopf]{display:grid;grid-template-columns:36px minmax(0,1fr)}
+  [data-kito-kal-alle]{display:flex;align-items:center;justify-content:center}
+  html body [data-kito-kal-fach] [data-all-hours-toggle]:not(#k1):not(#k2):not(#k3){flex:none;width:36px;height:36px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--kal-mut)}
+  html body [data-kito-kal-fach] [data-all-hours-toggle] svg:not(#k1){width:18px;height:18px}
+  [data-kito-kal-datum]{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 20px;border-top:var(--mz-kopf-haar) solid var(--kal-linie);font-size:calc(15.6px * var(--kal-t));font-weight:600}
+  [data-kito-kal-datum] > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* Ganztägiges und Aufgaben: Woche */
+  [data-kito-kal-ganz]{top:var(--kal-wo);bottom:0;box-sizing:border-box;padding-top:2px;border-top:var(--mz-kopf-haar) solid var(--kal-linie);grid-auto-rows:var(--kal-zl);pointer-events:auto}
+  html body [data-kito-kal-ganz] > button:not(#k1):not(#k2):not(#k3){grid-column:calc(var(--x) + 1) / span var(--b,1);grid-row:calc(var(--z) + 1);display:block;width:auto;min-width:0;height:calc(var(--kal-zl) - 2px);min-height:0;margin:0 2px;padding:0 3px;border:0;border-inline-start:2px solid var(--f);border-radius:3px;background:color-mix(in srgb,var(--f) var(--kal-ton),transparent);box-shadow:none;color:var(--kal-ink);font-size:calc(12px * var(--kal-t));font-weight:500;line-height:calc(var(--kal-zl) - 2px);text-align:start;white-space:nowrap;overflow:hidden;overflow:clip}
+  html body [data-kito-kal-ganz] > button[data-aufgabe]:not(#k1):not(#k2):not(#k3){border:0;background:none;padding-inline-start:2px}
+  [data-kito-kal-ganz] > button[data-aufgabe]::before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:3px;box-sizing:border-box;border:1px solid var(--f);border-radius:50%;vertical-align:1px}
+  html body [data-kito-kal-ganz] > button[data-aus]:not(#k1):not(#k2):not(#k3){opacity:.55;text-decoration:line-through}
+  html body [data-kito-kal-ganz] > button[data-mehr]:not(#k1):not(#k2):not(#k3){border:0;background:none;padding:0;color:var(--kal-mut);text-align:center}
+
+  /* Ganztägiges und Aufgaben: Tag */
+  [data-kito-kal-ganztag]{box-sizing:border-box;padding:2px 3px 3px 38px;border-top:var(--mz-kopf-haar) solid var(--kal-linie);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;font-size:calc(15px * var(--kal-t))}
+  [data-kito-kal-ganztag]::-webkit-scrollbar{display:none}
+  html body [data-kito-kal-ganztag] > *:not(#k1):not(#k2):not(#k3){box-sizing:border-box;display:flex;align-items:center;width:100%;height:calc(var(--kal-zl) - 3px);min-height:0;margin:0 0 3px;padding:0 6px;border:0;border-inline-start:3px solid var(--f);border-radius:6px;background:color-mix(in srgb,var(--f) var(--kal-ton),transparent);box-shadow:none;color:var(--kal-ink);font-size:inherit;font-weight:500;text-align:start}
+  html body [data-kito-kal-ganztag] > [data-aufgabe]:not(#k1):not(#k2):not(#k3){border:0;padding:0;background:none}
+  html body [data-kito-kal-ganztag] > [data-aufgabe] > button:not(#k1):not(#k2):not(#k3){flex:1;min-width:0;height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font-size:inherit;font-weight:500;text-align:start}
+  html body [data-kito-kal-ganztag] > [data-aufgabe] > button[data-haken]:not(#k1):not(#k2):not(#k3){flex:none;width:30px;display:flex;align-items:center;justify-content:center}
+  [data-kito-kal-ganztag] [data-haken]::before{content:"";box-sizing:border-box;width:16px;height:16px;border:1.5px solid var(--f);border-radius:50%}
+  [data-kito-kal-ganztag] [data-haken][aria-checked="true"]::before{background-color:var(--f)}
+  [data-kito-kal-ganztag] > * span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-kito-kal-ganztag] > [data-aus] span{opacity:.55;text-decoration:line-through}
+  html body [data-kito-kal-ganztag] > [data-offen]:not(#k1):not(#k2):not(#k3):not(#k4){border:1px solid var(--f);border-inline-start-width:3px;background:none}
+
+  /* Woche und Tag: Stunden */
+  html body [data-kito-kal-form] ~ [data-tour="calendar-view"] :is([data-kito-kal-zeit],[data-kito-kal-agenda]):not(#k1){position:relative;box-sizing:border-box;padding-top:calc(var(--kal-kopf) + var(--kal-fach,0px));padding-bottom:120px;background-color:var(--kal-seite);color:var(--kal-ink);scrollbar-width:none;overscroll-behavior-y:contain;overflow-anchor:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+  :is([data-kito-kal-zeit],[data-kito-kal-agenda])::-webkit-scrollbar{display:none}
+  [data-kito-kal-verdeckt]{position:absolute;top:0;width:0;height:calc(var(--kal-kopf) + var(--kal-fach,0px) + 110px);visibility:hidden;pointer-events:none}
+  [data-kito-kal-hub]{position:absolute;top:0;width:0;height:var(--kal-weg);visibility:hidden;pointer-events:none}
+  [data-kito-kal-raster]{display:grid;grid-template:minmax(0,1fr) / 36px minmax(0,1fr)}
+  [data-kito-kal-stunden]{grid-area:1/1;margin-top:-6px;font-size:11px;line-height:12px;color:var(--kal-mut);text-align:end;font-variant-numeric:tabular-nums;pointer-events:none}
+  [data-kito-kal-stunden] > span{display:block;box-sizing:border-box;height:var(--kal-std);padding-inline-end:6px;white-space:nowrap}
+  [data-kito-kal-stunden] > span[data-erste]{padding-top:9px}
+  [data-kito-kal-linien]{grid-area:1/2;pointer-events:none}
+  [data-kito-kal-linien] > i{display:block;box-sizing:border-box;height:var(--kal-std);border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  [data-kito-kal-linien] > i:first-child{border-top-color:transparent}
+  [data-kito-kal-seiten]{grid-area:1/2;position:relative;overflow:hidden;overflow:clip}
+  [data-kito-kal-spalten]{display:grid;grid-template:minmax(0,1fr) / repeat(var(--n),minmax(0,1fr))}
+  [data-kito-kal-spalte]{position:relative;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);border-inline-start:var(--mz-kopf-haar) solid var(--kal-linie)}
+  html body [data-kito-kal-termin]:not(#k1):not(#k2):not(#k3){grid-area:1/1;align-self:start;justify-self:start;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;box-sizing:border-box;width:calc(var(--w) * 100% - 3px);min-width:0;height:var(--h);min-height:0;margin:var(--o) 0 0 calc(var(--l) * 100% + 1px);padding:3px 4px 0 5px;border:0;border-inline-start:3px solid var(--f);border-radius:6px;background:color-mix(in srgb,var(--f) var(--kal-fuell),var(--kal-seite));box-shadow:none;color:var(--kal-ink);font-size:calc(15px * var(--kal-t));font-weight:400;line-height:calc(19px * var(--kal-t));text-align:start;overflow:hidden;overflow:clip}
+  [data-kito-kal-termin] > span{display:block}
+  [data-kito-kal-termin] b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+  [data-kito-kal-termin] small{display:block;font-size:calc(13px * var(--kal-t));line-height:calc(18px * var(--kal-t));color:var(--kal-mut);white-space:nowrap}
+  html body [data-kito-kal-termin][data-knapp]:not(#k1):not(#k2):not(#k3){padding-top:0}
+  [data-kito-kal-zeit="day"] [data-kito-kal-termin][data-knapp] b{white-space:nowrap}
+  html body [data-kito-kal-zeit="week"] [data-kito-kal-termin]:not(#k1):not(#k2):not(#k3){padding:2px 1px 0 3px;border-radius:5px;font-size:calc(11px * var(--kal-t));line-height:calc(13px * var(--kal-t))}
+  [data-kito-kal-zeit="week"] [data-kito-kal-termin] b{font-weight:500;text-overflow:clip;overflow-wrap:normal}
+  html body [data-kito-kal-termin][data-mehr]:not(#k1):not(#k2):not(#k3){--f:var(--kal-mut);padding-inline:0;text-align:center}
+  [data-kito-kal-zeit="week"] [data-kito-kal-termin][data-mehr] b{font-weight:600}
+  [data-kito-kal-termin][data-aus]{opacity:.55}
+  [data-kito-kal-termin][data-aus] b{text-decoration:line-through}
+  html body [data-kito-kal-termin][data-offen]:not(#k1):not(#k2):not(#k3):not(#k4){border:1px solid var(--f);border-inline-start-width:3px;background:var(--kal-seite)}
+  html body [data-kito-kal-termin][data-offen="tentative"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){border-block-style:dashed;border-inline-end-style:dashed}
+  @supports (overflow:clip){
+    [data-kito-kal-termin][data-lang] > span{position:sticky;top:3px}
+    [data-kito-kal-kopf][data-kito-kal-weg] ~ [data-tour="calendar-view"] [data-kito-kal-termin][data-lang] > span{top:calc(3px - var(--kal-weg))}
+  }
+  [data-kito-kal-jetzt]{position:absolute;z-index:2;left:0;right:0;height:2px;margin-top:-1px;background-color:var(--kal-jetzt);pointer-events:none}
+  [data-kito-kal-jetzt]::before{content:"";position:absolute;inset-inline-start:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background-color:var(--kal-jetzt)}
+
+  /* Agenda */
+  [data-kito-kal-tagzeile]{position:sticky;z-index:1;top:0;box-sizing:border-box;height:var(--kal-na);margin:0;padding:calc(12px * var(--kal-t)) 20px 0;background-color:var(--kal-seite);color:var(--kal-mut);font-size:calc(15.6px * var(--kal-t));font-weight:400;line-height:calc(24px * var(--kal-t));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top var(--kal-her)}
+  [data-kito-kal-tagzeile] > b{margin-inline-end:5px;font-weight:600;color:var(--kal-ink)}
+  [data-kito-kal-kopf][data-kito-kal-weg] ~ [data-tour="calendar-view"] [data-kito-kal-tagzeile]{top:calc(-1 * var(--kal-weg));transition:top var(--kal-hin)}
+  html body [data-kito-kal-abschnitt] [data-kito-kal-zeile]:not(#k1):not(#k2):not(#k3){height:var(--kal-ze)}
+  [data-kito-kal-abschnitt] [data-kito-kal-leer]{box-sizing:border-box;height:var(--kal-le);padding-block:10px 0}
+  /* „Ganztägig“ trennt sich nach „Ganz-“, auch in „Monat: Liste“ */
+  [data-kito-kal-zeile] > [data-uhr]{hyphenate-limit-chars:7 4 5;-webkit-hyphenate-limit-before:4;-webkit-hyphenate-limit-after:5}
+  [data-kito-kal-ende]{height:calc(100% - 108px)}
+
+  /* Hinweis „konnten nicht geladen werden“: auch hier rückt der Inhalt um seine Höhe */
+  html body [data-kito-kal-form] ~ [data-tour="calendar-view"] [role="alert"] ~ :is([data-kito-kal-zeit],[data-kito-kal-agenda]):not(#k1):not(#k2){padding-top:calc(var(--kal-kopf) + var(--kal-fach,0px) + var(--kal-hinweis))}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  [data-kito-kal-tagzeile]{transition:none!important}
+}
+
+/* === Rubrik 1z-z222 (Test LXC 107, 26.12.2026, zu Code r8d): Mizu am Handy – neuer Kalender, Stufe 4: Aufgaben, „Termin ansehen“, Ladebild; dazu mehr Luft in Tag und Woche, Trefferliste der Suche (Plan Kalender 2026-12-26, Vorschau „Neu“; Filter Variante A, 76 px je Stunde, Pfeile links und 20 px in der Suche freigegeben 26.12.2026). Desktop unverändert.
+   Element: [data-kito-kal-filter] im Kopf und [data-kito-kal-aufgaben] (kito-cal-tasks.tsx), [data-testid="kito-event-view"] (event-modal.tsx), [data-kito-kal-boot] und [data-kito-kal-laedt] (calendar-boot/kito-cal-boot.tsx), [data-testid="calendar-search-results"].
+   1) Tag und Woche: 76 px je Stunde (steht im Code, kito-cal-hours.tsx), Uhrzeitspalte 44 px (--kal-spalte). Die Pfeile „Alle Stunden anzeigen“ stehen in beiden Ansichten in dieser Spalte.
+   2) Aufgaben: Filter 32 px hoch, 15 px, der gewählte auf einer Pille (--kal-pille-rand). Zeile 46 px, mit Datum 67 px, Ring 24 px mit 1,5 px Rand, Text ab 58 px. Erledigt: Ring in der Schriftfarbe gefüllt. Überfällig: Datum in --kal-jetzt. Die Höhen stehen auch im Code. Der Kopf ist wie in den anderen Ansichten beim Runterscrollen Glas.
+   3) „Termin ansehen“: Fläche, Glassteine und Karte wie die anderen Blätter in Mizu. Titel 24 px/700 mit Farbpunkt unter den Knöpfen, darunter der Kalender.
+   4) Ladebild: gleiche Maße wie die fertige Seite, ohne Glas. Es ersetzt am Handy in Mizu das von Bulwark, das kurz die alte Kopfzeile zeigte.
+   5) Trefferliste der Suche: alles beginnt bei 20 px.
+   Die Regeln „Übergang“ aus 1z-z219 gelten damit nur noch für den persischen Kalender.
+   Braucht Code r8d. Rückweg: Image r8c und kitomail.css 1z-z221, beides zusammen. === */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]{--kal-spalte:44px;--kal-ring:#AEACB3;--kal-mittel:#CA8A04}
+  html.dark body[data-theme-skin="mizu"]{--kal-mittel:#EAB308}
+
+  /* 1) Tag und Woche */
+  [data-kito-kal-kopf][data-kito-kal-form="week"] [data-kito-kal-tage]{padding-inline-start:var(--kal-spalte)}
+  [data-kito-kal-wochenkopf]{grid-template-columns:var(--kal-spalte) minmax(0,1fr)}
+  [data-kito-kal-raster]{grid-template:minmax(0,1fr) / var(--kal-spalte) minmax(0,1fr)}
+  [data-kito-kal-ganztag]{padding-left:calc(var(--kal-spalte) + 2px)}
+  html body [data-kito-kal-fach] [data-all-hours-toggle]:not(#k1):not(#k2):not(#k3){width:var(--kal-spalte)}
+  [data-kito-kal-datum]{justify-content:flex-start;gap:4px;padding:0 20px 0 0}
+  [data-kito-kal-datum] > span:first-child{padding-inline-start:20px}
+
+  /* 2) Aufgaben: Kopf */
+  [data-kito-kal-kopf][data-kito-kal-form="tasks"],[data-kito-kal-kopf][data-kito-kal-form="tasks"] ~ [data-tour="calendar-view"]{--kal-kopf:calc(var(--kal-oben) + 46px);--kal-glas-hoehe:calc(var(--kal-kopf) - var(--kal-weg) + var(--kal-fach,0px))}
+  [data-kito-kal-kopf][data-kito-kal-form="tasks"]:not([data-kito-kal-form="list"]) [data-kito-kal-band]{padding-bottom:0;border-bottom:0}
+  [data-kito-kal-kopf][data-kito-kal-form="tasks"][data-kito-kal-ansicht][data-kito-kal-weg]::after{background-color:var(--kal-glas);-webkit-backdrop-filter:var(--kal-filter);backdrop-filter:var(--kal-filter)}
+  [data-kito-kal-kopf][data-kito-kal-form="tasks"][data-kito-kal-weg] [data-kito-kal-fach]{background-color:transparent;transition:transform var(--kal-hin),background-color var(--mz-kopf-weg) linear}
+  [data-kito-kal-filter]{box-sizing:border-box;display:flex;align-items:flex-start;gap:2px;padding:0 12px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;-webkit-tap-highlight-color:transparent}
+  [data-kito-kal-filter]::-webkit-scrollbar{display:none}
+  html body [data-kito-kal-filter] > button[aria-pressed]:not(#k1):not(#k2):not(#k3){flex:none;width:auto;min-width:0;height:calc(32px * var(--kal-t));min-height:0;margin:0;padding:0 11px;border:0;border-radius:9999px;background:none;box-shadow:none;color:var(--kal-mut);font-size:calc(15px * var(--kal-t));font-weight:500;line-height:1;white-space:nowrap}
+  html body [data-kito-kal-filter] > button[aria-pressed="true"]:not(#k1):not(#k2):not(#k3){background:var(--kal-pille-rand);color:var(--kal-ink);font-weight:600}
+
+  /* 2) Aufgaben: Liste */
+  html body [data-kito-kal-kopf] ~ [data-tour="calendar-view"] [data-kito-kal-aufgaben]:not(#k1){position:relative;box-sizing:border-box;padding-top:calc(var(--kal-kopf) + var(--kal-fach,0px));padding-bottom:120px;background-color:var(--kal-seite);color:var(--kal-ink);scrollbar-width:none;overscroll-behavior-y:contain;overflow-anchor:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+  html body [data-kito-kal-kopf][data-kito-kal-ansicht="tasks"] ~ [data-tour="calendar-view"] [role="alert"]:not(#k1):not(#k2){top:calc(var(--kal-kopf) + var(--kal-fach,0px))}
+  html body [data-kito-kal-kopf] ~ [data-tour="calendar-view"] [role="alert"] ~ [data-kito-kal-aufgaben]:not(#k1):not(#k2){padding-top:calc(var(--kal-kopf) + var(--kal-fach,0px) + var(--kal-hinweis))}
+  [data-kito-kal-aufgaben]::-webkit-scrollbar{display:none}
+  [data-kito-kal-neu]{display:flex;align-items:center;height:calc(52px * var(--kal-t));padding:0 20px}
+  [data-kito-kal-neu] > svg{flex:none;width:24px;height:24px;margin-inline-end:14px;color:var(--kal-mut)}
+  html body [data-kito-kal-neu] > input:not(#k1):not(#k2):not(#k3){flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;border-radius:0;outline:0;background:none;box-shadow:none;color:var(--kal-ink);font-size:calc(18.2px * var(--kal-t))}
+  html body [data-kito-kal-neu] > input:not(#k1):not(#k2):not(#k3)::placeholder{color:var(--kal-mut);opacity:1}
+  [data-kito-kal-neu] > span{flex:none;display:flex;align-items:center;gap:5px;height:32px;padding-inline-start:10px;border-radius:9999px;background-color:var(--kal-pille-rand);font-size:14px;white-space:nowrap}
+  [data-kito-kal-neu] > span > svg{width:15px;height:15px;color:var(--kal-mut)}
+  html body [data-kito-kal-neu] > span > button:not(#k1):not(#k2):not(#k3){display:flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--kal-mut)}
+  [data-kito-kal-neu] > span > button > svg{width:15px;height:15px}
+  [data-kito-kal-aufgabe]{--ab:calc(58px + var(--ein,0) * 26px);display:grid;grid-template-columns:var(--ab) minmax(0,1fr);-webkit-user-select:none;user-select:none}
+  [data-kito-kal-aufgabe]::before{content:"";position:absolute;inset-inline-start:var(--ab);inset-inline-end:0;top:0;border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  html body [data-kito-kal-aufgabe] > button:not(#k1):not(#k2):not(#k3){display:flex;flex-direction:column;align-items:stretch;justify-content:center;width:auto;min-width:0;height:100%;min-height:0;margin:0;padding:0 20px 0 0;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;text-align:start}
+  html body [data-kito-kal-aufgabe] > button[data-haken]:not(#k1):not(#k2):not(#k3){align-items:flex-end;padding:0 14px 0 0}
+  [data-kito-kal-aufgabe] [data-haken] > span{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1.5px solid var(--kal-ring);border-radius:50%}
+  [data-kito-kal-aufgabe][data-fertig] [data-haken] > span{border-color:var(--kal-ink);background-color:var(--kal-ink);color:var(--kal-gegen)}
+  html body [data-kito-kal-aufgabe] [data-haken] svg:not(#k1){width:16px;height:16px;stroke-width:2.6}
+  [data-kito-kal-aufgabe] b{display:flex;align-items:center;gap:6px;font-size:calc(18.2px * var(--kal-t));font-weight:500;line-height:calc(24px * var(--kal-t))}
+  [data-kito-kal-aufgabe] :is(b > span,small){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body [data-kito-kal-aufgabe] b > svg:not(#k1){flex:none;width:16px;height:16px;color:var(--kal-mut)}
+  html body [data-kito-kal-aufgabe] b > svg[data-rang="high"]:not(#k1){color:var(--kal-jetzt)}
+  html body [data-kito-kal-aufgabe] b > svg[data-rang="middle"]:not(#k1){color:var(--kal-mittel)}
+  [data-kito-kal-aufgabe] small{display:block;font-size:calc(15.6px * var(--kal-t));line-height:calc(21px * var(--kal-t));color:var(--kal-mut)}
+  [data-kito-kal-aufgabe] small[data-spaet]{color:var(--kal-jetzt)}
+  [data-kito-kal-aufgabe][data-fertig] b{font-weight:400;color:var(--kal-mut)}
+  [data-kito-kal-aufgabe][data-fertig] b > span{text-decoration:line-through}
+
+  /* 3) Termin ansehen */
+  html:not(.dark) body[data-theme-skin="mizu"] [data-kito-dialog-sheet][data-testid="kito-event-view"]:not(#m1):not(#m2):not(#m3):not(#m4){background:var(--mz-blatt-flaeche)!important;-webkit-backdrop-filter:var(--mz-blatt-filter)!important;backdrop-filter:var(--mz-blatt-filter)!important;border:1px solid var(--mz-blatt-rand)!important;border-bottom:0!important;border-radius:var(--mz-blatt-rund) var(--mz-blatt-rund) 0 0!important;box-shadow:var(--mz-blatt-licht),var(--mz-blatt-schatten)!important;overflow:hidden!important;--k-line:var(--mz-linie)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-head][data-kito-sheet-view-head]:not(#m1):not(#m2):not(#m3):not(#m4){display:grid!important;grid-template-columns:var(--mz-knopf) minmax(0,1fr) auto auto;align-items:start;gap:0 12px;height:auto!important;min-height:0!important;padding:13px 16px 0!important}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-head] :is([data-kito-sheet-cancel],[data-kito-sheet-more],[data-kito-sheet-save]):not(#m1):not(#m2):not(#m3):not(#m4){grid-row:1;width:var(--mz-knopf)!important;height:var(--mz-knopf)!important;min-width:var(--mz-knopf)!important;margin:0!important;background:var(--mz-stein-flaeche)!important;border:1px solid var(--mz-stein-rand)!important;box-shadow:var(--mz-stein-licht),var(--mz-stein-schatten)!important;color:var(--mz-stein-symbol)!important}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-cancel]{grid-column:1}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-more]{grid-column:3}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-save]{grid-column:4}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-head] button svg:not(#m1):not(#m2):not(#m3):not(#m4){width:var(--mz-knopf-symbol)!important;height:var(--mz-knopf-symbol)!important}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-head] [data-kito-sheet-title]:not(#m1):not(#m2):not(#m3):not(#m4){grid-row:2;grid-column:1 / -1;position:relative;display:block;max-height:none;margin:17px 4px 0!important;padding:0 0 0 22px!important;overflow:visible;font-size:24px!important;font-weight:700!important;line-height:30px!important;text-align:start;white-space:normal;overflow-wrap:anywhere;color:var(--kal-ink)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-dot]:not(#k1):not(#k2){position:absolute;inset-inline-start:0;top:9px;margin:0}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-hint]:not(#m1):not(#m2):not(#m3):not(#m4){margin:2px 20px 0 42px!important;padding:0!important;font-size:15.6px!important;line-height:22px!important;color:var(--kal-mut)!important}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-sheet-content]:not(#m1):not(#m2):not(#m3):not(#m4){margin:0!important;padding:16px 16px 64px!important;border-radius:0!important;clip-path:none!important;-webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)} /* beim Scrollen läuft der Inhalt unter dem Titel weich aus */
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] > div .text-muted-foreground:not(#k1):not(#k2){font-size:15.6px!important;line-height:22px}
+
+  /* 4) Ladebild */
+  html body[data-theme-skin="mizu"] :has(> [data-kito-kal-boot]){position:relative}
+  html body[data-theme-skin="mizu"] [data-kito-kal-boot]:not(#k1){display:block;position:absolute;inset:0;overflow:hidden;background-color:var(--kal-seite);color:var(--kal-ink)}
+  html body[data-theme-skin="mizu"] [data-kito-kal-boot] ~ *{visibility:hidden}
+  html body[data-theme-skin="mizu"] [data-kito-kal-boot] ~ * [data-sk-fab]{visibility:visible}
+  [data-kito-kal-boot-pille]{box-sizing:border-box;display:flex;align-items:center;height:64px;margin:var(--k-kopf-oben) 16px 0;padding:0 16px 0 24px;border:var(--mz-pille-rand);border-radius:9999px;background-color:var(--mz-pille-flaeche);box-shadow:var(--mz-pille-schatten);font-size:18.2px;color:var(--kal-mut)}
+  [data-kito-kal-boot-pille] > svg:first-child{flex:none;width:24px;height:24px;color:var(--kal-ink)}
+  [data-kito-kal-boot-pille] > svg:nth-child(2){flex:none;width:19px;height:19px;margin-inline-start:23px}
+  [data-kito-kal-boot-pille] > span:nth-child(3){flex:1;min-width:0;margin-inline-start:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  [data-kito-kal-boot-pille] > b{flex:1;margin-inline-start:23px;font-size:23.4px;font-weight:600;color:var(--kal-ink)}
+  [data-kito-kal-boot-pille] > .sk-shape:last-child{flex:none;width:38px;height:38px}
+  [data-kito-kal-boot-zeile]{box-sizing:border-box;display:flex;align-items:center;gap:8px;height:46px;margin-top:calc(var(--kal-oben) - var(--k-kopf-oben) - 64px);padding:0 16px 0 20px;font-size:15px;font-weight:600}
+  [data-kito-kal-boot-zeile] > svg{flex:none;width:28px;height:28px;margin-inline:-8px -10px;stroke-width:2.2}
+  [data-kito-kal-boot-zeile] > b{flex:1;font-size:26px;font-weight:700;line-height:32px;letter-spacing:-.2px}
+  [data-kito-kal-boot-zeile] > .sk-shape{height:20px;margin-inline-end:auto}
+  [data-kito-kal-boot-zeile] > span:not(.sk-shape){box-sizing:border-box;flex:none;display:flex;align-items:center;gap:4px;height:32px;padding:0 12px;border:var(--kito-haar,.5px) solid var(--kal-pille-rand);border-radius:9999px;background-color:var(--kal-pille);white-space:nowrap}
+  [data-kito-kal-boot-zeile] > span > svg{width:15px;height:15px}
+  [data-kito-kal-laedt]{box-sizing:border-box;padding-top:var(--kal-kopf);background-color:var(--kal-seite);color:var(--kal-ink)}
+  [data-kito-kal-boot-bild] [data-sieben]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:22px}
+  [data-kito-kal-boot-bild] [data-sieben] > span{display:flex;justify-content:center;align-items:center}
+  [data-kito-kal-boot-bild="week"] [data-sieben]{padding-inline-start:var(--kal-spalte)}
+  [data-kito-kal-boot-bild] [data-sieben][data-woche]{height:104px;border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  [data-kito-kal-boot-bild] [data-sieben][data-woche] > span{align-items:flex-start;padding-top:14px}
+  [data-kito-kal-boot-bild] [data-sieben][data-streifen]{height:52px;border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+  [data-kito-kal-boot-bild="week"] [data-sieben][data-streifen]{height:44px}
+  [data-kito-kal-boot-bild="day"] [data-sieben][data-streifen]{border-bottom-color:var(--kal-linie)}
+  [data-kito-kal-boot-bild] [data-streifen] > span{align-items:flex-start;padding-top:8px}
+  [data-kito-kal-boot-bild] [data-streifen] .sk-shape{width:26px;height:26px}
+  [data-kito-kal-boot-bild] [data-datum]{box-sizing:border-box;display:flex;align-items:center;gap:4px;height:40px;border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante)}
+  [data-kito-kal-boot-bild] [data-datum] > svg{flex:none;box-sizing:border-box;width:var(--kal-spalte);height:18px;color:var(--kal-mut)}
+  [data-kito-kal-boot-bild] [data-stunde]{box-sizing:border-box;height:76px;margin-inline-start:var(--kal-spalte);border-inline-start:var(--mz-kopf-haar) solid var(--kal-linie);border-bottom:var(--mz-kopf-haar) solid var(--kal-linie)}
+  [data-kito-kal-boot-bild] [data-stunde] > .sk-shape{height:8px;margin-inline-start:calc(6px - var(--kal-spalte));transform:translateY(71px)}
+  [data-kito-kal-boot-bild] [data-tag] > .sk-shape{height:12px;margin:18px 20px 12px}
+  [data-kito-kal-boot-bild] [data-zeile]{box-sizing:border-box;position:relative;display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;height:66px;padding:0 20px}
+  [data-kito-kal-boot-bild] [data-zeile] > span:last-child{display:grid;gap:10px}
+  [data-kito-kal-boot-bild] [data-zeile] > span:last-child > :last-child{height:9px}
+  [data-kito-kal-boot-bild="tasks"] [data-zeile]{grid-template-columns:38px minmax(0,1fr);height:67px}
+  [data-kito-kal-boot-bild="tasks"] [data-zeile]::before{content:"";position:absolute;inset-inline:58px 0;top:0;border-top:var(--mz-kopf-haar) solid var(--kal-linie)}
+  [data-kito-kal-boot-bild] [data-zeile] i{box-sizing:border-box;display:block;width:24px;height:24px;border:1.5px solid var(--kal-ring);border-radius:50%}
+  [data-kito-kal-boot-bild] [data-filter]{box-sizing:border-box;display:flex;gap:2px;height:40px;padding:0 12px;border-bottom:var(--mz-kopf-haar) solid var(--mz-kopf-kante);overflow:hidden;color:var(--kal-mut);font-size:15px;font-weight:500}
+  [data-kito-kal-boot-bild] [data-filter] > span{flex:none;height:32px;padding:0 11px;border-radius:9999px;line-height:32px;white-space:nowrap}
+  [data-kito-kal-boot-bild] [data-filter] > span:first-child{background-color:var(--kal-pille-rand);color:var(--kal-ink);font-weight:600}
+  [data-kito-kal-boot-bild] [data-neu]{display:flex;align-items:center;gap:14px;height:52px;padding:0 20px;color:var(--kal-mut);font-size:18.2px}
+  [data-kito-kal-boot-bild] [data-neu] > svg{flex:none;width:24px;height:24px}
+
+  /* 5) Trefferliste der Suche */
+  html body[data-theme-skin="mizu"] [data-testid="calendar-search-results"] section > h2:not(#k1):not(#k2):not(#k3){padding-inline:20px}
+  html body[data-theme-skin="mizu"] [data-testid="calendar-search-results"] section > div:not(#k1):not(#k2):not(#k3){padding-inline:0}
+  html body[data-theme-skin="mizu"] [data-testid="calendar-search-results"] [data-search-result]:not(#k1):not(#k2):not(#k3){padding-inline:20px;border-radius:0}
+}
+@media (max-width:374px){
+  html body [data-kito-kal-zeit="week"] [data-kito-kal-termin][data-mehr]:not(#k1):not(#k2):not(#k3):not(#k4){border-inline-start:0}
+}
+
+/* === Rubrik 1z-z223 (Test LXC 107, 27.12.2026, zu Code r8e): Uhrzeit am Handy – „Termin erstellen“, „Termin bearbeiten“ und Aufgaben mit Uhrzeit. Ein Tipp öffnet die Auswahl des Geräts (iPhone: Drehrad, Android: Uhr), Variante A der Vorschau „Uhrzeit“, freigegeben 27.12.2026. Desktop unverändert.
+   Element: [data-kito-time] (kito-time-field.tsx) in der Zeile [data-kito-ev-when]. Zu sehen ist der Text, darüber liegt unsichtbar das Zeitfeld des Geräts (input[data-kito-date], wie bei der Abwesenheit aus 1z-z16).
+   Tippfläche: ganze Zeilenhöhe (52 px), 8 px nach links bis zum Datum und 16 px nach rechts bis zum Kartenrand. Die Abdunklung dahinter kommt aus 1z-z17.
+   „Monat: Punkte“ ist mit r8e aus dem Code; am Stylesheet ändert das nichts.
+   Braucht Code r8e. Rückweg: Image r8d und kitomail.css 1z-z222, beides zusammen. === */
+@media (max-width:767px){
+  html body [data-kito-ev-when] > [data-kito-time]:not(#k1){position:relative;display:flex;flex:none;align-items:center;justify-content:flex-end;min-width:3.1em;height:52px;font-size:var(--k-row);color:var(--k-fg);white-space:nowrap}
+  html body [data-kito-ev-when] > [data-kito-time] > input[data-kito-date]:not(#k1):not(#k2):not(#k3){inset:0 -16px 0 -8px;width:calc(100% + 24px);height:52px}
+}
+
+/* === Rubrik 1z-z224 (Test LXC 107, 27.12.2026, nur CSS): Mizu am Handy – „Deine Antwort“ im Termin mit weißen Knöpfen wie in der Kontaktansicht, nur die gewählte Antwort pastellig; dazu weniger Schatten an diesen Knöpfen, auch in Kontakte (Vorschau „Schatten“, Variante B, freigegeben 27.12.2026). Desktop unverändert.
+   Element: [data-testid="answer-bars"] im Terminblatt (answer-bars.tsx, rsvp-buttons.tsx), Reihenfolge der Knöpfe: Zusagen, Vielleicht, Absagen. Antworten in der Teilnehmerliste ([data-kito-ev-view-card], ParticipantStatusBadge). Kontaktansicht › Knöpfe ([data-kito-cv-action]).
+   1) Knöpfe: 48 px hoch, Rundung 24 px, Schrift 17 px/500, Fläche und Linie wie [data-kito-cv-action] (1z-z209). Drei gleich breite Spalten mit 8 px Abstand. Vorher rutschte „Absagen“ in die zweite Zeile, sobald ein Haken dazukam. Die 2 px Innenabstand gelten nur, wenn es eng wird: So bleibt auch bei 320 px Breite alles in einer Zeile.
+   2) Farben: Pastell aus Grün, Orange und Rot, Ausnahme von der Palette nur für den Kalender (freigegeben 27.12.2026). Stellschrauben: --kal-ja-*, --kal-vielleicht-*, --kal-nein-*. Schrift auf Fläche überall mindestens 4,5:1.
+   3) Schatten: --mz-taste-schatten, eine Stelle für beide Seiten. Such-Pille, Navigation und ＋ behalten --mz-pille-schatten.
+   Rückweg: kitomail.css 1z-z223. === */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]{--mz-taste-schatten:0 2px 6px rgba(26,25,30,.08);--kal-ja-flaeche:#C6EFD1;--kal-ja-schrift:#1C6B34;--kal-vielleicht-flaeche:#FFE1B8;--kal-vielleicht-schrift:#8A4B00;--kal-nein-flaeche:#FFC8C5;--kal-nein-schrift:#A0251E}
+  html.dark body[data-theme-skin="mizu"]{--mz-taste-schatten:0 2px 5px rgba(0,0,0,.22);--kal-ja-flaeche:#1F502D;--kal-ja-schrift:#9BE3AE;--kal-vielleicht-flaeche:#643F0F;--kal-vielleicht-schrift:#FFCB8C;--kal-nein-flaeche:#642120;--kal-nein-schrift:#FFB0AA}
+  html body[data-theme-skin="mizu"] [data-kito-cv-action]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){box-shadow:var(--mz-taste-schatten)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] [role="group"] > div:not(#k1):not(#k2){display:flex;flex-wrap:wrap;width:100%;gap:8px}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] button[aria-pressed]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){flex:1 1 0;min-width:max-content;height:48px;padding:0 2px;border:var(--mz-pille-rand);border-radius:24px!important;background:var(--mz-karte-flaeche);box-shadow:var(--mz-taste-schatten);color:var(--k-fg);font-size:17px;font-weight:500;line-height:1.2;transition:none}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] button[aria-pressed="true"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){border-color:transparent}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] button[aria-pressed="true"]:nth-child(1):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:var(--kal-ja-flaeche);color:var(--kal-ja-schrift)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] button[aria-pressed="true"]:nth-child(2):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:var(--kal-vielleicht-flaeche);color:var(--kal-vielleicht-schrift)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-testid="answer-bars"] button[aria-pressed="true"]:nth-child(3):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:var(--kal-nein-flaeche);color:var(--kal-nein-schrift)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] span.flex-shrink-0.text-green-700:not(#k1):not(#k2){color:var(--kal-ja-schrift)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] span.flex-shrink-0.text-amber-600:not(#k1):not(#k2){color:var(--kal-vielleicht-schrift)}
+  html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] span.flex-shrink-0.text-red-600:not(#k1):not(#k2){color:var(--kal-nein-schrift)}
+}
