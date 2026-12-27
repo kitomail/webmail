@@ -41,10 +41,19 @@ export function ContactsSettings() {
 
   const individuals = contacts.filter(c => c.kind !== "group");
 
-  const handleImport = useCallback(async (importedContacts: import("@/lib/jmap/types").ContactCard[]) => {
+  // kitomail (r8f): with the progress and Cancel, as in Contacts.
+  const handleImport = useCallback(async (
+    importedContacts: import("@/lib/jmap/types").ContactCard[],
+    addressBookId?: string,
+    onProgress?: (done: number) => void,
+    signal?: AbortSignal,
+  ) => {
     return importContacts(
       supportsSync && client ? client : null,
-      importedContacts
+      importedContacts,
+      addressBookId,
+      onProgress,
+      signal,
     );
   }, [supportsSync, client, importContacts]);
 

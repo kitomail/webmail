@@ -665,6 +665,11 @@ export interface IJMAPClient {
   getAllContacts(): Promise<ContactCard[]>;
   getContact(contactId: string, accountId?: string): Promise<ContactCard | null>;
   createContact(contact: Partial<ContactCard>, targetAccountId?: string): Promise<ContactCard>;
+  /**
+   * kitomail (r8f): many contacts in one request, for the import (lib/contacts/kito-contact-import.ts).
+   * Answers in the order sent, null for one the server refused. Throws when it refused the whole request.
+   */
+  createContacts?(contacts: Partial<ContactCard>[], targetAccountId?: string): Promise<Array<ContactCard | null>>;
   updateContact(contactId: string, updates: Partial<ContactCard>, targetAccountId?: string): Promise<void>;
   deleteContact(contactId: string, targetAccountId?: string): Promise<void>;
   /** Whether ContactCard/set in the account takes media entries that carry a blobId (Stalwart 1.0). */

@@ -103,7 +103,8 @@ export function ContactImportDialog({
   // kitomail (r4u): Cancel stops a running import after the card on its way (variant A, 15.12.2026).
   const importAbort = useRef<AbortController | null>(null);
   const [stopping, setStopping] = useState(false);
-  const [result, setResult] = useState<number | null>(null);
+  // kitomail (r8f): of how many, too: a check mark only when all of them are in.
+  const [result, setResult] = useState<{ count: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A CSV file waits for its columns to be matched before the preview.
   const [csv, setCsv] = useState<{ table: CsvTable; fileName: string } | null>(null);
@@ -271,12 +272,12 @@ export function ContactImportDialog({
         + (toUpdate.length > 0 && onUpdateExisting && !abort.signal.aborted
           ? await onUpdateExisting(toUpdate, (done) => setProgress({ done: toImport.length + done, total }), abort.signal)
           : 0);
-      if (onImported) {
+      if (onImported && (count >= total || abort.signal.aborted)) {
         onClose();
         onImported(count, target);
         return;
       }
-      setResult(count);
+      setResult({ count, total });
     } catch (error) {
       console.error('Failed to import contacts:', error);
       setError(isOfflineNow() ? tLaunch("contacts_need_server") : t("import.failed"));
@@ -321,6 +322,24 @@ export function ContactImportDialog({
     </>
   ) : parsed.length > 0 ? (
     <>
+      {/* kitomail (r4t): how far the import is (variant B, 15.12.2026). r8f: kitomail.css draws it as the storage bar;
+          it stands above the buttons, not below the list, where a phone shows it only after scrolling. */}
+      {isImporting && progress && progress.total > 0 && (
+        <div
+          data-kito-import-progress=""
+          role="progressbar"
+          aria-label={t("import.progress", { done: progress.done, total: progress.total })}
+          aria-valuemin={0}
+          aria-valuemax={progress.total}
+          aria-valuenow={progress.done}
+          className="h-1 basis-full rounded-full bg-border overflow-hidden"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-200"
+            style={{ width: `${Math.round((progress.done / progress.total) * 1000) / 10}%` }}
+          />
+        </div>
+      )}
       {csv && (
         <Button variant="outline" onClick={backToColumns} disabled={isImporting}>
           {tCsv("back")}
@@ -353,10 +372,20 @@ export function ContactImportDialog({
       <div className="space-y-4 pt-4">
         {result !== null ? (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
-              <Check className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-            <p className="text-sm font-medium">{t("import.success", { count: result })}</p>
+            {result.count >= result.total ? (
+              <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
+                <Check className="w-6 h-6 text-green-600 dark:text-green-400" />
+              </div>
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-warning/15 flex items-center justify-center mb-4" data-kito-import-short="">
+                <AlertTriangle className="w-6 h-6 text-warning" />
+              </div>
+            )}
+            <p className="text-sm font-medium" role="status">
+              {result.count >= result.total
+                ? t("import.success", { count: result.count })
+                : t("import.progress", { done: result.count, total: result.total })}
+            </p>
             <Button variant="outline" size="sm" onClick={onClose} className="mt-4">
               {t("import.close")}
             </Button>
@@ -523,23 +552,6 @@ export function ContactImportDialog({
                 );
               })}
             </div>
-            {/* kitomail (r4t): how far the import is (variant B, 15.12.2026). */}
-            {isImporting && progress && progress.total > 0 && (
-              <div
-                data-kito-import-progress=""
-                role="progressbar"
-                aria-label={t("import.progress", { done: progress.done, total: progress.total })}
-                aria-valuemin={0}
-                aria-valuemax={progress.total}
-                aria-valuenow={progress.done}
-                className="h-1 rounded-full bg-border overflow-hidden"
-              >
-                <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-200"
-                  style={{ width: `${Math.round((progress.done / progress.total) * 1000) / 10}%` }}
-                />
-              </div>
-            )}
           </>
         )}
       </div>

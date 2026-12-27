@@ -9406,6 +9406,41 @@ export class JMAPClient implements IJMAPClient {
     throw new Error("Failed to create contact");
   }
 
+  /**
+   * kitomail (r8f): the import's contacts, many in one request (see the interface). As `transfer`:
+   * a 429 is for the import to wait on and does not pause the rest of the app.
+   */
+  async createContacts(contacts: Partial<ContactCard>[], targetAccountId?: string): Promise<Array<ContactCard | null>> {
+    const accountId = targetAccountId || this.getContactsAccountId();
+    const sent = contacts.map((contact) => ({ ...contact, uid: contact.uid || `urn:uuid:${generateUUID()}` }));
+    const response = await this.request([
+      ["ContactCard/set", {
+        accountId,
+        create: Object.fromEntries(sent.map((contact, i) => [`c${i}`, contactToWire(contact, 'create')])),
+      }, "0"]
+    ], this.contactUsing(), { transfer: true, networkOnly: true });
+    const [method, result] = response.methodResponses?.[0] ?? [];
+    if (method !== "ContactCard/set") throw jmapError(result?.description || result?.type || "Failed to create contacts", result);
+
+    const refused = Object.values((result.notCreated ?? {}) as Record<string, { type?: string; description?: string }>);
+    if (refused.length > 0) console.error(`Failed to create ${refused.length} contacts:`, refused.map((r) => r.description || r.type).slice(0, 5));
+    const ids = sent.map((_, i) => result.created?.[`c${i}`]?.id as string | undefined);
+
+    // As the server keeps them. They are in already: when this fails, what was sent stands in until the next read.
+    const kept = new Map<string, ContactCard>();
+    const made = ids.filter((id): id is string => !!id);
+    try {
+      for (const batch of batched(made, this.getMaxObjectsInGet())) {
+        const answer = await this.request([["ContactCard/get", { accountId, ids: batch }, "0"]], this.contactUsing(), { transfer: true, networkOnly: true });
+        if (answer.methodResponses?.[0]?.[0] !== "ContactCard/get") break;
+        for (const card of (answer.methodResponses[0][1].list || []) as ContactCard[]) kept.set(card.id, contactFromWire(card));
+      }
+    } catch (error) {
+      console.error('Failed to read the new contacts:', error);
+    }
+    return ids.map((id, i) => (id ? kept.get(id) ?? ({ ...sent[i], id } as ContactCard) : null));
+  }
+
   async updateContact(contactId: string, updates: Partial<ContactCard>, targetAccountId?: string): Promise<void> {
     const accountId = targetAccountId || this.getContactsAccountId();
 

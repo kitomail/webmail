@@ -17,6 +17,7 @@ import { PrincipalsRequestError } from '@/lib/jmap/principals-error';
 import { PartialAccountsError, partialAccounts, withFailedAccountsKept } from '@/lib/jmap/partial-accounts';
 import type { Email, Principal } from '@/lib/jmap/types';
 import { currentStoreEpoch } from '@/lib/store-epoch';
+import { kitoSendContacts } from '@/lib/contacts/kito-contact-import';
 import { planGroupMoves, type MergePlan } from '@/lib/contacts/merge';
 import { planRelatedToCleanup } from '@/lib/contact-related';
 
@@ -2041,50 +2042,54 @@ export const useContactStore = create<ContactStore>()(
         // The chosen book as the server knows it, and the login and account it belongs to.
         const target = book ? resolveRawAddressBookIds({ [book.id]: true }, get().addressBooks) : undefined;
 
-        let done = 0;
-        for (const contact of contacts) {
-          // kitomail (r4u): stopped by hand; the cards already in stay.
-          if (signal?.aborted) break;
+        // kitomail (r4t/r4u): tells how many are done, and stops before the next ones; what is in stays.
+        const add = (added: ContactCard[]) => {
+          set((state) => ({ contacts: [...state.contacts, ...added] }));
+          imported += added.length;
+          if (!addressBookId) addressBookId = Object.keys(added[0].addressBookIds || {}).find(k => added[0].addressBookIds[k]) || '';
+        };
+        if (client && supportsSync) {
+          const sharedAccountId = target?.sharedAccountId;
           try {
-            let added: ContactCard;
-            if (client && supportsSync && book && target) {
-              const { id: _id, ...data } = contact;
-              const sharedAccountId = target.sharedAccountId;
-              const created = await resolveAccountClient(client, target.localAccountId)
-                .createContact({ ...data, addressBookIds: target.addressBookIds }, sharedAccountId);
-              // Under the ids the listings give it, as createContact keeps it.
-              added = sharedAccountId
-                ? {
-                  ...created,
-                  id: `${sharedAccountId}:${created.id}`,
-                  originalId: created.id,
-                  accountId: sharedAccountId,
-                  accountName: book.accountName,
-                  isShared: true,
-                  addressBookIds: Object.fromEntries(
-                    Object.entries(created.addressBookIds ?? {}).map(([bookId, v]) => [`${sharedAccountId}:${bookId}`, v]),
-                  ),
-                }
-                : created;
-              if (target.localAccountId) added = prefixContactsWithLocalAccount([added], target.localAccountId)[0];
-            } else if (client && supportsSync) {
-              const { id: _id, ...data } = contact;
-              added = await client.createContact(data);
-            } else {
-              added = {
-                ...contact,
-                id: `local-${generateUUID()}`,
-                ...(book ? { addressBookIds: { [book.id]: true } } : {}),
-              };
-            }
-            set((state) => ({ contacts: [...state.contacts, added] }));
-            if (!addressBookId) addressBookId = Object.keys(added.addressBookIds || {}).find(k => added.addressBookIds[k]) || '';
-            imported++;
+            // kitomail (r8f): many at a time, and waiting when the server asks to (lib/contacts/kito-contact-import.ts).
+            await kitoSendContacts({
+              client: target ? resolveAccountClient(client, target.localAccountId) : client,
+              cards: contacts.map(({ id: _id, ...data }) => (target ? { ...data, addressBookIds: target.addressBookIds } : data)),
+              into: target && { accountId: sharedAccountId },
+              signal,
+              onDone: onProgress,
+              onIn: (created) => {
+                // Under the ids the listings give them, as createContact keeps them.
+                const listed = sharedAccountId
+                  ? created.map((card) => ({
+                    ...card,
+                    id: `${sharedAccountId}:${card.id}`,
+                    originalId: card.id,
+                    accountId: sharedAccountId,
+                    accountName: book?.accountName,
+                    isShared: true,
+                    addressBookIds: Object.fromEntries(
+                      Object.entries(card.addressBookIds ?? {}).map(([bookId, v]) => [`${sharedAccountId}:${bookId}`, v]),
+                    ),
+                  }))
+                  : created;
+                add(target?.localAccountId ? prefixContactsWithLocalAccount(listed, target.localAccountId) : listed);
+              },
+            });
           } catch (error) {
-            console.error('Failed to import contact:', error);
+            // Nothing in: the import failed. Else the caller sees that some are missing.
+            if (imported === 0) throw error;
+            console.error('The contact import stopped early:', error);
           }
-          done++;
-          onProgress?.(done);
+        } else {
+          if (contacts.length > 0) {
+            add(contacts.map((contact) => ({
+              ...contact,
+              id: `local-${generateUUID()}`,
+              ...(book ? { addressBookIds: { [book.id]: true } } : {}),
+            })));
+          }
+          onProgress?.(contacts.length);
         }
 
         if (imported > 0) {

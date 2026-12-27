@@ -20,6 +20,7 @@ import { ContactsSidebar, type ContactCategory } from "@/components/contacts/con
 import { ContactImportDialog } from "@/components/contacts/contact-import-dialog";
 import { ContactMergeDialog } from "@/components/contacts/contact-merge-dialog";
 import { ContactDuplicatesView } from "@/components/contacts/contact-duplicates-view";
+import { kitoServerIsOver, kitoWaitForServer } from "@/lib/contacts/kito-contact-import";
 import { findDuplicateGroups, ownerKey, planMerge, type MergePlan } from "@/lib/contacts/merge";
 import { collectOrganizationNames } from "@/lib/contacts/organization-names";
 import { AddressBookPickerDialog } from "@/components/contacts/address-book-picker-dialog";
@@ -648,10 +649,17 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
       if (!existing || isContactReadOnly(existing)) continue;
       const { patch } = planMerge([existing, { ...card, updated: undefined } as ContactCard]);
       if (Object.keys(patch).length === 0) { updated++; continue; }
-      const ok = supportsSync && client
-        ? await updateContact(client, existingId, patch)
-        : await updateLocalContact(existingId, patch);
-      if (ok) updated++;
+      // kitomail (r8f): waits when the server asks to, and one card it refuses does not end the import.
+      try {
+        const ok = supportsSync && client
+          ? await kitoWaitForServer(() => updateContact(client, existingId, patch), signal)
+          : await updateLocalContact(existingId, patch);
+        if (ok === null) break;
+        if (ok) updated++;
+      } catch (error) {
+        console.error('Failed to update a contact from the import:', error);
+        if (kitoServerIsOver(error)) break;
+      }
     }
     onProgress?.(done);
     return updated;
