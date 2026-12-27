@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
+import { armKitoLayerAhead, kitoStepsSettled, kitoStepsWaiting } from "@/lib/kito-steps";
 import { generateUUID } from "@/lib/utils";
 
 const STATE_KEY = "__closeOnBack";
@@ -15,6 +18,8 @@ let pendingHistoryBack: Promise<void> | null = null;
  * landed. A navigation started before then would be undone by it.
  */
 export function historySettled(): Promise<void> {
+  // kitomail (r8h): the phone has steps of its own (lib/kito-steps.ts).
+  if (kitoStepsWaiting()) return kitoStepsSettled();
   return pendingHistoryBack ?? Promise.resolve();
 }
 
@@ -46,6 +51,7 @@ let aheadId: string | null = null;
  */
 export function armCloseOnBackAhead(): void {
   if (typeof window === "undefined" || aheadId || pendingHistoryBack) return;
+  if (isKitoPhone()) { armKitoLayerAhead(); return; }
   const id = generateUUID();
   aheadId = id;
   window.history.pushState({ ...window.history.state, [STATE_KEY]: id }, "");
@@ -96,9 +102,14 @@ export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOn
   shouldHoldRef.current = shouldHold;
   const rearmRef = useRef<() => void>(() => {});
   const armedRef = useRef(false);
+  // kitomail (r8h): on the phone the layer is a step of lib/kito-steps.ts.
+  const phone = useKitoPhone();
+  const step = useKitoStep({ levels: active && phone ? 1 : 0, onBack, hold: shouldHold, loud: true });
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
 
   useEffect(() => {
-    if (!active || typeof window === "undefined") return;
+    if (!active || phone || typeof window === "undefined") return;
     let cancelled = false;
     let entryId: string | null = null;
 
@@ -154,9 +165,12 @@ export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOn
         quietBack();
       });
     };
-  }, [active]);
+  }, [active, phone]);
 
   // The same object every render, so callers can list it as a dependency.
-  const [api] = useState<CloseOnBack>(() => ({ rearm: () => rearmRef.current(), armed: () => armedRef.current }));
+  const [api] = useState<CloseOnBack>(() => ({
+    rearm: () => { if (phoneRef.current) step.rearm(); else rearmRef.current(); },
+    armed: () => (phoneRef.current ? step.armed() : armedRef.current),
+  }));
   return api;
 }

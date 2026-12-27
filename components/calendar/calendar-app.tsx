@@ -1284,7 +1284,8 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   }, [activeAccountId, closeEditors, closeDetail]);
   const editorsInView = (showEventModal || showTaskModal) && (isEmbedded ? isFocusedProTab : !proInterfaceActive);
   useCloseOnBack({
-    active: editorsInView,
+    // kitomail (r8h): on the phone the sheets are steps themselves: event, its form, the form's pages.
+    active: editorsInView && !(kitoTaskSheet && isMobile),
     shouldHold: () => eventEditorDirtyRef.current || taskEditorDirtyRef.current,
     onBack: () => whenEditorsDiscarded(closeEditors),
   });

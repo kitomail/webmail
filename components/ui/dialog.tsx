@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject, type FormEvent } from "react";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
+import { kitoClosedBySwipe } from "@/lib/kito-steps";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
@@ -75,6 +77,8 @@ export interface DialogProps {
    * right (e.g. Copy in "E-Mail-Quelltext"). Not with sheetSave.
    */
   sheetActions?: ReactNode;
+  /** kitomail (r8h): false where the host keeps the step for Back itself (a settings page). */
+  backStep?: boolean;
 }
 
 const SIZES: Record<DialogSize, string> = {
@@ -129,6 +133,7 @@ export function Dialog({
   sheetBack,
   sheetView,
   sheetActions,
+  backStep = true,
 }: DialogProps) {
   const tCommon = useTranslations("common");
   const id = useId();
@@ -138,13 +143,19 @@ export function Dialog({
   // kitomail: on a phone the sheet slides down before it goes (data-closing, kitomail.css,
   // 0.25 s), like the menu and action sheets; at once with reduced motion.
   const phoneForClosing = useKitoPhone();
+  // kitomail (r8h): the open sheet is one step for Back; a sub-page goes back to its sheet.
+  useKitoStep({
+    levels: isOpen && phoneForClosing && backStep ? 1 : 0,
+    sub: !!sheetBack,
+    onBack: () => (sheetBack ? sheetBack.onBack : onClose)(),
+  });
   const [closing, setClosing] = useState(false);
   const wasOpen = useRef(isOpen);
   useEffect(() => {
     const was = wasOpen.current;
     wasOpen.current = isOpen;
     if (isOpen) { setClosing(false); return; }
-    if (!was || !phoneForClosing || role !== "dialog") return;
+    if (!was || !phoneForClosing || role !== "dialog" || kitoClosedBySwipe()) return;
     if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     setClosing(true);
     const timer = window.setTimeout(() => setClosing(false), 250);

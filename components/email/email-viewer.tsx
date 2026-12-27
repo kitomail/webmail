@@ -93,6 +93,7 @@ import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list
 import { useChooseMoveFolder } from "./move-to-dialog";
 import { useNewFolderForMove } from "./kito-new-folder";
 import { isKitoPhone, kitoSheetCloseMs, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { createPortal } from "react-dom";
 import { SaveToFilesDialog, type SaveableAttachment } from "./save-to-files-dialog";
 import { RenameAttachmentDialog } from "./rename-attachment-dialog";
@@ -2672,6 +2673,15 @@ export function EmailViewer({
   const newFolderForMove = useNewFolderForMove();
   // kitomail: on a phone the ⋯ panel is a sheet in cards, like every other menu.
   const kitoPhoneSheet = useKitoPhone();
+  // kitomail (r8h): the ⋯ sheet is one step for Back, each page in it one more.
+  useKitoStep({
+    levels: kitoPhoneSheet && moreMenuOpen && !moreSheetClosing ? 1 + (moreMenuSub ? 1 : 0) + (moreFormPage ? 1 : 0) : 0,
+    onBack: () => {
+      if (moreFormPage) moreFormPage.onBack();
+      else if (moreMenuSub) leaveMoreMenuSub();
+      else closeMoreMenuNow();
+    },
+  });
   const tSidebarNav = useTranslations('sidebar');
   const readerSheetTitle = moreMenuSub === 'move' ? t('move_to')
     : moreMenuSub === 'tag' ? t('tag')

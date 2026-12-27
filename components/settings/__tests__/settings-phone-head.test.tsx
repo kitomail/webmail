@@ -111,14 +111,14 @@ describe('settings pages on the phone open as a sheet', () => {
   });
 
   it('the X goes back one step, which closes the sheet', async () => {
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {
+    const back = vi.spyOn(window.history, 'go').mockImplementation(() => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     render(<SettingsApp linkSegments={[]} />);
     fireEvent.click(screen.getByTestId('settings-tab-appearance'));
     const sheet = await screen.findByTestId('kito-settings-sheet');
     fireEvent.click(sheet.querySelector('[data-kito-sheet-close]') as HTMLElement);
-    expect(back).toHaveBeenCalledTimes(1);
+    expect(back).toHaveBeenCalledWith(-1);
     await vi.waitFor(() => expect(screen.queryByTestId('kito-settings-sheet')).toBeNull());
   });
 

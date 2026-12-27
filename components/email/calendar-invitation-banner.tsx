@@ -64,6 +64,8 @@ import { useCalendarErrorMessage } from '@/hooks/use-calendar-error-message';
 import { useAccountOwner } from '@/components/calendar/answer-bars';
 import { cachedIdentitiesForAccount } from '@/hooks/use-pro-multi-account-identities';
 import { useCollectionNames } from "@/hooks/use-collection-names";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { resolveTimeZone } from '@/lib/timezone';
 import { buildRecurrenceSummary } from '@/components/calendar/recurrence-editor';
 import { emailKeyFor } from '@/lib/thread-utils';
@@ -632,6 +634,9 @@ function MessageInvitationBanner({ email, onForward }: CalendarInvitationBannerP
     }
   }, [calendars, selectedCalendarId]);
 
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: showCalendarPicker && kitoPhone ? 1 : 0, onBack: () => setShowCalendarPicker(false) });
   useEffect(() => {
     if (!showCalendarPicker) return;
     const close = () => setShowCalendarPicker(false);

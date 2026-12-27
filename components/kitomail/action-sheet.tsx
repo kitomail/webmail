@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
-import { kitoSheetCloseMs } from "@/hooks/use-kito-phone";
+import { kitoSheetCloseMs, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { Check } from "@/components/icons";
 
 export interface KitoSheetAction {
@@ -62,6 +63,9 @@ export function KitoActionSheet({
   // The sheet slides down (data-closing, kitomail.css) before the answer is given.
   const [closing, setClosing] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // r8h: one step for Back, which answers Cancel.
+  const phone = useKitoPhone();
+  useKitoStep({ levels: isOpen && phone && !closing ? 1 : 0, onBack: () => { if (!leaveTimer.current) onClose(); } });
   useEffect(() => { if (isOpen) setClosing(false); }, [isOpen]);
   useEffect(() => () => clearTimeout(leaveTimer.current ?? undefined), []);
   const leave = (then: () => void) => {

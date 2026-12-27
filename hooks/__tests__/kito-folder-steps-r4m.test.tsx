@@ -48,14 +48,17 @@ describe('folder steps (r4m)', () => {
     expect(window.history.length).toBe(len);
   });
 
-  it('a jump elsewhere takes the place of the step on screen', () => {
-    const { result, rerender } = setup('/');
+  it('a jump elsewhere is a step of its own: Back leads to the folder one was in (r8h)', async () => {
+    const { result, rerender, openPath } = setup('/');
     result.current('/A');
     rerender({ currentPath: '/A' });
     const len = window.history.length;
     expect(result.current('/X/Y')).toBe(false);
-    expect(window.history.length).toBe(len);
-    expect(step()).toEqual({ path: '/X/Y', parent: '/' });
+    expect(window.history.length).toBe(len + 1);
+    expect(step()).toEqual({ path: '/X/Y', parent: '/A' });
+    rerender({ currentPath: '/X/Y' });
+    window.history.back();
+    await waitFor(() => expect(openPath).toHaveBeenLastCalledWith('/A'));
   });
 
   it('a layer closing (preview) is no folder step', async () => {

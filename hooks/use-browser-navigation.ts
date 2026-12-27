@@ -1,6 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  closeKitoMail, kitoMailOnTop, kitoPageState, kitoStepsBusy, kitoStepsSettled, kitoStepsWaiting, pushKitoPage,
+} from "@/lib/kito-steps";
 
 export interface NavSnapshot {
   mailboxId: string | null;
@@ -29,6 +32,8 @@ interface StoredNavState extends NavSnapshot {
    * the state it names. The next sync replaces it instead of adding one more.
    */
   ahead?: boolean;
+  /** kitomail (r8h): the conversation being read; another of its messages is no step. */
+  reading?: string | null;
 }
 
 interface UseBrowserNavigationOptions extends NavSnapshot {
@@ -41,6 +46,14 @@ interface UseBrowserNavigationOptions extends NavSnapshot {
    * for that snapshot. Omit the option entirely for state-only history.
    */
   buildUrl?: (state: NavSnapshot) => string | null | undefined;
+  /**
+   * kitomail (r8h, 27.12.2026, phone): Back goes exactly one step back (lib/kito-steps.ts).
+   * The sidebar and the composer are layers with a step of their own, so the snapshots leave
+   * them out; a message closed by the arrow or deleted takes its step off instead of adding one.
+   */
+  phone?: boolean;
+  /** kitomail (r8h): the conversation of the open message. */
+  reading?: string | null;
 }
 
 const STATE_KEY = "__mailNav";
@@ -96,7 +109,13 @@ export function useBrowserNavigation({
   onRestore,
   enabled = true,
   buildUrl,
+  phone = false,
+  reading = null,
 }: UseBrowserNavigationOptions) {
+  // kitomail (r8h): counts up when a Back of the steps had to land before the next entry.
+  const [settled, setSettled] = useState(0);
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
   // Counter so overlapping restores don't accidentally clear the flag
   // belonging to a later restore.
   const popDepthRef = useRef(0);
@@ -124,7 +143,15 @@ export function useBrowserNavigation({
 
     const handlePop = (event: PopStateEvent) => {
       const raw = event.state as Record<string, unknown> | null;
-      const state = raw ? (raw[STATE_KEY] as StoredNavState | undefined) : undefined;
+      let state = raw ? (raw[STATE_KEY] as StoredNavState | undefined) : undefined;
+      if (!state && phoneRef.current && !kitoMailOnTop()) {
+        // kitomail (r8h): the entry below an open message is the list, also one that only the
+        // router knows (Mail tapped again in the bar below): the message closes.
+        const { enabled: on, ...shown } = latestRef.current;
+        if (on && (shown.emailId || shown.threadId)) {
+          state = { ...shown, emailId: null, threadId: null, emailKey: null, composerOpen: false, sidebarOpen: false, navId: ++navIdCounter };
+        }
+      }
       if (!state) return;
 
       // Hold the "applying pop" flag for the entire restore - including any
@@ -171,13 +198,23 @@ export function useBrowserNavigation({
     if (!enabled) return;
     if (typeof window === "undefined") return;
     if (isApplyingPopRef.current) return;
+    if (phone) {
+      // What changes behind an open composer (a draft saved under a new id) is taken up once it has closed.
+      if (composerOpen) return;
+      // Neither under way nor, before the page has written its first entry, a closed layer on top of that.
+      if (kitoStepsBusy() || ((!initializedRef.current || !readStoredState()) && kitoStepsWaiting())) {
+        let current = true;
+        void kitoStepsSettled().then(() => { if (current) setSettled((n) => n + 1); });
+        return () => { current = false; };
+      }
+    }
 
     const snapshot: NavSnapshot = {
       mailboxId,
       emailId,
       threadId,
       composerOpen,
-      sidebarOpen,
+      sidebarOpen: phone ? false : sidebarOpen,
       // Only when the page names them: a page that does not keeps its entries as they were.
       ...(login !== undefined ? { login } : {}),
       ...(emailKey !== undefined ? { emailKey } : {}),
@@ -185,9 +222,11 @@ export function useBrowserNavigation({
 
     const existing = readStoredState();
     if (snapshotsEqual(existing, snapshot)) {
+      // Back in Mail on an entry of its own: what follows is a step on top of it.
+      if (phone) initializedRef.current = true;
       // kitomail (r4l): the entry made ahead now names what is on screen.
-      if (existing?.ahead) {
-        const rest: StoredNavState = { ...existing };
+      if (existing?.ahead || (phone && (existing?.reading ?? null) !== reading)) {
+        const rest: StoredNavState = { ...(existing as StoredNavState), ...(phone ? { reading } : {}) };
         delete rest.ahead;
         const base = (window.history.state ?? {}) as Record<string, unknown>;
         window.history.replaceState({ ...base, [STATE_KEY]: rest }, "");
@@ -195,7 +234,12 @@ export function useBrowserNavigation({
       return;
     }
 
-    const stored: StoredNavState = { ...snapshot, navId: ++navIdCounter };
+    // kitomail (r8h): loaded again on an open message, which is still on its way: its entry stays
+    // as it is until it arrives.
+    if (phone && !initializedRef.current && !emailId && !threadId && existing && kitoMailOnTop()
+      && (mailboxId === null || existing.mailboxId === mailboxId)) return;
+
+    const stored: StoredNavState = { ...snapshot, navId: ++navIdCounter, ...(phone ? { reading } : {}) };
     const baseState = (window.history.state ?? {}) as Record<string, unknown>;
     const newState = { ...baseState, [STATE_KEY]: stored };
     // `history.pushState(state, "", undefined)` keeps the current URL, which is
@@ -205,7 +249,10 @@ export function useBrowserNavigation({
     if (!initializedRef.current) {
       initializedRef.current = true;
 
-      if (emailId || threadId) {
+      if (phone && kitoMailOnTop()) {
+        // kitomail (r8h): loaded again on an open message: its entry and the list below are there.
+        window.history.replaceState(newState, "", newUrl);
+      } else if (emailId || threadId) {
         // The app is initializing directly on an email/thread view (e.g. the
         // user navigated here from /settings or an external link).  Seed a
         // "list" history entry first so that the toolbar back button returns
@@ -215,7 +262,7 @@ export function useBrowserNavigation({
           emailId: null,
           threadId: null,
           composerOpen: false,
-          sidebarOpen,
+          sidebarOpen: phone ? false : sidebarOpen,
           ...(login !== undefined ? { login } : {}),
           ...(emailKey !== undefined ? { emailKey: null } : {}),
         };
@@ -233,21 +280,42 @@ export function useBrowserNavigation({
           buildUrlRef.current?.(listSnapshot) ?? undefined,
         );
         // Now push the actual email state on top of the synthetic list entry.
-        window.history.pushState(newState, "", newUrl);
+        if (phone) pushKitoPage(newState, newUrl, { mail: true });
+        else window.history.pushState(newState, "", newUrl);
       } else {
         // Replace the current entry on the very first run so we don't
         // create an extra step the user has to back through to leave the app.
         window.history.replaceState(newState, "", newUrl);
       }
+    } else if (phone && existing?.ahead && !emailId && !threadId) {
+      // The message made ahead for never opened: no step for it.
+      closeKitoMail(newState, newUrl);
     } else if (existing?.ahead) {
       // kitomail (r4l): an entry made ahead takes the state it was made for
       // (or what came instead, e.g. a message that could not be opened) - one
       // step back, as before.
       window.history.replaceState(newState, "", newUrl);
+    } else if (phone) {
+      const open = !!(emailId || threadId);
+      const was = existing && (existing.emailId || existing.threadId) ? existing : null;
+      const sameFolder = !!existing && existing.mailboxId === mailboxId && (existing.login ?? null) === (login ?? null);
+      if (!existing) {
+        // The page came up under a layer (a composer opened by a link): this entry is the page's.
+        window.history.replaceState(newState, "", newUrl);
+      } else if (!open && was && sameFolder && kitoMailOnTop()) {
+        closeKitoMail(newState, newUrl);
+      } else if (open && was && sameFolder
+        && ((was.threadId !== null && was.threadId === threadId) || (!!was.reading && was.reading === reading))) {
+        // The same conversation on another of its messages.
+        window.history.replaceState(newState, "", newUrl);
+      } else {
+        if (!open && was) closeKitoMail(baseState);
+        pushKitoPage({ ...kitoPageState(), [STATE_KEY]: stored }, newUrl, { mail: open });
+      }
     } else {
       window.history.pushState(newState, "", newUrl);
     }
-  }, [enabled, mailboxId, emailId, threadId, composerOpen, sidebarOpen, login, emailKey]);
+  }, [enabled, mailboxId, emailId, threadId, composerOpen, sidebarOpen, login, emailKey, phone, reading, settled]);
 
   /**
    * kitomail (r4l): makes the history entry for a view the page is about to
@@ -261,7 +329,7 @@ export function useBrowserNavigation({
     if (!latest.enabled || !initializedRef.current || isApplyingPopRef.current) return;
     const { enabled: _enabled, ...current } = latest;
     void _enabled;
-    const snapshot: NavSnapshot = { ...current, ...next };
+    const snapshot: NavSnapshot = { ...current, ...(phoneRef.current ? { sidebarOpen: false } : {}), ...next };
     const existing = readStoredState();
     if (snapshotsEqual(existing, snapshot)) return;
     const stored: StoredNavState = { ...snapshot, navId: ++navIdCounter, ahead: true };
@@ -270,7 +338,11 @@ export function useBrowserNavigation({
     // An earlier entry made ahead that never came true (Back before the
     // message arrived) is replaced, so it cannot be gone back to.
     if (existing?.ahead) window.history.replaceState({ ...baseState, [STATE_KEY]: stored }, "", newUrl);
-    else window.history.pushState({ ...baseState, [STATE_KEY]: stored }, "", newUrl);
+    else if (phoneRef.current) {
+      // Behind an open composer the page's entry is not on top; the sync adds the step then.
+      if (kitoStepsBusy() || current.composerOpen) return;
+      pushKitoPage({ ...kitoPageState(), [STATE_KEY]: stored }, newUrl, { mail: !!(snapshot.emailId || snapshot.threadId) });
+    } else window.history.pushState({ ...baseState, [STATE_KEY]: stored }, "", newUrl);
   }, []);
 
   return { pushAhead };

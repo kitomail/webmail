@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { kitoPageState, kitoStepBack, pushKitoPage } from "@/lib/kito-steps";
 
 /**
  * kitomail (r4m, 13.12.2026): on the phone each folder opened from its parent is a step in
  * the browser history, so the back swipe (Back) goes one folder up, as the arrow does. The step
  * is made on the tap, before the folder is drawn: iOS takes its back-swipe picture then. Going
  * up by the arrow or the path to the folder the step came from goes back through that step
- * instead of adding one; a jump elsewhere takes the place of the step on screen.
+ * instead of adding one. r8h (27.12.2026): a jump elsewhere (a folder picked in the sidebar) is
+ * a step of its own, so Back leads to the folder one was in; the sidebar itself is none.
  */
 export const KITO_FOLDER_KEY = "__kitoFolder";
+/** `parent`: the folder the step was made in. */
 export interface KitoFolderStep { path: string; parent: string }
 
 export function kitoParentPath(path: string): string {
@@ -42,8 +45,6 @@ export function useKitoFolderSteps({ enabled, currentPath, openPath, stillHere }
       // Back out of Files altogether: the page that comes takes over.
       if (!stillHereRef.current()) return;
       const raw = (event.state ?? {}) as Record<string, unknown>;
-      // A preview or another layer closing is not a folder step.
-      if (raw.__closeOnBack) return;
       const step = raw[KITO_FOLDER_KEY] as KitoFolderStep | undefined;
       const target = step?.path ?? "/";
       if (target === currentRef.current) return;
@@ -59,20 +60,13 @@ export function useKitoFolderSteps({ enabled, currentPath, openPath, stillHere }
     if (path === here) return false;
     const state = (window.history.state ?? {}) as Record<string, unknown>;
     const step = state[KITO_FOLDER_KEY] as KitoFolderStep | undefined;
-    if (kitoParentPath(path) === here) {
-      const next: KitoFolderStep = { path, parent: here };
-      window.history.pushState({ ...state, [KITO_FOLDER_KEY]: next }, "");
-      return false;
-    }
-    if (step && step.parent === path) {
-      // One folder up the way it came: Back, which opens it (above).
-      window.history.back();
+    if (step && step.path === here && step.parent === path) {
+      // Up the way it came: Back, which opens it (above).
+      kitoStepBack();
       return true;
     }
-    if (step) {
-      const moved: KitoFolderStep = { path, parent: step.parent };
-      window.history.replaceState({ ...state, [KITO_FOLDER_KEY]: moved }, "");
-    }
+    const next: KitoFolderStep = { path, parent: here };
+    pushKitoPage({ ...kitoPageState(), [KITO_FOLDER_KEY]: next });
     return false;
   }, [enabled]);
 }

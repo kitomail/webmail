@@ -113,6 +113,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title';
 import { useDesktopWindowName } from '@/lib/desktop/window-name';
 import { MvTopBar } from "@/components/layout/mv-top-bar";
 import { useMountainViewShell } from "@/hooks/use-mountain-view-shell";
+import { kitoStepBack, pushKitoPage } from '@/lib/kito-steps';
 import { scrollBehavior } from '@/lib/reduced-motion';
 
 type Tab = SettingsSearchTab;
@@ -591,7 +592,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     // phone breakpoint, and the entry from the last crossing is still there.
     // Back leaves that entry, so opening a page afterwards adds a new one.
     if (!(window.history.state as { __settingsSubmenu?: boolean } | null)?.__settingsSubmenu) {
-      window.history.pushState({ __settingsSubmenu: true }, '');
+      // kitomail (r8h): in the place of a menu the page was opened from, if one is still on top.
+      pushKitoPage({ __settingsSubmenu: true });
     }
 
     const handlePop = () => {
@@ -1075,7 +1077,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     // kitomail: opened from a phone sheet (Rules › Manage rules): back to that message.
     const back = effectiveActiveTab === 'filters' ? peekKitoReturn() : null;
     if (back) { router.push(back.path); return; }
-    window.history.back();
+    // kitomail (r8h): over a sub-page that is still open (its X closes everything).
+    kitoStepBack();
   };
   // kitomail (Style Guide, Einstellungen): on the phone a page opens as a sheet from the
   // bottom over the list, like the mail's menu sheets; the X closes it. Same history
@@ -1261,6 +1264,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
             onClose={closeMobilePage}
             title={activeTabLabel}
             testId="kito-settings-sheet"
+            // The page has a history entry of its own (above).
+            backStep={false}
             bodyClassName="px-0 pb-16"
           >
             {/* A key per page: a page opens at its top, not at the scroll offset of the one before. */}

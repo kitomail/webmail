@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { KITO_PHONE_QUERY } from "@/hooks/use-kito-phone";
+// Loaded with the app itself, so its listener for Back is the first one (r8h).
+import "@/lib/kito-steps";
 
 /**
  * kitomail (r6i, 19.12.2026, phone): a sheet closes when it is pulled down. Menu sheets and

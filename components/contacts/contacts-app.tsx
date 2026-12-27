@@ -272,7 +272,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   // Set when the app itself goes Back (to the email it came from): the
   // guard's history entry is in the way then, and is stepped over.
   const leavingRef = useRef(false);
-  const backGuard = useCloseOnBack({ active: editorDirty, onBack: () => {
+  // kitomail (r8h): on the phone the open form or page is a step itself, and asks as its X does.
+  const backGuard = useCloseOnBack({ active: editorDirty && !(kitoPhone && !isEmbedded), onBack: () => {
     if (leavingRef.current) {
       leavingRef.current = false;
       window.history.back();
@@ -288,13 +289,13 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   // opened from an email keeps Bulwark's way: Back goes to the email.
   const viewRef = useRef(view);
   viewRef.current = view;
-  const phoneLevelOpen = kitoPhone && !isEmbedded && !returnToEmail && (view === "detail" || view === "edit" || view === "create");
-  const levelBack = useCloseOnBack({ active: phoneLevelOpen, onBack: () => {
+  // r8h (27.12.2026): the form of a contact is a sheet with a step of its own over the contact
+  // (components/ui/dialog.tsx); groups, duplicates and the directory are one level too.
+  const phoneLevelOpen = kitoPhone && !isEmbedded && !returnToEmail && view !== "list" && view !== "create";
+  useCloseOnBack({ active: phoneLevelOpen, onBack: () => {
     const was = viewRef.current;
-    if (was === "edit" || was === "create") {
-      handleCancelRef.current();
-      // Back from the form lands on the contact, which keeps its own step.
-      if (was === "edit") levelBack.rearm();
+    if (was === "group-create" || was === "group-edit" || was === "bulk-add-to-group") {
+      guard(() => handleCancelRef.current())();
     } else {
       setView("list");
       clearSelection();

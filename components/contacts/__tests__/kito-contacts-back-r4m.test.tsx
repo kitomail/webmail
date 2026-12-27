@@ -9,6 +9,7 @@ import type { IJMAPClient } from '@/lib/jmap/client-interface';
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
   useKitoPhone: () => true,
+  isKitoPhone: () => true,
 }));
 vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-media-query')>()),
@@ -61,7 +62,8 @@ function renderContacts() {
   return render(<ContactsApp />);
 }
 
-const layerEntry = () => (window.history.state as Record<string, unknown> | null)?.__closeOnBack;
+// r8h: the steps of lib/kito-steps.ts.
+const layerEntry = () => ((window.history.state as Record<string, unknown> | null)?.__kitoLayers as string[] | undefined)?.length;
 
 afterEach(() => {
   act(() => {

@@ -156,7 +156,8 @@ import { isFilterEmpty, isPluginMessageList, activeFilterCount, DEFAULT_SEARCH_F
 import { SearchBox, type ContactSearchField } from "@/components/search/search-box";
 import { FilterPanelHost } from "@/components/search/filter-panel-host";
 import { SearchFilterPanel, SELECT_CLASS } from "@/components/search/search-filter-panel";
-import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import type { ContactSuggestion } from "@/lib/search-suggestions";
 import type { Attachment, SendEmailResult, UnifiedMailboxRole } from "@/lib/jmap/types";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
@@ -1019,11 +1020,13 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     const ctx = navRestoreStateRef.current;
     let restoredEmails = ctx.emails;
 
+    // kitomail (r8h): on the phone the sidebar and the composer are steps of their own.
+    const phoneSteps = isKitoPhone();
     // Restore sidebar overlay state.
-    setSidebarOpen(state.sidebarOpen);
+    if (!phoneSteps) setSidebarOpen(state.sidebarOpen);
 
     // Restore composer visibility.
-    if (!state.composerOpen) {
+    if (!state.composerOpen && !phoneSteps) {
       setShowComposer(false);
     }
 
@@ -1042,7 +1045,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     // function of which content the user is looking at: an email, a
     // thread, the composer, or the bare list.
     const derivedView: "list" | "viewer" =
-      state.emailId || state.threadId || state.composerOpen ? "viewer" : "list";
+      state.emailId || state.threadId || (state.composerOpen && !phoneSteps) ? "viewer" : "list";
     setActiveView(derivedView);
 
     // Restore mailbox selection. selectMailbox clears the current email,
@@ -1164,6 +1167,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     );
   }, [isEmbedded, proInterfaceActive, fullscreenReading]);
 
+  const kitoPhoneSteps = kitoPhone && !isEmbedded;
   const browserNav = useBrowserNavigation({
     mailboxId: selectedMailbox,
     emailId: mvShell && cursorOnly ? null : (selectedEmail?.id ?? null),
@@ -1176,6 +1180,18 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     onRestore: handleNavRestore,
     enabled: isAuthenticated && mailboxes.length > 0,
     buildUrl: buildMailUrl,
+    phone: kitoPhoneSteps,
+    reading: kitoPhoneSteps && selectedEmail ? threadKeyFor(selectedEmail) : null,
+  });
+  // kitomail (r8h): the open composer is one step for Back, which closes it the way its X does:
+  // the text is kept as a draft, with "Draft saved".
+  useKitoStep({
+    levels: showComposer && kitoPhoneSteps ? 1 : 0,
+    onBack: () => {
+      const requestClose = composerRequestCloseRef.current;
+      if (requestClose) requestClose();
+      else setShowComposer(false);
+    },
   });
   // kitomail (r4l): an entry made ahead (see handleEmailSelect); none where the hook is stubbed.
   const pushNavAhead = (next: Partial<NavSnapshot>) => browserNav?.pushAhead(next);
@@ -6745,7 +6761,9 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
           setComposerPrefill(null);
           setComposerQuoteHeader(null);
           if (isMobile) {
-            setActiveView('list');
+            // kitomail (r8h): back to where the composer was opened: the message answered, else the list.
+            const open = useEmailStore.getState().selectedEmail;
+            if (!open || open.keywords?.$draft) setActiveView('list');
           }
         }}
         requestCloseRef={composerRequestCloseRef}

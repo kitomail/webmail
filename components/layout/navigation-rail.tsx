@@ -417,8 +417,11 @@ export function NavigationRail({
     return pathname.startsWith(href);
   };
 
-  const handleNavClick = (itemId: RailItemId) =>
+  // kitomail (r8h): on the phone a tap on the area one is in changes nothing on screen, so it
+  // adds no step for Back either (`here`).
+  const handleNavClick = (itemId: RailItemId, here = false) =>
     (e: React.MouseEvent) => {
+      if (here && !onNavigate) { e.preventDefault(); return; }
       if (interceptLeave(e)) return;
       if (onNavigate) {
         const intercepted = onNavigate(itemId);
@@ -472,7 +475,7 @@ export function NavigationRail({
               prefetch={prefetchLinks}
               key={item.id}
               href={item.href}
-              onClick={handleNavClick(item.id as RailItemId)}
+              onClick={handleNavClick(item.id as RailItemId, mizuMenu && isActive)}
               data-tour={`nav-${item.id}`}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 py-2 px-0.5 min-h-[44px] grow shrink-0 basis-[var(--tab-item-width,52px)]",
@@ -622,7 +625,7 @@ export function NavigationRail({
         <Link
           prefetch={prefetchLinks}
           href="/settings"
-          onClick={handleNavClick('settings')}
+          onClick={handleNavClick('settings', mizuMenu && isSettingsActive)}
           data-tour="nav-settings"
           className={cn(
             "flex flex-col items-center justify-center gap-1 py-2 px-0.5 min-h-[44px] grow shrink-0 basis-[52px]",

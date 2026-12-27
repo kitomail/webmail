@@ -19,6 +19,8 @@ import { cn, formatFileSize } from "@/lib/utils";
 import { useRouter } from "@/i18n/navigation";
 import { onRefusedLoginsChanged, siblingWaits, waitDate } from "@/lib/devices/wipe-state";
 import { Avatar } from "@/components/ui/avatar";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { toUnicodeDomain, toUnicodeEmail } from "@/lib/idn";
 import { buildSettingsPath } from "@/lib/deep-links";
@@ -91,6 +93,9 @@ export function AccountSwitcher({
   // reading order. Without this the menu is unreachable for screen reader and
   // keyboard users even though it is on screen.
   const closeMenu = useCallback(() => setOpen(false), []);
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: open && kitoPhone ? 1 : 0, onBack: closeMenu });
   const { menuRef: popoverRef, onKeyDown: handleMenuKeyDown } = useMenuNavigation<HTMLDivElement>({
     open,
     onClose: closeMenu,

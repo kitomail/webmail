@@ -22,6 +22,7 @@ import { placeMenu, placeSubmenu, windowTopEdge } from "@/lib/menu-placement";
 import { formatShortcutCombo } from "@/lib/shortcut-keys";
 import { InDialogContext, useDialogSurfaceContext } from "@/components/ui/dialog-surface";
 import { kitoSheetCloseMs } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { KitoSheetPageContext, type KitoSheetPage, type KitoSheetPageApi } from "@/components/ui/kito-sheet-page";
 
 interface Position {
@@ -400,6 +401,15 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
         onCloseRef.current();
       }, kitoSheetCloseMs());
     }, []);
+    // kitomail (r8h): the sheet is one step for Back, each page in it one more.
+    useKitoStep({
+      levels: asSheet && !sheetClosing ? 1 + sheetStack.length + (formPage ? 1 : 0) : 0,
+      onBack: () => {
+        if (formPage) formPage.onBack();
+        else if (sheetStack.length > 0) sheetNav.pop();
+        else onCloseRef.current();
+      },
+    });
     const localRef = useRef<HTMLDivElement | null>(null);
     const onCloseRef = useRef(onClose);
     useEffect(() => {
