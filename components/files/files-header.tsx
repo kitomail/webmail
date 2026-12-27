@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { useTranslations } from "next-intl";
 import {
@@ -144,6 +145,12 @@ export function FilesHeader({
   // Contacts - the pill holds ✕, the count and Select all; the actions float at the bottom,
   // the rest of them under ⋯ in a sheet. The search gets ← as a round button.
   const kitoPhone = useKitoPhone();
+  // kitomail (r8i): the open search is one step for Back.
+  useKitoStep({
+    levels: kitoPhone && compact && searchOpen && !toolsHidden ? 1 : 0,
+    onBack: () => { onSearchChange(""); setSearchOpen(false); },
+    stays: true,
+  });
   const selectionMoreMenu = useContextMenu<null>();
   const barMoreRef = useRef<HTMLSpanElement>(null);
   const tTopBar = useTranslations("top_bar");

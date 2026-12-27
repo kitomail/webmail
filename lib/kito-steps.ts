@@ -13,6 +13,13 @@
  * named there too (`mail:`): its entry belongs to the page (hooks/use-browser-navigation.ts),
  * but it leaves the history the same way when it is closed by the arrow or deleted.
  *
+ * r8i: a search stays below the message or the page opened from its results (`stays`): Back
+ * leads to the results. A page's entry then says in `__kitoFloor` how many of the layers it
+ * names lie below it; only those above are open over it.
+ *
+ * So does the step of what its page finds again by its address (a contact): it sleeps while
+ * another area is on screen, and Back leads to the contact, not past it.
+ *
  * Only the phone's code adds steps; on the desktop the listener below finds nothing to do.
  */
 
@@ -21,6 +28,7 @@ import { generateUUID } from "@/lib/utils";
 export const KITO_LAYERS = "__kitoLayers";
 /** Names the page entry the layers stand on, so a Back that only closed layers can be told from one that left it. */
 export const KITO_BASE = "__kitoBase";
+const FLOOR = "__kitoFloor";
 const MAIL = "mail:";
 
 /** How long a closed layer's entry waits for the next one to take it, before it is taken off. */
@@ -37,12 +45,16 @@ export interface KitoLayer {
   loud?: boolean;
   /** Its entry went to a new step of the page while it was still open. */
   onLost?: () => void;
+  /** It stays open below a new step of the page (a search below a message from its results). */
+  stays?: boolean;
 }
 
 type State = Record<string, unknown>;
 
 const live = new Map<string, KitoLayer>();
 const closedMails = new Set<string>();
+/** Layers whose page went for another one and will open them again (sleepKitoLayer). */
+const asleep = new Set<string>();
 const watchers = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let quiet: { finish: () => void } | null = null;
@@ -56,15 +68,19 @@ const layersOf = (state: State | null | undefined): string[] => {
   const ids = state?.[KITO_LAYERS];
   return Array.isArray(ids) ? (ids as string[]) : [];
 };
+/** How many of the layers named lie below the page. */
+const floorOf = (state: State | null | undefined): number => Number(state?.[FLOOR]) || 0;
+/** The layers open over the page itself. */
+const ownLayers = (state: State): string[] => layersOf(state).slice(floorOf(state));
 const isMail = (id: string) => id.startsWith(MAIL);
-const isClosed = (id: string) => !live.has(id) && (!isMail(id) || closedMails.has(id));
+const isClosed = (id: string) => !live.has(id) && !asleep.has(id) && (!isMail(id) || closedMails.has(id));
 
 function countFromTop(ids: string[], test: (id: string) => boolean): number {
   let n = 0;
   while (n < ids.length && test(ids[ids.length - 1 - n])) n += 1;
   return n;
 }
-const closedOnTop = () => countFromTop(layersOf(stateNow()), isClosed);
+const closedOnTop = () => countFromTop(ownLayers(stateNow()), isClosed);
 const note = () => { seen = layersOf(stateNow()); };
 const tell = () => { for (const watcher of [...watchers]) watcher(); };
 
@@ -82,6 +98,7 @@ export function kitoPageState(): State {
   const state = { ...stateNow() };
   delete state[KITO_LAYERS];
   delete state[KITO_BASE];
+  delete state[FLOOR];
   return state;
 }
 
@@ -143,7 +160,7 @@ function quietGo(count: number): Promise<void> {
         const next = state && typeof state === "object" ? { ...(state as State) } : state;
         if (next && typeof next === "object") {
           const here = stateNow();
-          for (const key of [KITO_LAYERS, KITO_BASE]) {
+          for (const key of [KITO_LAYERS, KITO_BASE, FLOOR]) {
             if (here[key] === undefined) delete (next as State)[key];
             else (next as State)[key] = here[key];
           }
@@ -209,7 +226,7 @@ function onPopState(event: PopStateEvent): void {
     return;
   }
   if ((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition !== false) lastSwipe = performance.now();
-  let loud = open.some(isMail);
+  let loud = open.some((id) => isMail(id) || asleep.delete(id));
   const counts = new Map<KitoLayer, number>();
   for (const id of [...open].reverse()) {
     const layer = live.get(id);
@@ -227,12 +244,14 @@ function onPopState(event: PopStateEvent): void {
 
 /**
  * First in line for `popstate`: browsers call the listeners of the window in the order they
- * were added, so this one is added as the file loads (components/providers/kito-sheet-swipe.tsx
- * brings it into the first load), before those of Next.js and of the pages.
+ * were added. The page's first script holds the place (lib/boot-skeleton/kito-body-skin.ts, r8i:
+ * this file could load after the router had taken it) and hands every one on to here.
  */
 function listen(): void {
   if (typeof window === "undefined") return;
-  window.addEventListener("popstate", onPopState, { capture: true });
+  const page = window as Window & { __kitoPop?: (event: PopStateEvent) => void; __kitoPopFirst?: number };
+  page.__kitoPop = onPopState;
+  if (!page.__kitoPopFirst) window.addEventListener("popstate", onPopState, { capture: true });
   note();
   lastBase = stateNow()[KITO_BASE];
   // Loaded again with a layer open: that layer is gone, its entry goes too.
@@ -247,13 +266,27 @@ function nameBase(): void {
   lastBase = stateNow()[KITO_BASE];
 }
 
+/** r8i: the name of the page's entry, for a page that keeps what it showed there by it. */
+export function kitoPageName(): string {
+  nameBase();
+  return String(stateNow()[KITO_BASE]);
+}
+
 /**
  * Gives a layer that opened its entry and returns the entry's name. A closed layer's entry
  * still on top is taken over; `sub` (a sub-page, ← goes back to the sheet it came from) keeps
  * that entry below its own for the sheet to come back to. Not while kitoStepsBusy().
+ * `found`: its page is back, and its own entry with it (sleepKitoLayer).
  */
-export function openKitoLayer(layer: KitoLayer, sub = false): string {
+export function openKitoLayer(layer: KitoLayer, sub = false, found = false): string {
   const ids = layersOf(stateNow());
+  const own = ownLayers(stateNow()).at(-1);
+  if (found && own && asleep.delete(own)) {
+    live.set(own, layer);
+    lastBase = stateNow()[KITO_BASE];
+    note();
+    return own;
+  }
   const closed = closedOnTop();
   if (closed > 0 && !sub) {
     const id = ids[ids.length - closed];
@@ -279,6 +312,11 @@ export function closeKitoLayer(id: string): void {
   queueMicrotask(tell);
 }
 
+/** The page of an open layer went for another area; it opens the layer again when Back leads there. */
+export function sleepKitoLayer(id: string): void {
+  if (live.delete(id)) asleep.add(id);
+}
+
 /**
  * Makes the entry for a layer on the tap that opens it, before anything is drawn: iOS takes
  * the picture for its back swipe then. One that no layer took is taken off again.
@@ -293,13 +331,13 @@ export function armKitoLayerAhead(): void {
 
 /**
  * A step of the page itself (another folder, a message). It takes the place of the layers on
- * top - the sidebar the folder was picked in is no step. `mail` names an open message, so
+ * top - the sidebar the folder was picked in is no step - but for a search, which stays below. `mail` names an open message, so
  * closeKitoMail can take its entry off.
  */
 export function pushKitoPage(state: State, url?: string | null, options: { mail?: boolean } = {}): void {
   if (quiet) { void kitoStepsSettled().then(() => pushKitoPage(state, url, options)); return; }
   const ids = layersOf(stateNow());
-  const over = countFromTop(ids, (id) => isClosed(id) || live.has(id));
+  const over = countFromTop(ownLayers(stateNow()), (id) => isClosed(id) || (live.has(id) && !live.get(id)?.stays));
   for (const id of ids.slice(ids.length - over)) {
     const layer = live.get(id);
     if (!layer) continue;
@@ -309,9 +347,12 @@ export function pushKitoPage(state: State, url?: string | null, options: { mail?
   stopTimer();
   const next: State = { ...state };
   delete next[KITO_LAYERS];
+  delete next[FLOOR];
   const base = options.mail ? `${MAIL}${generateUUID()}` : generateUUID();
   next[KITO_BASE] = base;
-  if (options.mail) next[KITO_LAYERS] = [...ids.slice(0, ids.length - over).filter(isMail), base];
+  const below = ids.slice(0, ids.length - over).filter((id) => live.get(id)?.stays || (options.mail && isMail(id)));
+  if (below.length > 0) next[FLOOR] = below.length;
+  if (options.mail || below.length > 0) next[KITO_LAYERS] = options.mail ? [...below, base] : below;
   if (over > 0) window.history.replaceState(next, "", url ?? undefined);
   else window.history.pushState(next, "", url ?? undefined);
   lastBase = base;
@@ -323,7 +364,7 @@ export function closeKitoMail(state: State, url?: string | null): void {
   const here = stateNow();
   const ids = layersOf(here);
   for (const id of ids) if (isMail(id) && !live.has(id)) closedMails.add(id);
-  window.history.replaceState({ ...state, [KITO_LAYERS]: ids, [KITO_BASE]: here[KITO_BASE] }, "", url ?? undefined);
+  window.history.replaceState({ ...state, [KITO_LAYERS]: ids, [KITO_BASE]: here[KITO_BASE], [FLOOR]: here[FLOOR] }, "", url ?? undefined);
   note();
   if (closedOnTop() > 0) schedule();
 }
@@ -336,14 +377,34 @@ export function kitoMailOnTop(): boolean {
 /** One step of the page back, over the layers that stand on it. */
 export function kitoStepBack(): void {
   stopTimer();
-  const ids = layersOf(stateNow());
-  window.history.go(-(countFromTop(ids, (id) => isClosed(id) || live.has(id)) + 1));
+  window.history.go(-(countFromTop(ownLayers(stateNow()), (id) => isClosed(id) || live.has(id)) + 1));
+}
+
+/** How long Mail may take to open the message that another area asked for. */
+const ASKED_MS = 10_000;
+let askedAt = -Infinity;
+/** r8i: a message is written from another area (a contact's "Send email"): closing it leads back there. */
+export function askKitoComposeBack(): void {
+  askedAt = performance.now();
+}
+export function takeKitoComposeBack(): boolean {
+  const asked = performance.now() - askedAt < ASKED_MS;
+  askedAt = -Infinity;
+  return asked;
+}
+
+/** The address the app was loaded at: a page opened there came from a link, not from another page. */
+const loadedPath = typeof window === "undefined" ? "" : window.location.pathname;
+export function kitoOpenedByLink(): boolean {
+  const here = window.location.pathname;
+  return here.endsWith(loadedPath) || loadedPath.endsWith(here);
 }
 
 /** Tests only: forget everything. */
 export function resetKitoSteps(): void {
   stopTimer();
   live.clear();
+  asleep.clear();
   closedMails.clear();
   watchers.clear();
   quiet = null;

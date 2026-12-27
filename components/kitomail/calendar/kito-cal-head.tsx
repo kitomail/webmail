@@ -16,6 +16,7 @@ import {
   kitoHeadRest,
   useCalendarLocale,
   useCalendarStore,
+  useKitoStep,
   type CalendarToolbarProps,
   type CalendarViewMode,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
@@ -26,6 +27,7 @@ import { kitoCalShown, useKitoCalShownMonth } from "@/components/kitomail/calend
 import { setKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
 import { useKitoCalOwn } from "@/components/kitomail/calendar/use-kito-cal-own";
+import { useKitoCalSteps } from "@/components/kitomail/calendar/use-kito-cal-steps";
 
 const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
 
@@ -103,6 +105,9 @@ export function KitoCalHead({
     shownView.current = view;
     kitoHeadRest();
   }, [view]);
+  // r8i: every view is one step for Back, and the open search one on top of it.
+  const backTo = useKitoCalSteps({ view: viewMode, form: monthForm, selectedDate, onView: onViewModeChange });
+  useKitoStep({ levels: searching ? 1 : 0, onBack: () => onCloseSearch?.(), stays: true });
   // The month keeps its place for the way back from a day, not from anywhere else.
   useEffect(() => {
     if (viewMode !== "month" && viewMode !== "day") keepKitoCalPlace(null);
@@ -178,7 +183,11 @@ export function KitoCalHead({
               type="button"
               data-kito-kal-titel=""
               aria-label={`${monthName}, ${t("back_to_month")}`}
-              onClick={onNavigateBack ?? (() => leaveTo("month"))}
+              onClick={() => {
+                if (backTo("month")) return;
+                if (onNavigateBack) onNavigateBack();
+                else leaveTo("month");
+              }}
             >
               <ChevronLeft aria-hidden="true" />
               <span>{monthName}</span>

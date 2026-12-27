@@ -138,6 +138,7 @@ export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }
             return (
               <span
                 key={part.item.event.id}
+                data-termin={part.item.event.id}
                 data-aus={off ? "" : undefined}
                 style={{ "--f": color, "--x": part.startIndex, "--b": part.span, "--z": part.row } as CSSProperties}
               >

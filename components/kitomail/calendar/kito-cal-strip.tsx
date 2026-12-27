@@ -3,6 +3,7 @@
 import { useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { parseDay } from "@/components/kitomail/calendar/kito-cal-months";
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
+import type { KitoCalDrag } from "@/components/kitomail/calendar/kito-cal-lift";
 import { useKitoCalPager } from "@/components/kitomail/calendar/use-kito-cal-pager";
 import { KITO_CAL_OWN_TOUCH, useKitoCalPress, type KitoPoint } from "@/components/kitomail/calendar/use-kito-cal-press";
 
@@ -15,7 +16,7 @@ export const KITO_STRIP_HEIGHT = { days: 44, list: 52 } as const;
  * next; `below` draws what the week has under its days (its whole-day events). Another picked day
  * draws the week on screen anew and nothing else: in the agenda it changes while the list scrolls.
  */
-export function KitoCalStrip({ weeks, height, week, scale, data, selected, track, along, onPick, onTurn, onCreate, onTap, onPress, below }: {
+export function KitoCalStrip({ weeks, height, week, scale, data, selected, track, along, onPick, onTurn, onCreate, onTap, onPress, lifts, below }: {
   weeks: Date[];
   /** Of the whole strip, and of the days' line. */
   height: number;
@@ -31,14 +32,16 @@ export function KitoCalStrip({ weeks, height, week, scale, data, selected, track
   onCreate?: (day: Date) => void;
   /** A tap and a long press below the days. */
   onTap?: (target: Element) => void;
-  onPress?: (target: Element, point: KitoPoint) => void;
+  onPress?: (target: Element, point: KitoPoint, turnPage: (step: -1 | 1) => void) => KitoCalDrag | void;
+  /** Whether the long press may lift something (useKitoCalPress). */
+  lifts?: boolean;
   below?: (first: Date) => ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const ownTrack = useRef<HTMLDivElement>(null);
   const moving = track ?? ownTrack;
   const marked = useMemo<KitoWeekData>(() => ({ ...data, selected }), [data, selected]);
-  useKitoCalPager(frame, moving, String(weeks[1].getTime()), onTurn, along);
+  const turnPage = useKitoCalPager(frame, moving, String(weeks[1].getTime()), onTurn, along);
   const dayOf = (target: Element) => target.closest<HTMLElement>("[data-kito-kal-tag]")?.dataset.kitoKalTag;
   useKitoCalPress(frame, {
     onTap: (target) => {
@@ -48,9 +51,10 @@ export function KitoCalStrip({ weeks, height, week, scale, data, selected, track
     },
     onPress: (onCreate || onPress) && ((target, point) => {
       const day = dayOf(target);
-      if (day) onCreate?.(parseDay(day));
-      else onPress?.(target, point);
+      if (!day) return onPress?.(target, point, turnPage);
+      onCreate?.(parseDay(day));
     }),
+    lifts,
   });
   return (
     <div

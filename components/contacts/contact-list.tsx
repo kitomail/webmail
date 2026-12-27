@@ -25,6 +25,7 @@ import { isSingleKeyShortcutOff } from "@/lib/single-key-shortcuts";
 import { useDesktopCommands } from "@/lib/desktop/commands";
 import { ContactRowsSkeleton } from "@/components/boot-skeleton/contacts-skeleton";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { ContextMenu, ContextMenuHeader, ContextMenuItem } from "@/components/ui/context-menu";
 import { KitoContactFilterSheet } from "./kito-contact-filter-sheet";
@@ -214,7 +215,9 @@ export function ContactList({
   const exporting = useContactExportBusy();
   // kitomail (12.12.2026): on the phone the head is Mail's pill (☰, search, ⋮, avatar);
   // a tap in the search turns ☰ into ← and gives the field the whole pill.
-  const [kitoSearchOpen, setKitoSearchOpen] = useState(false);
+  // r8i: back from a contact among the results the search is still there, without the keyboard.
+  const [kitoSearchOpen, setKitoSearchOpen] = useState(() => kitoPhone && searchQuery !== "");
+  const kitoSearchFocus = useRef(!kitoSearchOpen);
   // The ⋮ of the phone's selection bar: what has no button of its own there.
   const selectionMore = useContextMenu<null>();
 
@@ -447,9 +450,13 @@ export function ContactList({
   useDesktopCommands({ "edit.search": () => searchRef.current?.focus() }, { "edit.search": true });
 
   const leaveKitoSearch = () => {
+    kitoSearchFocus.current = true;
     setKitoSearchOpen(false);
     onSearchChange("");
   };
+  // kitomail (r8i): the open search is one step for Back, ticked contacts another.
+  useKitoStep({ levels: kitoPhone && kitoSearchOpen ? 1 : 0, onBack: leaveKitoSearch, stays: true });
+  useKitoStep({ levels: kitoPhone && selectedContactIds.size > 0 ? 1 : 0, onBack: onClearSelection });
 
   return (
     <div className={cn("flex flex-col h-full", className)}>
@@ -467,7 +474,7 @@ export function ContactList({
             <div role="search" className="w-full">
               <ToolbarSearch
                 ref={searchRef}
-                autoFocus
+                autoFocus={kitoSearchFocus.current}
                 placeholder={t("search_placeholder")}
                 aria-label={t("search_placeholder")}
                 autoComplete="off"

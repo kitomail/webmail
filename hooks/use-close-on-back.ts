@@ -74,6 +74,8 @@ interface UseCloseOnBackOptions {
    * `onBack` decides whether to close.
    */
   shouldHold?: () => boolean;
+  /** kitomail (r8i, phone): the page opens the layer again by its address (useKitoStep). */
+  keeps?: boolean;
 }
 
 export interface CloseOnBack {
@@ -95,7 +97,7 @@ export interface CloseOnBack {
  *   below.
  * The entry copies the current state, Next's router state included.
  */
-export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOnBackOptions): CloseOnBack {
+export function useCloseOnBack({ onBack, active = true, shouldHold, keeps = false }: UseCloseOnBackOptions): CloseOnBack {
   const onBackRef = useRef(onBack);
   onBackRef.current = onBack;
   const shouldHoldRef = useRef(shouldHold);
@@ -104,7 +106,7 @@ export function useCloseOnBack({ onBack, active = true, shouldHold }: UseCloseOn
   const armedRef = useRef(false);
   // kitomail (r8h): on the phone the layer is a step of lib/kito-steps.ts.
   const phone = useKitoPhone();
-  const step = useKitoStep({ levels: active && phone ? 1 : 0, onBack, hold: shouldHold, loud: true });
+  const step = useKitoStep({ levels: active && phone ? 1 : 0, onBack, hold: shouldHold, loud: true, keeps });
   const phoneRef = useRef(phone);
   phoneRef.current = phone;
 

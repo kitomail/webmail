@@ -47,6 +47,8 @@ function setup(overrides: Partial<Props> = {}) {
     onToggleVisibility: vi.fn(),
     ...overrides,
   };
+  // Each opened anew: on the same history entry a view is found as it was left (r8i).
+  window.history.pushState(null, '');
   const view = render(<KitoCalToolbar {...props} />);
   const title = () => view.container.querySelector('[data-kito-kal-titel]');
   const select = () => view.container.querySelector<HTMLSelectElement>('[data-kito-kal-wahl]');

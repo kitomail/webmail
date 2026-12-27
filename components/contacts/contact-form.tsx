@@ -17,6 +17,8 @@ import { useBottomControls } from "@/hooks/use-bottom-controls";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { Dialog } from "@/components/ui/dialog";
 import { KitoCard } from "@/components/kitomail/kito-rows";
+import { KitoDateInput } from "@/components/kitomail/kito-date-input";
+import { formatContactDate } from "@/lib/contact-dates";
 import type { ContactCard, ContactOnlineService, ContactAnniversary, ContactPersonalInfo, AddressBook, AnniversaryDate, PartialDate, ContactAddress, ContactMedia } from "@/lib/jmap/types";
 import { useCollectionNames } from "@/hooks/use-collection-names";
 import { AccountGroupedOptions } from "@/components/calendar/calendar-select";
@@ -922,17 +924,19 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
       next[i] = { ...(next[i] ?? { uri: "", service: "", label: "" }), ...patch };
       setOnlineServices(next);
     };
-    // The birthday: the first "birth" anniversary; others (wedding, ...) stay as they are.
-    const birthIndex = anniversaries.findIndex((a) => a.kind === "birth");
-    const birthday = birthIndex >= 0 ? anniversaries[birthIndex].date : "";
+    // The birthday: the "birth" anniversaries, one row each (r8i: a card can come with two, and
+    // only the first was here); others (wedding, ...) stay as they are.
+    const births = anniversaries.flatMap((a, i) => (a.kind === "birth" ? [i] : []));
     const birthdayText = (date: string) => {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-      return m ? new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))) : date;
+      if (m) return new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])));
+      // Without a year, or without a day: as the contact shows it.
+      return date ? formatContactDate(stringToPartialDate(date), locale) : date;
     };
-    const setBirthday = (date: string) => {
-      if (birthIndex >= 0) {
+    const setBirthday = (index: number, date: string) => {
+      if (index >= 0) {
         const next = [...anniversaries];
-        next[birthIndex] = { ...next[birthIndex], date };
+        next[index] = { ...next[index], date };
         setAnniversaries(next);
       } else if (date) {
         setAnniversaries([...anniversaries, { date, kind: "birth" }]);
@@ -1096,11 +1100,16 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
                 </div>
               ))}
               {/* The iOS date picker opens from the whole row; the value shows as text on the right. */}
-              <label data-kito-row="" data-kito-contact-birthday="">
-                <span data-kito-row-label="">{t("anniversary_birth")}</span>
-                <span data-kito-row-value="" data-empty={birthday ? undefined : ""}>{birthday ? birthdayText(birthday) : t("anniversary_date")}</span>
-                <input type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(e) => setBirthday(e.target.value)} aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
-              </label>
+              {(births.length > 0 ? births : [-1]).map((index, row) => {
+                const birthday = index >= 0 ? anniversaries[index].date : "";
+                return (
+                  <label key={`bd${row}`} data-kito-row="" data-kito-contact-birthday="">
+                    <span data-kito-row-label="">{t("anniversary_birth")}</span>
+                    <span data-kito-row-value="" data-empty={birthday ? undefined : ""}>{birthday ? birthdayText(birthday) : t("anniversary_date")}</span>
+                    <KitoDateInput value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(date) => setBirthday(index, date)} aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
+                  </label>
+                );
+              })}
               <button ref={kitoNoteRow} type="button" data-kito-row="" onClick={() => setKitoNoteOpen((o) => !o)} aria-expanded={kitoNoteOpen} data-testid="kito-contact-note-toggle">
                 <span data-kito-row-label="">{t("note")}</span>
                 {kitoNoteOpen ? <ChevronDown aria-hidden="true" data-kito-row-chevron="" /> : <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { isKitoSideways, prefersReducedMotion } from "@/components/kitomail/calendar/kito-cal-bridge";
+import { isKitoCalLifted } from "@/components/kitomail/calendar/kito-cal-lift";
 
 export const KITO_CAL_PAGE_MS = 300;
 const EASING = "cubic-bezier(.32,.72,0,1)";
@@ -32,6 +33,8 @@ let finishSlide: (() => void) | null = null;
  *
  * r8c: `along` is the track of another part of the view that goes with it (the week's days above
  * its hours); it has a pager of its own for a finger there.
+ *
+ * r8i: gives a function that turns the page itself, for an event held at the side of the screen.
  */
 export function useKitoCalPager(
   frame: RefObject<HTMLElement | null>,
@@ -39,7 +42,12 @@ export function useKitoCalPager(
   page: string,
   onPage: (step: -1 | 1) => void,
   along?: RefObject<HTMLElement | null>,
-) {
+): (step: -1 | 1) => void {
+  const slide = useRef<((step: -1 | 1) => void) | null>(null);
+  const turnPage = useCallback((step: -1 | 1) => {
+    finishSlide?.();
+    slide.current?.(step);
+  }, []);
   const turn = useRef(onPage);
   useEffect(() => {
     turn.current = onPage;
@@ -86,6 +94,7 @@ export function useKitoCalPager(
       finishSlide = done;
       timer = setTimeout(done, KITO_CAL_PAGE_MS);
     };
+    slide.current = (step) => settle(rtl() ? (-step as -1 | 1) : step);
     const onDown = (e: PointerEvent) => {
       // The next swipe starts before the last page has come to rest.
       finishSlide?.();
@@ -96,6 +105,12 @@ export function useKitoCalPager(
     };
     const onMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
+      // The finger has an event now: back to where the page was.
+      if (isKitoCalLifted()) {
+        start = null;
+        if (sideways) move("");
+        return;
+      }
       dx = e.clientX - start.x;
       const dy = e.clientY - start.y;
       if (sideways === null) {
@@ -128,6 +143,7 @@ export function useKitoCalPager(
     root.addEventListener("pointercancel", onEnd, { passive: true });
     root.addEventListener("click", onClick, { capture: true });
     return () => {
+      slide.current = null;
       if (timer) {
         clearTimeout(timer);
         finishSlide = null;
@@ -139,6 +155,7 @@ export function useKitoCalPager(
       root.removeEventListener("click", onClick, { capture: true });
     };
   }, [frame, track, along]);
+  return turnPage;
 }
 
 /**

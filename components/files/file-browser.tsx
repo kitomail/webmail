@@ -34,6 +34,7 @@ import { INTERNAL_DRAG_TYPE, isInternalDrag, readDraggedNames } from "@/componen
 import { ResizeHandle } from "@/components/layout/resize-handle";
 import { AppMain } from "@/components/layout/app-landmarks";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
 import { useMountainViewShell } from "@/hooks/use-mountain-view-shell";
 import { EdgeDrawer } from "@/components/layout/edge-drawer";
@@ -644,6 +645,22 @@ export function FileBrowser({
   const allSelected = displayResources.length > 0 && selectedList.length === displayResources.length;
   // kitomail (Style Guide, Files): marks the page for kitomail.css (card on the sheet colour).
   const kitoPhone = useKitoPhone();
+  // kitomail (r8i): Back from a folder opened from the results finds them again.
+  const kitoFound = useRef({ path: currentPath, query: "", kept: new Map<string, string>() });
+  useEffect(() => {
+    const found = kitoFound.current;
+    if (found.path === currentPath) { found.query = searchQuery; return; }
+    if (found.query) found.kept.set(found.path, found.query);
+    found.path = currentPath;
+    found.query = "";
+    const again = kitoPhone ? found.kept.get(currentPath) : undefined;
+    found.kept.delete(currentPath);
+    if (again) setSearchQuery(again);
+  }, [currentPath, searchQuery, kitoPhone]);
+  const handleSearchChange = (query: string) => {
+    if (!query) kitoFound.current.kept.clear();
+    setSearchQuery(query);
+  };
   const router = useRouter();
   const someSelected = selectedList.length > 0;
 
@@ -1414,6 +1431,8 @@ export function FileBrowser({
     onSelectAll: displayResources.length > 0 ? selectAllVisible : undefined,
     pluginFiles: [],
   } : null;
+  // kitomail (r8i): on the phone ticked files are one step for Back.
+  useKitoStep({ levels: kitoPhone && selectionActions ? 1 : 0, onBack: endKitoSelect });
 
   return (
     // Holds the drawer in a Pro pane and clips it there when closed.
@@ -1475,7 +1494,7 @@ export function FileBrowser({
           onMenuClick={isNarrow && !accountPickerMode ? () => setNarrowSidebarOpen((v) => !v) : undefined}
           menuOpen={narrowSidebarOpen}
           searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          onSearchChange={handleSearchChange}
           searchInputRef={searchInputRef}
           sortKey={sortKey}
           sortDir={sortDir}

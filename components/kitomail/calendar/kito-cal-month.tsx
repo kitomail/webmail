@@ -11,6 +11,7 @@ import {
   type CalendarMonthViewProps,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import { useKitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
+import { daysBetween, liftBar } from "@/components/kitomail/calendar/kito-cal-lift";
 import { KitoCalMonthList } from "@/components/kitomail/calendar/kito-cal-month-list";
 import {
   byWeek,
@@ -27,10 +28,11 @@ import {
   type KitoMonthSize,
 } from "@/components/kitomail/calendar/kito-cal-months";
 import { setKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
-import { keepKitoCalPlace, takeKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
+import { keepKitoCalPlace, leaveKitoCalPlace, takeKitoCalPlace, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
-import { useKitoCalEvents, useKitoCalItems, useKitoCalTasks, widenWindow } from "@/components/kitomail/calendar/use-kito-cal-events";
+import { useKitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
+import { daysOf, useKitoCalEvents, useKitoCalItems, useKitoCalTasks, widenWindow } from "@/components/kitomail/calendar/use-kito-cal-events";
 import { isKitoCalOut } from "@/components/kitomail/calendar/use-kito-cal-near";
 import { useKitoCalOwn, useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { KITO_CAL_OWN_TOUCH, useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
@@ -81,7 +83,8 @@ export function KitoCalMonth({ onCreateAtTime, onJump, ...props }: KitoCalMonthP
 
 /**
  * Months below one another, scrolled as the system scrolls. A tap opens the day, a long press makes
- * an event there. A week's place does not depend on its events, so only the weeks near the screen are
+ * an event there, or (r8i, 27.12.2026) lifts the event under the finger, which takes it to another
+ * day. A week's place does not depend on its events, so only the weeks near the screen are
  * drawn, one at a time as they come, and none ever moves.
  */
 function KitoCalMonthScroll({
@@ -103,6 +106,8 @@ function KitoCalMonthScroll({
   onJump,
   currentUserEmails,
   recentEventId,
+  canEditEvent,
+  onMoveEvent,
 }: KitoCalMonthProps & { shown: { current: Date | null } }) {
   const t = useTranslations("calendar");
   const locale = useLocale();
@@ -274,6 +279,26 @@ function KitoCalMonthScroll({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a navigation is a new nonce; the rest is read as it is then
   }, [focus.nonce]);
 
+  const placeNow = useCallback((): KitoCalPlace | null => {
+    if (!at.current) return null;
+    const { months: all, size: s } = lay.current;
+    const month = all.find((m) => m.key === at.current?.month);
+    if (!month) return null;
+    const top = monthStart(month, s) + at.current.offset;
+    const [a, b] = rowsBetween(all, top, top + height.current);
+    return {
+      month: month.key,
+      offset: at.current.offset,
+      shown: all.slice(a, b + 1).map(({ key }) => key),
+      away: document.body.hasAttribute(KITO_FOOT_AWAY),
+    };
+  }, []);
+  // r8i: whatever comes after the month, Back finds it at the same place.
+  useLayoutEffect(() => () => {
+    const place = placeNow();
+    if (place) leaveKitoCalPlace(place);
+  }, [placeNow]);
+
   // Back from a day with the bars away: they are still away. After the head has put them back for the new view.
   useEffect(() => {
     if (bars.current && list.current) kitoHeadAway(list.current);
@@ -349,24 +374,41 @@ function KitoCalMonthScroll({
     return (date: Date) => (date.getFullYear() === Number(today.slice(0, 4)) ? month : withYear).format(date);
   }, [locale, today]);
 
+  const move = useKitoCalMove({ canEditEvent, onMoveEvent, currentUserEmails });
   const dayOf = (target: Element) => target.closest<HTMLElement>("[data-kito-kal-tag]")?.dataset.kitoKalTag;
   useKitoCalPress(list, {
     onTap: (target) => {
       const day = dayOf(target);
-      const el = list.current;
-      if (!day || !el || !at.current) return;
-      const [a, b] = rowsBetween(months, el.scrollTop, el.scrollTop + height.current);
-      keepKitoCalPlace({
-        month: at.current.month,
-        offset: at.current.offset,
-        shown: months.slice(a, b + 1).map((month) => month.key),
-        away: document.body.hasAttribute(KITO_FOOT_AWAY),
-      });
+      const place = placeNow();
+      if (!day || !place) return;
+      keepKitoCalPlace(place);
       onSelectDate(parseDay(day));
     },
-    onPress: onCreateAtTime && ((target) => {
+    lifts: !!move,
+    onPress: (onCreateAtTime || move) && ((target, point) => {
       const day = dayOf(target);
-      if (day) onCreateAtTime(parseDay(day));
+      const el = list.current;
+      if (!day || !el) return;
+      const bar = move && barAt(target, point);
+      const event = bar && loadedEvents.find(({ id }) => id === bar.dataset.termin);
+      if (bar && event) {
+        const days = daysOf(event);
+        if (!days || !move.canMove(event)) return;
+        return liftBar({
+          view: el,
+          scrolls: true,
+          bar,
+          id: event.id,
+          title: bar.textContent ?? "",
+          day,
+          dayAt: ({ x, y }) => {
+            for (const under of document.elementsFromPoint(x, y)) if (el.contains(under)) return dayOf(under);
+          },
+          lastsDays: { before: daysBetween(dayKey(days.startDay), day), after: daysBetween(day, dayKey(days.endDay)) },
+          onDrop: (count) => move.move(event, count, 0),
+        }, point);
+      }
+      onCreateAtTime?.(parseDay(day));
     }),
   });
 
@@ -392,6 +434,20 @@ function KitoCalMonthScroll({
 }
 
 const NO_EMAILS: string[] = [];
+/** A bar is 16 px high: a finger this near it means it (px). */
+const NEAR_BAR = 3;
+
+/** The event's bar under the finger; the bars themselves let every touch through to their day. */
+function barAt(target: Element, { x, y }: { x: number; y: number }): HTMLElement | undefined {
+  const bars = target.closest("[data-kito-kal-woche]")?.querySelectorAll<HTMLElement>("[data-termin]") ?? [];
+  let best: { bar: HTMLElement; off: number } | undefined;
+  for (const bar of bars) {
+    const box = bar.getBoundingClientRect();
+    const off = Math.max(box.top - y, y - box.bottom, 0);
+    if (x >= box.left && x <= box.right && off <= NEAR_BAR && (!best || off < best.off)) best = { bar, off };
+  }
+  return best?.bar;
+}
 
 function lastDay(month: KitoMonth): string {
   return dayKey(addDays(month.weeks[month.weeks.length - 1], 6));

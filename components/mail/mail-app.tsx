@@ -158,6 +158,7 @@ import { FilterPanelHost } from "@/components/search/filter-panel-host";
 import { SearchFilterPanel, SELECT_CLASS } from "@/components/search/search-filter-panel";
 import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { useKitoStep } from "@/hooks/use-kito-step";
+import { kitoStepBack, kitoStepsSettled, takeKitoComposeBack } from "@/lib/kito-steps";
 import type { ContactSuggestion } from "@/lib/search-suggestions";
 import type { Attachment, SendEmailResult, UnifiedMailboxRole } from "@/lib/jmap/types";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
@@ -442,6 +443,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
   // already uses the same seam), so entry points that replace the session can
   // ask before discarding unsaved text.
   const composerRequestCloseRef = useRef<((afterClose?: () => void) => void) | null>(null);
+  const clearSearchRef = useRef<() => unknown>(() => {});
   // One composer at a time (compose-p2-2). Whatever opens a composer closes
   // the one on screen first, the way its X does: it saves and says "Draft
   // saved" with Discard, then the new one opens. When that save fails the old
@@ -1193,6 +1195,38 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
       else setShowComposer(false);
     },
   });
+  // r8i: a message written from a contact and closed unsent (Back, X) goes back to the contact.
+  const kitoComposeBack = useRef(false);
+  const kitoComposerWas = useRef(false);
+  useEffect(() => {
+    const was = kitoComposerWas.current;
+    kitoComposerWas.current = showComposer;
+    if (!kitoPhoneSteps || was === showComposer) return;
+    if (showComposer) kitoComposeBack.current = takeKitoComposeBack();
+    else if (kitoComposeBack.current) {
+      kitoComposeBack.current = false;
+      void kitoStepsSettled().then(kitoStepBack);
+    }
+  }, [showComposer, kitoPhoneSteps]);
+  // kitomail (r8i): so is the search, from its page to its results; opened again over the results,
+  // its page is one more. It stays below a message from the results, and does not start under one
+  // that is open already (back from another area). Ticked messages are a step as well.
+  const kitoSearchOn = !!searchQuery || !isFilterEmpty(searchFilters);
+  const kitoSearchOver = useRef(false);
+  if (!mobileSearchOpen) kitoSearchOver.current = kitoSearchOn;
+  const kitoSearchSteps = !kitoPhoneSteps ? 0 : mobileSearchOpen ? (kitoSearchOver.current ? 2 : 1) : kitoSearchOn ? 1 : 0;
+  const kitoSearchHeld = useRef(false);
+  kitoSearchHeld.current = kitoSearchSteps > 0 && (kitoSearchHeld.current || !selectedEmail);
+  useKitoStep({
+    levels: kitoSearchHeld.current ? kitoSearchSteps : 0,
+    onBack: () => {
+      const over = mobileSearchOpen && kitoSearchOver.current;
+      setMobileSearchOpen(false);
+      if (!over) void clearSearchRef.current();
+    },
+    stays: true,
+  });
+  useKitoStep({ levels: kitoPhoneSteps && selectedEmailKeys.size > 0 ? 1 : 0, onBack: () => clearSelection() });
   // kitomail (r4l): an entry made ahead (see handleEmailSelect); none where the hook is stubbed.
   const pushNavAhead = (next: Partial<NavSnapshot>) => browserNav?.pushAhead(next);
 
@@ -5344,6 +5378,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     }
   };
 
+  clearSearchRef.current = handleClearSearch;
+
   // Starred for Mountain View: the "All starred" view when the user has one, otherwise
   // the advanced-search star toggle, which shows the same messages as a
   // search. Used by `g s` and by Mountain View's Starred row.
@@ -6731,6 +6767,8 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
           setPendingDraft(data);
         }}
         onSend={async (data, state) => {
+          // kitomail (r8i): sent, Mail stays: "Undo" opens the message here again.
+          kitoComposeBack.current = false;
           const outcome = await handleEmailSend(data, state);
           // Refused: nothing went, and the composer keeps the message as it was.
           if (outcome === false) return outcome;

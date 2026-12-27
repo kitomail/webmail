@@ -16,6 +16,7 @@ import { wholeDayItems } from "@/components/kitomail/calendar/kito-cal-time";
 import { KitoCalTimeView, useKitoCalDay } from "@/components/kitomail/calendar/kito-cal-time-view";
 import { KitoCalWholeDay } from "@/components/kitomail/calendar/kito-cal-whole";
 import { useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
+import { useKitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
 import { useKitoCalPager } from "@/components/kitomail/calendar/use-kito-cal-pager";
 import { KITO_CAL_OWN_TOUCH } from "@/components/kitomail/calendar/use-kito-cal-press";
 import { useKitoCalWindow } from "@/components/kitomail/calendar/use-kito-cal-window";
@@ -46,6 +47,7 @@ export function KitoCalDayView(props: CalendarDayViewProps & { onJump?: (date: D
   useKitoCalWindow(props, { selected, from, to, weekStartsOn });
   const { data } = useKitoCalViewData({ form: "list", events, tasks, calendars, isLoading, from, to, weekStartsOn, currentUserEmails });
 
+  const move = useKitoCalMove(props);
   const hoursTrack = useRef<HTMLDivElement>(null);
   const { whole, firstMinutes } = useMemo(() => {
     const items = itemsAround(data, day, weekStartsOn);
@@ -85,6 +87,7 @@ export function KitoCalDayView(props: CalendarDayViewProps & { onJump?: (date: D
       onSelectEvent={onSelectEvent}
       onMore={() => {}}
       onCreateAtTime={onCreateAtTime}
+      move={move}
       head={(allHours) => (
         <div data-kito-kal-tageskopf="" style={{ "--kal-t": scale, "--kal-zl": `${line}px` } as CSSProperties}>
           <KitoCalStrip

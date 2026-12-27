@@ -71,6 +71,7 @@ import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-label
 import { useRegisterCommands } from "@/lib/command-registry";
 import { useAppCommands } from "@/lib/app-commands";
 import { armCloseOnBackAhead, useCloseOnBack } from "@/hooks/use-close-on-back";
+import { askKitoComposeBack } from "@/lib/kito-steps";
 import { useLeaveGuard } from "@/lib/leave-guard";
 import { useDeleteCategory } from "@/hooks/use-delete-category";
 import { MvTopBar } from "@/components/layout/mv-top-bar";
@@ -292,7 +293,8 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   // r8h (27.12.2026): the form of a contact is a sheet with a step of its own over the contact
   // (components/ui/dialog.tsx); groups, duplicates and the directory are one level too.
   const phoneLevelOpen = kitoPhone && !isEmbedded && !returnToEmail && view !== "list" && view !== "create";
-  useCloseOnBack({ active: phoneLevelOpen, onBack: () => {
+  // r8i: after a visit to another area Back finds the contact open again.
+  useCloseOnBack({ active: phoneLevelOpen, keeps: view === "detail", onBack: () => {
     const was = viewRef.current;
     if (was === "group-create" || was === "group-edit" || was === "bulk-add-to-group") {
       guard(() => handleCancelRef.current())();
@@ -386,7 +388,10 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
   useEffect(() => {
     if (intentAppliedRef.current) return;
     const entry = linkSegments ? { segments: linkSegments } : consumePendingDeepLinkEntry('contacts');
-    const segments = entry?.segments ?? [];
+    // kitomail (r8i): Back from another area lands on the entry of the contact that was open. Its
+    // address names it; the router only knows the list.
+    const kept = !entry?.segments.length && kitoPhone && !isEmbedded ? window.location.pathname.split('/contacts/')[1] : undefined;
+    const segments = kept ? [kept.split('/')[0]] : entry?.segments ?? [];
     const link = parseContactsPath(
       segments,
       new URLSearchParams(entry?.search ?? searchParams.toString()),
@@ -394,7 +399,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
     intentAppliedRef.current = true;
     if (!link) return;
     applyContactsDeepLinkRef.current(link);
-  }, [searchParams, linkSegments, setSelectedContact]);
+  }, [searchParams, linkSegments, setSelectedContact, kitoPhone, isEmbedded]);
 
   // Pro shell only: this surface stays mounted for the whole session, so links
   // arriving after mount are delivered live instead of being parked forever.
@@ -986,8 +991,9 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
       body: "",
       inApp: true,
     });
+    if (kitoPhone && !isEmbedded) askKitoComposeBack();
     router.push("/");
-  }, [router]);
+  }, [router, kitoPhone, isEmbedded]);
 
   const handleComposeGroupFromSidebar = useCallback((groupId: string, field: "to" | "cc" | "bcc") => {
     // Hand the composer a single group chip (RFC 5322 group syntax survives

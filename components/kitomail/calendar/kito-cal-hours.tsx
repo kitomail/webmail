@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { addDays } from "date-fns";
 import {
@@ -20,10 +20,12 @@ import {
   type DisplayHours,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import { itemsAround } from "@/components/kitomail/calendar/kito-cal-data";
+import { liftInHours } from "@/components/kitomail/calendar/kito-cal-lift";
 import { dayKey, type WeekStart } from "@/components/kitomail/calendar/kito-cal-months";
 import { useKitoCalClock } from "@/components/kitomail/calendar/kito-cal-rows";
 import { blocksOfDay, minutesAt } from "@/components/kitomail/calendar/kito-cal-time";
 import { useKitoEventLook, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
+import { laterOnClock, type KitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
 import { useKitoCalPager } from "@/components/kitomail/calendar/use-kito-cal-pager";
 import { useKitoCalPress } from "@/components/kitomail/calendar/use-kito-cal-press";
 
@@ -46,8 +48,11 @@ export interface KitoHoursPage {
  * beside the one on screen. A swipe turns the page, a tap opens an event, a long press on a free
  * half hour makes one there. The lines and the hours stand still; the blocks lie in a grid and not
  * freely over the page, where the browser would make a layer of each.
+ *
+ * r8i (27.12.2026): a long press on an event lifts it, and the finger takes it to another time or
+ * day (`move`).
  */
-export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHeight, track, along, onTurn, onSelectEvent, onMore, onCreate, onReveal }: {
+export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHeight, track, along, onTurn, onSelectEvent, onMore, onCreate, move, onReveal }: {
   pages: KitoHoursPage[];
   /** Seven days beside each other: short titles, no times, "+3" for what has no room. */
   narrow: boolean;
@@ -62,9 +67,12 @@ export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHei
   /** "+3": the day, and the minutes it is about. */
   onMore: (day: string, minutes: number) => void;
   onCreate?: (start: Date, end: Date) => void;
+  move?: KitoCalMove;
   onReveal: (minutes: number) => void;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const clock = useKitoCalClock();
   const twelve = useSettingsStore((state) => state.timeFormat) === "12h";
   const eventLength = useSettingsStore((state) => state.defaultEventLength);
   const intl = useDisplayDateFormatter();
@@ -74,7 +82,18 @@ export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHei
     ? intl.dateTime(new Date(2000, 0, 1, hour), { hour: "numeric", hour12: true })
     : `${String(hour).padStart(2, "0")}:00`);
 
-  useKitoCalPager(frame, track, pages[1].key, onTurn, along);
+  const turnPage = useKitoCalPager(frame, track, pages[1].key, onTurn, along);
+  // While an event is held the page may turn: it lands on the days that are there then.
+  const shown = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    shown.current = pages[1].days.map(dayKey);
+  }, [pages]);
+  /** The time beside the hours as an event is moved: "11:15", without "AM", which has no room there. */
+  const timeBeside = (minutes: number) => {
+    const at = new Date(2000, 0, 1, 0, minutes);
+    if (!twelve) return clock(at);
+    return intl.dateTime(at, { hour: "numeric", minute: "2-digit", hour12: true }).replace(/[^\d:.]+$/u, "");
+  };
   useKitoCalPress(frame, {
     onTap: (target) => {
       const block = target.closest<HTMLElement>("[data-kito-kal-termin]");
@@ -84,10 +103,39 @@ export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHei
       const event = data.events.size > 0 ? findEvent(data, block.dataset.kitoKalTermin) : undefined;
       if (event) onSelectEvent(event, block.getBoundingClientRect());
     },
-    onPress: onCreate && ((target, point) => {
+    lifts: !!move,
+    onPress: (onCreate || move) && ((target, point) => {
       const column = target.closest<HTMLElement>("[data-kito-kal-spalte]");
-      if (!column || target.closest("button")) return;
-      const [year, month, day] = column.dataset.kitoKalSpalte!.split("-").map(Number);
+      if (!column) return;
+      const key = column.dataset.kitoKalSpalte!;
+      const block = target.closest<HTMLElement>("[data-kito-kal-termin]");
+      if (block) {
+        const id = block.dataset.kitoKalTermin;
+        const event = id ? findEvent(data, id) : undefined;
+        const view = block.closest<HTMLElement>("[data-kito-kal-zeit]");
+        if (!move || !id || !event || !view || !layer.current || !frame.current || !move.canMove(event)) return;
+        return liftInHours({
+          view,
+          layer: layer.current,
+          frame: frame.current,
+          block,
+          id,
+          day: key,
+          days: () => shown.current,
+          startMinutes: Number(block.dataset.ab),
+          first: hours.startMinutes,
+          last: hours.endMinutes,
+          hourHeight,
+          time: timeBeside,
+          range: (days, minutes) => (
+            `${clock(laterOnClock(getEventStartDate(event), days, minutes))} – ${clock(laterOnClock(getEventEndDate(event), days, minutes))}`
+          ),
+          turn: turnPage,
+          onDrop: (days, minutes) => move.move(event, days, minutes),
+        }, point);
+      }
+      if (!onCreate || target.closest("button")) return;
+      const [year, month, day] = key.split("-").map(Number);
       const minutes = minutesAt(point.y - column.getBoundingClientRect().top, hourHeight, hours.startMinutes, hours.endMinutes);
       const start = new Date(year, month - 1, day, 0, minutes);
       // With its end: without one the editor takes the next full hour.
@@ -123,6 +171,8 @@ export function KitoCalHours({ pages, narrow, data, weekStartsOn, hours, hourHei
           ))}
         </div>
       </div>
+      {/* Its place is here as well: without it an older stylesheet would give it a row of its own. */}
+      <div ref={layer} data-kito-kal-hebt="" aria-hidden="true" style={{ gridArea: "1 / 1 / 2 / 3", pointerEvents: "none" }} />
     </div>
   );
 }
@@ -207,6 +257,7 @@ const KitoCalColumn = memo(function KitoCalColumn({ day: key, narrow, data, week
             key={event.id}
             type="button"
             data-kito-kal-termin={event.id}
+            data-ab={clip.startMinutes}
             data-aus={off ? "" : undefined}
             data-offen={open ?? undefined}
             data-lang={length >= LONG ? "" : undefined}

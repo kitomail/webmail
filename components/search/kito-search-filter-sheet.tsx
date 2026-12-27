@@ -6,6 +6,7 @@ import { Mail, Paperclip, Star, Tag } from "@/components/icons";
 import { Dialog } from "@/components/ui/dialog";
 import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
 import { KitoSelectRow, KitoSwitchRow, type KitoSelectGroup } from "@/components/kitomail/kito-choice";
+import { KitoDateInput } from "@/components/kitomail/kito-date-input";
 import { activeFilterCount, type SearchFilters } from "@/lib/jmap/search-utils";
 import { daysAgo, type FilterChangeMode } from "./search-filter-panel";
 
@@ -158,12 +159,11 @@ export function KitoSearchFilterSheet({
               <div key={key} data-kito-row="" data-kito-row-static="" data-kito-select-row="">
                 <span data-kito-row-label="">{key === "dateAfter" ? t("date_after") : t("date_before")}</span>
                 <span data-kito-row-value="">{filters[key] ? new Date(`${filters[key]}T00:00`).toLocaleDateString() : t("any_time")}</span>
-                <input
-                  type="date"
+                <KitoDateInput
                   data-kito-date=""
                   aria-label={key === "dateAfter" ? t("date_after") : t("date_before")}
                   value={filters[key]}
-                  onChange={(e) => onChange({ [key]: e.target.value }, "now")}
+                  onChange={(date) => onChange({ [key]: date }, "now")}
                   data-testid={`kito-filter-${key}`}
                 />
               </div>

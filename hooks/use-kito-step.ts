@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import {
-  closeKitoLayer, kitoLayersOpenAbove, kitoStepsBusy, kitoStepsSettled, kitoTopStep, onKitoSteps, openKitoLayer, type KitoLayer,
+  closeKitoLayer, kitoLayersOpenAbove, kitoStepsBusy, kitoStepsSettled, kitoTopStep, onKitoSteps, openKitoLayer, sleepKitoLayer, type KitoLayer,
 } from "@/lib/kito-steps";
 
 interface UseKitoStepOptions {
@@ -16,6 +16,10 @@ interface UseKitoStepOptions {
   loud?: boolean;
   /** Back stays on the layer (it asks first): its step is made again at once. */
   hold?: () => boolean;
+  /** r8i: a search: its step stays below a message or page opened from the results. */
+  stays?: boolean;
+  /** r8i: its page opens it again by its address: the step is still there after a visit to another area. */
+  keeps?: boolean;
 }
 
 export interface KitoStep {
@@ -31,9 +35,9 @@ const STAYED_OPEN_MS = 500;
  * kitomail (r8h, 27.12.2026, phone): an open layer is one step for Back; see lib/kito-steps.ts.
  * Pass `levels: 0` on the desktop.
  */
-export function useKitoStep({ levels, onBack, sub = false, loud = false, hold }: UseKitoStepOptions): KitoStep {
-  const latest = useRef({ levels, onBack, sub, hold });
-  latest.current = { levels, onBack, sub, hold };
+export function useKitoStep({ levels, onBack, sub = false, loud = false, hold, stays = false, keeps = false }: UseKitoStepOptions): KitoStep {
+  const latest = useRef({ levels, onBack, sub, hold, keeps });
+  latest.current = { levels, onBack, sub, hold, keeps };
   const [step] = useState(() => {
     const ids: string[] = [];
     let gone = false;
@@ -58,7 +62,7 @@ export function useKitoStep({ levels, onBack, sub = false, loud = false, hold }:
         void kitoStepsSettled().then(() => { waiting = false; open(); });
         return;
       }
-      while (ids.length < wanted()) ids.push(openKitoLayer(layer, latest.current.sub || ids.length > 0));
+      while (ids.length < wanted()) ids.push(openKitoLayer(layer, latest.current.sub || ids.length > 0, latest.current.keeps));
     };
     // Still open a while after Back (it asks first, or is saving): it gets its step again,
     // once what it asked with is gone.
@@ -77,6 +81,7 @@ export function useKitoStep({ levels, onBack, sub = false, loud = false, hold }:
     };
     const layer: KitoLayer = {
       loud,
+      stays,
       onPop: (count) => {
         ids.splice(Math.max(0, ids.length - count), count);
         if (latest.current.hold?.()) open();
@@ -88,7 +93,12 @@ export function useKitoStep({ levels, onBack, sub = false, loud = false, hold }:
     return {
       open, close,
       mount: () => { gone = false; },
-      unmount: () => { gone = true; endWatch(); close(); },
+      unmount: () => {
+        gone = true;
+        endWatch();
+        if (latest.current.keeps) for (const id of ids.splice(0)) sleepKitoLayer(id);
+        close();
+      },
       api: { rearm: () => { endWatch(); open(); }, armed: () => ids.length > 0 } satisfies KitoStep,
     };
   });

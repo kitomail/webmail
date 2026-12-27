@@ -1787,7 +1787,8 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         }
         if (!done) return;
         closeEditor();
-        toast.success(t("notifications.event_updated"));
+        // kitomail (r8i): not for one of a series moved with the finger on the phone.
+        if (fromEditor || !isMobile) toast.success(t("notifications.event_updated"));
       } else {
         const deleted = await deleteOccurrence(scope, {
           event,
@@ -1817,7 +1818,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
       }
       toast.error(describeError(error, t(type === "delete" ? "notifications.event_delete_error" : "notifications.event_error")));
     }
-  }, [client, pendingScopeAction, updateEvent, deleteEvent, createEvent, findMasterEvent, userEmailsFor, resolveContactName, refetchCurrentRange, submitRsvp, describeError, t, tOffline]);
+  }, [client, pendingScopeAction, updateEvent, deleteEvent, createEvent, findMasterEvent, userEmailsFor, resolveContactName, refetchCurrentRange, submitRsvp, describeError, t, tOffline, isMobile]);
 
   // When a moved event happens, as the move question names it: its day,
   // and its times for a timed one.
@@ -1887,6 +1888,8 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
       toast.error(describeError(error, t(kind === "resize" ? "notifications.event_resize_error" : "notifications.event_move_error")));
       return;
     }
+    // kitomail (r8i): on the phone the event is where the finger put it, that says it all.
+    if (isMobile) return;
     const before: Partial<CalendarEvent> = { start: event.start, duration: event.duration };
     if (updates.timeZone !== undefined) before.timeZone = event.timeZone;
     const shown = toast.success(t(kind === "resize" ? "notifications.event_updated" : "notifications.event_moved"), {
@@ -1900,7 +1903,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
       },
     });
     keepEventClearOfToast(event.id, shown);
-  }, [client, updateEvent, resolveContactName, describeError, t, userEmailsFor, confirmAction, movedWhen]);
+  }, [client, updateEvent, resolveContactName, describeError, t, userEmailsFor, confirmAction, movedWhen, isMobile]);
 
   const handleRsvp = useCallback(async (eventId: string, participantId: string, status: CalendarParticipant['participationStatus'], sentBy?: string) => {
     if (!client) return;

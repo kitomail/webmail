@@ -72,6 +72,7 @@ import { useIsDesktop } from '@/hooks/use-media-query';
 import { NavigationRail } from '@/components/layout/navigation-rail';
 import { PhoneHeaderActions } from '@/components/layout/phone-header-actions';
 import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useKitoStep } from '@/hooks/use-kito-step';
 import { KitoPageTitleProvider } from '@/components/kitomail/kito-page-title';
 import { Dialog } from '@/components/ui/dialog';
 import { KITO_CLOSE_SETTINGS_SHEET } from '@/components/identity/identity-manager-modal';
@@ -113,7 +114,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title';
 import { useDesktopWindowName } from '@/lib/desktop/window-name';
 import { MvTopBar } from "@/components/layout/mv-top-bar";
 import { useMountainViewShell } from "@/hooks/use-mountain-view-shell";
-import { kitoStepBack, pushKitoPage } from '@/lib/kito-steps';
+import { kitoOpenedByLink, kitoStepBack, pushKitoPage } from '@/lib/kito-steps';
 import { scrollBehavior } from '@/lib/reduced-motion';
 
 type Tab = SettingsSearchTab;
@@ -569,6 +570,19 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     }
   }, [initialCheckDone, isAuthenticated, authLoading]);
 
+  // kitomail (r8i): on the phone a page opened from another one is a step of its own over it.
+  const kitoSteps = useRef(false);
+  kitoSteps.current = kitoPhone && !isEmbedded;
+  const shownTab = useRef(activeTab);
+  useEffect(() => {
+    if (shownTab.current === activeTab) return;
+    shownTab.current = activeTab;
+    const state = window.history.state as { __settingsSubmenu?: boolean } | null;
+    if (kitoSteps.current && mobileShowContent && state?.__settingsSubmenu) pushKitoPage({ __settingsSubmenu: true, __settingsTab: activeTab });
+  }, [activeTab, mobileShowContent]);
+  // So is the search; it stays below a page opened from its results.
+  useKitoStep({ levels: kitoSteps.current && !isDesktop && searchQuery ? 1 : 0, onBack: () => setSearchQuery(''), stays: true });
+
   // Sync the mobile submenu view with browser history so the system back
   // button (or gesture) returns to the settings list before exiting /settings.
   useEffect(() => {
@@ -581,8 +595,14 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     // A page opened straight from a link has no list below it yet: turn the
     // entry it arrived on into the list, then push the page on top. Inside
     // the Pro shell /pro owns the address bar, so its URL stays.
-    if (!isEmbedded) {
-      const listPath = appPath(buildSettingsPath(null));
+    // kitomail (r8i): on the phone only if the app was opened with that link. From another page of
+    // the app ("Manage account" in Mail) Back leads there, not to a list nobody has seen.
+    const listPath = appPath(buildSettingsPath(null));
+    const fromPage = kitoSteps.current && window.location.pathname.startsWith(`${listPath}/`) && !kitoOpenedByLink()
+      && !(window.history.state as { __settingsSubmenu?: boolean } | null)?.__settingsSubmenu;
+    if (fromPage) {
+      window.history.replaceState({ ...window.history.state, __settingsSubmenu: true, __settingsTab: shownTab.current }, '');
+    } else if (!isEmbedded) {
       const here = window.location.pathname;
       if (here !== listPath && here.startsWith(`${listPath}/`)) {
         window.history.replaceState(window.history.state, '', listPath);
@@ -593,10 +613,20 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     // Back leaves that entry, so opening a page afterwards adds a new one.
     if (!(window.history.state as { __settingsSubmenu?: boolean } | null)?.__settingsSubmenu) {
       // kitomail (r8h): in the place of a menu the page was opened from, if one is still on top.
-      pushKitoPage({ __settingsSubmenu: true });
+      pushKitoPage({ __settingsSubmenu: true, __settingsTab: shownTab.current });
     }
 
-    const handlePop = () => {
+    const handlePop = (event: PopStateEvent) => {
+      // kitomail (r8i): back from a page to the one it was opened from (Accessibility to Appearance),
+      // and out of the settings without showing the list on the way.
+      const to = event.state as { __settingsSubmenu?: boolean; __settingsTab?: SettingsTabId } | null;
+      if (kitoSteps.current && to?.__settingsSubmenu && to.__settingsTab) {
+        shownTab.current = to.__settingsTab;
+        setActiveTab(to.__settingsTab);
+        setPendingSection(null);
+        return;
+      }
+      if (kitoSteps.current && !isEmbedded && !window.location.pathname.startsWith(listPath)) return;
       setMobileShowContent(false);
     };
     window.addEventListener('popstate', handlePop);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import {
   AllHoursToggle,
@@ -12,21 +12,24 @@ import {
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import { useKitoCalSlotHeight } from "@/components/kitomail/calendar/kito-cal-data";
 import { KITO_HOUR_HEIGHT, KitoCalHours, type KitoHoursPage } from "@/components/kitomail/calendar/kito-cal-hours";
-import { takeKitoCalHour } from "@/components/kitomail/calendar/kito-cal-hour-kept";
+import { leaveKitoCalHour, takeKitoCalHour } from "@/components/kitomail/calendar/kito-cal-hour-kept";
 import { dayKey, parseDay, type WeekStart } from "@/components/kitomail/calendar/kito-cal-months";
 import { useKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
 import type { KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
+import type { KitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
 import { KITO_CAL_OWN_TOUCH } from "@/components/kitomail/calendar/use-kito-cal-press";
 
 /** Where a day without a time of its own opens (minutes from midnight). */
 const MORNING = 9 * 60;
+/** How much of an hour is in sight above the time a view was brought to. */
+const ABOVE = 0.8;
 
 /**
  * kitomail (r8c, 26.12.2026): what the week and the day have in common: the hours that scroll under
  * the head, and the head's part of the view (`head`, `headHeight` px tall). Bulwark's hook keeps
  * the hours to show and the place in them (useDisplayHours).
  */
-export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn, headHeight, head, track, along, selected, firstMinutes, focus, revealAt, timeFormat = "24h", onTurn, onSelectEvent, onMore, onCreateAtTime }: {
+export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn, headHeight, head, track, along, selected, firstMinutes, focus, revealAt, timeFormat = "24h", onTurn, onSelectEvent, onMore, onCreateAtTime, move }: {
   kind: "week" | "day";
   label: string;
   scale: number;
@@ -47,6 +50,7 @@ export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn,
   onSelectEvent: (event: CalendarEvent, rect: DOMRect) => void;
   onMore: (day: string, minutes: number) => void;
   onCreateAtTime?: (start: Date, end?: Date) => void;
+  move?: KitoCalMove;
 }) {
   const root = useRef<HTMLDivElement>(null);
   // As tall as what lies over the hours at the top and the bottom: they fill what is left.
@@ -68,7 +72,7 @@ export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn,
   const goTo = (minutes: number) => {
     const { hours: shown, hourHeight: height, revealMinutes: reveal } = latest.current;
     if (minutes < shown.startMinutes || minutes >= shown.endMinutes) return reveal(minutes);
-    if (root.current) root.current.scrollTop = Math.max(0, ((minutes - shown.startMinutes) / 60 - 0.8) * height);
+    if (root.current) root.current.scrollTop = Math.max(0, ((minutes - shown.startMinutes) / 60 - ABOVE) * height);
   };
   // Today opens an hour before now (useDisplayHours); another day with its first event.
   useEffect(() => {
@@ -79,6 +83,14 @@ export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn,
       goTo(Math.max(shown.startMinutes, Math.min(first ?? MORNING, shown.endMinutes - 60)));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- where it opens
+  }, []);
+  // r8i: Back finds the view at the same time again.
+  useLayoutEffect(() => {
+    const el = root.current;
+    return () => {
+      const { hours: shown, hourHeight: height } = latest.current;
+      if (el && height > 0) leaveKitoCalHour(shown.startMinutes + (el.scrollTop / height + ABOVE) * 60);
+    };
   }, []);
   // "Today" also comes back to the time it is now; turning a page leaves the hours where they are.
   // A saved event is shown where it is (useDisplayHours, which does not know what the bars cover).
@@ -135,6 +147,7 @@ export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn,
           onSelectEvent={onSelectEvent}
           onMore={onMore}
           onCreate={onCreateAtTime}
+          move={move}
           onReveal={revealMinutes}
         />
       </div>

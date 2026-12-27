@@ -7,9 +7,12 @@ import { useKitoCalViewData } from "@/components/kitomail/calendar/kito-cal-data
 import { keepKitoCalHour } from "@/components/kitomail/calendar/kito-cal-hour-kept";
 import { pageOfDays } from "@/components/kitomail/calendar/kito-cal-hours";
 import { dayKey, parseDay } from "@/components/kitomail/calendar/kito-cal-months";
+import { daysBetween, liftBar } from "@/components/kitomail/calendar/kito-cal-lift";
 import { KITO_STRIP_HEIGHT, KitoCalStrip } from "@/components/kitomail/calendar/kito-cal-strip";
 import { KitoCalTimeView, useKitoCalDay } from "@/components/kitomail/calendar/kito-cal-time-view";
 import { KitoCalWholeWeek, wholeWeek } from "@/components/kitomail/calendar/kito-cal-whole";
+import { daysOf } from "@/components/kitomail/calendar/use-kito-cal-events";
+import { useKitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
 import { useKitoCalTextScale } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { useKitoCalWindow } from "@/components/kitomail/calendar/use-kito-cal-window";
 
@@ -38,6 +41,7 @@ export function KitoCalWeekView(props: CalendarWeekViewProps & { onJump?: (date:
   useKitoCalWindow(props, { selected, from, to, weekStartsOn });
   const { data } = useKitoCalViewData({ form: "days", events, tasks, calendars, isLoading, from, to, weekStartsOn, currentUserEmails });
 
+  const move = useKitoCalMove(props);
   const stripTrack = useRef<HTMLDivElement>(null);
   const hoursTrack = useRef<HTMLDivElement>(null);
   const line = Math.round(WHOLE_LINE * scale);
@@ -69,6 +73,7 @@ export function KitoCalWeekView(props: CalendarWeekViewProps & { onJump?: (date:
         open(parseDay(date));
       }}
       onCreateAtTime={onCreateAtTime}
+      move={move}
       head={(allHours) => (
         <div data-kito-kal-wochenkopf="" style={{ "--kal-zl": `${line}px` } as CSSProperties}>
           <div data-kito-kal-alle="" style={{ height: daysHeight }}>{allHours}</div>
@@ -96,13 +101,38 @@ export function KitoCalWeekView(props: CalendarWeekViewProps & { onJump?: (date:
                 open(parseDay(entry.dataset.mehr));
               }
             }}
-            onPress={onCreateAllDay && ((target, point) => {
-              const row = target.closest("[data-kito-kal-ganz]");
-              if (!row || target.closest("button")) return;
+            lifts={!!move}
+            onPress={(onCreateAllDay || move) && ((target, point, turnPage) => {
+              const row = target.closest<HTMLElement>("[data-kito-kal-ganz]");
+              if (!row) return;
               const box = row.getBoundingClientRect();
-              const across = (point.x - box.left) / Math.max(1, box.width);
-              const index = getComputedStyle(row).direction === "rtl" ? 1 - across : across;
-              onCreateAllDay(addDays(weeks[1], Math.max(0, Math.min(6, Math.floor(index * 7)))));
+              const rtl = getComputedStyle(row).direction === "rtl";
+              const indexAt = (x: number) => {
+                const across = (x - box.left) / Math.max(1, box.width);
+                return Math.max(0, Math.min(6, Math.floor((rtl ? 1 - across : across) * 7)));
+              };
+              const bar = target.closest<HTMLElement>("[data-termin]");
+              const strip = row.closest<HTMLElement>("[data-kito-kal-fenster]");
+              if (bar && strip) {
+                // r8i: what is there for a whole day goes to another day; the hours have no place for it.
+                const event = events.find(({ id }) => id === bar.dataset.termin);
+                const days = event && daysOf(event);
+                if (!move || !event || !days || !event.showWithoutTime || !move.canMove(event)) return;
+                const day = dayKey(addDays(weeks[1], indexAt(point.x)));
+                return liftBar({
+                  view: strip,
+                  bar,
+                  id: event.id,
+                  title: bar.textContent ?? "",
+                  day,
+                  dayAt: ({ x }) => strip.querySelectorAll<HTMLElement>("[data-kito-kal-bahn] > :not([inert]) [data-kito-kal-tag]")[indexAt(x)]?.dataset.kitoKalTag,
+                  lastsDays: { before: daysBetween(dayKey(days.startDay), day), after: daysBetween(day, dayKey(days.endDay)) },
+                  sides: () => ({ left: box.left + 6, right: box.right - 12 }),
+                  turn: turnPage,
+                  onDrop: (count) => move.move(event, count, 0),
+                }, point);
+              }
+              if (onCreateAllDay && !target.closest("button")) onCreateAllDay(addDays(weeks[1], indexAt(point.x)));
             })}
             below={(first) => <KitoCalWholeWeek first={first} data={data} weekStartsOn={weekStartsOn} />}
           />

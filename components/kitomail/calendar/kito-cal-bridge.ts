@@ -40,16 +40,19 @@ export { useContextMenu } from "@/hooks/use-context-menu";
 export { useCvdColor } from "@/hooks/use-cvd-color";
 export { useDisplayDateFormatter } from "@/hooks/use-display-date-formatter";
 export { useDisplayHours } from "@/hooks/use-display-hours";
+export { useEventUserEmails } from "@/hooks/use-event-user-emails";
 export { KITO_DESIGN_MIZU, useKitoDesign } from "@/hooks/use-kito-design";
 export { useKitoPhone } from "@/hooks/use-kito-phone";
+export { useKitoStep } from "@/hooks/use-kito-step";
 export { useReplyEmailsFor } from "@/hooks/use-reply-emails";
 export { FONT_SIZE_SCALE } from "@/lib/accessibility-settings";
 export { clipToDisplayHours, partitionByDisplayHours, type DisplayHours } from "@/lib/calendar-display-range";
 export { endAfterEventLength } from "@/lib/calendar-event-length";
-export { isDeclinedByUser } from "@/lib/calendar-participants";
+export { isDeclinedByUser, movedEventUpdates } from "@/lib/calendar-participants";
 export { gridReplyState } from "@/lib/calendar-reply-state";
 export { groupTasksByDueDay } from "@/lib/calendar-tasks";
 export {
+  formatIsoInTimeZone,
   getEventDayBounds,
   getEventEndDate,
   getEventStartDate,
@@ -60,15 +63,17 @@ export {
 export { primaryLocationName } from "@/lib/event-links";
 export { shouldUseJalaliCalendar } from "@/lib/jalali-utils";
 export { isKitoSideways } from "@/lib/kito-phone-swipe";
+export { KITO_BASE, kitoPageName, kitoPageState, kitoStepBack, kitoStepsBusy, kitoStepsSettled, pushKitoPage } from "@/lib/kito-steps";
 export { prefersReducedMotion } from "@/lib/reduced-motion";
 export { parseTaskDue } from "@/lib/task-due-parser";
 export { nestTasks, type NestedTaskRow } from "@/lib/task-subtasks";
-export { displayNow, isDisplayToday, isDisplayTomorrow } from "@/lib/timezone";
+export { displayNow, fromDisplayDate, getEffectiveTimeZone, isDisplayToday, isDisplayTomorrow } from "@/lib/timezone";
 export { useAuthStore } from "@/stores/auth-store";
 export { useCalendarStore } from "@/stores/calendar-store";
 export { useSettingsStore } from "@/stores/settings-store";
 export type { Calendar, CalendarEvent, CalendarTask } from "@/lib/jmap/types";
 export type { CalendarViewMode } from "@/stores/calendar-store";
+export type { MoveEventHandler } from "@/hooks/use-time-grid-interactions";
 export type { TaskViewFilter } from "@/stores/task-store";
 
 /** What Bulwark's calendar hands its toolbar; the block's head gets the same. */

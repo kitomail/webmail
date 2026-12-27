@@ -13,6 +13,7 @@ export interface KitoCalPlace {
 }
 
 let place: KitoCalPlace | null = null;
+let placeLeft: KitoCalPlace | null = null;
 
 export function keepKitoCalPlace(next: KitoCalPlace | null): void {
   place = next;
@@ -21,5 +22,16 @@ export function keepKitoCalPlace(next: KitoCalPlace | null): void {
 export function takeKitoCalPlace(): KitoCalPlace | null {
   const kept = place;
   place = null;
+  return kept;
+}
+
+/** r8i: where the month was as it went, whatever came after it (use-kito-cal-steps.ts keeps that for Back). */
+export function leaveKitoCalPlace(last: KitoCalPlace): void {
+  placeLeft = last;
+}
+
+export function takeKitoCalPlaceLeft(): KitoCalPlace | null {
+  const kept = placeLeft;
+  placeLeft = null;
   return kept;
 }
