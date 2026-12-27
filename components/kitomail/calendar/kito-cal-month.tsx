@@ -10,7 +10,7 @@ import {
   useCalendarLocale,
   type CalendarMonthViewProps,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
-import { useKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
+import { useKitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
 import { KitoCalMonthList } from "@/components/kitomail/calendar/kito-cal-month-list";
 import {
   byWeek,
@@ -42,9 +42,9 @@ export interface KitoCalMonthProps extends CalendarMonthViewProps {
   onJump?: (date: Date) => void;
 }
 
-/** The heights the stylesheet draws (px, at the normal font size): the month's name, a week of dots, one of titles. */
+/** The heights the stylesheet draws (px, at the normal font size): the month's name and a week. */
 const NAME_HEIGHT = 46;
-const WEEK_HEIGHT = { dots: 64, titles: 104 } as const;
+const WEEK_HEIGHT = 104;
 /**
  * Drawn beyond the screen on either side (px): enough for a few swipes. More is drawn when the list
  * has come to rest, or when less than MARGIN is left: every week put on the page makes the browser
@@ -76,7 +76,7 @@ export function KitoCalMonth({ onCreateAtTime, onJump, ...props }: KitoCalMonthP
   if (!props.isMobile || !own) return <BulwarkCalendarMonthView {...props} />;
   const all = { ...props, onCreateAtTime, onJump };
   if (form === "list") return <KitoCalMonthList {...all} shown={shown} />;
-  return <KitoCalMonthScroll {...all} form={form} shown={shown} />;
+  return <KitoCalMonthScroll {...all} shown={shown} />;
 }
 
 /**
@@ -85,7 +85,6 @@ export function KitoCalMonth({ onCreateAtTime, onJump, ...props }: KitoCalMonthP
  * drawn, one at a time as they come, and none ever moves.
  */
 function KitoCalMonthScroll({
-  form,
   shown,
   focus,
   selectedDate,
@@ -104,7 +103,7 @@ function KitoCalMonthScroll({
   onJump,
   currentUserEmails,
   recentEventId,
-}: KitoCalMonthProps & { form: Exclude<KitoMonthForm, "list">; shown: { current: Date | null } }) {
+}: KitoCalMonthProps & { shown: { current: Date | null } }) {
   const t = useTranslations("calendar");
   const locale = useLocale();
   const { weekStartsOn } = useCalendarLocale();
@@ -113,8 +112,8 @@ function KitoCalMonthScroll({
   const list = useRef<HTMLDivElement>(null);
 
   const size = useMemo<KitoMonthSize>(
-    () => ({ name: Math.round(NAME_HEIGHT * scale), week: Math.round(WEEK_HEIGHT[form] * scale) }),
-    [form, scale],
+    () => ({ name: Math.round(NAME_HEIGHT * scale), week: Math.round(WEEK_HEIGHT * scale) }),
+    [scale],
   );
   // Another form was on screen until now: this one starts with its month. From another view (r8c) with the day picked there.
   const [start] = useState(() => {
@@ -216,7 +215,7 @@ function KitoCalMonthScroll({
     setKitoCalShown(null);
   }, []);
 
-  // Laid out anew (another form or font size, the edge of the list): the same place again.
+  // Laid out anew (another font size, the edge of the list): the same place again.
   useLayoutEffect(() => {
     const el = list.current;
     const place = at.current;
@@ -252,7 +251,7 @@ function KitoCalMonthScroll({
     };
     if (opening) {
       const place = takeKitoCalPlace();
-      if (place && place.form === form && place.shown.includes(key)) {
+      if (place && place.shown.includes(key)) {
         bars.current = place.away;
         go(place.month, place.offset);
         return;
@@ -340,8 +339,8 @@ function KitoCalMonthScroll({
   const fullDate = useFullDate();
   const emails = currentUserEmails ?? NO_EMAILS;
   const data = useMemo<KitoWeekData>(
-    () => ({ form, today, events: weekEvents, tasks: dayTasks, calendars: calendarMap, emails, recentEventId, fullDate }),
-    [form, today, weekEvents, dayTasks, calendarMap, emails, recentEventId, fullDate],
+    () => ({ form: "titles", today, events: weekEvents, tasks: dayTasks, calendars: calendarMap, emails, recentEventId, fullDate }),
+    [today, weekEvents, dayTasks, calendarMap, emails, recentEventId, fullDate],
   );
 
   const names = useMemo(() => {
@@ -362,7 +361,6 @@ function KitoCalMonthScroll({
         offset: at.current.offset,
         shown: months.slice(a, b + 1).map((month) => month.key),
         away: document.body.hasAttribute(KITO_FOOT_AWAY),
-        form,
       });
       onSelectDate(parseDay(day));
     },
@@ -375,7 +373,7 @@ function KitoCalMonthScroll({
   return (
     <div
       ref={list}
-      data-kito-kal-monat={form}
+      data-kito-kal-monat="titles"
       role="group"
       aria-label={t("views.month")}
       className="min-h-0 flex-1 overflow-y-auto"

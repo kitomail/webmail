@@ -11,7 +11,7 @@ import { kitoCalShown } from '../kito-cal-shown';
 import { setKitoCalSlot } from '../kito-cal-slot';
 import { forgetKitoCalEvents } from '../use-kito-cal-events';
 
-// kitomail (r8a): the calendar's month on the phone in Mizu - titles, dots or a list. Everywhere else Bulwark's.
+// kitomail (r8a): the calendar's month on the phone in Mizu - titles or a list. Everywhere else Bulwark's.
 const phone = vi.hoisted(() => ({ value: true }));
 const design = vi.hoisted(() => ({ value: 'mizu' as string | null }));
 const today = vi.hoisted(() => ({ value: new Date(2027, 0, 12, 10) }));
@@ -115,12 +115,11 @@ describe('the month of its own (kitomail r8a)', () => {
     expect(week.querySelector('small')?.textContent).toBe('+3');
   });
 
-  it('shows dots, at most three a day', () => {
-    act(() => setKitoMonthForm('dots'));
-    const { container, day } = setup({ events: ['a', 'b', 'c', 'd'].map((id) => event(id, '2027-01-13')) });
-    expect(day('2027-01-13').querySelectorAll('[data-kito-kal-punkte] > i')).toHaveLength(3);
-    expect(day('2027-01-12').querySelector('i')?.dataset.aufgabe).toBe('');
-    expect(container.querySelector('[data-kito-kal-balken]')).toBeNull();
+  it('shows titles where the dots of before r8e are still picked', () => {
+    localStorage.setItem('kito-cal-month', 'dots');
+    const { container } = setup();
+    expect(container.querySelector('[data-kito-kal-balken]')).not.toBeNull();
+    expect(container.querySelector('[data-kito-kal-punkte]')).toBeNull();
   });
 
   it('draws the weeks near the screen only and asks Bulwark for their days', () => {

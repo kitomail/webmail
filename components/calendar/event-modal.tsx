@@ -7,6 +7,7 @@ import { toast } from "@/stores/toast-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
+import { KitoTimeField } from "@/components/kitomail/kito-time-field";
 import { LinkifiedText } from "@/components/ui/linkified-text";
 import { X, Trash2, Users, Check, ChevronRight, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
@@ -1755,12 +1756,12 @@ export function EventModal({
               <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
                 <span data-kito-row-label="">{t("form.start_date")}</span>
                 <input type="date" value={startDate} onChange={(e) => handleStartDateChange(e.target.value)} aria-label={t("form.start_date")} />
-                {!allDay && <TimeField value={startTime} onChange={handleStartTimeChange} aria-label={t("form.start_time")} />}
+                {!allDay && <KitoTimeField value={startTime} onChange={handleStartTimeChange} label={t("form.start_time")} />}
               </div>
               <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
                 <span data-kito-row-label="">{t("form.end_date")}</span>
                 <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-label={t("form.end_date")} />
-                {!allDay && <TimeField value={endTime} onChange={setEndTime} aria-label={t("form.end_time")} />}
+                {!allDay && <KitoTimeField value={endTime} onChange={setEndTime} label={t("form.end_time")} />}
               </div>
               {fieldZone && (
                 <KitoRowButton label={tEvent("time_zone")} value={timeZoneCity(fieldZone)} onClick={() => setShowZonePicker((v) => !v)} testId="kito-event-zone" />

@@ -10,7 +10,6 @@ export interface KitoCalPlace {
   shown: string[];
   /** The bars were away. */
   away: boolean;
-  form: string;
 }
 
 let place: KitoCalPlace | null = null;

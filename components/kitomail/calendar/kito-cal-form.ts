@@ -3,13 +3,13 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * kitomail (r8a, 26.12.2026): what the phone's month shows - titles (from the start), dots, or a
- * small month over the picked day's list. Picked in the view menu. For Bulwark all three are the
- * view "month"; which one is kept on this device only (localStorage), like the switches for the
- * bars: the form exists only on the phone.
+ * kitomail (r8a, 26.12.2026): what the phone's month shows - titles (from the start), or a small
+ * month over the picked day's list. Picked in the view menu. For Bulwark both are the view "month";
+ * which one is kept on this device only (localStorage), like the switches for the bars: the form
+ * exists only on the phone. A form that is gone (dots, until r8e) shows titles.
  */
-export type KitoMonthForm = "dots" | "titles" | "list";
-export const KITO_MONTH_FORMS: readonly KitoMonthForm[] = ["dots", "titles", "list"];
+export type KitoMonthForm = "titles" | "list";
+export const KITO_MONTH_FORMS: readonly KitoMonthForm[] = ["titles", "list"];
 
 const KEY = "kito-cal-month";
 const EVENT = "kito-cal-month-change";

@@ -30,6 +30,7 @@ import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { Dialog } from "@/components/ui/dialog";
 import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
 import { KitoSwitchRow, KitoSelectRow } from "@/components/kitomail/kito-choice";
+import { KitoTimeField } from "@/components/kitomail/kito-time-field";
 
 interface TaskModalProps {
   task?: CalendarTask | null;
@@ -392,7 +393,7 @@ export function TaskModal({
               <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
                 <span data-kito-row-label="">{t("tasks.due_date")}</span>
                 <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} aria-label={t("tasks.due_date")} data-testid="kito-task-due" />
-                {showTime && <TimeField value={dueTime} onChange={setDueTime} aria-label={t("tasks.due_date")} />}
+                {showTime && <KitoTimeField value={dueTime} onChange={setDueTime} label={t("tasks.due_date")} />}
               </div>
               {dueDate && (
                 <KitoSwitchRow
