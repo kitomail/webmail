@@ -509,6 +509,12 @@ export async function runImport(options: ImportOptions): Promise<ImportProgress>
           pausedUntil = Math.max(pausedUntil, now() + NETWORK_PAUSE_MS);
           continue;
         }
+        // kitomail (r8g): the same request rate limit as for uploads. The folder comes after the wait.
+        if ((error as { name?: string } | null)?.name === "RateLimitError") {
+          pausedUntil = Math.max(pausedUntil, now() + Math.max(1000, (error as { retryAfterMs?: number }).retryAfterMs ?? RATE_LIMIT_PAUSE_MS));
+          progress.quota = undefined;
+          continue;
+        }
         fail(u, error instanceof Error ? error.message : String(error));
         return;
       }
