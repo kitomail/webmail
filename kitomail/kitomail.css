@@ -6277,3 +6277,12 @@ html.dark body mark.bg-yellow-200:not(#k1):not(#k2){background-color:#2E2D32!imp
   html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] span.flex-shrink-0.text-amber-600:not(#k1):not(#k2){color:var(--kal-vielleicht-schrift)}
   html body[data-theme-skin="mizu"] [data-testid="kito-event-view"] [data-kito-ev-view-card] span.flex-shrink-0.text-red-600:not(#k1):not(#k2){color:var(--kal-nein-schrift)}
 }
+
+/* === Rubrik 1z-z225 (Test LXC 107, 28.12.2026, zu Code r8f): Kontakte importieren – der Statusbalken sieht aus wie die Speichernutzung im Kontomenü (Wunsch vom 27.12.2026). Handy und Desktop.
+   Element: [data-kito-import-progress] im Fuß über den Knöpfen (contact-import-dialog.tsx; bis r8e unter der Liste, dort am Handy nur nach dem Rollen zu sehen), darin der gefüllte Teil.
+   Maße und Farben wie [data-kito-storage-bar] (1z-z186): 6 px hoch, Enden rund, Verlauf #8467D6 nach #534474 auf #E3E2E6, dunkel auf #2E2D32. Vorher 4 px, einfarbig. Am Handy 12 px Luft zur Liste darüber.
+   Rückweg: Image r8e und kitomail.css 1z-z224, beides zusammen. === */
+html body [data-kito-import-progress]:not(#k1){height:6px;border-radius:3px;background:#E3E2E6}
+html.dark body [data-kito-import-progress]:not(#k1){background:#2E2D32}
+html body [data-kito-import-progress]:not(#k1) > div{border-radius:3px;background:linear-gradient(90deg,#8467D6,#534474)}
+html body [data-kito-sheet-foot] [data-kito-import-progress]:not(#k1){margin-top:12px}
