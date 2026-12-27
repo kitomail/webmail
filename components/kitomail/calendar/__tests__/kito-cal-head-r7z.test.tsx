@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readKitoMonthForm, setKitoMonthForm } from '../kito-cal-form';
 import { KitoCalToolbar } from '../kito-cal-toolbar';
 
 // kitomail (r7z): the phone's calendar in Mizu has a head of its own - Mail's pill, and one row
@@ -66,12 +67,13 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     const { container, props, title, select } = setup();
     expect(container.querySelector('[data-kito-kal-kopf] > header[data-mobile-mail-header]')).not.toBeNull();
     expect(title()?.textContent).toBe('January2027');
-    expect(title()?.tagName).toBe('DIV');
+    // r8j: its name leads to the year.
+    expect(title()?.getAttribute('aria-label')).toBe('January 2027, views.kito_month_year');
     expect(screen.queryByRole('button', { name: 'nav_prev' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'nav_next' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'views.today' }));
     expect(props.onToday).toHaveBeenCalledTimes(1);
-    expect([...select()!.options].map((o) => o.value)).toEqual(['month:titles', 'month:list', 'week', 'day', 'agenda', 'tasks']);
+    expect([...select()!.options].map((o) => o.value)).toEqual(['month:year', 'month:titles', 'month:list', 'week', 'day', 'agenda', 'tasks']);
     fireEvent.change(select()!, { target: { value: 'agenda' } });
     expect(props.onViewModeChange).toHaveBeenCalledWith('agenda');
   });
@@ -96,6 +98,28 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     fireEvent.click(title()!);
     expect(onNavigateBack).toHaveBeenCalledTimes(1);
     expect(props.onViewModeChange).not.toHaveBeenCalled();
+  });
+
+  it('the year has its number for a name and no weekdays; it is left with the month (r8j)', () => {
+    localStorage.setItem('kito-cal-month', 'list');
+    const { container, props, title, select, rerender, unmount } = setup();
+    fireEvent.click(title()!);
+    expect(readKitoMonthForm()).toBe('year');
+    expect(title()?.textContent).toBe('2027');
+    expect(title()?.tagName).toBe('DIV');
+    expect(select()?.value).toBe('month:year');
+    expect(select()?.parentElement?.querySelector('span')?.textContent).toBe('views.kito_month_year');
+    expect(container.querySelector('[data-kito-kal-kopf]')?.getAttribute('data-kito-kal-form')).toBe('year');
+    expect(container.querySelector('[data-kito-kal-tage]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'views.today' })).not.toBeNull();
+    rerender(<KitoCalToolbar {...props} viewMode="week" />);
+    expect(readKitoMonthForm()).toBe('list');
+    rerender(<KitoCalToolbar {...props} />);
+    fireEvent.change(select()!, { target: { value: 'month:year' } });
+    expect(readKitoMonthForm()).toBe('year');
+    unmount();
+    expect(readKitoMonthForm()).toBe('list');
+    setKitoMonthForm('titles');
   });
 
   it('Tasks have their name and no Today', () => {

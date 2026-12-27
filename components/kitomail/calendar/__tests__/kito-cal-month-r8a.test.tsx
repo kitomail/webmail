@@ -204,7 +204,7 @@ describe('the month of its own (kitomail r8a)', () => {
     const { props, day } = setup();
     fireEvent.click(day('2027-01-20'));
     expect(props.onSelectDate).toHaveBeenCalledWith(new Date(2027, 0, 20));
-    expect(takeKitoCalPlace()?.shown).toContain('2027-01');
+    expect(takeKitoCalPlace('titles')?.shown).toContain('2027-01');
     finger(day('2027-01-21'), 'pointerdown', 50, 50);
     act(() => { vi.advanceTimersByTime(499); });
     expect(props.onCreateAtTime).not.toHaveBeenCalled();

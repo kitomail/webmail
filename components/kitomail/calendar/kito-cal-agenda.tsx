@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { addDays, startOfWeek } from "date-fns";
 import {
+  KITO_FOOT_AWAY,
   agendaDayPart,
+  kitoHeadAway,
   kitoHeadRest,
   useCalendarLocale,
   useDisplayDateFormatter,
@@ -15,6 +17,7 @@ import {
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import { useKitoCalSlotHeight, useKitoCalViewData } from "@/components/kitomail/calendar/kito-cal-data";
 import { dayKey, parseDay, rowIndexAt, rowsBetween, type KitoCalItem, type WeekStart } from "@/components/kitomail/calendar/kito-cal-months";
+import { leaveKitoCalPlace, takeKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { KitoEventRow, type KitoDayPart } from "@/components/kitomail/calendar/kito-cal-rows";
 import { setKitoCalShown, useKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
 import { useKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
@@ -185,6 +188,8 @@ export function KitoCalAgenda(props: CalendarAgendaViewProps & {
 
   // Another day was picked (the week in the head, Today, a saved event): the list goes there.
   const nonce = useRef<number | null>(null);
+  const openedAt = useRef("");
+  const bars = useRef(false);
   useLayoutEffect(() => {
     if (nonce.current === focus.nonce) return;
     const opening = nonce.current === null;
@@ -193,8 +198,15 @@ export function KitoCalAgenda(props: CalendarAgendaViewProps & {
       ownJump.current = false;
       return;
     }
-    place.current = { key: opening ? dayKey(selectedDate) : picked, offset: 0 };
-    if (!opening) kitoHeadRest();
+    if (!opening) {
+      place.current = { key: picked, offset: 0 };
+      kitoHeadRest();
+      return;
+    }
+    const back = takeKitoCalPlace("agenda");
+    openedAt.current = back?.exact ?? dayKey(selectedDate);
+    bars.current = !!back?.away;
+    place.current = { key: openedAt.current, offset: back?.offset ?? 0 };
   });
   // Laid out anew (events have come, more days, another font size): the same day stays where it was.
   useLayoutEffect(() => {
@@ -213,8 +225,19 @@ export function KitoCalAgenda(props: CalendarAgendaViewProps & {
   useEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    if (picked !== dayKey(selectedDate)) onJump?.(parseDay(dayKey(selectedDate)));
+    if (bars.current && list.current) kitoHeadAway(list.current);
+    if (picked === openedAt.current || !onJump) return;
+    // Bulwark goes there as well; the list is there already.
+    ownJump.current = true;
+    onJump(parseDay(openedAt.current));
   });
+  // r8j: Back finds the list at the same place.
+  useLayoutEffect(() => () => {
+    if (!place.current) return;
+    const { key, offset } = place.current;
+    const month = key.slice(0, 7);
+    leaveKitoCalPlace({ view: "agenda", month, offset, shown: [month], away: document.body.hasAttribute(KITO_FOOT_AWAY), exact: key });
+  }, []);
 
   const stripHeight = Math.round(KITO_STRIP_HEIGHT.list * scale);
   useKitoCalSlotHeight(list, stripHeight);

@@ -28,7 +28,8 @@ import {
   type KitoMonthSize,
 } from "@/components/kitomail/calendar/kito-cal-months";
 import { setKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
-import { keepKitoCalPlace, leaveKitoCalPlace, takeKitoCalPlace, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
+import { keepKitoCalPlace, kitoCalFormMonth, leaveKitoCalPlace, takeKitoCalPlace, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
+import { KitoCalYear } from "@/components/kitomail/calendar/kito-cal-year";
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
 import { useKitoCalMove } from "@/components/kitomail/calendar/use-kito-cal-move";
@@ -74,8 +75,10 @@ export function KitoCalMonth({ onCreateAtTime, onJump, ...props }: KitoCalMonthP
   const own = useKitoCalOwn();
   const form = useKitoMonthForm();
   // The month on screen, for the other form when that is picked.
-  const shown = useRef<Date | null>(null);
+  const shown = kitoCalFormMonth;
+  useLayoutEffect(() => () => { kitoCalFormMonth.current = null; }, []);
   if (!props.isMobile || !own) return <BulwarkCalendarMonthView {...props} />;
+  if (form === "year") return <KitoCalYear {...props} shown={shown} />;
   const all = { ...props, onCreateAtTime, onJump };
   if (form === "list") return <KitoCalMonthList {...all} shown={shown} />;
   return <KitoCalMonthScroll {...all} shown={shown} />;
@@ -255,10 +258,11 @@ function KitoCalMonthScroll({
       else setMiddle(startOfMonth(parseDay(`${month}-01`)));
     };
     if (opening) {
-      const place = takeKitoCalPlace();
-      if (place && place.shown.includes(key)) {
+      const place = takeKitoCalPlace("titles");
+      if (place && (place.exact || place.shown.includes(key))) {
         bars.current = place.away;
         go(place.month, place.offset);
+        if (all.some((m) => m.key === place.month)) read();
         return;
       }
     } else if (ownJump.current) {
@@ -287,6 +291,7 @@ function KitoCalMonthScroll({
     const top = monthStart(month, s) + at.current.offset;
     const [a, b] = rowsBetween(all, top, top + height.current);
     return {
+      view: "titles",
       month: month.key,
       offset: at.current.offset,
       shown: all.slice(a, b + 1).map(({ key }) => key),

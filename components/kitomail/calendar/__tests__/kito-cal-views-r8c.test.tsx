@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Calendar, CalendarEvent, CalendarTask } from '@/lib/jmap/types';
 import { useCalendarStore } from '@/stores/calendar-store';
 import { useSettingsStore } from '@/stores/settings-store';
-import { keepKitoCalHour, takeKitoCalHour } from '../kito-cal-hour-kept';
+import { keepKitoCalHour, takeKitoCalHour, takeKitoCalHourLeft } from '../kito-cal-hour-kept';
+import { keepKitoCalPlace, takeKitoCalPlaceLeft } from '../kito-cal-place';
 import { kitoCalShown, setKitoCalShown } from '../kito-cal-shown';
 import { KITO_HOUR_HEIGHT as HOUR } from '../kito-cal-hours';
 import { setKitoCalSlot } from '../kito-cal-slot';
@@ -185,6 +186,19 @@ describe('the week', () => {
     expect(props.onJump).toHaveBeenLastCalledWith(new Date(2027, 0, 5));
   });
 
+  it('says the time it was at, not the one left when its room in the head has gone (r8j)', () => {
+    const { container, unmount } = week();
+    const view = container.querySelector<HTMLElement>('[data-kito-kal-zeit]')!;
+    takeKitoCalHourLeft();
+    view.scrollTop = 10 * HOUR;
+    fireEvent.scroll(view);
+    // The browser corrects it as the view gets shorter; the event for that comes too late.
+    view.scrollTop = 9 * HOUR;
+    unmount();
+    const late = takeKitoCalHourLeft()!;
+    expect(late).toBeGreaterThan(10 * 60 - 1);
+  });
+
   it('a long press makes an event at that half hour, with its end', () => {
     vi.useFakeTimers();
     useSettingsStore.setState({ defaultEventLength: 60 } as never);
@@ -275,6 +289,25 @@ describe('the agenda', () => {
     act(() => { vi.advanceTimersByTime(200); });
     expect(props.onVisibleDateChange).toHaveBeenLastCalledWith(new Date(2027, 0, 15));
     expect(section.isConnected).toBe(true);
+  });
+
+  it('says where it was as it goes, and opens there again for Back (r8j)', () => {
+    keepKitoCalPlace(null);
+    const first = agenda();
+    const list = first.container.querySelector<HTMLElement>('[data-kito-kal-agenda]')!;
+    const top = 42 + 66 + 42 + 3 * 66 + 5;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    act(() => { list.scrollTop = top; fireEvent.scroll(list); vi.advanceTimersByTime(20); });
+    first.unmount();
+    const place = takeKitoCalPlaceLeft('agenda')!;
+    expect(place).toMatchObject({ view: 'agenda', exact: '2027-01-15', offset: 5 });
+    keepKitoCalPlace(place);
+    const again = agenda();
+    expect(again.container.querySelector<HTMLElement>('[data-kito-kal-agenda]')!.scrollTop).toBe(top);
+    expect(again.props.onJump).toHaveBeenCalledWith(new Date(2027, 0, 15));
+    // Bulwark went there too: the list stays.
+    again.rerender(<KitoCalAgendaOf {...again.props} selectedDate={new Date(2027, 0, 15)} focus={{ date: new Date(2027, 0, 15), nonce: 1 }} />);
+    expect(again.container.querySelector<HTMLElement>('[data-kito-kal-agenda]')!.scrollTop).toBe(top);
   });
 
   it('goes to the day picked in the head', () => {

@@ -24,7 +24,7 @@ const DOTS = 3;
 /** What every week needs to draw itself; one object for all of them, so they are drawn anew together. */
 export interface KitoWeekData {
   /** r8c: "days" draws the numbers alone (the week's head), "list" with dots (the day's and the agenda's). */
-  form: KitoMonthForm | "days";
+  form: Exclude<KitoMonthForm, "year"> | "days";
   today: string;
   /** The picked day (Month: list). */
   selected?: string;

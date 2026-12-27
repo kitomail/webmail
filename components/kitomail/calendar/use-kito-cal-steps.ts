@@ -15,7 +15,7 @@ import {
 import { setKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
 import { keepKitoCalHour, takeKitoCalHourLeft } from "@/components/kitomail/calendar/kito-cal-hour-kept";
 import { dayKey, monthKey, parseDay } from "@/components/kitomail/calendar/kito-cal-months";
-import { keepKitoCalPlace, takeKitoCalPlaceLeft, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
+import { keepKitoCalPlace, kitoCalFormMonth, takeKitoCalPlaceLeft, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { kitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
 
 /** A view as it was left: Back finds it there again. */
@@ -27,14 +27,19 @@ interface KitoCalLeft {
   place: KitoCalPlace | null;
   /** The time at the top of the week or the day (minutes from midnight). */
   hour: number | null;
-  /** The view this one was opened from. */
-  from: CalendarViewMode | null;
+  /** The view this one was opened from (nameOf). */
+  from: string | null;
 }
 
 /** By the name of its history entry (KITO_BASE). In memory only: gone with the page. */
 const left = new Map<string, KitoCalLeft>();
 
-const nameOf = (view: CalendarViewMode, form: KitoMonthForm | null) => (view === "month" ? `${view}:${form}` : view);
+const nameOf = (view: CalendarViewMode, form: KitoMonthForm | null) => (view !== "month" ? view : form === "year" ? form : `${view}:${form}`);
+
+/** The views that scroll through the days say where they were. */
+const placeOf = (view: CalendarViewMode, form: KitoMonthForm | null): KitoCalPlace["view"] | null => (
+  view === "month" ? form : view === "agenda" ? view : null
+);
 
 /**
  * kitomail (r8i, 27.12.2026): every view of the calendar is one step for Back, as everything that
@@ -42,36 +47,42 @@ const nameOf = (view: CalendarViewMode, form: KitoMonthForm | null) => (view ===
  * week back to the agenda it was picked in. Turning pages is none. The view is also found as it was
  * when Back leads here from Mail or Contacts.
  *
- * Returns `backTo(view)`: true when that view is one step below and Back has been asked to go
- * there, so that ‹ and the swipe do the same.
+ * Returns `backTo`: true when the month (in any form), or the year (r8j), is one step below and
+ * Back has been asked to go there, so that ‹ and the swipe do the same.
  */
 export function useKitoCalSteps({ view, form, selectedDate, onView }: {
   view: CalendarViewMode;
   form: KitoMonthForm;
   selectedDate: Date;
   onView: (view: CalendarViewMode) => void;
-}): (view: CalendarViewMode) => boolean {
+}): (to: "month" | "year") => boolean {
   const month = view === "month" ? form : null;
   const now = { view, form: month, day: dayKey(selectedDate) };
   // What was on screen before this commit, and the entry it stands on.
-  const on = useRef<{ view: CalendarViewMode; form: KitoMonthForm | null; day: string; from: CalendarViewMode | null }>({ ...now, from: null });
+  const on = useRef<{ view: CalendarViewMode; form: KitoMonthForm | null; day: string; from: string | null }>({ ...now, from: null });
   const here = useRef<string | null>(null);
-  const back = useRef<{ entry: string; from: CalendarViewMode | null } | null>(null);
+  const back = useRef<{ entry: string; from: string | null } | null>(null);
   const show = useRef(onView);
   useEffect(() => { show.current = onView; });
 
   const keep = useCallback((gone: boolean) => {
-    if (!here.current) return;
+    const entry = here.current;
+    if (!entry) return;
     const { view: old, form: oldForm, day, from } = on.current;
-    const place = takeKitoCalPlaceLeft();
-    const hour = takeKitoCalHourLeft();
     // Scrolled on: the day it was at (the head picks that day before it changes the view).
     const at = old !== "agenda" ? day : gone ? dayKey(kitoCalShown() ?? parseDay(day)) : dayKey(useCalendarStore.getState().selectedDate);
-    const inSight = !place || place.shown.includes(monthKey(parseDay(at)));
-    left.set(here.current, { view: old, form: oldForm, day: inSight ? at : `${place.month}-01`, place, hour, from });
+    const store = () => {
+      const place = takeKitoCalPlaceLeft(placeOf(old, oldForm));
+      const hour = takeKitoCalHourLeft();
+      const inSight = !place || place.shown.includes(monthKey(parseDay(at)));
+      left.set(entry, { view: old, form: oldForm, day: place?.exact ?? (inSight ? at : `${place.month}-01`), place, hour, from });
+    };
+    // r8j: as the page goes, the head goes before its view, which only then says where it was.
+    if (gone) queueMicrotask(store);
+    else store();
   }, []);
 
-  const restore = useCallback((entry: string, was: KitoCalLeft) => {
+  const restore = useCallback((entry: string, was: KitoCalLeft, opening = false) => {
     const same = nameOf(was.view, was.form) === nameOf(on.current.view, on.current.form);
     if (same) here.current = entry;
     else back.current = { entry, from: was.from };
@@ -79,10 +90,15 @@ export function useKitoCalSteps({ view, form, selectedDate, onView }: {
     if (!(was.view === "month" && on.current.view === "day") && was.day !== on.current.day) {
       useCalendarStore.getState().setSelectedDate(parseDay(was.day));
     }
+    // Opening, the views are drawn with the head, maybe another one first: the place is for this one, and in any case.
+    const view = placeOf(was.view, was.form);
+    if (opening) keepKitoCalPlace(view && { exact: was.day, ...(was.place ?? { month: was.day.slice(0, 7), offset: 0, shown: [], away: false }), view });
+    else if (!same) keepKitoCalPlace(was.place);
+    if ((opening || !same) && was.hour !== null) keepKitoCalHour(was.hour);
     if (same) return;
+    // Up from a month to the year it stands in; anything else is found as it was.
+    if (was.form !== "year") kitoCalFormMonth.current = null;
     if (was.form) setKitoMonthForm(was.form);
-    if (was.view === "month") keepKitoCalPlace(was.place);
-    if (was.hour !== null) keepKitoCalHour(was.hour);
     // A day is a look at one, not the view to start with next time.
     if (was.view === "day") useCalendarStore.getState().showViewMode("day");
     else show.current(was.view);
@@ -105,7 +121,7 @@ export function useKitoCalSteps({ view, form, selectedDate, onView }: {
       return;
     }
     pushKitoPage(kitoPageState());
-    on.current = { ...now, from: before.view };
+    on.current = { ...now, from: nameOf(before.view, before.form) };
     here.current = null;
     // At once, or when a menu's entry that is just going has gone.
     const name = () => { here.current = kitoPageName(); };
@@ -116,7 +132,7 @@ export function useKitoCalSteps({ view, form, selectedDate, onView }: {
   useLayoutEffect(() => {
     here.current = kitoPageName();
     const was = left.get(here.current);
-    if (was) restore(here.current, was);
+    if (was) restore(here.current, was, true);
     const onPop = (event: PopStateEvent) => {
       const entry = (event.state as Record<string, unknown> | null)?.[KITO_BASE];
       if (typeof entry !== "string" || entry === here.current) return;
@@ -132,7 +148,7 @@ export function useKitoCalSteps({ view, form, selectedDate, onView }: {
   }, [keep, restore]);
 
   return useCallback((to) => {
-    if (on.current.from !== to || back.current) return false;
+    if (on.current.from?.split(":")[0] !== to || back.current) return false;
     kitoStepBack();
     return true;
   }, []);

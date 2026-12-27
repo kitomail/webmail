@@ -84,12 +84,18 @@ export function KitoCalTimeView({ kind, label, scale, pages, data, weekStartsOn,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- where it opens
   }, []);
-  // r8i: Back finds the view at the same time again.
+  // r8i: Back finds the view at the same time again. r8j: as it goes the room for the head's days
+  // goes first, and near its end the view would say too little then.
   useLayoutEffect(() => {
     const el = root.current;
+    if (!el) return;
+    let top = el.scrollTop;
+    const onScroll = () => { top = el.scrollTop; };
+    el.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      el.removeEventListener("scroll", onScroll);
       const { hours: shown, hourHeight: height } = latest.current;
-      if (el && height > 0) leaveKitoCalHour(shown.startMinutes + (el.scrollTop / height + ABOVE) * 60);
+      if (height > 0) leaveKitoCalHour(shown.startMinutes + (top / height + ABOVE) * 60);
     };
   }, []);
   // "Today" also comes back to the time it is now; turning a page leaves the hours where they are.

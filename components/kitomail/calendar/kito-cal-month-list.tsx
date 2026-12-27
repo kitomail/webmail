@@ -13,6 +13,7 @@ import {
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import type { KitoCalMonthProps } from "@/components/kitomail/calendar/kito-cal-month";
 import { byWeek, dayKey, monthKey, parseDay, weeksOfMonth } from "@/components/kitomail/calendar/kito-cal-months";
+import { takeKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { KitoEventRow, KitoTaskRow } from "@/components/kitomail/calendar/kito-cal-rows";
 import { useKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
@@ -87,7 +88,10 @@ export function KitoCalMonthList({
   useEffect(() => {
     if (opened.current) return;
     opened.current = true;
-    if (shown.current && monthKey(shown.current) !== month) pickMonth(shown.current);
+    const back = takeKitoCalPlace("list");
+    if (!back && shown.current && monthKey(shown.current) !== month) pickMonth(shown.current);
+    // r8j: the form before may have told Bulwark, and with it the head, another month.
+    else onVisibleDateChange?.(selectedDate);
   });
   useEffect(() => {
     shown.current = parseDay(`${month}-01`);

@@ -20,7 +20,7 @@ import {
   type CalendarToolbarProps,
   type CalendarViewMode,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
-import { KITO_MONTH_FORMS, setKitoMonthForm, useKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
+import { KITO_MONTH_FORMS, leaveKitoYear, setKitoMonthForm, useKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
 import { dayKey, monthKey, parseDay, weekDays, weeksOfMonth } from "@/components/kitomail/calendar/kito-cal-months";
 import { keepKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { kitoCalShown, useKitoCalShownMonth } from "@/components/kitomail/calendar/kito-cal-shown";
@@ -56,6 +56,9 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  * r8b (26.12.2026): opening the search changes the pill alone. Until something is typed the view is
  * still there, and so are its month, Today, the view menu and the weekdays (`data-kito-kal-sucht`
  * keeps the pill in place meanwhile); the view does not jump.
+ *
+ * r8j (27.12.2026): the year, a form of the month for the menu, has its number for a name and no
+ * weekdays. The month's name leads to it, as the other views' leads to the month.
  */
 export function KitoCalHead({
   selectedDate,
@@ -93,6 +96,7 @@ export function KitoCalHead({
   const searching = !!mobileSearchField;
   const results = searching && found;
   const inMonth = viewMode === "month";
+  const inYear = own && inMonth && monthForm === "year";
   // The tasks have no weekdays, and are the block's own with every calendar.
   const inTasks = viewMode === "tasks";
   const form = inTasks ? viewMode : !own || title ? undefined : inMonth ? monthForm : viewMode;
@@ -108,16 +112,25 @@ export function KitoCalHead({
   // r8i: every view is one step for Back, and the open search one on top of it.
   const backTo = useKitoCalSteps({ view: viewMode, form: monthForm, selectedDate, onView: onViewModeChange });
   useKitoStep({ levels: searching ? 1 : 0, onBack: () => onCloseSearch?.(), stays: true });
-  // The month keeps its place for the way back from a day, not from anywhere else.
+  // The month keeps its place for the way back from a day, not from anywhere else. r8j: the year
+  // is left with the month, and not what the calendar opens with again.
+  const before = useRef(viewMode);
   useEffect(() => {
+    const was = before.current;
+    before.current = viewMode;
+    if (was === viewMode) return;
     if (viewMode !== "month" && viewMode !== "day") keepKitoCalPlace(null);
+    if (was === "month") leaveKitoYear();
   }, [viewMode]);
+  useEffect(() => leaveKitoYear, []);
 
   const hasDates = !inTasks && !title;
   // What is on screen, which may have been scrolled away from the selected day.
   const shownMonth = useKitoCalShownMonth();
   const shown = form && hasDates && shownMonth ? parseDay(`${shownMonth}-01`) : visibleDate ?? selectedDate;
   const monthName = new Intl.DateTimeFormat(locale, { month: "long" }).format(shown);
+  const yearName = new Intl.DateTimeFormat(locale, { year: "numeric" }).format(shown);
+  const viewName = t(inYear ? "views.kito_month_year" : `views.${viewMode}`);
   const views = enableCalendarTasks ? [...VIEWS, "tasks" as const] : VIEWS;
   const letters = useMemo(() => {
     const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
@@ -173,11 +186,28 @@ export function KitoCalHead({
       />
       {!results && (
         <div data-kito-kal-band="" data-kito-kal-gleitet="">
-          {!hasDates || inMonth ? (
+          {!hasDates || inYear ? (
             <div data-kito-kal-titel="">
-              <span>{hasDates ? monthName : title ?? t("views.tasks")}</span>
-              {hasDates && <small>{new Intl.DateTimeFormat(locale, { year: "numeric" }).format(shown)}</small>}
+              <span>{hasDates ? yearName : title ?? t("views.tasks")}</span>
             </div>
+          ) : inMonth && !own ? (
+            <div data-kito-kal-titel="">
+              <span>{monthName}</span>
+              <small>{yearName}</small>
+            </div>
+          ) : inMonth ? (
+            <button
+              type="button"
+              data-kito-kal-titel=""
+              aria-label={`${monthName} ${yearName}, ${t("views.kito_month_year")}`}
+              onClick={() => { if (!backTo("year")) setKitoMonthForm("year"); }}
+            >
+              <ChevronLeft aria-hidden="true" />
+              <span data-kito-kal-mitjahr="">
+                <span>{monthName}</span>
+                <small>{yearName}</small>
+              </span>
+            </button>
           ) : (
             <button
               type="button"
@@ -201,13 +231,13 @@ export function KitoCalHead({
           {showViewSwitcher && (
             // The system's own menu: a native select over the pill.
             <label data-kito-kal-knopf="">
-              <span aria-hidden="true">{t(`views.${viewMode}`)}</span>
+              <span aria-hidden="true">{viewName}</span>
               <ChevronDown aria-hidden="true" />
               <select
                 data-kito-kal-wahl=""
                 value={view}
                 onChange={(e) => pickView(e.target.value)}
-                aria-label={t("toolbar.select_view", { view: t(`views.${viewMode}`) })}
+                aria-label={t("toolbar.select_view", { view: viewName })}
               >
                 {views.flatMap((v) => (v === "month" && own
                   ? KITO_MONTH_FORMS.map((f) => <option key={f} value={`month:${f}`}>{t(`views.kito_month_${f}`)}</option>)
@@ -220,7 +250,7 @@ export function KitoCalHead({
       )}
       {!results && form && (
         <>
-          {hasDates && (
+          {hasDates && !inYear && (
             <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
               {letters.map((letter, i) => <span key={i}>{letter}</span>)}
             </div>
