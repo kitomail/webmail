@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z230 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z231 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -5824,4 +5824,19 @@ html body [data-kito-transfer-bar="paused"]:not(#k1) > div{background:#eab308}
   html.dark body[data-theme-skin="mizu"] .kito-wheel-sheet[data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:#26252A!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   [data-theme-skin="mizu"] [data-kito-wheel-row]{--rad-balken:#EAE9EE;--rad-grund:#FFFFFF}
   html.dark [data-theme-skin="mizu"] [data-kito-wheel-row]{--rad-balken:#2E2D32;--rad-grund:#26252A}
+}
+
+/* 1z-z231 · Tag und Uhrzeit in einem Blatt, Abstand in der Abwesenheit */
+@media (max-width:767px){
+  /* Tag und Uhrzeit in einem Blatt */
+  [data-kito-wheel-row="when"],[data-kito-wheel-time]{gap:6px}
+  [data-kito-wheel-time]{display:flex;flex:none;align-items:center;position:relative}
+  [data-kito-wheel-time] > span{font-size:25px;font-weight:600}
+  [data-kito-wheel="date"]{flex:1 1 150px;max-width:176px}
+  [data-kito-wheel-time] > [data-kito-wheel]{flex:0 0 58px}
+  [data-kito-wheel-time]:has(> [data-kito-wheel="half"]){gap:2px;margin-inline-end:6px}
+  [data-kito-wheel-time]:has(> [data-kito-wheel="half"]) > [data-kito-wheel]{flex-basis:44px}
+  [data-kito-wheel-time] > [data-kito-wheel="half"]:not(#k1){flex-basis:52px}
+  /* Abwesenheit: Hinweis zum Filterskript mit dem Abstand der anderen Hinweise */
+  html body [data-kito-sec] > [data-testid="vacation-filter-warning"]:not(#k1):not(#k2){margin-top:16px!important}
 }
