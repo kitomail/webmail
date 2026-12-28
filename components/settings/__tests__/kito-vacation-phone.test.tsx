@@ -17,6 +17,8 @@ vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
   useKitoPhone: () => true,
 }));
+const wheels = vi.hoisted(() => ({ on: false }));
+vi.mock('@/hooks/use-kito-wheels', () => ({ useKitoWheels: () => wheels.on }));
 const editorProps = vi.hoisted(() => ({ last: {} as Record<string, unknown> }));
 vi.mock('@/components/email/rich-text-editor', () => ({
   RichTextEditor: (props: { content: string; onChange: (html: string) => void; orderedList?: boolean; toolbar?: string }) => {
@@ -29,6 +31,7 @@ const { VacationSettings } = await import('../vacation-settings');
 
 const initial = { auth: useAuthStore.getState(), vacation: useVacationStore.getState() };
 afterEach(() => {
+  wheels.on = false;
   useAuthStore.setState(initial.auth, true);
   useVacationStore.setState(initial.vacation, true);
 });
@@ -64,5 +67,20 @@ describe('Out of office on the phone', () => {
     fireEvent.change(within(page).getByTestId('kito-vacation-to-input'), { target: { value: '2026-12-22T08:00' } });
     expect(within(page).getByTestId('kito-vacation-from').textContent).not.toContain('from_placeholder');
     expect(within(page).getByRole('alert').textContent).toContain('warnings.end_before_start');
+  });
+
+  it('on Android day and time come from one sheet, are saved, and can be taken out (r8p)', async () => {
+    wheels.on = true;
+    const page = await open();
+    const row = within(page).getByTestId('kito-vacation-from');
+    expect(row.querySelector('input')).toBeNull();
+    fireEvent.click(within(page).getByTestId('kito-vacation-from-input'));
+    fireEvent.click(document.querySelector('.kito-wheel-sheet [data-kito-sheet-save]')!);
+    expect(row.textContent).not.toContain('from_placeholder');
+    await waitFor(() => expect(useVacationStore.getState().fromDate).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:00:00/));
+    fireEvent.click(within(page).getByTestId('kito-vacation-from-input'));
+    fireEvent.click(await screen.findByTestId('kito-wheels-clear'));
+    expect(row.textContent).toContain('from_placeholder');
+    await waitFor(() => expect(useVacationStore.getState().fromDate ?? null).toBeNull());
   });
 });

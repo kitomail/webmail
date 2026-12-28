@@ -78,3 +78,65 @@ export function shortDate(value: string, locale: string): string {
 export function yearRange(year: number, thisYear: number): { first: number; last: number } {
   return { first: Math.min(1900, year), last: Math.max(thisYear + 50, year) };
 }
+
+/* r8p (28.12.2026): a day and a time in one sheet, where both are asked for together. */
+
+/** Days since 1970, so that days can be counted on over the ends of months and years. */
+export function dayNumber(date: { year: number; month: number; day: number }): number {
+  return Math.round(Date.UTC(date.year, date.month - 1, date.day) / 86_400_000);
+}
+
+function dateOfNumber(day: number): { year: number; month: number; day: number } {
+  const date = new Date(day * 86_400_000);
+  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
+}
+
+export interface When {
+  /** dayNumber */
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+/** "yyyy-MM-ddTHH:mm", what a datetime-local field holds; null when it is empty or isn't one. */
+export function readWhen(value: string): When | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(value);
+  const date = m && readDate(m[1]);
+  if (!m || !date || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
+  return { day: dayNumber(date), hour: Number(m[2]), minute: Number(m[3]) };
+}
+
+export function writeWhen(when: When): string {
+  return `${writeDate(dateOfNumber(when.day))}T${pad2(when.hour)}:${pad2(when.minute)}`;
+}
+
+/** Where the wheels stand when nothing is set: the next full hour. */
+export function nextHour(now = new Date()): When {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
+  return { day: dayNumber(todayDate(next)), hour: next.getHours(), minute: 0 };
+}
+
+/** A day set further away than this from the days on offer gets days of its own around it. */
+const FAR_DAYS = 1100;
+
+/** The days to choose from: always with the one the wheel stands on. */
+export function dayRange(set: number, first: number, last: number): { first: number; last: number } {
+  if (set >= first && set <= last) return { first, last };
+  if (set < first - FAR_DAYS || set > last + FAR_DAYS) return { first: set - 366, last: set + 366 };
+  return { first: Math.min(first, set), last: Math.max(last, set) };
+}
+
+/** The rows of the wheel for the day: "Wed" and "13 Jan"; in numbers where both together are too long for it. */
+export function dayNames(first: number, last: number, locale: string): { hint: string; text: string }[] {
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
+  // The first is a Sunday.
+  const week = Array.from({ length: 7 }, (_, i) => weekday.format(new Date(Date.UTC(2027, 0, 3 + i))));
+  const inWords = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const longest = (texts: string[]) => Math.max(...texts.map((text) => text.length));
+  const tooLong = longest(week) + longest(Array.from({ length: 12 }, (_, i) => inWords.format(new Date(Date.UTC(2027, i, 28))))) > 12;
+  const format = tooLong ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric", timeZone: "UTC" }) : inWords;
+  return Array.from({ length: last - first + 1 }, (_, i) => {
+    const date = new Date((first + i) * 86_400_000);
+    return { hint: week[date.getUTCDay()], text: format.format(date) };
+  });
+}

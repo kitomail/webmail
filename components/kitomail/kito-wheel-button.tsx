@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { KitoDateSheet, KitoTimeSheet } from "@/components/kitomail/kito-wheels";
+import { KitoDateSheet, KitoTimeSheet, KitoWhenSheet } from "@/components/kitomail/kito-wheels";
 import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import { shortDate } from "@/lib/kito-wheels";
 import { formatTimeOfDay } from "@/lib/time-of-day";
@@ -51,6 +51,26 @@ export function KitoWheelTimeButton({ value, onChange, label }: { value: string;
         {text}
       </button>
       <KitoTimeSheet isOpen={open} title={label} value={value} onClose={() => setOpen(false)} onPick={(time) => { setOpen(false); onChange(time); }} />
+    </>
+  );
+}
+
+/** r8p: a day and a time in one sheet, unseen over a row that shows them itself (out of office). */
+export function KitoWheelWhenButton({ value, onChange, label, start, testId }: {
+  /** "yyyy-MM-ddTHH:mm", or "" for none. */
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  start?: string;
+  testId?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" data-kito-wheel-open="over" aria-label={label} aria-haspopup="dialog" onClick={() => setOpen(true)} data-testid={testId} />
+      <KitoWhenSheet isOpen={open} title={label} value={value} start={start} onClose={() => setOpen(false)}
+        onPick={(when) => { setOpen(false); onChange(when); }}
+        onClear={() => { setOpen(false); onChange(""); }} />
     </>
   );
 }

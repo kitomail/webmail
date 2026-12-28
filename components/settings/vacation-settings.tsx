@@ -18,8 +18,10 @@ import { isValidEmail } from '@/lib/validation';
 import { Loader2, AlertTriangle, Eye, EyeOff, Check, ChevronRight } from '@/components/icons';
 import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useKitoWheels } from '@/hooks/use-kito-wheels';
 import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
 import { KitoSwitchRow } from '@/components/kitomail/kito-choice';
+import { KitoWheelWhenButton } from '@/components/kitomail/kito-wheel-button';
 import { toast } from '@/stores/toast-store';
 import { cn } from '@/lib/utils';
 import { VacationCalendarBlock, VacationFilterWarning } from './vacation-calendar-block';
@@ -123,6 +125,7 @@ export function VacationSettings() {
   // „Reply to“, no calendar block, no preview, no numbered list, no forwarding (see below).
   const few = KITOMAIL_FEATURES.fewSettings;
   const kitoPhone = useKitoPhone() && few;
+  const wheels = useKitoWheels();
   const timeFormat = useSettingsStore((s) => s.timeFormat);
   // The dates are typed and shown in the user's time zone, which may differ from the browser's.
   const timeZoneSetting = useSettingsStore((s) => s.timeZone);
@@ -526,25 +529,35 @@ export function VacationSettings() {
     const dateRow = (field: 'from' | 'to') => {
       const from = field === 'from';
       const label = (from ? tx('from_label') : tx('until_label')).replace(/\s*\([^)]*\)\s*$/, '');
+      const shown = dateShown(from ? localFromDate : localToDate, from ? fromInput : toInput, from ? tx('from_placeholder') : tx('until_placeholder'));
       return (
         <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-search-label={from ? tx('from_label') : tx('until_label')} data-testid={`kito-vacation-${field}`}>
           <span data-kito-row-label="">{label}</span>
-          <span data-kito-row-value="">
-            {dateShown(from ? localFromDate : localToDate, from ? fromInput : toInput, from ? tx('from_placeholder') : tx('until_placeholder'))}
-          </span>
+          <span data-kito-row-value="">{shown}</span>
           <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
-          <input
-            ref={from ? fromRef : toRef}
-            type="datetime-local"
-            data-kito-date=""
-            max={DATE_INPUT_MAX}
-            value={from ? fromInput : toInput}
-            onChange={(e) => readDateField(field, e.currentTarget)}
-            onBlur={(e) => readDateField(field, e.currentTarget)}
-            aria-label={label}
-            aria-invalid={!!(from ? fromError : toError)}
-            data-testid={`kito-vacation-${field}-input`}
-          />
+          {wheels ? (
+            // kitomail (r8p): on Android day and time in one sheet of kitomail's own.
+            <KitoWheelWhenButton
+              value={from ? fromInput : toInput}
+              start={from ? undefined : fromInput}
+              onChange={from ? changeNow(setFromInput) : changeNow(setToInput)}
+              label={label}
+              testId={`kito-vacation-${field}-input`}
+            />
+          ) : (
+            <input
+              ref={from ? fromRef : toRef}
+              type="datetime-local"
+              data-kito-date=""
+              max={DATE_INPUT_MAX}
+              value={from ? fromInput : toInput}
+              onChange={(e) => readDateField(field, e.currentTarget)}
+              onBlur={(e) => readDateField(field, e.currentTarget)}
+              aria-label={label}
+              aria-invalid={!!(from ? fromError : toError)}
+              data-testid={`kito-vacation-${field}-input`}
+            />
+          )}
         </div>
       );
     };

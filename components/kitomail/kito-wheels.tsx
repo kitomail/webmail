@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/dialog";
 import { KitoCard, KitoRowButton } from "@/components/kitomail/kito-rows";
 import {
-  datePartOrder, daysInMonth, monthNames, pad2, readDate, todayDate, weekdayNames, wheelName, writeDate, yearRange,
+  datePartOrder, dayNames, dayNumber, dayRange, daysInMonth, monthNames, nextHour, pad2, readDate, readWhen, todayDate, weekdayNames, wheelName, writeDate, writeWhen, yearRange,
 } from "@/lib/kito-wheels";
 import { useSettingsStore } from "@/stores/settings-store";
 
@@ -19,6 +19,8 @@ import { useSettingsStore } from "@/stores/settings-store";
  * not drawn anew by React while it turns.
  *
  * For a screen reader the wheels are not there; each has the browser's own list instead.
+ *
+ * r8p: KitoWhenSheet asks for a day and a time together (Send later, out of office).
  */
 
 /** Height of a row (px); kitomail.css has the same (1z-z230). */
@@ -34,6 +36,24 @@ export interface KitoWheelItem {
   hint?: string;
 }
 
+// The rows are some hundred, and the choice changes with every one that passes: they are drawn
+// once for their items, not with each step (r8p).
+const WheelRows = memo(function WheelRows({ items, copies }: { items: KitoWheelItem[]; copies: number }) {
+  return Array.from({ length: copies * items.length }, (_, row) => {
+    const item = items[row % items.length];
+    return (
+      <div key={row} data-row={row}>
+        {item.hint && <span>{item.hint}</span>}
+        {item.text}
+      </div>
+    );
+  });
+});
+
+const WheelOptions = memo(function WheelOptions({ items }: { items: KitoWheelItem[] }) {
+  return items.map((item, i) => <option key={i} value={i}>{item.hint ? `${item.hint} ${item.text}` : item.text}</option>);
+});
+
 export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round = false, name, field }: {
   items: KitoWheelItem[];
   index: number;
@@ -44,6 +64,7 @@ export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round 
   field: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const reader = useRef<HTMLSelectElement>(null);
   const count = items.length;
   const copies = round ? 2 * Math.ceil(ROUND_ROWS / count) + 1 : 1;
   const middle = ((copies - 1) / 2) * count;
@@ -62,6 +83,12 @@ export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round 
     marked.current = row;
   }, []);
 
+  // The list for a screen reader follows once the wheel rests: with some hundred entries the
+  // browser measures all of them again for each step, and the wheel stutters (r8p).
+  const tellList = useCallback(() => {
+    if (reader.current && reader.current.selectedIndex !== known.current) reader.current.selectedIndex = known.current;
+  }, []);
+
   // Where the wheel stands when it opens, when the choice changes elsewhere (a screen reader's
   // list) and when it gets other rows (February after January).
   const shownCount = useRef(-1);
@@ -72,7 +99,8 @@ export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round 
     shownCount.current = count;
     list.scrollTop = (middle + index) * KITO_WHEEL_ROW;
     mark(middle + index);
-  }, [index, count, middle, mark]);
+    tellList();
+  }, [index, count, middle, mark, tellList]);
 
   useEffect(() => () => {
     if (frame.current) cancelAnimationFrame(frame.current);
@@ -108,6 +136,7 @@ export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round 
       moveTo(row);
       return;
     }
+    tellList();
     const home = middle + (row % count);
     if (home === row) return;
     list.scrollTop = home * KITO_WHEEL_ROW;
@@ -139,18 +168,10 @@ export const KitoWheel = memo(function KitoWheel({ items, index, onIndex, round 
         onTouchEnd={() => { held.current = false; wait(); }}
         onTouchCancel={() => { held.current = false; wait(); }}
       >
-        {Array.from({ length: copies * count }, (_, row) => {
-          const item = items[row % count];
-          return (
-            <div key={row} data-row={row}>
-              {item.hint && <span>{item.hint}</span>}
-              {item.text}
-            </div>
-          );
-        })}
+        <WheelRows items={items} copies={copies} />
       </div>
-      <select className="sr-only" aria-label={name} value={index} onChange={(e) => onIndex(Number(e.target.value))}>
-        {items.map((item, i) => <option key={i} value={i}>{item.hint ? `${item.hint} ${item.text}` : item.text}</option>)}
+      <select ref={reader} className="sr-only" aria-label={name} defaultValue={index} onChange={(e) => onIndex(Number(e.target.value))}>
+        <WheelOptions items={items} />
       </select>
     </div>
   );
@@ -272,6 +293,69 @@ export function KitoDateSheet({ isOpen, title, value, onClose, onPick, onClear }
       testId="kito-date-sheet"
     >
       <div data-kito-wheel-row="date">{order.map((part) => wheel[part])}</div>
+    </WheelSheet>
+  );
+}
+
+/** Every day with its weekday and month, one after the other. Drawn only while its sheet is there: some hundred rows. */
+function DayWheel({ first, last, index, onIndex }: { first: number; last: number; index: number; onIndex: (index: number) => void }) {
+  const locale = useLocale();
+  const days = useMemo(() => dayNames(first, last, locale), [first, last, locale]);
+  return <KitoWheel field="date" name={wheelName("day", locale)} items={days} index={index} onIndex={onIndex} />;
+}
+
+/** Days on offer before today and after it, where the caller sets no bounds: with two years the sheet opens noticeably later on a slow phone. */
+const DAYS_BACK = 31;
+const DAYS_AHEAD = 400;
+
+export function KitoWhenSheet({ isOpen, title, value, start, ahead = DAYS_AHEAD, back = DAYS_BACK, onClose, onPick, onClear }: {
+  isOpen: boolean;
+  title: string;
+  /** "yyyy-MM-ddTHH:mm", or "" for none. */
+  value: string;
+  /** Where the wheels stand when nothing is set; without it, or once it has passed, on the next full hour. */
+  start?: string;
+  /** How many days from today, and before today, can be chosen. */
+  ahead?: number;
+  back?: number;
+  onClose: () => void;
+  onPick: (value: string) => void;
+  /** Offered where both may be left empty and one is set. */
+  onClear?: () => void;
+}) {
+  const locale = useLocale();
+  const twelve = useSettingsStore((s) => s.timeFormat) === "12h";
+  const opened = () => {
+    const next = nextHour();
+    const from = readWhen(start ?? "");
+    const set = readWhen(value);
+    const today = dayNumber(todayDate());
+    const when = set ?? (from && writeWhen(from) > writeWhen(next) ? from : next);
+    return { when, days: dayRange(when.day, today - back, today + ahead) };
+  };
+  const [{ when, days }, setState] = useState(opened);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setState(opened());
+  }
+  const { first, last } = days;
+  const setDay = useCallback((i: number) => setState((v) => ({ ...v, when: { ...v.when, day: v.days.first + i } })), []);
+  const setHour = useCallback((i: number) => setState((v) => ({ ...v, when: { ...v.when, hour: twelve ? i + (v.when.hour >= 12 ? 12 : 0) : i } })), [twelve]);
+  const setMinute = useCallback((minute: number) => setState((v) => ({ ...v, when: { ...v.when, minute } })), []);
+  const setHalf = useCallback((i: number) => setState((v) => ({ ...v, when: { ...v.when, hour: (v.when.hour % 12) + i * 12 } })), []);
+  return (
+    <WheelSheet isOpen={isOpen} title={title} onClose={onClose} onSave={() => onPick(writeWhen(when))} onClear={value ? onClear : undefined} testId="kito-when-sheet">
+      <div data-kito-wheel-row="when">
+        <DayWheel first={first} last={last} index={when.day - first} onIndex={setDay} />
+        {/* A time reads from left to right in every language. */}
+        <div data-kito-wheel-time="" dir="ltr">
+          <KitoWheel field="hour" name={wheelName("hour", locale)} items={twelve ? HOURS_12 : HOURS_24} index={twelve ? when.hour % 12 : when.hour} onIndex={setHour} round />
+          <span aria-hidden="true">:</span>
+          <KitoWheel field="minute" name={wheelName("minute", locale)} items={MINUTES} index={when.minute} onIndex={setMinute} round />
+          {twelve && <KitoWheel field="half" name={wheelName("dayPeriod", locale)} items={HALVES} index={when.hour >= 12 ? 1 : 0} onIndex={setHalf} />}
+        </div>
+      </div>
     </WheelSheet>
   );
 }

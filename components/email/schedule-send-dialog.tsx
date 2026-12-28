@@ -5,14 +5,25 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { KitoCard, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoWhenSheet } from "@/components/kitomail/kito-wheels";
+import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import { useSettingsStore } from "@/stores/settings-store";
 import { schedulePresets } from "@/lib/schedule-presets";
+import { fromWallClock, getEffectiveTimeZone, parseLocalDateTime } from "@/lib/timezone";
 import { cn, formatDateTime } from "@/lib/utils";
 
 /** `date` as a datetime-local input value, in local time. */
 export function formatLocalDateTimeInput(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** kitomail (r8p): the field's time as it stands there, written like the presets above it. */
+function fieldText(value: string, timeFormat: "12h" | "24h"): string {
+  const wall = parseLocalDateTime(value);
+  if (!wall) return "";
+  return formatDateTime(fromWallClock(wall, getEffectiveTimeZone()), timeFormat, { weekday: "short", month: "short", day: "numeric" });
 }
 
 function defaultScheduleValue(): string {
@@ -64,6 +75,9 @@ export function ScheduleSendDialog({
   const [error, setError] = useState("");
   const fieldRef = useRef<HTMLInputElement>(null);
   const initialTime = initialDate?.getTime();
+  // kitomail (r8p): on Android the field is a row, and day and time are picked in a sheet of kitomail's own.
+  const wheels = useKitoWheels();
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,6 +85,7 @@ export function ScheduleSendDialog({
       ? formatLocalDateTimeInput(new Date(initialTime))
       : defaultScheduleValue());
     setError("");
+    setPicking(false);
   }, [isOpen, initialTime]);
 
   const validate = (candidate: string): string | null => {
@@ -132,19 +147,40 @@ export function ScheduleSendDialog({
           </button>
         ))}
       </div>
-      <Input
-        ref={fieldRef}
-        type="datetime-local"
-        aria-label={heading}
-        aria-invalid={!!error}
-        value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          setError("");
-        }}
-        className={cn(error && "border-destructive")}
-        data-kito-schedule-field=""
-      />
+      {wheels ? (
+        <>
+          <KitoCard testId="kito-schedule-when">
+            <KitoRowButton label={fieldText(value, timeFormat)} onClick={() => setPicking(true)} />
+          </KitoCard>
+          <KitoWhenSheet
+            isOpen={isOpen && picking}
+            title={heading}
+            value={value}
+            back={0}
+            ahead={maxDelayedSend > 0 ? Math.ceil(maxDelayedSend / 86_400) : undefined}
+            onClose={() => setPicking(false)}
+            onPick={(when) => {
+              setPicking(false);
+              setValue(when);
+              setError("");
+            }}
+          />
+        </>
+      ) : (
+        <Input
+          ref={fieldRef}
+          type="datetime-local"
+          aria-label={heading}
+          aria-invalid={!!error}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError("");
+          }}
+          className={cn(error && "border-destructive")}
+          data-kito-schedule-field=""
+        />
+      )}
       {error && <p role="alert" className="mt-2 text-sm text-destructive" data-kito-schedule-error="">{error}</p>}
     </Dialog>
   );
