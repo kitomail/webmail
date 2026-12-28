@@ -28,6 +28,7 @@ import {
   type KitoMonthSize,
 } from "@/components/kitomail/calendar/kito-cal-months";
 import { setKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
+import { KitoCalName } from "@/components/kitomail/calendar/kito-cal-name";
 import { keepKitoCalPlace, kitoCalFormMonth, leaveKitoCalPlace, takeKitoCalPlace, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { KitoCalYear } from "@/components/kitomail/calendar/kito-cal-year";
 import { KitoCalWeek, type KitoWeekData } from "@/components/kitomail/calendar/kito-cal-week";
@@ -431,7 +432,7 @@ function KitoCalMonthScroll({
       <div data-kito-kal-laenge="" style={{ height: length }}>
         {lines.map((row) => (row.week
           ? <KitoCalWeek key={row.key} first={row.week} month={row.month.key} data={data} top={row.top} />
-          : <h2 key={row.key} data-kito-kal-name="" style={{ top: row.top }}>{names(row.month.first)}</h2>
+          : <KitoCalName key={row.key} of={row.month.key} top={row.top}>{names(row.month.first)}</KitoCalName>
         ))}
       </div>
     </div>

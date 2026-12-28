@@ -107,6 +107,26 @@ describe('the month of its own (kitomail r8a)', () => {
     expect(day('2027-01-12').getAttribute('aria-label')).toBe('Tuesday, January 12, 2027, Zahnarzt, Koffer');
   });
 
+  it('shows a week two months share once: each month has its own days only (r8q)', () => {
+    const { container } = setup({
+      events: [event('Silvester', '2026-12-31'), allDay('Skifahren', '2026-12-30', 5), event('Neujahr', '2027-01-01')],
+      tasks: [task('Raketen', '2026-12-31'), task('Aufräumen', '2027-01-02')],
+    });
+    const half = (month: string) => container.querySelector(`[data-kito-kal-in="${month}"][data-kito-kal-woche="2026-12-28"]`)!;
+    const days = (month: string) => [...half(month).children].slice(0, 7).map((cell) => cell.querySelector('[data-kito-kal-zahl]')?.textContent ?? '');
+    expect(days('2026-12')).toEqual(['28', '29', '30', '31', '', '', '']);
+    expect(days('2027-01')).toEqual(['', '', '', '', '1', '2', '3']);
+    // An event over the turn of the month is a bar in each, up to its last day and from its first.
+    const bars = (month: string) => [...half(month).querySelectorAll<HTMLElement>('[data-kito-kal-balken] > span')]
+      .map((bar) => [bar.textContent, bar.style.getPropertyValue('--x'), bar.style.getPropertyValue('--b')]);
+    expect(bars('2026-12')).toEqual([['Skifahren', '2', '2'], ['Silvester', '3', '1'], ['Raketen', '3', '1']]);
+    expect(bars('2027-01')).toEqual([['Skifahren', '4', '3'], ['Neujahr', '4', '1'], ['Aufräumen', '5', '1']]);
+    // No day and no event is there twice.
+    const all = [...container.querySelectorAll<HTMLElement>('[data-kito-kal-tag]')].map((el) => el.dataset.kitoKalTag);
+    expect(new Set(all).size).toBe(all.length);
+    expect(container.querySelector('[data-aus]')).toBeNull();
+  });
+
   it('says how many more there are when a day is full', () => {
     const events = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => event(`t-${id}`, '2027-01-13'));
     const { container } = setup({ events, tasks: [] });
@@ -164,10 +184,15 @@ describe('the month of its own (kitomail r8a)', () => {
       fireEvent.scroll(list);
       act(() => { vi.advanceTimersByTime(300); });
     };
+    // The name the head says is marked in the list: it would shine through the head (r8q).
+    const said = () => [...list.querySelectorAll('[data-kito-kal-name="head"]')].map((name) => name.textContent);
+    expect(said()).toEqual(['January']);
     move(5 * 104 - 207 - 10);
     expect(told).not.toHaveBeenCalled();
+    expect(said()).toEqual(['January']);
     move(10);
     expect(told).toHaveBeenCalledWith(new Date(2027, 1, 1));
+    expect(said()).toEqual(['February']);
   });
 
   it('keeps its place while it is put away as a whole, as printing does (r8d)', () => {

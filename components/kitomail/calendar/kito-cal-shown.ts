@@ -30,6 +30,11 @@ export function useKitoCalShownMonth(): string | null {
   return useSyncExternalStore(subscribe, () => shown && monthKey(shown), () => null);
 }
 
+/** r8q: whether the head names this month (yyyy-MM) or year (yyyy) now. Only the two it changes between are drawn anew. */
+export function useKitoCalNamed(key: string): boolean {
+  return useSyncExternalStore(subscribe, () => !!shown && monthKey(shown).startsWith(key), () => false);
+}
+
 export function kitoCalShown(): Date | null {
   return shown;
 }

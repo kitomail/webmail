@@ -150,6 +150,7 @@ describe('the year on the phone (kitomail r8j)', () => {
     expect(kitoCalShown()).toEqual(new Date(2027, 0, 12));
     act(() => { list().scrollTop = startOf(2028); fireEvent.scroll(list()); vi.advanceTimersByTime(20); });
     expect(kitoCalShown()).toEqual(new Date(2028, 0, 1));
+    expect([...list().querySelectorAll('[data-kito-kal-name="head"]')].map((name) => name.textContent)).toEqual(['2028']);
     expect(props.onVisibleDateChange).not.toHaveBeenCalledWith(new Date(2028, 0, 1));
     act(() => { vi.advanceTimersByTime(400); });
     expect(props.onVisibleDateChange).toHaveBeenLastCalledWith(new Date(2028, 0, 1));

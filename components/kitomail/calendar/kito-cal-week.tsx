@@ -63,18 +63,24 @@ export function useKitoEventLook(calendars: Map<string, Calendar>, emails: strin
   }), [calendars, paint, emailsFor]);
 }
 
-/** One week: seven days to tap and, by form, dots under the numbers or the events' titles as bars. `month` greys the days of others. */
+/**
+ * One week: seven days to tap and, by form, dots under the numbers or the events' titles as bars.
+ * `month` greys the days of others. With titles, where the months stand below one another, their
+ * places stay empty (r8q, 28.12.2026): the week a month ends in was there twice, with its events.
+ */
 export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }: { first: Date; month?: string; data: KitoWeekData; top?: number }) {
   const t = useTranslations("calendar");
   const look = useKitoEventLook(data.calendars, data.emails);
   const { form, today, selected, events, tasks, recentEventId, fullDate } = data;
   const key = dayKey(first);
   const titles = form === "titles";
+  const only = titles ? month : undefined;
 
   const { days, segments, dayTasks, eventRows, fit } = useMemo(() => {
     const week = weekDays(first);
-    const parts = packWeek(events.get(key) ?? [], first, (event) => event.id === recentEventId);
-    const taskLists = week.map((day) => tasks.get(dayKey(day)) ?? []);
+    const drawn = week.map((day) => !only || monthKey(day) === only);
+    const parts = packWeek(events.get(key) ?? [], first, (event) => event.id === recentEventId, [drawn.indexOf(true), drawn.lastIndexOf(true)]);
+    const taskLists = week.map((day, i) => (drawn[i] ? tasks.get(dayKey(day)) ?? [] : []));
     const rows = week.map((_, i) => parts.reduce(
       (most, part) => (i >= part.startIndex && i < part.startIndex + part.span ? Math.max(most, part.row + 1) : most),
       0,
@@ -86,7 +92,7 @@ export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }
       eventRows: rows,
       fit: titles ? fitMonthWeek(parts, rows, taskLists.map((list) => list.length), KITO_TITLE_ROWS) : null,
     };
-  }, [first, key, events, tasks, recentEventId, titles]);
+  }, [first, key, events, tasks, recentEventId, titles, only]);
 
   const nameOf = (title: string | undefined, none: string) => title || none;
   // The same for a picked day as for any other: worked out once.
@@ -104,6 +110,7 @@ export const KitoCalWeek = memo(function KitoCalWeek({ first, month, data, top }
       {days.map((day, i) => {
         const { date, parts, label } = perDay[i];
         const isToday = date === today;
+        if (only && monthKey(day) !== only) return <span key={date} data-kito-kal-leer="" />;
         return (
           <button
             key={date}

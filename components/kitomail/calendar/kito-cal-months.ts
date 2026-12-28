@@ -156,12 +156,12 @@ export interface KitoCalPart<T> {
 /**
  * The bars of one week and their rows, as Bulwark's month packs them (packWeekSegments): by first
  * day, the longer ones first, whole days before times. `isFirst` gets its days' first free row
- * before all others.
+ * before all others. `within` are the first and last day drawn (r8q): a bar ends there.
  */
-export function packWeek<T>(items: KitoCalItem<T>[], weekStart: Date, isFirst: (event: T) => boolean = () => false): KitoCalPart<T>[] {
+export function packWeek<T>(items: KitoCalItem<T>[], weekStart: Date, isFirst: (event: T) => boolean = () => false, within: [number, number] = [0, 6]): KitoCalPart<T>[] {
   const parts = items.map((item) => {
-    const startIndex = Math.max(0, differenceInCalendarDays(item.startDay, weekStart));
-    const endIndex = Math.min(6, differenceInCalendarDays(item.endDay, weekStart));
+    const startIndex = Math.max(within[0], differenceInCalendarDays(item.startDay, weekStart));
+    const endIndex = Math.min(within[1], differenceInCalendarDays(item.endDay, weekStart));
     return { item, startIndex, span: endIndex - startIndex + 1, row: 0 };
   }).filter((part) => part.span > 0);
   parts.sort((a, b) => Number(isFirst(b.item.event)) - Number(isFirst(a.item.event))

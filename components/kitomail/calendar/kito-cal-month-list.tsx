@@ -11,6 +11,7 @@ import {
   useCalendarStore,
   useSettingsStore,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
+import { useKitoCalSlotHeight } from "@/components/kitomail/calendar/kito-cal-data";
 import type { KitoCalMonthProps } from "@/components/kitomail/calendar/kito-cal-month";
 import { byWeek, dayKey, monthKey, parseDay, weeksOfMonth } from "@/components/kitomail/calendar/kito-cal-months";
 import { takeKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
@@ -134,12 +135,8 @@ export function KitoCalMonthList({
   useLayoutEffect(() => {
     if (list.current) list.current.scrollTop = 0;
   }, [selected]);
-  // The view starts below the small month: what stands above the list (a notice) as well.
-  useLayoutEffect(() => {
-    const view = list.current?.parentElement;
-    view?.style.setProperty("--kal-fach", `${gridHeight}px`);
-    return () => { view?.style.removeProperty("--kal-fach"); };
-  }, [gridHeight]);
+  // The view starts below the small month (what stands above the list, a notice, as well), and the head's glass covers it.
+  useKitoCalSlotHeight(list, gridHeight);
   useKitoCalSwipe(list, (step) => pick(addDays(parseDay(selected), step)));
   useKitoCalPress(list, {
     onTap: (target) => {

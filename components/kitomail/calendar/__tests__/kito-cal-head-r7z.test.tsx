@@ -136,6 +136,19 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     expect(container.querySelector('[data-kito-kal-fach]')).not.toBeNull();
   });
 
+  it('has its glass behind the row in every view of the block, and none with the search\'s results (r8q)', () => {
+    const { container, props, rerender } = setup();
+    const glass = () => container.querySelector('[data-kito-kal-kopf] > [data-kito-kal-glas]');
+    for (const viewMode of ['month', 'week', 'day', 'agenda', 'tasks'] as const) {
+      rerender(<KitoCalToolbar {...props} viewMode={viewMode} />);
+      expect(glass()?.getAttribute('aria-hidden')).toBe('true');
+      // It goes with the row, also where the bars are put away without a slide.
+      expect(glass()?.hasAttribute('data-kito-kal-gleitet')).toBe(true);
+    }
+    rerender(<KitoCalToolbar {...props} mobileSearchField={<input aria-label="q" />} found />);
+    expect(glass()).toBeNull();
+  });
+
   it('brings the bars back with another view and with Today', () => {
     const { rerender, props } = setup();
     expect(rest).not.toHaveBeenCalled();

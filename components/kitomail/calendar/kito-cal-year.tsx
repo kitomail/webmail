@@ -6,6 +6,7 @@ import { KITO_FOOT_AWAY, kitoHeadAway, useCalendarLocale } from "@/components/ki
 import { leaveKitoYear } from "@/components/kitomail/calendar/kito-cal-form";
 import type { KitoCalMonthProps } from "@/components/kitomail/calendar/kito-cal-month";
 import { dayKey, monthKey, parseDay, rowIndexAt, rowsBetween, type WeekStart } from "@/components/kitomail/calendar/kito-cal-months";
+import { KitoCalName } from "@/components/kitomail/calendar/kito-cal-name";
 import { keepKitoCalPlace, leaveKitoCalPlace, takeKitoCalPlace, type KitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { setKitoCalShown } from "@/components/kitomail/calendar/kito-cal-shown";
 import { KITO_YEAR_NAME, layoutYears, monthColumns, monthsOfYear, yearColumns, yearDigits, yearStart, type KitoYear } from "@/components/kitomail/calendar/kito-cal-years";
@@ -283,7 +284,7 @@ const YearBlock = memo(function YearBlock({ year, top, today, weekStartsOn, name
 }) {
   return (
     <section data-kito-kal-jahr={year} style={{ top }}>
-      <h2 data-kito-kal-name="">{names.year(new Date(year, 0, 1))}</h2>
+      <KitoCalName of={String(year)}>{names.year(new Date(year, 0, 1))}</KitoCalName>
       <div>
         {monthsOfYear(year).map((key, month) => {
           const first = new Date(year, month, 1);

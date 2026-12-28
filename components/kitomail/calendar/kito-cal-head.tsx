@@ -38,8 +38,7 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  *
  * The pill and the bars at the bottom go and come back with the scrolling as in Mail
  * (components/providers/kito-head-auto-hide.tsx). While the pill is away that marks this head with
- * `data-kito-kal-weg`: kitomail.css (1z-z219) then moves the row up and makes it glass; with the
- * pill there it is opaque.
+ * `data-kito-kal-weg`: kitomail.css (1z-z219, 1z-z232) then moves the row up.
  *
  * `data-kito-kal-ansicht` names the view for the stylesheet, `data-kito-kal-suche` a search that has
  * taken the view's place.
@@ -56,6 +55,10 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  * r8b (26.12.2026): opening the search changes the pill alone. Until something is typed the view is
  * still there, and so are its month, Today, the view menu and the weekdays (`data-kito-kal-sucht`
  * keeps the pill in place meanwhile); the view does not jump.
+ *
+ * r8q (28.12.2026): the head is glass all the time, also with the pill there (`data-kito-kal-glas`,
+ * behind the row, the weekdays and what the view puts there; it goes with them). A calendar system
+ * without the block's own views keeps the opaque head.
  *
  * r8j (27.12.2026): the year, a form of the month for the menu, has its number for a name and no
  * weekdays. The month's name leads to it, as the other views' leads to the month.
@@ -250,6 +253,7 @@ export function KitoCalHead({
       )}
       {!results && form && (
         <>
+          <div data-kito-kal-glas="" data-kito-kal-gleitet="" aria-hidden="true" />
           {hasDates && !inYear && (
             <div data-kito-kal-tage="" data-kito-kal-gleitet="" aria-hidden="true">
               {letters.map((letter, i) => <span key={i}>{letter}</span>)}
