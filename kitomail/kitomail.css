@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z231 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z234 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -5839,4 +5839,68 @@ html body [data-kito-transfer-bar="paused"]:not(#k1) > div{background:#eab308}
   [data-kito-wheel-time] > [data-kito-wheel="half"]:not(#k1){flex-basis:52px}
   /* Abwesenheit: Hinweis zum Filterskript mit dem Abstand der anderen Hinweise */
   html body [data-kito-sec] > [data-testid="vacation-filter-warning"]:not(#k1):not(#k2){margin-top:16px!important}
+}
+
+/* 1z-z232 · Suchpille, Navigation und runde Knöpfe gleiten weich und blenden, Kalenderkopf immer Glas */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-kopf-weg:300ms;--mz-kopf-zurueck:380ms;--mz-gleiten-weg:120ms cubic-bezier(.4,0,1,1);--mz-gleiten-zurueck:220ms cubic-bezier(.32,.72,0,1);--mz-weich-weg:var(--mz-kopf-weg) cubic-bezier(.4,0,.2,1);--mz-weich-zurueck:var(--mz-kopf-zurueck) cubic-bezier(.32,.72,0,1);--mz-blende-weg:opacity 180ms linear;--mz-blende-zurueck:opacity 260ms linear 40ms;--mz-blende-weit:36px}
+  /* Suchpille */
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head]):not(#k1):not(#k2){transition:transform var(--mz-weich-zurueck),var(--mz-blende-zurueck)}
+  html body[data-theme-skin="mizu"] [data-kito-settings-head]:not(#h1):not(#h2):not(#h3):not(#h4){transition:transform var(--mz-weich-zurueck),var(--mz-blende-zurueck)}
+  html body[data-theme-skin="mizu"] :is(header[data-mobile-mail-header],[data-kito-files-head],[data-kito-settings-head])[data-kito-head-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){opacity:0;pointer-events:none;transition:transform var(--mz-weich-weg),var(--mz-blende-weg),box-shadow 0s linear var(--mz-kopf-weg)}
+  /* Navigation und runde Knöpfe */
+  html body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:right var(--mz-nav-dauer) ease,width var(--mz-nav-dauer) ease,translate var(--mz-weich-zurueck),var(--mz-blende-zurueck)!important}
+  html body[data-theme-skin="mizu"] :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html body[data-theme-skin="mizu"] [data-kito-kal-kopf] ~ * button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html body[data-theme-skin="mizu"] [data-kito-kal-kopf] ~ button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-weich-zurueck),var(--mz-blende-zurueck)!important}
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html[data-kito-has-head-away]:not([data-kito-has-nav-pinned]):not(.kp):not(kp):not(kp) body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html body[data-theme-skin="mizu"] nav[data-mobile-navigation][data-kito-mz-nav][data-kito-bar-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 var(--mz-blende-weit);opacity:0;pointer-events:none;transition:right var(--mz-nav-dauer) ease,width var(--mz-nav-dauer) ease,translate var(--mz-weich-weg),var(--mz-blende-weg)!important}
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html[data-kito-has-head-away]:not([data-kito-has-nav-pinned]):not(.kp):not(kp):not(kp) body[data-theme-skin="mizu"] :is([data-floating-compose],[data-kito-plus],button[data-kito-empty-fab]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] [data-kito-kal-kopf] ~ * button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8),
+  html:not([data-kito-has-nav-pinned]):not(kp) body[data-theme-skin="mizu"][data-kito-foot-away] [data-kito-kal-kopf] ~ button[data-tour="create-event-button"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 var(--mz-blende-weit);opacity:0;pointer-events:none;transition:all .2s cubic-bezier(.4,0,.2,1),translate var(--mz-weich-weg),var(--mz-blende-weg)!important}
+  /* Kalender: Kopf immer Glas */
+  body[data-theme-skin="mizu"]{--kal-hin:var(--mz-weich-weg);--kal-her:var(--mz-weich-zurueck)}
+  [data-kito-kal-glas]{position:absolute;z-index:0;left:0;right:0;top:0;height:calc(var(--kal-kopf) + var(--kal-fach,0px));background-color:var(--kal-glas);-webkit-backdrop-filter:var(--kal-filter);backdrop-filter:var(--kal-filter);pointer-events:none!important;transition:transform var(--kal-her)}
+  [data-kito-kal-weg] > [data-kito-kal-glas]{top:var(--kal-weg);height:calc(var(--kal-kopf) + var(--kal-fach,0px) - var(--kal-weg));transform:translateY(calc(-1 * var(--kal-weg)));transition:transform var(--kal-hin),top 0s linear var(--mz-kopf-weg),height 0s linear var(--mz-kopf-weg)}
+  [data-kito-kal-kopf][data-kito-kal-form][data-kito-kal-weg]::after{content:none}
+  [data-kito-kal-kopf][data-kito-kal-form][data-kito-kal-ansicht] :is([data-kito-kal-band],[data-kito-kal-fach]){background-color:transparent;transition:transform var(--kal-her)}
+  [data-kito-kal-kopf][data-kito-kal-form][data-kito-kal-ansicht][data-kito-kal-weg] :is([data-kito-kal-band],[data-kito-kal-fach]){transition:transform var(--kal-hin)}
+  [data-kito-kal-name]{transition:opacity 150ms linear}
+  [data-kito-kal-kopf]:not([data-kito-kal-weg]) ~ [data-tour="calendar-view"] [data-kito-kal-name="head"]{opacity:0}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){
+  html body[data-theme-skin="mizu"] [data-kito-kal-name]{transition:none}
+}
+
+/* 1z-z233 · Leiste in der offenen Mail und beim Schreiben gleiten und blenden ebenso */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] :is([data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer])):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){transition:translate var(--mz-weich-zurueck),var(--mz-blende-zurueck)!important}
+  html body[data-theme-skin="mizu"] :is([data-viewer-top-toolbar="column"] [data-reader-toolbar-end],[data-composer-footer]:not([data-mv-compose-footer]))[data-kito-bar-away]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8){translate:0 var(--mz-blende-weit);opacity:0;pointer-events:none;transition:translate var(--mz-weich-weg),var(--mz-blende-weg)!important}
+}
+
+/* 1z-z234 · Alle Knöpfe mit einem Aussehen */
+@media (max-width:767px){
+  [data-theme-skin="mizu"]{--mz-knopf-linie:#E3E2E6;--mz-knopf-haar:var(--kito-haar,.5px);--mz-knopf-text:17px;--mz-knopf-klein:32px;--mz-knopf-klein-text:15px}
+  html.dark [data-theme-skin="mizu"],html.dark[data-theme-skin="mizu"]{--mz-knopf-linie:rgba(255,255,255,.14)}
+  /* 1) Runde Knöpfe und leere Listen */
+  body[data-theme-skin="mizu"] :is([data-reader-toolbar-start] > button:not([data-overflow-priority]):nth-of-type(1),[data-kito-cv-head] [data-kito-cv-btn],[data-kito-sheet-head] :is([data-kito-sheet-back],[data-kito-sheet-close],[data-kito-sheet-cancel],[data-kito-sheet-more],[data-kito-sheet-save]:not([data-kito-sheet-danger])),[data-composer-header] :is([data-testid="composer-close"],[data-kito-compose-schedule]),[data-kito-drawer-close],[data-kito-drawer-create],[data-kito-drawer] [data-section-name] ~ button:not([data-section-name]),[data-kito-drawer-body] :is([data-kito-cal-section],div[data-kito-section]) > button:not(:first-child),[role="dialog"][class*="w-[300px]"] > div.border-t.flex > :is(button,a),[data-kito-empty-actions] button){--mz-stein-flaeche:var(--mz-karte-flaeche);--mz-stein-rand:var(--mz-knopf-linie);--mz-stein-licht:0 0 #0000;--mz-stein-schatten:var(--mz-taste-schatten);--mz-stein-filter:none;--mz-sl-stein-flaeche:var(--mz-karte-flaeche);--mz-sl-stein-rand:var(--mz-knopf-linie);--mz-sl-stein-schatten:var(--mz-taste-schatten)}
+  html body[data-theme-skin="mizu"] :is([data-reader-toolbar-start] > button:not([data-overflow-priority]):nth-of-type(1),[data-kito-cv-head] [data-kito-cv-btn],[data-kito-sheet-head] :is([data-kito-sheet-back],[data-kito-sheet-close],[data-kito-sheet-cancel],[data-kito-sheet-more],[data-kito-sheet-save]:not([data-kito-sheet-danger])),[data-composer-header] :is([data-testid="composer-close"],[data-kito-compose-schedule]),[data-kito-drawer-close],[data-kito-drawer-create],[data-kito-drawer] [data-section-name] ~ button:not([data-section-name]),[data-kito-drawer-body] :is([data-kito-cal-section],div[data-kito-section]) > button:not(:first-child),[role="dialog"][class*="w-[300px]"] > div.border-t.flex > :is(button,a),[data-kito-empty-actions] button):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){border-width:var(--mz-knopf-haar)!important}
+  html body[data-theme-skin="mizu"] :is(.login-frame [data-window-beside-controls] > div > button,[data-testid="login-accessibility-button"]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){background:var(--mz-karte-flaeche)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:var(--mz-knopf-haar) solid var(--mz-knopf-linie)!important;box-shadow:var(--mz-taste-schatten)!important;color:var(--k-fg)!important}
+  html body[data-theme-skin="mizu"] [data-kito-empty-actions] button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){font-size:var(--mz-knopf-text)!important}
+  /* 2) Knöpfe mit Text, 48 px; 4) Antworten beim Absender */
+  html body[data-theme-skin="mizu"] :is([data-mv-reply-row] > button,:is([data-mv-conversation-actions],[data-mv-mobile-sender-actions]) > button.rounded-full):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){background:var(--mz-karte-flaeche)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:var(--mz-knopf-haar) solid var(--mz-knopf-linie)!important;box-shadow:var(--mz-taste-schatten)!important;color:var(--k-fg)!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row] > button svg:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){width:22px!important;height:22px!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more] > button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){padding:0 2px!important;font-size:var(--mz-knopf-text)!important;line-height:1.1!important;text-align:center!important}
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more] > button svg:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){display:none!important}
+  html body[data-theme-skin="mizu"] :is([data-kito-cv-action],[data-testid="answer-bars"] button[aria-pressed="false"]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){border:var(--mz-knopf-haar) solid var(--mz-knopf-linie)!important}
+  /* 3) Knöpfe mit Text, 32 px */
+  html body[data-theme-skin="mizu"] [data-kito-kal-knopf]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){background:var(--mz-karte-flaeche)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:var(--mz-knopf-haar) solid var(--mz-knopf-linie)!important;box-shadow:var(--mz-taste-schatten)!important;color:var(--k-fg)!important;font-weight:500}
+  html body[data-theme-skin="mizu"] :is([data-testid="unsubscribe-card"],[data-testid="external-content-notice"]) button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13),
+  html body[data-theme-skin="mizu"] .toast-item button:not([data-toast-close]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13),
+  html body[data-theme-skin="mizu"] [data-tour="calendar-view"] [role="alert"] > button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){background:var(--mz-karte-flaeche)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:var(--mz-knopf-haar) solid var(--mz-knopf-linie)!important;box-shadow:var(--mz-taste-schatten)!important;color:var(--k-fg)!important;height:var(--mz-knopf-klein)!important;min-height:var(--mz-knopf-klein)!important;padding:0 14px!important;border-radius:9999px!important;font-size:var(--mz-knopf-klein-text)!important;font-weight:500!important}
+}
+@media (max-width:349px){
+  html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more] > button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){font-size:var(--mz-knopf-klein-text)!important}
 }
