@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { rejectCrossOriginRequest } from '@/lib/security/same-origin';
 import { getStore } from '@/lib/shared-store';
 import { getStalwartCredentials } from '@/lib/stalwart/credentials';
+import { settingsAccountOf } from '@/lib/kito-settings-account';
 import { isStoreUnavailable } from '@/lib/stored-data-errors';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -62,14 +63,22 @@ export async function POST(request: NextRequest) {
 
     const creds = await getStalwartCredentials(request);
     if (!creds) return NextResponse.json({ error: 'Not authenticated' }, { status: 401, headers: NO_STORE });
+    // kitomail (28.12.2026): under the account's main address, like its settings
+    // file. The row holds the name in the clear and went under the login as
+    // typed, so it was not found when the account was deleted.
+    const owner = await settingsAccountOf(creds.serverUrl, creds.authHeader);
+    if (owner === 'unreachable') {
+      return NextResponse.json({ error: 'Temporarily unavailable' }, { status: 503, headers: { ...NO_STORE, 'Retry-After': '30' } });
+    }
+    if (!owner) return NextResponse.json({ error: 'Not authenticated' }, { status: 401, headers: NO_STORE });
     // Per account, not per address: one hour-long counter per signed-in
     // account, so nobody can fill the counter store by changing addresses.
-    const account = createHash('sha256').update(`${creds.serverUrl}\n${creds.accountName}`).digest('base64url');
+    const account = createHash('sha256').update(`${owner.serverUrl}\n${owner.account}`).digest('base64url');
     const newRows = await getStore().counters.reserve([
       { key: `device-register:${account}`, max: REGISTER_PER_HOUR, windowMs: 60 * 60 * 1000 },
     ]).catch(() => ({ ok: true }));
     if (!newRows.ok) return NextResponse.json({ error: 'rate limited' }, { status: 429, headers: NO_STORE });
-    const created = await registerDevice(creds.accountName, creds.serverUrl, info);
+    const created = await registerDevice(owner.account, owner.serverUrl, info);
     return NextResponse.json({ ...created, wipe: null }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof Error && error.name === new TooManyDevicesError().name) {

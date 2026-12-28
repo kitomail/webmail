@@ -86,6 +86,7 @@ import {
   putDeviceRecord,
   type DeviceRecord,
 } from '@/lib/store/client/keys';
+import { generateAccountId } from '@/lib/account-utils';
 import { onAccountRemoved, useAccountStore, type AccountEntry } from '@/stores/account-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePolicyStore } from '@/stores/policy-store';
@@ -734,6 +735,11 @@ async function checkInRecord(record: DeviceRecord, now: number): Promise<void> {
 function ownsRow(row: RegisteredRow, account: AccountEntry): boolean {
   if (serverKey(row.server) !== serverKey(account.serverUrl)) return false;
   const user = row.user.toLowerCase();
+  // kitomail (28.12.2026): the row names the account's main address
+  // (app/api/devices), which an alias signed in here isn't. The server
+  // confirmed it for this account at sign-in.
+  const confirmed = generateAccountId(user, account.serverUrl).toLowerCase();
+  if (account.serverIdentifiers?.some((id) => id.toLowerCase() === confirmed)) return true;
   return [account.username, account.email].some((candidate) => {
     const name = candidate?.toLowerCase();
     if (!name) return false;

@@ -1042,7 +1042,9 @@ function LoginPageContent() {
     );
   }
 
-  const saveUsername = (username: string) => {
+  const saveUsername = (typed: string) => {
+    // kitomail (28.12.2026): one name per account, as it signs in (signInName).
+    const username = typed.trim().toLowerCase();
     const saved = localStorage.getItem("webmail_usernames");
     let usernames: string[] = [];
 

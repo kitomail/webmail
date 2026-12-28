@@ -6,6 +6,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const creds = vi.hoisted(() => ({ value: null as null | { accountName: string; serverUrl: string } }));
 vi.mock('@/lib/stalwart/credentials', () => ({ getStalwartCredentials: async () => creds.value }));
+// kitomail: the row goes under the account the mail server names for the credential.
+const owner = vi.hoisted(() => ({ main: null as null | string, answer: null as null | 'unreachable' | 'refused' }));
+vi.mock('@/lib/kito-settings-account', () => ({
+  settingsAccountOf: async (serverUrl: string) => {
+    if (owner.answer) return owner.answer === 'refused' ? null : owner.answer;
+    return { account: owner.main ?? creds.value!.accountName, serverUrl };
+  },
+}));
 
 const admin = vi.hoisted(() => ({ allowed: true }));
 // Each test is its own address, and starts with no counters (new rows are counted per account).
@@ -62,6 +70,8 @@ beforeEach(() => {
   vi.stubEnv('ADMIN_STATE_DIR', dir);
   admin.allowed = true;
   creds.value = null;
+  owner.main = null;
+  owner.answer = null;
 });
 
 afterEach(() => {
@@ -80,6 +90,28 @@ describe('POST /api/devices', () => {
     const { id } = await register();
     expect(id.split('/')[0]).toBe((await registry.listDevices()).devices[0].userKey);
     expect((await registry.getDevice(id))?.user).toBe('alice@example.org');
+  });
+
+  // kitomail (28.12.2026): each spelling had a folder of its own, with the name in the clear.
+  it('puts every spelling and alias under the account\'s main address', async () => {
+    owner.main = 'mia@example.org';
+    for (const accountName of ['mia@example.org', 'MIA@example.org', 'mia', 'alias@example.org']) {
+      creds.value = { accountName, serverUrl: 'https://mail.example.org' };
+      expect((await checkIn(request('/api/devices', { platform: 'x', appVersion: '1' }))).status).toBe(200);
+    }
+    const { devices, total } = await registry.listDevices();
+    expect(total).toBe(4);
+    expect(new Set(devices.map((device) => device.userKey)).size).toBe(1);
+    expect(new Set(devices.map((device) => device.user))).toEqual(new Set(['mia@example.org']));
+  });
+
+  it('registers nothing while the mail server cannot say whose session it is', async () => {
+    creds.value = { accountName: 'mia', serverUrl: 'https://mail.example.org' };
+    owner.answer = 'unreachable';
+    expect((await checkIn(request('/api/devices', { platform: 'x', appVersion: '1' }))).status).toBe(503);
+    owner.answer = 'refused';
+    expect((await checkIn(request('/api/devices', { platform: 'x', appVersion: '1' }))).status).toBe(401);
+    expect((await registry.listDevices()).total).toBe(0);
   });
 
   it('refuses another site', async () => {

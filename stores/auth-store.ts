@@ -1220,6 +1220,18 @@ function loadIdentities(rawIdentities: Identity[], username: string): { identiti
  * @param accountId The account to apply for; defaults to the active account.
  */
 /**
+ * Another account becomes the active one: the last changes of the one before
+ * go to its own copy, and settings sync is off until the new one's settings
+ * are loaded. kitomail (28.12.2026): signing in to a second account left it
+ * on, where only a switch between two turned it off.
+ */
+function leaveSettingsSync(): void {
+  const settings = useSettingsStore.getState();
+  void settings.flushSync();
+  settings.disableSync();
+}
+
+/**
  * Load the account's synced settings and turn syncing back on for it. Every
  * path that makes an account active after sync was switched off for the
  * previous one must run this, or later edits are never saved to the server.
@@ -1777,6 +1789,22 @@ function signInTarget(serverUrl: string, accountId?: string | null): AccountEntr
   return account;
 }
 
+/**
+ * The name to sign in with. The mail server takes one in any case, but here an
+ * account is named by it, so `Mia@` and `mia@` were two accounts with their own
+ * favourites, hidden calendars and kept mail. kitomail (28.12.2026): a new one
+ * is in lower case. An account this browser already has keeps its spelling, or
+ * what it kept here would not be found again.
+ */
+export function signInName(typedUsername: string, serverUrl: string, target?: AccountEntry): string {
+  const name = toAsciiEmail(typedUsername.trim()).toLowerCase();
+  if (target) return target.username.toLowerCase() === name ? target.username : name;
+  const same = useAccountStore.getState().accounts.filter((account) => (
+    account.username.toLowerCase() === name && account.id === generateAccountId(account.username, serverUrl)
+  ));
+  return (same.find((account) => account.username === name) ?? same[0])?.username ?? name;
+}
+
 /** A targeted sign-in must not revive a removed entry or reveal another login's mail. */
 async function verifySignInTarget(client: JMAPClient, target: AccountEntry | undefined): Promise<void> {
   if (!target) return;
@@ -2003,7 +2031,7 @@ async function adoptProviderSession(
   },
 ): Promise<void> {
   const { serverUrl: ssoServerUrl, accessToken: access_token, expiresIn: expires_in, remember, slot } = session;
-  const typed = session.typedUsername ? toAsciiEmail(session.typedUsername) : '';
+  const typed = session.typedUsername ? signInName(session.typedUsername, ssoServerUrl) : '';
   const accountStore = useAccountStore.getState();
   // Unknown until the session names it. A renewal without it would be the active account's.
   let boundAccountId: string | undefined;
@@ -2025,6 +2053,7 @@ async function adoptProviderSession(
 
   const prevAccountId = get().activeAccountId;
   if (prevAccountId && prevAccountId !== accountId) {
+    leaveSettingsSync();
     snapshotAccount(prevAccountId);
     clearAllStores();
   }
@@ -2159,13 +2188,13 @@ export const useAuthStore = create<AuthState>()(
         // Sign in with the ASCII (punycode) form of an IDN domain, the form
         // Stalwart stores and reports back in the session and identities, so
         // `user@bücher.de` and `user@xn--bcher-kva.de` are one account (#1100).
-        const username = toAsciiEmail(typedUsername);
-
+        // And in lower case, so every spelling is one account too (signInName).
         try {
           // Resolve account/slot info up front so the TOTP exchange can target
           // the right per-account refresh-token cookie slot.
           const accountStore = useAccountStore.getState();
           const target = signInTarget(serverUrl, targetId);
+          const username = signInName(typedUsername, serverUrl, target);
           const accountId = generateAccountId(username, serverUrl);
           if (target && accountId !== target.id) throw new Error('Invalid username or password');
           const cookieSlot = accountStore.hasAccount(username, serverUrl)
@@ -2290,6 +2319,7 @@ export const useAuthStore = create<AuthState>()(
           // don't write into stores we're about to wipe.
           const prevAccountId = get().activeAccountId;
           if (prevAccountId && prevAccountId !== accountId) {
+            leaveSettingsSync();
             snapshotAccount(prevAccountId);
             clearAllStores();
           }
@@ -2458,6 +2488,7 @@ export const useAuthStore = create<AuthState>()(
 
           const prevAccountId = get().activeAccountId;
           if (prevAccountId && prevAccountId !== accountId) {
+            leaveSettingsSync();
             snapshotAccount(prevAccountId);
             clearAllStores();
           }
@@ -2691,6 +2722,7 @@ export const useAuthStore = create<AuthState>()(
           // the new account starts with a clean email/contact/calendar state.
           const prevAccountId = get().activeAccountId;
           if (prevAccountId && prevAccountId !== accountId) {
+            leaveSettingsSync();
             snapshotAccount(prevAccountId);
             clearAllStores();
           }

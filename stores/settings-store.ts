@@ -85,6 +85,9 @@ let requestSync: (() => void) | null = null;
 // another account's. enableSync leaves sync off for it, or the next change
 // would push the other account's settings under its name (#1185).
 let blockedSyncAccountId: string | null = null;
+// kitomail (28.12.2026): the account whose settings were loaded last, so
+// enableSync also sends what changed between the load and itself.
+let loadedSyncAccountId: string | null = null;
 
 // settings-storage is one store for the whole browser. This key names the
 // account whose server copy it currently mirrors, so a different account
@@ -474,12 +477,17 @@ async function syncSettingsJob(job: SettingsSyncJob, retries = 1, opts?: { keepa
     syncWarn('Settings sync could not reach the server; the changes stay marked to send:', error);
     return;
   }
+  // kitomail (28.12.2026): only for the account that was refused. The last push
+  // of the account before can end after another one's sync began.
+  const stop = () => {
+    if (syncUsername === job.username && syncServerUrl === job.serverUrl) syncEnabled = false;
+  };
   if (res.status === 404) {
     syncWarn('Settings sync endpoint returned 404, disabling sync');
-    syncEnabled = false;
+    stop();
   } else if (res.status === 403) {
     syncWarn('Settings sync rejected (identity mismatch), disabling sync');
-    syncEnabled = false;
+    stop();
   } else if (res.status >= 500 && retries > 0) {
     const body = await res.json().catch(() => ({}));
     syncWarn('Settings sync got server error:', body.error || `status ${res.status}`, '- retrying...');
@@ -2620,7 +2628,7 @@ export const useSettingsStore = create<SettingsState>()(
         syncServerUrl = serverUrl;
         syncEnabled = true;
         syncLog('Settings sync enabled for', username);
-        if (pushAfterLoad) {
+        if (pushAfterLoad || (loadedSyncAccountId === accountId && hasUnsyncedChanges())) {
           pushAfterLoad = false;
           if (mayPush(get().settingsSyncDisabled)) requestSync?.();
         }
@@ -2643,6 +2651,15 @@ export const useSettingsStore = create<SettingsState>()(
 
       loadFromServer: async (username: string, serverUrl: string) => {
         const accountId = generateAccountId(username, serverUrl);
+        // kitomail (28.12.2026): sync still stood on the account before until
+        // enableSync, so a change between this load and that call sent the
+        // new account's settings to the other one's file. Its last changes go
+        // out now, and nothing after them.
+        if (syncEnabled && (syncUsername !== username || syncServerUrl !== serverUrl)) {
+          void get().flushSync();
+          get().disableSync();
+        }
+        loadedSyncAccountId = null;
         const owner = readSettingsOwner();
         const heldByOther = owner !== null && owner !== accountId;
         // The local settings belong to another account and this one's could
@@ -2685,6 +2702,7 @@ export const useSettingsStore = create<SettingsState>()(
             writeSettingsOwner(accountId);
             forgetSignedOutChoices();
             pushAfterLoad = localTemplatesAhead(null, accountId) || hasUnsyncedChanges();
+            loadedSyncAccountId = accountId;
             return false;
           }
           if (settings && typeof settings === 'object') {
@@ -2705,6 +2723,7 @@ export const useSettingsStore = create<SettingsState>()(
             forgetSignedOutChoices();
             // Changes kept over the server copy go up now.
             pushAfterLoad = localTemplatesAhead(settings, accountId) || hasUnsyncedChanges();
+            loadedSyncAccountId = accountId;
             syncLog('Settings loaded from server successfully');
             void settingsHooks.onSettingsSync.emit({ direction: 'pulled' });
             // The per-account preferred sender identity (#507) is re-applied by

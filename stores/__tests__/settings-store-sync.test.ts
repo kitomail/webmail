@@ -4,7 +4,7 @@ const apiFetch = vi.hoisted(() => vi.fn());
 
 vi.mock('@/lib/browser-navigation', () => ({ apiFetch }));
 
-import { useSettingsStore } from '../settings-store';
+import { useSettingsStore, onSettingsLoadSettled } from '../settings-store';
 import { useTemplateStore } from '../template-store';
 import { useCalendarStore } from '../calendar-store';
 
@@ -301,6 +301,96 @@ describe('template push after a server load', () => {
     addLocal();
 
     expect(await login()).toHaveLength(0);
+  });
+});
+
+// kitomail (28.12.2026): signing in to a second account in the same browser. Sync
+// stood on the first one until enableSync, after the second one's settings were in.
+describe('a second account in the same browser', () => {
+  const SERVER = 'https://mail.example.com';
+  type Blob = Record<string, unknown>;
+  let files: Record<string, Blob | null>;
+  let pushed: Array<{ username: string; settings: Blob }>;
+  let refuse: string | null;
+
+  beforeEach(() => {
+    localStorage.removeItem('settings-sync-stamps');
+    localStorage.removeItem('settings-sync-owner');
+    files = {
+      'mia@example.com': { trustedSenders: ['friend-of-mia@example.org'], explicitSettings: ['trustedSenders'] },
+      'ben@example.com': { trustedSenders: ['friend-of-ben@example.org'], explicitSettings: ['trustedSenders'] },
+    };
+    pushed = [];
+    refuse = null;
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        const body = JSON.parse(init.body as string);
+        if (refuse === body.username) return new Response('{}', { status: 403 });
+        pushed.push(body);
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      const name = (init.headers as Record<string, string>)['x-settings-username'];
+      return new Response(JSON.stringify({ settings: files[name] }), { status: 200 });
+    });
+    useSettingsStore.getState().disableSync();
+    useSettingsStore.setState({ settingsSyncDisabled: false });
+  });
+
+  const signIn = async (username: string) => {
+    const settings = useSettingsStore.getState();
+    await settings.loadFromServer(username, SERVER).finally(() => settings.enableSync(username, SERVER));
+  };
+
+  it('never sends the second one\'s settings to the first one\'s file', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    // A setting that changes as soon as the second account's settings are in.
+    const stop = onSettingsLoadSettled((id) => {
+      if (id.startsWith('ben')) useSettingsStore.getState().updateSetting('sendDelaySeconds', 30);
+    });
+    await signIn('ben@example.com');
+    await useSettingsStore.getState().flushSync();
+    stop();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+    expect(pushed[0].settings).toMatchObject({ trustedSenders: ['friend-of-ben@example.org'], sendDelaySeconds: 30 });
+  });
+
+  it('still sends the first one\'s last change, to its own file', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 5);
+    await signIn('ben@example.com');
+    await vi.waitFor(() => expect(pushed).toHaveLength(1));
+    expect(pushed[0].username).toBe('mia@example.com');
+    expect(pushed[0].settings).toMatchObject({ trustedSenders: ['friend-of-mia@example.org'], sendDelaySeconds: 5 });
+  });
+
+  it('keeps the second one\'s sync on when the first one\'s last push is refused', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    refuse = 'mia@example.com';
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 5);
+    await signIn('ben@example.com');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 10);
+    await useSettingsStore.getState().flushSync();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+  });
+
+  it('starts a new second account from the defaults, not from the first one\'s settings', async () => {
+    files['ben@example.com'] = null;
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    await signIn('ben@example.com');
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 30);
+    await useSettingsStore.getState().flushSync();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+    expect(pushed[0].settings.trustedSenders).toEqual([]);
   });
 });
 

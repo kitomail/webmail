@@ -516,6 +516,15 @@ describe('registering', () => {
     expect((await keys.getDeviceRecord(ALICE))?.id).toBe(ROW);
   });
 
+  // kitomail (28.12.2026): the row names the main address, whatever alias signed in here.
+  it('takes the main address the server confirmed for an alias as the same owner', async () => {
+    const { useAccountStore } = await import('@/stores/account-store');
+    useAccountStore.getState().updateAccount(ALICE, { serverIdentifiers: ['main@example.test@mail.example.test'] });
+    respond = () => json(200, { id: ROW, secret: SECRET, user: 'main@example.test', server: 'https://mail.example.test' });
+    await wipe.checkInDue(true);
+    expect((await keys.getDeviceRecord(ALICE))?.id).toBe(ROW);
+  });
+
   it('a row that was wiped already: the record goes, nothing else does, and it registers anew', async () => {
     await keys.putDeviceRecord({ account: ALICE, id: ROW, secret: SECRET, createdAt: 1 });
     respond = (_url, init) => (JSON.parse(String(init?.body)).id ? json(200, { wipe: null, wiped: true }) : newRow(BOB_ROW));
