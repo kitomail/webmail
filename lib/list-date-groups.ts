@@ -1,4 +1,5 @@
 import type { ThreadGroup } from "./jmap/types";
+import type { KitoListPeriod } from "./kito-list-periods";
 import { getWallClock } from "./timezone";
 
 /**
@@ -11,7 +12,7 @@ export type ListDateGroup = "today" | "yesterday" | `weekday-${number}` | "last_
 
 /** A run of the list under one header; `pinned` holds the pinned threads above the dates. */
 export interface ListDateSection {
-  key: ListDateGroup | "pinned";
+  key: ListDateGroup | KitoListPeriod | "pinned";
   threads: ThreadGroup[];
 }
 
@@ -65,11 +66,15 @@ export function threadGroupDate(thread: ThreadGroup, oldestFirst: boolean): stri
  */
 export function sectionThreadsByDate(
   threads: ThreadGroup[],
-  { now, timeZone, oldestFirst }: { now: Date; timeZone: string; oldestFirst: boolean },
+  { now, timeZone, oldestFirst, groupOf = (date) => listDateGroup(date, now, timeZone) }: {
+    now: Date; timeZone: string; oldestFirst: boolean;
+    /** kitomail (28.12.2026): other groups than Bulwark's (lib/kito-list-periods). */
+    groupOf?: (date: string) => ListDateSection["key"];
+  },
 ): ListDateSection[] {
   const sections: ListDateSection[] = [];
   for (const thread of threads) {
-    const key = thread.hasPinned ? "pinned" : listDateGroup(threadGroupDate(thread, oldestFirst), now, timeZone);
+    const key = thread.hasPinned ? "pinned" : groupOf(threadGroupDate(thread, oldestFirst));
     const last = sections[sections.length - 1];
     if (last?.key === key) last.threads.push(thread);
     else sections.push({ key, threads: [thread] });

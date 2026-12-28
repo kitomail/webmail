@@ -8,6 +8,7 @@ describe('kitomail features', () => {
       subAddressing: false, serverDetails: false, adminProbe: false, autoBcc: false, apiKeys: false, encryptionAtRest: false,
       linkMobileApp: false, recipientServerSearch: false, fewSettings: true, signatureSources: false,
       sieveEditor: false, commandPalette: false, vacationForward: false, sharing: false, spamSiege: false,
+      settingsInMailbox: false,
     });
   });
 

@@ -7,6 +7,12 @@ import { NextRequest } from 'next/server';
 // added a template wiped that template for everyone. Templates are now merged
 // into the stored blob.
 
+// kitomail: the settings are keyed on the account the mail server names for the credential.
+vi.mock('@/lib/auth/verify-jmap-auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/verify-jmap-auth')>()),
+  resolveSessionUsername: async () => USER,
+}));
+
 vi.mock('@/lib/auth/session-secret', () => ({
   getSessionSecret: () => 's'.repeat(64),
   hasSessionSecret: () => true,

@@ -13,13 +13,14 @@ const { useSettingsStore } = await import('@/stores/settings-store');
 const { KitoPageTitleProvider } = await import('@/components/kitomail/kito-page-title');
 
 beforeEach(() => {
-  useSettingsStore.getState().resetSettings(['deleteAction', 'confirmDelete', 'disableThreading', 'groupListByDate', 'messageListOrder'] as never);
+  useSettingsStore.setState({ interfaceLayout: 'mountain-view' });
+  useSettingsStore.getState().resetSettings(['mvInboxType', 'deleteAction', 'confirmDelete', 'disableThreading', 'groupListByDate', 'messageListOrder'] as never);
 });
 
 describe('Message list on the phone', () => {
   it('shows the short list in three groups, nothing else', () => {
     render(<MessageListSettings />);
-    for (const id of ['kito-list-threads', 'kito-list-by-date', 'kito-list-preview', 'kito-list-order', 'kito-list-codes', 'kito-list-tags',
+    for (const id of ['kito-list-threads', 'kito-list-unread-first', 'kito-list-by-date', 'kito-list-preview', 'kito-list-order', 'kito-list-codes', 'kito-list-tags',
       'kito-list-swipe-right', 'kito-list-swipe-left', 'kito-list-delete-action', 'kito-list-confirm-bulk', 'kito-list-confirm-delete']) {
       expect(screen.getByTestId(id)).toBeTruthy();
     }
@@ -29,6 +30,19 @@ describe('Message list on the phone', () => {
       expect(screen.queryByText(hidden)).toBeNull();
     }
     expect(document.querySelector('[data-settings-section]')).toBeNull();
+  });
+
+  it('the inbox type is a switch above "Group by date" (28.12.2026)', () => {
+    render(<MessageListSettings />);
+    const unread = screen.getByTestId('kito-list-unread-first');
+    expect(unread.getAttribute('aria-checked')).toBe('true');
+    expect(unread.compareDocumentPosition(screen.getByTestId('kito-list-by-date')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The settings search knows the row by the desktop's name.
+    expect(unread.closest('[data-kito-row]')?.getAttribute('data-search-label')).toBe('inbox_type.label');
+    fireEvent.click(unread);
+    expect(useSettingsStore.getState().mvInboxType).toBe('default');
+    fireEvent.click(unread);
+    expect(useSettingsStore.getState().mvInboxType).toBe('unread-first');
   });
 
   it('does not offer "Delete permanently" unless it is already set', () => {

@@ -16,6 +16,7 @@ import { mergeStoredSettingStamps } from '@/lib/settings-sync-stamps';
 import { mergeStoredPluginSync } from '@/lib/plugin-sync';
 import { storedDataUnavailableResponse } from '@/lib/stored-data-errors';
 import { storedCredentialLiveness } from '@/lib/stalwart/credential-liveness';
+import { settingsAccountOf, settingsToStore, type SettingsAccount } from '@/lib/kito-settings-account';
 
 /** Largest settings blob a client may store (templates and signatures included). */
 const SETTINGS_MAX_BYTES = 2 * 1024 * 1024;
@@ -73,31 +74,21 @@ function normalizeUrl(url: string): string {
 }
 
 /**
- * The server address settings are stored under. Identity matching ignores
- * trailing slashes, so every extra one would key another blob of up to
- * SETTINGS_MAX_BYTES on disk. Clients send the address with or without a
- * single slash, and both keep the key they have always had.
- */
-function storageServerUrl(url: string): string {
-  return url.replace(/\/{2,}$/, '/');
-}
-
-/**
  * Verify identity against session cookies across all account slots.
  * With multi-account, the requesting account may be on any slot.
  * Checks both basic-auth session cookies and stalwart auth context cookies
  * (used by OAuth/SSO and TOTP-upgraded sessions).
- * Returns the account name to key the settings on, or null when no cookie
- * matches. That is the cookie's `accountName` when it has one: a Bearer
- * login claimed with a bare local part must not share `john`'s settings
- * with every other `john` on a multi-domain server.
+ * Returns the account to key the settings on, or null when no cookie
+ * matches. kitomail (28.12.2026): the account is the one the mail server
+ * names for the cookie's credential, not the login as it was typed
+ * (lib/kito-settings-account).
  *
  * A cookie holding a password counts only while the mail server still takes
  * that password (GHSA-pgpj-r2xr-985r): a revoked app password ends the
  * settings access it signed in to. When the server can't be asked, the
  * answer is 'unreachable' rather than a match or a mismatch.
  */
-async function verifyIdentity(username: string, serverUrl: string): Promise<string | null | 'unreachable'> {
+async function verifyIdentity(username: string, serverUrl: string): Promise<SettingsAccount | null | 'unreachable'> {
   const cookieStore = await cookies();
   const normalizedServerUrl = normalizeUrl(serverUrl);
   let unreachable = false;
@@ -109,7 +100,7 @@ async function verifyIdentity(username: string, serverUrl: string): Promise<stri
     const ctx = await readCurrentStalwartAuthContext(cookieStore, slot);
     if (ctx && ctx.username === username && normalizeUrl(ctx.serverUrl) === normalizedServerUrl) {
       const liveness = await storedCredentialLiveness(ctx.serverUrl, ctx.authHeader);
-      if (liveness === 'valid') return ctx.accountName ?? username;
+      if (liveness === 'valid') return settingsAccountOf(ctx.serverUrl, ctx.authHeader);
       if (liveness === 'unreachable') unreachable = true;
       continue;
     }
@@ -125,7 +116,7 @@ async function verifyIdentity(username: string, serverUrl: string): Promise<stri
         if ('token' in session && session.token && !username.includes('@')) continue;
         if (await rememberedSessionPastMaxAge(session)) continue;
         const liveness = await storedCredentialLiveness(session.serverUrl, sessionAuthHeader(session));
-        if (liveness === 'valid') return username;
+        if (liveness === 'valid') return settingsAccountOf(session.serverUrl, sessionAuthHeader(session));
         if (liveness === 'unreachable') unreachable = true;
       }
     }
@@ -135,7 +126,7 @@ async function verifyIdentity(username: string, serverUrl: string): Promise<stri
   return unreachable ? 'unreachable' : null;
 }
 
-function identityFailure(result: string | null): NextResponse {
+function identityFailure(result: 'unreachable' | null): NextResponse {
   return result === 'unreachable'
     ? NextResponse.json({ error: 'Mail server unavailable' }, { status: 503 })
     : NextResponse.json({ error: 'Identity mismatch' }, { status: 403 });
@@ -152,11 +143,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Missing identity headers' }, { status: 400 });
   }
 
-  const accountName = await verifyIdentity(username, serverUrl);
-  if (!accountName || accountName === 'unreachable') return identityFailure(accountName);
+  const owner = await verifyIdentity(username, serverUrl);
+  if (!owner || owner === 'unreachable') return identityFailure(owner);
 
   try {
-    const settings = await loadUserSettings(accountName, storageServerUrl(serverUrl));
+    const settings = await loadUserSettings(owner.account, owner.serverUrl);
     return NextResponse.json({ settings: settings || null });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
@@ -197,14 +188,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Settings must be an object' }, { status: 400 });
     }
 
-    const accountName = await verifyIdentity(username, serverUrl);
-    if (!accountName || accountName === 'unreachable') return identityFailure(accountName);
+    const owner = await verifyIdentity(username, serverUrl);
+    if (!owner || owner === 'unreachable') return identityFailure(owner);
 
     // Enforce admin policy - strip locked settings so users can't override them
     await configManager.ensureLoaded();
     // With the account's domain scopes applied; group scopes need the
     // account's session, which only the client has, so the client enforces those.
-    const policy = resolvePolicy(configManager.getPolicy(), { email: accountName, groups: [] }).policy;
+    const policy = resolvePolicy(configManager.getPolicy(), { email: owner.account, groups: [] }).policy;
     const filteredSettings = { ...settings };
     for (const key of Object.keys(filteredSettings)) {
       const restriction = policy.restrictions[key];
@@ -235,12 +226,12 @@ export async function POST(request: NextRequest) {
     // stamps). In one step against what is stored now: two saves at once (two
     // tabs, two replicas) each keep the other's additions.
     await updateUserSettings(
-      accountName,
-      storageServerUrl(serverUrl),
-      (stored) => mergeStoredPluginSync(stored, mergeStoredSubscriptions(
+      owner.account,
+      owner.serverUrl,
+      (stored) => settingsToStore(mergeStoredPluginSync(stored, mergeStoredSubscriptions(
         stored,
         mergeStoredTemplates(stored, mergeStoredSettingStamps(stored, filteredSettings)),
-      )),
+      ))),
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -271,10 +262,10 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const accountName = await verifyIdentity(username, serverUrl);
-    if (!accountName || accountName === 'unreachable') return identityFailure(accountName);
+    const owner = await verifyIdentity(username, serverUrl);
+    if (!owner || owner === 'unreachable') return identityFailure(owner);
 
-    await deleteUserSettings(accountName, storageServerUrl(serverUrl));
+    await deleteUserSettings(owner.account, owner.serverUrl);
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';

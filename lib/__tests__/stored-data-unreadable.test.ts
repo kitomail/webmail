@@ -13,6 +13,12 @@ import { NextRequest } from 'next/server';
 // old data can still be restored with the old secret.
 
 let secret = 'a'.repeat(64);
+// kitomail: the settings are keyed on the account the mail server names for the credential.
+vi.mock('@/lib/auth/verify-jmap-auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/verify-jmap-auth')>()),
+  resolveSessionUsername: async () => USER,
+}));
+
 vi.mock('@/lib/auth/session-secret', () => ({
   getSessionSecret: () => secret,
   hasSessionSecret: () => true,

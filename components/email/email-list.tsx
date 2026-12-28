@@ -84,7 +84,8 @@ import type { OpenableEmail } from "@/lib/plugin-sandbox/open-email";
 import { MvListSectionHeader } from "./mv-list-section-header";
 import { ListDateGroupHeader, LIST_DATE_GROUP_HEADER_HEIGHT } from "./list-date-group-header";
 import { sortChoiceFor } from "./mail-list-menus";
-import { listDateGroupLabel, sectionThreadsByDate, type ListDateSection } from "@/lib/list-date-groups";
+import { sectionThreadsByDate, type ListDateSection } from "@/lib/list-date-groups";
+import { kitoListPeriodLabel, kitoListPeriods } from "@/lib/kito-list-periods";
 import { getEffectiveTimeZone, getWallClock } from "@/lib/timezone";
 import { getEffectiveLocale } from "@/i18n/detect-locale";
 import { resolveDateLocale } from "@/lib/utils";
@@ -180,6 +181,9 @@ type ListItem =
   | { kind: 'date-header'; group: ListDateSection['key']; id: string }
   | { kind: 'unread-empty' };
 
+/** kitomail: pages loaded into one folded date group while looking for the next group. */
+const FOLDED_PAGES = 20;
+
 /** The most messages "Select all N conversations" loads to tick them (mail-p2-11). */
 const SELECT_ALL_LIMIT = 5000;
 
@@ -258,6 +262,7 @@ export function EmailList({
   selectionPaneHost = null,
 }: EmailListProps) {
   const t = useTranslations('email_list');
+  const tDate = useTranslations('date');
   const tContextMenu = useTranslations('context_menu');
   const tCommon = useTranslations('common');
   const openInWindow = useOpenEmailInWindow();
@@ -469,14 +474,18 @@ export function EmailList({
 
   // "Group by date": headers for Today, Yesterday, the weekdays, Last week,
   // Last month and Older, only while the list runs by date. Search, filter
-  // and cross-account lists are always newest first. The "Unread first"
-  // sections, the Scheduled view and simple mode's paged list keep their rows.
+  // and cross-account lists are always newest first. The Scheduled view and
+  // simple mode's paged list keep their rows.
+  // kitomail (28.12.2026): by day, week, month and year (lib/kito-list-periods);
+  // and in the "Unread first" inbox the dates take the place of "Everything
+  // else", below Unread. The switch did nothing there before.
   const groupListByDate = useSettingsStore((state) => state.groupListByDate);
   const paged = useSettingsStore((state) => state.simpleMode && state.simpleModePagedList);
   const timeZoneSetting = useSettingsStore((state) => state.timeZone);
   const dateLocale = useSettingsStore((state) => state.dateLocale);
   const listDateOrder = searchQuery || crossView || !isFilterEmpty(searchFilters) ? 'newest' : sortChoiceFor(fetchedListOrder);
-  const dateGrouped = groupListByDate && !unreadSection && !isScheduledView && !paged
+  const firstDayOfWeek = useSettingsStore((state) => state.firstDayOfWeek);
+  const dateGrouped = groupListByDate && !isScheduledView && !paged
     && (listDateOrder === 'newest' || listDateOrder === 'oldest');
   // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the setting
   const dateTimeZone = useMemo(() => getEffectiveTimeZone(), [timeZoneSetting]);
@@ -485,12 +494,18 @@ export function EmailList({
   const dateGroupLocale = resolveDateLocale(dateLocale, uiLocale === 'en' ? 'en-US' : uiLocale);
   // The groups move on at midnight, with the first render after it.
   const today = dateGrouped ? Object.values(getWallClock(new Date(), dateTimeZone)).slice(0, 3).join('-') : '';
+  const datedThreads = sections ? sections.rest : allThreadGroups;
   const dateSections = useMemo(
-    () => (dateGrouped
-      ? sectionThreadsByDate(allThreadGroups, { now: new Date(), timeZone: dateTimeZone, oldestFirst: listDateOrder === 'oldest' })
-      : null),
+    () => {
+      if (!dateGrouped) return null;
+      const now = new Date();
+      return sectionThreadsByDate(datedThreads, {
+        now, timeZone: dateTimeZone, oldestFirst: listDateOrder === 'oldest',
+        groupOf: kitoListPeriods(now, dateTimeZone, firstDayOfWeek),
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `today` stands for the date taken inside
-    [dateGrouped, allThreadGroups, dateTimeZone, listDateOrder, today],
+    [dateGrouped, datedThreads, dateTimeZone, listDateOrder, firstDayOfWeek, today],
   );
   // Folded date groups, for the view they were folded in: another folder,
   // search or tab opens with every group open.
@@ -504,9 +519,9 @@ export function EmailList({
     });
   }, [viewKey]);
   const threadGroups = useMemo(() => {
-    if (sections) return [...(unreadCollapsed ? [] : sections.unread), ...(restCollapsed ? [] : sections.rest)];
-    if (dateSections) return dateSections.flatMap((section) => (collapsedDateGroups.has(section.key) ? [] : section.threads));
-    return allThreadGroups;
+    const dated = dateSections?.flatMap((section) => (collapsedDateGroups.has(section.key) ? [] : section.threads));
+    if (sections) return [...(unreadCollapsed ? [] : sections.unread), ...(dated ?? (restCollapsed ? [] : sections.rest))];
+    return dated ?? allThreadGroups;
   }, [sections, unreadCollapsed, restCollapsed, dateSections, collapsedDateGroups, allThreadGroups]);
   const { items, itemOfThread } = useMemo(() => {
     const items: ListItem[] = [];
@@ -517,6 +532,13 @@ export function EmailList({
         items.push({ kind: 'row', thread });
       }
     };
+    if (sections) {
+      items.push({ kind: 'header', section: 'unread' });
+      if (!unreadCollapsed) {
+        if (sections.unread.length === 0) items.push({ kind: 'unread-empty' });
+        addRows(sections.unread);
+      }
+    }
     if (dateSections) {
       const runs = new Map<string, number>();
       for (const section of dateSections) {
@@ -530,11 +552,6 @@ export function EmailList({
     if (!sections) {
       addRows(threadGroups);
       return { items, itemOfThread };
-    }
-    items.push({ kind: 'header', section: 'unread' });
-    if (!unreadCollapsed) {
-      if (sections.unread.length === 0) items.push({ kind: 'unread-empty' });
-      addRows(sections.unread);
     }
     items.push({ kind: 'header', section: 'rest' });
     if (!restCollapsed) addRows(sections.rest);
@@ -703,8 +720,8 @@ export function EmailList({
 
   const estimateSize = useCallback((index: number) => {
     const item = items[index];
+    if (item?.kind === 'date-header' || (item?.kind === 'header' && dateGrouped)) return LIST_DATE_GROUP_HEADER_HEIGHT;
     if (item?.kind === 'header' || item?.kind === 'unread-empty') return 48;
-    if (item?.kind === 'date-header') return LIST_DATE_GROUP_HEADER_HEIGHT;
     const shape = rowShapeOf(index);
     const measured = shape ? measuredRowHeights.current.get(shape.key) : undefined;
     if (measured !== undefined) return measured;
@@ -726,7 +743,7 @@ export function EmailList({
     // The chip row (attachments, verification code).
     if (shape?.chips) size += 24;
     return size;
-  }, [density, isFocusedMailLayout, showPreview, items, rowShapeOf]);
+  }, [density, isFocusedMailLayout, showPreview, items, rowShapeOf, dateGrouped]);
 
   const measureRow = useCallback((element: HTMLDivElement, entry: ResizeObserverEntry | undefined, instance: Parameters<typeof measureVisibleRow<HTMLDivElement>>[2]) => {
     const size = measureVisibleRow(element, entry, instance);
@@ -1406,24 +1423,35 @@ export function EmailList({
   const lastVirtualItemIndex = virtualItems[virtualItems.length - 1]?.index;
   const loadMoreTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // A folded "Everything else", or a folded last date group, has nothing
-  // below to load into.
-  const lastDateSection = dateSections?.[dateSections.length - 1];
-  const loadsMore = !(sections && restCollapsed) && !(lastDateSection && collapsedDateGroups.has(lastDateSection.key));
+  // A folded "Everything else" has nothing below to load into.
+  // kitomail (28.12.2026): below a folded last date group older months follow,
+  // so the list goes on loading until one shows, at most FOLDED_PAGES pages
+  // for one group. Bulwark stopped there: with every group folded the older
+  // mail looked gone.
+  const lastDateGroup = dateSections?.at(-1)?.key;
+  const lastDateFolded = lastDateGroup !== undefined && collapsedDateGroups.has(lastDateGroup);
+  const foldedLoads = useRef({ group: '', pages: 0 });
+  const loadsMore = !!dateSections || !(sections && restCollapsed);
   useEffect(() => {
     if (lastVirtualItemIndex === undefined || !loadsMore) return;
     if (lastVirtualItemIndex >= items.length - 5) {
       // Clear any pending timer so we don't stack calls
       if (loadMoreTimerRef.current) clearTimeout(loadMoreTimerRef.current);
       loadMoreTimerRef.current = setTimeout(() => {
-        handleLoadMore();
         loadMoreTimerRef.current = null;
+        if (lastDateFolded && hasMoreEmails && !isLoadingMore && !isLoading) {
+          const group = `${viewKey} ${lastDateGroup}`;
+          if (foldedLoads.current.group !== group) foldedLoads.current = { group, pages: 0 };
+          if (foldedLoads.current.pages >= FOLDED_PAGES) return;
+          foldedLoads.current.pages++;
+        }
+        handleLoadMore();
       }, 150);
     }
     return () => {
       if (loadMoreTimerRef.current) clearTimeout(loadMoreTimerRef.current);
     };
-  }, [lastVirtualItemIndex, items.length, handleLoadMore, loadsMore]);
+  }, [lastVirtualItemIndex, items.length, handleLoadMore, loadsMore, lastDateFolded, lastDateGroup, viewKey, hasMoreEmails, isLoadingMore, isLoading]);
 
   // Scroll to the thread group containing the selected email
   useEffect(() => {
@@ -1478,6 +1506,7 @@ export function EmailList({
               paged={!!unreadPaging}
               onNewer={unreadPaging?.onNewer}
               onOlder={unreadPaging?.onOlder}
+              dated={dateGrouped}
             />
           ) : (
             <MvListSectionHeader
@@ -1491,7 +1520,7 @@ export function EmailList({
         )}
         {listItem?.kind === 'date-header' && (
           <ListDateGroupHeader
-            title={listDateGroupLabel(listItem.group, t, dateGroupLocale)}
+            title={kitoListPeriodLabel(listItem.group, { list: t, date: tDate }, dateGroupLocale)}
             collapsed={collapsedDateGroups.has(listItem.group)}
             onToggle={() => toggleDateGroup(listItem.group)}
           />

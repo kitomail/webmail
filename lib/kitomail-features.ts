@@ -20,7 +20,7 @@ export const KITOMAIL_FEATURES: {
   subAddressing: boolean; serverDetails: boolean; autoBcc: boolean; apiKeys: boolean; encryptionAtRest: boolean;
   linkMobileApp: boolean; recipientServerSearch: boolean; fewSettings: boolean; signatureSources: boolean;
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
-  adminProbe: boolean;
+  adminProbe: boolean; settingsInMailbox: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -65,4 +65,8 @@ export const KITOMAIL_FEATURES: {
   // so every load asked once per login and per place (top bar, rail) and got 403 each time;
   // the console is reached through the tunnel, where /admin checks the sign-in itself.
   adminProbe: false,
+  // kitomail (28.12.2026, r8l): settings sync keeps one copy, the account's file on the webmail
+  // server. Bulwark writes many of them into the mailbox's metadata as well, for its own mobile
+  // app - an app kitomail doesn't offer, and a second place to clear.
+  settingsInMailbox: false,
 };

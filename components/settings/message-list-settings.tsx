@@ -85,12 +85,20 @@ export function MessageListSettings() {
 
   const isFocusedLayout = useEffectiveMailLayout() === 'focus';
   const mountainView = interfaceLayout === 'mountain-view';
+  const setInboxType = (type: MvInboxType) => {
+    updateSetting('mvInboxType', type);
+    const client = useAuthStore.getState().client;
+    const store = useEmailStore.getState();
+    if (client && store.selectedMailbox) void store.fetchEmails(client, store.selectedMailbox, { background: true });
+  };
 
   if (phone) {
     // kitomail (Style Guide, Nachrichtenliste, phone; decided 09.12.2026): three groups with
     // cards, switches and iOS-menu rows, no jump row and no hints. Kept off the phone, their
-    // stored values still apply: inbox type, tinted rows, attachments in the list, the sender
-    // pictures link, archive folders, deleting junk for good, loading & search, sort levels.
+    // stored values still apply: tinted rows, attachments in the list, the sender pictures
+    // link, archive folders, deleting junk for good, loading & search, sort levels.
+    // The inbox type is a switch since 28.12.2026 (r8l), above "Group by date": both show in
+    // the inbox, so both are set in one place.
     // "Delete permanently" is not offered (no way back); a value set on the computer still shows.
     // The swipe labels drop their "(mobile)" note, which says nothing on a phone.
     const deleteOptions = [
@@ -104,6 +112,10 @@ export function MessageListSettings() {
         <KitoCard>
           <KitoSwitchRow label={t('group_conversations.label')} checked={!disableThreading}
             onChange={(checked) => updateSetting('disableThreading', !checked)} testId="kito-list-threads" />
+          {mountainView && (
+            <KitoSwitchRow label={t('inbox_type.unread_first')} searchLabel={t('inbox_type.label')} checked={mvInboxType === 'unread-first'}
+              onChange={(checked) => setInboxType(checked ? 'unread-first' : 'default')} testId="kito-list-unread-first" />
+          )}
           {!isSettingHidden('groupListByDate') && (
             <KitoSwitchRow label={t('group_by_date.label')} checked={groupListByDate} disabled={isSettingLocked('groupListByDate')}
               onChange={(checked) => updateSetting('groupListByDate', checked)} testId="kito-list-by-date" />
@@ -264,12 +276,7 @@ export function MessageListSettings() {
         <SettingItem label={t('inbox_type.label')} description={t('inbox_type.description')}>
           <Select
             value={mvInboxType}
-            onChange={(value) => {
-              updateSetting('mvInboxType', value as MvInboxType);
-              const client = useAuthStore.getState().client;
-              const store = useEmailStore.getState();
-              if (client && store.selectedMailbox) void store.fetchEmails(client, store.selectedMailbox, { background: true });
-            }}
+            onChange={(value) => setInboxType(value as MvInboxType)}
             options={[
               { value: 'default', label: t('inbox_type.default') },
               { value: 'unread-first', label: t('inbox_type.unread_first') },

@@ -263,6 +263,16 @@ function hasUnsyncedChanges(): boolean {
   return Object.keys(getLocalStamps().dirty).length > 0;
 }
 
+/**
+ * Whether a push may go up: while sync is on, and once more after it was
+ * switched off. kitomail (28.12.2026): that last one empties the account's
+ * file (lib/kito-settings-account); made without a connection it was never
+ * sent again, and the settings stayed on the server.
+ */
+function mayPush(syncDisabled: boolean): boolean {
+  return !syncDisabled || getLocalStamps().dirty.settingsSyncDisabled !== undefined;
+}
+
 /** The server took a push: its changes are no longer only here. */
 function acknowledgeChanges(sent: Record<string, number>): void {
   const local = getLocalStamps();
@@ -2612,7 +2622,7 @@ export const useSettingsStore = create<SettingsState>()(
         syncLog('Settings sync enabled for', username);
         if (pushAfterLoad) {
           pushAfterLoad = false;
-          if (!get().settingsSyncDisabled) requestSync?.();
+          if (mayPush(get().settingsSyncDisabled)) requestSync?.();
         }
         metadataSyncHooks?.onTargetChange();
       },
@@ -3214,7 +3224,7 @@ if (typeof window !== 'undefined') {
   });
   // Changes made without a connection go up when it's back.
   window.addEventListener('online', () => {
-    if (useSettingsStore.getState().settingsSyncDisabled || !hasUnsyncedChanges()) return;
+    if (!mayPush(useSettingsStore.getState().settingsSyncDisabled) || !hasUnsyncedChanges()) return;
     triggerSync();
     void useSettingsStore.getState().flushSync();
   });

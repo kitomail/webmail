@@ -14,8 +14,10 @@ export function kitoCloseSettings() {
 }
 
 /** A row with a label and a switch on the right (Style Guide, Schalter). */
-export function KitoSwitchRow({ label, checked, onChange, disabled, testId, icon }: {
+export function KitoSwitchRow({ label, searchLabel, checked, onChange, disabled, testId, icon }: {
   label: string;
+  /** The settings search's name for the row, where that is another one. */
+  searchLabel?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -24,7 +26,7 @@ export function KitoSwitchRow({ label, checked, onChange, disabled, testId, icon
   icon?: ReactNode;
 }) {
   return (
-    <div data-kito-row="" data-kito-row-static="" data-kito-row-with-icon={icon ? "" : undefined} data-search-label={label}>
+    <div data-kito-row="" data-kito-row-static="" data-kito-row-with-icon={icon ? "" : undefined} data-search-label={searchLabel ?? label}>
       {icon && <span data-kito-row-icon="" aria-hidden="true">{icon}</span>}
       <span data-kito-row-label="">{label}</span>
       <ToggleSwitch checked={checked} onChange={onChange} disabled={disabled} ariaLabel={label} testId={testId} />

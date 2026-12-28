@@ -94,10 +94,10 @@ describe('the list grouped by date', () => {
     expect(headers(container)).toEqual([
       'date_groups.today',
       'date_groups.yesterday',
-      'Monday',
+      'this_week',
       'date_groups.last_week',
-      'date_groups.last_month',
-      'date_groups.older',
+      'October 2026',
+      'September 2026',
     ]);
     expect(rowKeys()).toEqual(['T1', 'T2', 'Y1', 'M1', 'W1', 'L1', 'O1']);
     // Headers are not options of the list.
@@ -108,7 +108,7 @@ describe('the list grouped by date', () => {
     const oldest = [...EMAILS].reverse();
     useEmailStore.setState({ emails: oldest, listOrder: [{ criterion: 'receivedAt', direction: 'asc' }] });
     const { container } = render(<EmailList emails={oldest} />);
-    expect(headers(container)[0]).toBe('date_groups.older');
+    expect(headers(container)[0]).toBe('September 2026');
     expect(headers(container).at(-1)).toBe('date_groups.today');
   });
 
@@ -131,12 +131,70 @@ describe('the list grouped by date', () => {
     expect(headers(container)[0]).toBe('date_groups.today');
   });
 
-  it('leaves the "Unread first" sections alone', () => {
-    useSettingsStore.setState({ interfaceLayout: 'mountain-view', mvInboxType: 'unread-first' });
-    useEmailStore.setState({ unreadSection: { mailboxId: 'inbox', ids: new Set(['Y1']), total: 1 } });
-    const { container } = render(<EmailList emails={EMAILS} />);
-    expect(headers(container)).toEqual([]);
-    expect(container.querySelectorAll('[data-mv-list-section]')).toHaveLength(2);
+  // kitomail (28.12.2026): Bulwark left the "Unread first" inbox without dates, so
+  // the switch did nothing there; now they take the place of "Everything else".
+  describe('in the "Unread first" inbox', () => {
+    beforeEach(() => {
+      useSettingsStore.setState({ interfaceLayout: 'mountain-view', mvInboxType: 'unread-first', mvUnreadSectionCollapsed: false, mvEverythingElseCollapsed: false });
+      useEmailStore.setState({ unreadSection: { mailboxId: 'inbox', ids: new Set(['Y1']), total: 1 } });
+    });
+    const sections = (container: HTMLElement) => [...container.querySelectorAll('[data-mv-list-section]')];
+
+    it('puts Unread on top and the rest under its dates', () => {
+      const { container } = render(<EmailList emails={EMAILS} />);
+      expect(sections(container)).toHaveLength(1);
+      expect(sections(container)[0].textContent).toContain('sections.unread');
+      expect(sections(container)[0].textContent).toContain('conversations_range');
+      expect(sections(container)[0].getAttribute('data-mv-list-section')).toBe('dated');
+      expect(headers(container)).toEqual(['date_groups.today', 'this_week', 'date_groups.last_week', 'October 2026', 'September 2026']);
+      expect(rowKeys()).toEqual(['Y1', 'T1', 'T2', 'M1', 'W1', 'L1', 'O1']);
+    });
+
+    it('folds Unread and a date on their own', () => {
+      const { container } = render(<EmailList emails={EMAILS} />);
+      act(() => (sections(container)[0].querySelector('button') as HTMLButtonElement).click());
+      expect(rowKeys()).toEqual(['T1', 'T2', 'M1', 'W1', 'L1', 'O1']);
+      act(() => (container.querySelector('[data-list-date-group] button') as HTMLButtonElement).click());
+      expect(rowKeys()).toEqual(['M1', 'W1', 'L1', 'O1']);
+    });
+
+    it('shows the mail even when "Everything else" was folded before', () => {
+      useSettingsStore.setState({ mvEverythingElseCollapsed: true });
+      render(<EmailList emails={EMAILS} />);
+      expect(rowKeys()).toEqual(['Y1', 'T1', 'T2', 'M1', 'W1', 'L1', 'O1']);
+    });
+
+    it('keeps both sections as they were with the dates off', () => {
+      useSettingsStore.setState({ groupListByDate: false });
+      const { container } = render(<EmailList emails={EMAILS} />);
+      expect(headers(container)).toEqual([]);
+      expect(sections(container).map((s) => s.getAttribute('data-mv-list-section'))).toEqual(['', '']);
+    });
+  });
+
+  it('loads on below a folded last group until another shows, but not without end', async () => {
+    const { useAuthStore } = await import('@/stores/auth-store');
+    const loadMoreEmails = vi.fn(async () => {});
+    useAuthStore.setState({ client: {} } as never);
+    useEmailStore.setState({ hasMoreEmails: true, isLoadingMore: false, isLoading: false, loadMoreEmails } as never);
+    vi.useRealTimers();
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(NOW);
+    try {
+      const { container } = render(<EmailList emails={EMAILS} />);
+      const last = [...container.querySelectorAll('[data-list-date-group] button')].at(-1) as HTMLButtonElement;
+      act(() => last.click());
+      loadMoreEmails.mockClear();
+      for (let i = 0; i < 30; i++) {
+        act(() => { useEmailStore.setState({ isLoadingMore: true }); });
+        act(() => { useEmailStore.setState({ isLoadingMore: false }); });
+        act(() => { vi.advanceTimersByTime(200); });
+      }
+      expect(loadMoreEmails.mock.calls.length).toBeGreaterThan(1);
+      expect(loadMoreEmails.mock.calls.length).toBeLessThanOrEqual(20);
+    } finally {
+      useAuthStore.setState({ client: null } as never);
+    }
   });
 
   it('shows no headers in the Scheduled view', () => {

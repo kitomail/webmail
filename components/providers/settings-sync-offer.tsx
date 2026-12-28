@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { startSettingsMetadataSync, useSettingsMetadataSyncStore } from "@/stores/settings-metadata-sync";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { toast } from "@/stores/toast-store";
 
 /**
@@ -17,7 +18,7 @@ export function SettingsSyncOffer() {
   const shown = useRef<string | null>(null);
 
   useEffect(() => {
-    startSettingsMetadataSync();
+    if (KITOMAIL_FEATURES.settingsInMailbox) startSettingsMetadataSync();
   }, []);
 
   useEffect(() => {

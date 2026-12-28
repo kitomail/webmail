@@ -304,6 +304,92 @@ describe('template push after a server load', () => {
   });
 });
 
+// kitomail (28.12.2026): the push that switches sync off empties the account's file
+// on the server (lib/kito-settings-account), so it has to arrive.
+describe('switching settings sync off', () => {
+  const OK = () => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const pushes = () => apiFetch.mock.calls
+    .filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
+    .map(([, init]) => JSON.parse((init as RequestInit).body as string).settings);
+
+  beforeEach(() => {
+    localStorage.removeItem('settings-sync-stamps');
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async () => OK());
+    useSettingsStore.getState().disableSync();
+    useSettingsStore.setState({ settingsSyncDisabled: false });
+    localStorage.removeItem('settings-sync-stamps');
+    useTemplateStore.setState({ templates: [], recentTemplateIds: [], deletedTemplateIds: {} });
+  });
+
+  it('is sent once, with the time of the choice, and nothing after it', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+    expect(pushes()[0].settingsModifiedAt.settingsSyncDisabled).toBeGreaterThan(0);
+
+    settings.updateSetting('sendDelaySeconds', 30);
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+  });
+
+  it('is sent again when the connection comes back', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    apiFetch.mockImplementation(async () => { throw new TypeError('offline'); });
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async () => OK());
+
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(pushes()).toHaveLength(1));
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Taken: from now on nothing goes up.
+    window.dispatchEvent(new Event('online'));
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+  });
+
+  it('is sent on the next start when it never arrived', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    apiFetch.mockImplementation(async () => { throw new TypeError('offline'); });
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    settings.disableSync();
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async (_url: string, init?: RequestInit) => (init?.method === 'POST'
+      ? OK()
+      : new Response(JSON.stringify({ settings: { settingsSyncDisabled: false, trustedSenders: ['x@example.org'] } }), { status: 200 })));
+
+    await settings.loadFromServer('a@example.com', 'https://mail-a.example.com');
+    expect(useSettingsStore.getState().settingsSyncDisabled).toBe(true);
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+  });
+
+  it('reads the emptied file as "off" and changes no other setting', async () => {
+    const settings = useSettingsStore.getState();
+    useSettingsStore.setState({ sendDelaySeconds: 30, groupListByDate: true });
+    apiFetch.mockImplementation(async () => new Response(JSON.stringify({
+      settings: { settingsSyncDisabled: true, explicitSettings: ['settingsSyncDisabled'], settingsModifiedAt: { settingsSyncDisabled: Date.now() + 1000 } },
+    }), { status: 200 }));
+    await settings.loadFromServer('a@example.com', 'https://mail-a.example.com');
+    expect(useSettingsStore.getState()).toMatchObject({ settingsSyncDisabled: true, sendDelaySeconds: 30, groupListByDate: true });
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(0);
+  });
+});
+
 describe('calendar subscription sync', () => {
   beforeEach(() => {
     apiFetch.mockReset();

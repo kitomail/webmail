@@ -91,12 +91,13 @@ beforeEach(async () => {
   process.env.SETTINGS_SYNC_ENABLED = 'true';
   const { resetStoredCredentialBudgetForTests } = await import('@/lib/stalwart/stored-credential-budget');
   resetStoredCredentialBudgetForTests();
+  (await import('@/lib/kito-settings-account')).forgetSettingsAccountsForTests();
   fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     if (serverDown) throw new TypeError('fetch failed');
     expect(String(input)).toBe(`${SERVER}/.well-known/jmap`);
     const auth = new Headers(init?.headers).get('authorization') ?? '';
-    const ok = [...valid].some((pass) => basic(pass) === auth);
-    return new Response(ok ? '{}' : '', { status: ok ? 200 : 401 });
+    const ok = auth === 'Bearer tok' || [...valid].some((pass) => basic(pass) === auth);
+    return new Response(ok ? JSON.stringify({ apiUrl: `${SERVER}/jmap/`, username: USER, accounts: {} }) : '', { status: ok ? 200 : 401 });
   });
 });
 
@@ -110,8 +111,9 @@ describe('settings sync with a stored app password (GHSA-pgpj-r2xr-985r)', () =>
     await signIn(basic('app-pass'));
     expect((await write({ theme: 'dark' })).status).toBe(200);
     expect(await (await read()).json()).toEqual({ settings: { theme: 'dark' } });
-    // Seen working once: the next calls in the window don't ask again.
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    // Asked whether the password works and whose it is; the next calls in the
+    // window don't ask again.
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
   it('refuses reads and writes once the app password is revoked', async () => {
@@ -132,9 +134,10 @@ describe('settings sync with a stored app password (GHSA-pgpj-r2xr-985r)', () =>
     expect((await read()).status).toBe(503);
   });
 
-  it('does not ask the mail server about a Bearer context', async () => {
+  it('asks the mail server only whose a Bearer context is, and once', async () => {
     await signIn('Bearer tok');
     expect((await write({ theme: 'light' })).status).toBe(200);
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect((await read()).status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 });

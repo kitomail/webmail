@@ -286,6 +286,19 @@ export async function fetchJmapSessionIdentity(
   };
 }
 
+/**
+ * kitomail (28.12.2026): the login name the server's session reports for
+ * `authHeader`, as the server writes it. Stalwart always reports the
+ * account's main address, whatever spelling or alias was used to sign in.
+ */
+export async function resolveSessionUsername(
+  serverUrl: string,
+  authHeader: string,
+  options: VerifyJmapAuthOptions = {},
+): Promise<string | undefined> {
+  return (await fetchVerifiedSession(serverUrl, authHeader, options)).session.username;
+}
+
 /** {@link verifyJmapIdentity}, also returning the account name to key per-user data on. */
 export async function resolveJmapIdentity(
   serverUrl: string,
