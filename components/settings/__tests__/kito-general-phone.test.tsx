@@ -6,9 +6,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // no date order, no default apps, no tour.
 
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+const phone = vi.hoisted(() => ({ on: true }));
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
-  useKitoPhone: () => true,
+  useKitoPhone: () => phone.on,
+}));
+const config = vi.hoisted(() => ({ settingsSyncEnabled: false }));
+vi.mock('@/hooks/use-config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/use-config')>()),
+  useConfig: () => ({ appName: 'Webmail', ...config }),
 }));
 vi.mock('@/components/tour/tour-provider', () => ({ useTour: () => ({ startTour: vi.fn(), resetTourCompletion: vi.fn() }) }));
 
@@ -16,7 +22,9 @@ const { GeneralSettings } = await import('@/components/settings/general-settings
 const { useSettingsStore } = await import('@/stores/settings-store');
 
 beforeEach(() => {
-  useSettingsStore.setState({ firstDayOfWeek: 1, timeFormat: '24h' });
+  phone.on = true;
+  config.settingsSyncEnabled = false;
+  useSettingsStore.setState({ firstDayOfWeek: 1, timeFormat: '24h', settingsSyncDisabled: false });
 });
 
 describe('General on the phone', () => {
@@ -48,5 +56,33 @@ describe('General on the phone', () => {
     expect(page.textContent).not.toContain('New York');
     fireEvent.click(screen.getByText('Berlin'));
     expect(useSettingsStore.getState().timeZone).toBe('Europe/Berlin');
+  });
+
+  // kitomail (decided 28.12.2026): Backup & import isn't on the phone, where its switch was
+  // the only way out of settings sync.
+  it('settings sync: a switch with its explanation, while the operator has it on', () => {
+    const view = render(<GeneralSettings supportsCalendar />);
+    expect(screen.queryByTestId('kito-general-sync')).toBeNull();
+    view.unmount();
+    config.settingsSyncEnabled = true;
+    render(<GeneralSettings supportsCalendar />);
+    const sync = screen.getByTestId('kito-general-sync');
+    expect(sync.getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByText('description').hasAttribute('data-kito-hint')).toBe(true);
+    // The settings search lands on the row by this name.
+    expect(sync.closest('[data-kito-row]')?.getAttribute('data-search-label')).toBe('label');
+    fireEvent.click(sync);
+    expect(useSettingsStore.getState().settingsSyncDisabled).toBe(true);
+    expect(sync.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(sync);
+    expect(useSettingsStore.getState().settingsSyncDisabled).toBe(false);
+  });
+
+  it('on the computer the switch stays on Backup & import alone', () => {
+    phone.on = false;
+    config.settingsSyncEnabled = true;
+    render(<GeneralSettings supportsCalendar />);
+    expect(screen.queryByTestId('kito-general-sync')).toBeNull();
+    expect(screen.queryByText('label')).toBeNull();
   });
 });

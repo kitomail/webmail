@@ -57,7 +57,9 @@ export type SettingsSearchCondition =
   /** In a browser, not the desktop app. */
   | 'browser'
   /** Messages can open in a window of their own (an installed app), outside the desktop app, which has its own switch. */
-  | 'messagePopouts';
+  | 'messagePopouts'
+  /** kitomail: on the phone, while the operator has settings sync on (General, 28.12.2026). */
+  | 'kitoSync';
 
 export interface SettingsSearchEntry {
   /**
@@ -105,6 +107,8 @@ export const tabSearchEntries: Record<Tab, SettingsSearchEntry[]> = {
     { label: 'settings.language_region.time_format.label' },
     { label: 'settings.language_region.time_zone.label', synonyms: syn2('timezone') },
     { label: 'settings.language_region.first_day.label', synonyms: syn2('week_start') },
+    // kitomail (28.12.2026): only the phone has it here, where Backup & import isn't listed.
+    { label: 'settings.advanced.settings_sync.label', when: 'kitoSync' },
     // A browser's mail and calendar links; the desktop app sets its own on Desktop app.
     { label: 'protocol_handlers.title', when: 'browser' },
     { label: 'protocol_handlers.mailto_label', when: 'browser' },

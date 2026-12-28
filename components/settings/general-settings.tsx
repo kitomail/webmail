@@ -10,6 +10,9 @@ import { Button } from '@/components/ui/button';
 import { PlayCircle } from '@/components/icons';
 import { IS_LITE } from '@/lib/lite';
 import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useConfig } from '@/hooks/use-config';
+import { KitoCard, KitoHint } from '@/components/kitomail/kito-rows';
+import { KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 /**
  * The General page: language and time, which links the browser hands to
@@ -22,7 +25,9 @@ import { useKitoPhone } from '@/hooks/use-kito-phone';
  */
 export function GeneralSettings({ supportsCalendar }: { supportsCalendar: boolean }) {
   const tTour = useTranslations('tour');
-  const { showOnboardingOnNewDevices, updateSetting } = useSettingsStore();
+  const tSync = useTranslations('settings.advanced.settings_sync');
+  const { showOnboardingOnNewDevices, settingsSyncDisabled, updateSetting } = useSettingsStore();
+  const { settingsSyncEnabled } = useConfig();
   const { startTour, resetTourCompletion } = useTour();
   const phone = useKitoPhone();
 
@@ -32,6 +37,17 @@ export function GeneralSettings({ supportsCalendar }: { supportsCalendar: boolea
     return (
       <div data-kito-sec="" data-testid="kito-general">
         <LanguageSettings phone />
+        {/* kitomail (decided 28.12.2026): Backup & import isn't on the phone, so settings sync
+            could not be switched off there. Bulwark's words, in a card of its own. */}
+        {settingsSyncEnabled && (
+          <>
+            <KitoCard>
+              <KitoSwitchRow label={tSync('label')} checked={!settingsSyncDisabled}
+                onChange={(checked) => updateSetting('settingsSyncDisabled', !checked)} testId="kito-general-sync" />
+            </KitoCard>
+            <KitoHint>{tSync('description')}</KitoHint>
+          </>
+        )}
       </div>
     );
   }

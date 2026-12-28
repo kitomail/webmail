@@ -251,7 +251,8 @@ describe('settings search index', () => {
         const text = withAppName(getByPath(en, entry.label), 'Bulwark') as string;
         // The desktop app's rows are all drawn in the Windows variant; a Mac row there is the Dock's.
         const variantName = entry.when?.startsWith('desktop') ? 'desktop' : entry.when === 'browser' || entry.when === 'notMountainView' ? 'base' : (entry.when ?? 'base');
-        if (entry.when === 'desktopMac') continue;
+        // The phone's row for settings sync: kito-general-phone.test.tsx.
+        if (entry.when === 'desktopMac' || entry.when === 'kitoSync') continue;
         const variant = out[variantName];
         const parts = TAB_PAGES[tab].map((page) => variant[page]);
         const errors = parts.filter((part) => part.error).map((part) => part.error);
