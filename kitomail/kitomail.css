@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z229 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z230 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -2606,9 +2606,9 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 }
 /* 1z-z17 · Datums- und Zeitauswahl von iOS am Handy */
 @media (max-width:767px){
-  /* seit 1z-z206 nur auf iOS (-webkit-touch-callout kennt nur iOS) */
+  /* nur auf iOS und nur im dunklen Modus */
   @supports (-webkit-touch-callout:none){
-    html body:has(input:is([type="date"],[type="datetime-local"],[type="time"],[type="month"]):focus)::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:var(--k-scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
+    html.dark body:has(input:is([type="date"],[type="datetime-local"],[type="time"],[type="month"]):focus)::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;background:var(--k-scrim);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}
   }
 }
 /* 1z-z19 · Kalender-Einstellungen am Handy */
@@ -5786,4 +5786,42 @@ html body [data-kito-transfer-bar="paused"]:not(#k1) > div{background:#eab308}
 @media (max-width:767px){
   html body [data-kito-cal-value]:not(#k1){display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;max-width:52vw;vertical-align:top}
   html body [data-kito-cal-value] > span:last-child:not(#k1){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* 1z-z230 · Datum und Uhrzeit mit Rädern */
+@media (max-width:767px){
+  /* Datum und Uhrzeit im Formular */
+  html body [data-kito-wheel-open="over"]:not(#k1):not(#k2){position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:0;opacity:0}
+  html body [data-kito-when-values] > [data-kito-wheel-open]:not(#k1):not(#k2):not(#k3){display:inline-flex;flex:none;align-items:center;justify-content:flex-end;position:relative;height:40px;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:var(--k-row);font-weight:400;color:var(--k-fg);white-space:nowrap;font-variant-numeric:tabular-nums}
+  html body [data-kito-when-values] > [data-kito-wheel-open]:not(#k1):not(#k2):not(#k3)::after{content:"";position:absolute;inset:-6px}
+  html body [data-kito-when-values] > [data-kito-wheel-open="time"]:not(#k1):not(#k2):not(#k3){min-width:3.1em}
+  html body [data-kito-when-values] > [data-kito-wheel-open="time"]:not(#k1):not(#k2):not(#k3)::after{inset:-6px -16px -6px -6px}
+  html body [data-kito-when-values] > [data-kito-wheel-open][data-empty]:not(#k1):not(#k2):not(#k3){color:var(--k-mut)}
+  html body [data-kito-ev-when]:has(> [data-kito-when-values]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){flex-wrap:wrap;row-gap:0}
+  html body [data-kito-when-values]:not(#k1):not(#k2){display:flex;align-items:center;gap:14px;margin-inline-start:auto}
+  /* Das Blatt: so hoch wie sein Inhalt */
+  html body .kito-wheel-sheet[data-kito-dialog-sheet]:not(#k1):not(#k2){height:auto!important;max-height:calc(100dvh - 56px)!important}
+  html body .kito-wheel-sheet > [data-kito-sheet-head]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){border-bottom-color:transparent!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html body .kito-wheel-sheet > [data-kito-sheet-content]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){padding-top:86px!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+  [data-kito-wheel-row]{--rad-balken:var(--k-btn);--rad-grund:var(--k-sheet);position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:230px;color:var(--k-fg)}
+  [data-kito-wheel-row="date"]{gap:4px}
+  [data-kito-wheel-row]::before{content:"";position:absolute;top:92px;right:0;left:0;height:46px;border-radius:14px;background:var(--rad-balken)}
+  [data-kito-wheel-row]::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,var(--rad-grund),transparent 40%,transparent 60%,var(--rad-grund));opacity:.7;pointer-events:none}
+  [data-kito-wheel-row] > span{position:relative;font-size:25px;font-weight:600}
+  [data-kito-wheel]{position:relative;flex:0 1 88px;min-width:0}
+  [data-kito-wheel="month"]{flex-basis:134px}
+  [data-kito-wheel="year"],[data-kito-wheel="half"]{flex-basis:74px}
+  [data-kito-wheel-rows]{box-sizing:border-box;height:230px;padding:92px 0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;touch-action:pan-y;outline:none}
+  [data-kito-wheel-rows]::-webkit-scrollbar{display:none}
+  [data-kito-wheel-rows] > div{display:flex;align-items:center;justify-content:center;height:46px;font-size:21px;color:var(--k-mut);white-space:nowrap;font-variant-numeric:tabular-nums;scroll-snap-align:center}
+  [data-kito-wheel-rows] > div[data-on]{font-size:25px;font-weight:600;color:var(--k-fg)}
+  [data-kito-wheel-rows] > div > span{margin-inline-end:7px;font-size:16px;font-weight:400;color:var(--k-mut)}
+  [data-kito-wheels] + [data-kito-card]{margin-top:16px}
+}
+/* … Werte für Mizu */
+@media (max-width:767px){
+  html body[data-theme-skin="mizu"] .kito-wheel-sheet[data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.dark body[data-theme-skin="mizu"] .kito-wheel-sheet[data-kito-dialog-sheet]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){background:#26252A!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  [data-theme-skin="mizu"] [data-kito-wheel-row]{--rad-balken:#EAE9EE;--rad-grund:#FFFFFF}
+  html.dark [data-theme-skin="mizu"] [data-kito-wheel-row]{--rad-balken:#2E2D32;--rad-grund:#26252A}
 }
