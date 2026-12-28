@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z226 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z229 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -1898,11 +1898,11 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 }
 
 /* 1i · Abdunklung hinter den Blättern */
-@keyframes kito-scrim-web1{from{background-color:rgba(10,10,12,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}to{background-color:rgba(10,10,12,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
+@keyframes kito-scrim-blatt{from{background-color:rgba(10,10,12,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px)}to{background-color:rgba(10,10,12,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
 @media (max-width:767px){
   html body [data-kito-sheet-backdrop]:not(#k1):not(#k2){
     background:rgba(10,10,12,.25)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
-    animation:kito-scrim-web1 .22s ease!important}
+    animation:kito-scrim-blatt .22s ease!important}
   html body [data-kito-sheet-backdrop][data-closing]:not(#k1):not(#k2){opacity:0!important;transition:opacity .22s ease!important}
 }
 @media (max-width:767px) and (prefers-reduced-motion:reduce){
@@ -1919,7 +1919,7 @@ html.dark [role="menu"][data-submenu-panel]{background:rgba(38,37,42,.92)!import
 @media (max-width:767px){
   html body [data-kito-action-backdrop]:not(#k1):not(#k2){
     background-color:rgba(10,10,12,.25)!important;-webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
-    animation:kito-scrim-web1 .22s ease!important}
+    animation:kito-scrim-blatt .22s ease!important}
   html body [data-kito-action-backdrop][data-closing]:not(#k1):not(#k2){
     background-color:rgba(10,10,12,0)!important;-webkit-backdrop-filter:blur(0px)!important;backdrop-filter:blur(0px)!important;
     transition:background-color .22s ease,backdrop-filter .22s ease,-webkit-backdrop-filter .22s ease!important}
@@ -5742,3 +5742,48 @@ html body [data-kito-transfer-bar]:not(#k1){height:6px;border-radius:3px;backgro
 html.dark body [data-kito-transfer-bar]:not(#k1){background:#2E2D32}
 html body [data-kito-transfer-bar]:not(#k1) > div{border-radius:3px;background:linear-gradient(90deg,#8467D6,#534474)}
 html body [data-kito-transfer-bar="paused"]:not(#k1) > div{background:#eab308}
+
+/* 1z-z227 · Mizu am Handy – Termin mit langem Druck anheben und verschieben, in Tag, Woche und Monat */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]{--kal-ziel:#EAE9EE;--kal-heb:24%;--kal-heb-schatten:0 10px 28px rgba(10,10,12,.22),0 2px 6px rgba(10,10,12,.12)}
+  html.dark body[data-theme-skin="mizu"]{--kal-ziel:#26252A;--kal-heb:38%}
+  /* Woche und Tag */
+  [data-kito-kal-hebt]{grid-area:1/1/2/3;position:relative;z-index:3;overflow:hidden;overflow:clip;pointer-events:none}
+  [data-kito-kal-gehoben]{position:absolute;top:0;inset-inline-start:calc(var(--kal-spalte) + (100% - var(--kal-spalte)) * var(--i) / var(--n));width:calc((100% - var(--kal-spalte)) / var(--n));transition:inset-inline-start .12s ease-out;will-change:transform}
+  [data-kito-kal-gehoben][data-ruht]{transition:transform .18s cubic-bezier(.32,.72,0,1),inset-inline-start .18s cubic-bezier(.32,.72,0,1)}
+  html body [data-kito-kal-gehoben] > [data-kito-kal-termin]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){position:absolute;inset:0 4px 0 4px;align-self:stretch;justify-self:stretch;width:auto;height:auto;margin:0;background:color-mix(in srgb,var(--f) var(--kal-heb),var(--kal-seite));box-shadow:var(--kal-heb-schatten);opacity:1;animation:kito-kal-hebt .16s ease-out}
+  html body [data-kito-kal-zeit="week"] [data-kito-kal-gehoben] > [data-kito-kal-termin]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){inset:0 0 0 1px}
+  [data-kito-kal-gehoben] [data-kito-kal-termin] > span{position:static!important}
+  [data-kito-kal-ziehzeit]{position:absolute;inset-inline-start:0;box-sizing:border-box;width:var(--kal-spalte);margin-top:-6px;padding-inline-end:6px;background-color:var(--kal-seite);color:var(--kal-ink);font-size:11px;font-weight:700;line-height:12px;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+  /* Monat, Ganztägiges in der Woche */
+  html body [data-kito-kal-tag][data-kito-kal-ziel]:not(#k1):not(#k2):not(#k3):not(#k4){background:var(--kal-ziel)}
+  [data-kito-kal-griff]{position:fixed;z-index:41;left:0;top:0;box-sizing:border-box;max-width:180px;height:calc(26px * var(--kal-t,1));padding:0 8px;border-inline-start:3px solid var(--f);border-radius:6px;background-color:color-mix(in srgb,var(--f) var(--kal-heb),var(--kal-seite));box-shadow:var(--kal-heb-schatten);color:var(--kal-ink);font-size:calc(13px * var(--kal-t,1));font-weight:500;line-height:calc(26px * var(--kal-t,1));white-space:nowrap;text-overflow:ellipsis;overflow:hidden;pointer-events:none;will-change:transform}
+  html body [data-kito-kal-blass]:not(#k1):not(#k2):not(#k3):not(#k4){opacity:.4}
+  @keyframes kito-kal-hebt{from{box-shadow:none;transform:scale(.97)}}
+  @media (prefers-reduced-motion:reduce){
+    html body :is([data-kito-kal-gehoben],[data-kito-kal-gehoben] > [data-kito-kal-termin]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7){transition:none;animation:none}
+  }
+}
+
+/* 1z-z228 · Mizu am Handy – Jahr im Kalender */
+@media (max-width:767px){
+  [data-kito-kal-mitjahr]{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;height:32px}
+  [data-kito-kal-mitjahr] > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  [data-kito-kal-mitjahr] > small{font-size:17px;font-weight:400;letter-spacing:0;color:var(--kal-mut)}
+  [data-kito-kal-jahr]{contain:layout style}
+  [data-kito-kal-jahr] > [data-kito-kal-name]{font-size:calc(26px * var(--kal-t));font-weight:700;letter-spacing:-.2px}
+  [data-kito-kal-jahr] > div{display:grid;grid-template-columns:repeat(var(--kal-sp),minmax(0,1fr));gap:calc(20px * var(--kal-t)) 16px;padding:calc(14px * var(--kal-t)) 20px 0}
+  html body [data-kito-kal-jahrmonat]:not(#k1):not(#k2):not(#k3){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:auto;min-width:0;height:auto;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--kal-ink);font-weight:500;text-align:start}
+  [data-kito-kal-jahrmonat] > b{display:block;height:calc(26px * var(--kal-t));margin-bottom:calc(6px * var(--kal-t));font-size:calc(17px * var(--kal-t));font-weight:700;line-height:calc(26px * var(--kal-t));letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  [data-kito-kal-jahrmonat] > span{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:var(--kal-jz);line-height:calc(16px * var(--kal-t));text-align:center;font-variant-numeric:tabular-nums}
+  [data-kito-kal-jahrmonat] i{font-style:normal;white-space:pre-line}
+  [data-kito-kal-jahrmonat] i[data-frei]{color:var(--kal-mut)}
+  [data-kito-kal-jahrmonat] em{position:relative;z-index:0;font-style:normal;font-weight:700;color:var(--kal-gegen)}
+  [data-kito-kal-jahrmonat] em::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:1.6em;height:1.6em;border-radius:50%;background-color:var(--kal-ink);transform:translate(-50%,-50%)}
+}
+
+/* 1z-z229 · Termin erstellen und bearbeiten */
+@media (max-width:767px){
+  html body [data-kito-cal-value]:not(#k1){display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;max-width:52vw;vertical-align:top}
+  html body [data-kito-cal-value] > span:last-child:not(#k1){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
