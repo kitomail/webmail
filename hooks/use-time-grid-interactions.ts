@@ -12,6 +12,7 @@ import { fromDisplayDate, getEffectiveTimeZone } from "@/lib/timezone";
 import { movedEventUpdates } from "@/lib/calendar-participants";
 import { useEventUserEmails } from "@/hooks/use-event-user-emails";
 import type { Calendar, CalendarEvent } from "@/lib/jmap/types";
+import { newEventPrivacy } from "@/lib/kito-event-privacy";
 
 /** Where in an hour's cell a click landed: 30 in its lower half, else 0. */
 export function slotMinuteAt(e: ReactMouseEvent<HTMLElement>): number {
@@ -446,7 +447,7 @@ export function useTimeGridInteractions({
         calendarIds: defaultCal ? { [defaultCal.id]: true } : {},
         status: "confirmed",
         freeBusyStatus: "busy",
-        privacy: "public",
+        privacy: newEventPrivacy(defaultCal),
       });
       setQuickCreate(null);
       if (created) toast.success(errorMessages.created);

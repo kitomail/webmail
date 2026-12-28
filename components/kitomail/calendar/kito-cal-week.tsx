@@ -49,7 +49,7 @@ export function useKitoEventLook(calendars: Map<string, Calendar>, emails: strin
       const off = event.status === "cancelled" || isDeclinedByUser(event, own);
       return {
         calendar,
-        color: paint(event.color || calendar?.color || FALLBACK_COLOR),
+        color: paint(calendar?.color || FALLBACK_COLOR),
         off,
         /** An invitation not answered yet, or answered with maybe. */
         open: off ? null : gridReplyState(event, own),

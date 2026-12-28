@@ -49,6 +49,7 @@ import { EmptySpaceContextMenu } from "@/components/calendar/empty-space-context
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
 import { isKitoSwipe } from "@/lib/kito-phone-swipe";
+import { newEventPrivacy } from "@/lib/kito-event-privacy";
 import { kitoShowSavedCalendar } from "@/lib/kito-show-saved-calendar";
 import { useKitoCalFreeScroll } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { useCalendarPushRefresh } from "@/hooks/use-calendar-push-refresh";
@@ -1613,6 +1614,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
   const handleQuickCreateSave = useCallback(async () => {
     if (!quickDraft) return;
     const { start, end, calendarId, allDay } = quickDraft;
+    const privacy = newEventPrivacy(calendars.find((c) => c.id === calendarId));
     // Saving without a title is allowed, as in Google Calendar. The title
     // stays empty on the server, and only the screen says "(No title)", in
     // each reader's language: other apps and attendees saw the words
@@ -1633,7 +1635,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
         status: "confirmed",
         // An all-day event doesn't block the day, as in the full editor (#1684).
         freeBusyStatus: defaultShowAs(true),
-        privacy: "public",
+        privacy,
       });
       return;
     }
@@ -1654,9 +1656,9 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
       calendarIds: { [calendarId]: true },
       status: "confirmed",
       freeBusyStatus: defaultShowAs(false),
-      privacy: "public",
+      privacy,
     });
-  }, [quickDraft, handleSaveEvent]);
+  }, [quickDraft, handleSaveEvent, calendars]);
 
   // While the quick editor is open its placeholder takes the preview slot.
   const gridPreview = useMemo<PendingEventPreview | null>(() => {

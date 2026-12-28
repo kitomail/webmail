@@ -342,7 +342,7 @@ export async function POST(request: NextRequest) {
             : { start: eventStart(e).toISOString(), end: eventEnd(e).toISOString() }),
           allDay: !!e.showWithoutTime,
           status: e.status ?? null,
-          color: e.color || cal?.color || null,
+          color: cal?.color || null,
           location: firstLocationName(e),
           calendarId: calId,
         };

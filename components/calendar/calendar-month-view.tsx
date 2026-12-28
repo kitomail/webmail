@@ -709,7 +709,7 @@ export function CalendarMonthView({
                       {dayEvents.slice(0, 3).map((ev) => {
                         const calId = getPrimaryCalendarId(ev);
                         const cal = calId ? calendarMap.get(calId) : undefined;
-                        const evColor = paint(ev.color || cal?.color || "#9B59EE");
+                        const evColor = paint(cal?.color || "#9B59EE");
                         const inactive = ev.status === "cancelled" || isDeclinedByUser(ev, replyEmailsFor(ev, cal));
                         return (
                           <span

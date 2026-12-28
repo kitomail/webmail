@@ -229,7 +229,7 @@ function CalendarPanel({ onClose }: { onClose: () => void }) {
   const paint = useCvdColor();
   const colorOf = (event: CalendarEvent) => {
     const calId = Object.keys(event.calendarIds ?? {})[0];
-    return paint(event.color || calendars.find((c) => c.id === calId)?.color || "var(--color-primary)");
+    return paint(calendars.find((c) => c.id === calId)?.color || "var(--color-primary)");
   };
 
   // Leaves out the shared calendars the user hasn't subscribed to, as the calendar does (#1731).

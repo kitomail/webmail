@@ -75,7 +75,9 @@ function getEventColor(event: CalendarEvent, calendar?: Calendar): string {
   if (calendar?.colorIsLocalOverride && calendar.color) {
     return sanitizeColor(calendar.color);
   }
-  return sanitizeColor(event.color, sanitizeColor(calendar?.color));
+  // kitomail (r8k, 28.12.2026): an event has its calendar's colour, always. One of its own, from
+  // before or from another app, stays on the server and is not shown.
+  return sanitizeColor(calendar ? calendar.color : event.color);
 }
 
 // Events are solid blocks of their calendar colour; declined and cancelled

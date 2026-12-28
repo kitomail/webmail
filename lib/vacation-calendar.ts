@@ -6,7 +6,7 @@
  * found again by a fixed UID per account (`bulwark-ooo-<accountId>`; 0.16
  * rejects vendor properties, a UID survives every CalDAV client). It is
  * timed, or all-day when both ends are midnight in the user's time zone;
- * busy, public, without participants, and never sends invitations.
+ * busy, private (kitomail r8k; public in a shared calendar), without participants, and never sends invitations.
  *
  * The event is Bulwark's while its times are the ones Bulwark last wrote
  * (kept in the settings, per account) or the reply's dates before the change
@@ -38,6 +38,7 @@ import { supportsInclude } from '@/lib/filters/account-filters';
 import { useSettingsStore } from '@/stores/settings-store';
 import { usePolicyStore } from '@/stores/policy-store';
 import { debug } from '@/lib/debug';
+import { newEventPrivacy } from '@/lib/kito-event-privacy';
 
 export const OOO_UID_PREFIX = 'bulwark-ooo-';
 export const SYNC_DEBOUNCE_MS = 1500;
@@ -264,7 +265,7 @@ export async function syncVacationBlock(
           calendarIds: { [calendar.originalId ?? calendar.id]: true },
           ...blockTimes(decision.start, decision.end, zone),
           freeBusyStatus: 'busy',
-          privacy: 'public',
+          privacy: newEventPrivacy(calendar),
           status: 'confirmed',
           keywords: { [OOO_KEYWORD]: true },
         } as Partial<CalendarEvent>, false, target);

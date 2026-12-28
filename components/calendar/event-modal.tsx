@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { KitoTimeField } from "@/components/kitomail/kito-time-field";
 import { LinkifiedText } from "@/components/ui/linkified-text";
-import { X, Trash2, Users, Check, ChevronRight, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
+import { X, Trash2, Users, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { findMeetingLink, locationAction, mapsUrl, primaryLocationName } from "@/lib/event-links";
 import { descriptionAsText, isHtmlDescription, plainDescriptionFields } from "@/lib/calendar-description";
@@ -20,8 +20,9 @@ import type { CalendarEvent, Calendar, CalendarLink, CalendarParticipant, Calend
 import { AlertListEditor, AlertSummary, formatEventAlertsLabel } from "./alert-list-editor";
 import { alertRowToOffset, describeAlert, getCalendarDefaultAlerts, newAlertRow, withOwnAlertIds, type AlertAction, type AlertRow as EditableAlertRow, type AlertUnit } from "@/lib/calendar-alerts";
 import { RecurrenceEditor, buildRecurrenceSummary, isSimpleRecurrenceRule } from "./recurrence-editor";
-import { parseDuration, getEventColor, sanitizeColor } from "./event-card";
-import { CalendarColorPicker } from "@/components/settings/calendar-management-settings";
+import { parseDuration, getEventColor } from "./event-card";
+import { KitoCalendarDot, KitoCalendarPage } from "./kito-calendar-page";
+import { newEventPrivacy } from "@/lib/kito-event-privacy";
 import { buildAllDayDuration, getEventDisplayEndDate, getEventEndDate, getEventStartDate, getPrimaryCalendarId } from "@/lib/calendar-utils";
 import { displayNow, fromDisplayDate, fromWallClock, getEffectiveTimeZone, parseLocalDateTime, toZonedDisplayDate } from "@/lib/timezone";
 import { TimeZonePicker } from "@/components/settings/time-zone-picker";
@@ -53,7 +54,7 @@ import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { linkCallback } from "@/lib/plugin-sandbox/slot-callbacks";
 import { useSettingsStore } from "@/stores/settings-store";
 import { endAfterEventLength, eventLengthMs } from "@/lib/calendar-event-length";
-import { cn, generateUUID } from "@/lib/utils";
+import { generateUUID } from "@/lib/utils";
 import { useFormatEventDate } from "@/hooks/use-format-event-date";
 import { useCalendarLocale } from "@/hooks/use-calendar-locale";
 import { useIsPaneScoped } from "@/hooks/use-pane-context";
@@ -499,11 +500,10 @@ export function EventModal({
     setAllDay(next);
     if (!seed && !showAsPickedRef.current) setFreeBusyStatus(defaultShowAs(next));
   };
-  const [privacy, setPrivacy] = useState<CalendarEvent["privacy"]>(seed?.privacy ?? "public");
+  // kitomail (r8k): null until the user picks one for a new event: it follows its calendar (newEventPrivacy).
+  const [pickedPrivacy, setPrivacy] = useState<CalendarEvent["privacy"] | null>(seed ? seed.privacy ?? "public" : null);
   // Confirmed, tentative or cancelled (#1909). A copy starts confirmed.
   const [status, setStatus] = useState<CalendarEvent["status"]>(event?.status ?? "confirmed");
-  // The event's own colour; null paints it in its calendar's (#1668).
-  const [color, setColor] = useState<string | null>(seed?.color || null);
   // The zone the fields are on: none for an all-day event.
   const fieldZone = allDay ? null : timeZone;
   // The form's times on the user's clock, beside another zone's.
@@ -562,7 +562,9 @@ export function EventModal({
   );
   // Only the calendar's owner sets an event's privacy (Stalwart answers a
   // sharee's change with forbidden), so a shared calendar offers no field.
-  const privacyEditable = calendars.find((c) => c.id === calendarId)?.isShared !== true;
+  const eventsCalendar = calendars.find((c) => c.id === calendarId);
+  const privacyEditable = eventsCalendar?.isShared !== true;
+  const privacy = pickedPrivacy ?? newEventPrivacy(eventsCalendar);
   const [recurrence, setRecurrence] = useState<RecurrenceOption>(() => {
     if (!seed?.recurrenceRules?.length) return "none";
     const rule = seed.recurrenceRules[0];
@@ -702,11 +704,11 @@ export function EventModal({
   const canAttachFiles = !!attachTarget?.client.supportsCalendarBlobLinks?.(attachTarget.accountId);
   const attachInputRef = useRef<HTMLInputElement>(null);
   // kitomail: on the phone the form is a sheet after the Style Guide (Formular-Blatt,
-  // Termin erstellen). Color is a sub-page in the same sheet; Add file offers Files
+  // Termin erstellen). The calendar is picked on a sub-page in the same sheet; Add file offers Files
   // when the account has them (kito plus, kito max), else it opens the device's picker.
   const kitoPhone = useKitoPhone();
   const kitoForm = kitoPhone && isMobile && !isPaneScoped;
-  const [kitoPage, setKitoPage] = useState<"form" | "color">("form");
+  const [kitoPage, setKitoPage] = useState<"form" | "calendar">("form");
   const [kitoFilesPicker, setKitoFilesPicker] = useState(false);
   const filesFeature = usePolicyStore((st) => st.isFeatureEnabled("filesEnabled"));
   const kitoFilesClient = attachTarget?.client ?? null;
@@ -775,10 +777,10 @@ export function EventModal({
   const formState = useMemo(() => ({
     title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone,
     calendarId, recurrence, customRule, useDefaultAlerts, alertRows, preservedAlerts, attendees, sendInvitations,
-    freeBusyStatus, privacy, status, color, removedAttachments, pendingAttachments: pendingAttachments.map((p) => p.id),
+    freeBusyStatus, privacy, status, removedAttachments, pendingAttachments: pendingAttachments.map((p) => p.id),
   }), [title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone,
     calendarId, recurrence, customRule, useDefaultAlerts, alertRows, preservedAlerts, attendees, sendInvitations,
-    freeBusyStatus, privacy, status, color, removedAttachments, pendingAttachments]);
+    freeBusyStatus, privacy, status, removedAttachments, pendingAttachments]);
   const [initialForm] = useState(formState);
   const isDirty = mode === "edit" && JSON.stringify(formState) !== JSON.stringify(initialForm);
   useEffect(() => { onDirtyChange?.(isDirty); }, [isDirty, onDirtyChange]);
@@ -793,8 +795,8 @@ export function EventModal({
     setCalendarId(f.calendarId); setRecurrence(f.recurrence); setCustomRule(f.customRule); setShowRecurrenceEditor(false);
     setUseDefaultAlerts(f.useDefaultAlerts); setAlertRows(f.alertRows); setPreservedAlerts(f.preservedAlerts); setRefreshDefaults(false);
     setAttendees(f.attendees); setSendInvitations(f.sendInvitations);
-    setFreeBusyStatus(f.freeBusyStatus); setPrivacy(f.privacy); setStatus(f.status); setColor(f.color); showAsPickedRef.current = false;
-  }, [initialForm]);
+    setFreeBusyStatus(f.freeBusyStatus); setPrivacy(seed ? f.privacy : null); setStatus(f.status); showAsPickedRef.current = false;
+  }, [initialForm, seed]);
 
   const { dialogProps: discardDialogProps, confirm: confirmDiscard } = useConfirmDialog();
   const askingRef = useRef(false);
@@ -1124,8 +1126,9 @@ export function EventModal({
         status: userIsOrganizer ? status : undefined,
       }),
     };
-    // Sent only when it changed; null goes back to the calendar's colour.
-    if (event ? color !== (event.color || null) : !!color) data.color = color;
+    // kitomail (r8k): an event is shown in its calendar's colour. One of its own, e.g. from
+    // another app, is left as it is, also in a copy.
+    if (!event && seed?.color) data.color = seed.color;
 
     // On an existing event the empty string is how a description gets cleared, but
     // sending it on creation writes a `DESCRIPTION:` with nothing after it — which
@@ -1299,7 +1302,7 @@ export function EventModal({
       savingRef.current = false;
       setIsSaving(false);
     }
-  }, [title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone, initialForm, calendarId, calendars, recurrence, customRule, useDefaultAlerts, defaultAlerts, alertRows, preservedAlerts, attendees, initialAttendees, sendInvitations, freeBusyStatus, privacy, privacyEditable, status, color, currentUserEmails, userIsOrganizer, organizerOnBehalf, resolveContactName, event, seed, eventDescription, onSave, isSaving, defaultEventLength, pendingAttachments, removedAttachments, attachTarget, t]);
+  }, [title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone, initialForm, calendarId, calendars, recurrence, customRule, useDefaultAlerts, defaultAlerts, alertRows, preservedAlerts, attendees, initialAttendees, sendInvitations, freeBusyStatus, privacy, privacyEditable, status, currentUserEmails, userIsOrganizer, organizerOnBehalf, resolveContactName, event, seed, eventDescription, onSave, isSaving, defaultEventLength, pendingAttachments, removedAttachments, attachTarget, t]);
 
   // The user's own answer, and the owner's in a calendar shared with them
   // (lib/calendar-delegate.ts).
@@ -1715,8 +1718,6 @@ export function EventModal({
 
   if (kitoForm) {
     const cancelForm = isEdit ? backToView : requestClose;
-    const calendarColor = paint(sanitizeColor(calendars.find((c) => c.id === calendarId)?.color));
-    const dot = (bg: string) => <span data-kito-cal-swatch="" style={{ backgroundColor: bg }} aria-hidden="true" />;
     const chosenCalendar = selectableCalendars.find((c) => c.id === calendarId);
     const recurrenceOptions = [
       { value: "none", label: t("recurrence.none") },
@@ -1824,12 +1825,17 @@ export function EventModal({
 
             <KitoCard>
               {selectableCalendars.length > 1 && (
-                <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-kito-ev-calendar="">
-                  <span data-kito-row-label="">{t("form.calendar_select")}</span>
-                  <span data-kito-row-value="">{chosenCalendar ? shownName.calendar(chosenCalendar) : ""}</span>
-                  <ChevronRight aria-hidden="true" data-kito-row-chevron="" />
-                  <CalendarSelect calendars={selectableCalendars} value={calendarId} onChange={setCalendarId} aria-label={t("form.calendar_select")} />
-                </div>
+                <KitoRowButton
+                  label={t("form.calendar_select")}
+                  value={(
+                    <span data-kito-cal-value="">
+                      <KitoCalendarDot calendar={chosenCalendar} />
+                      <span>{chosenCalendar ? shownName.calendar(chosenCalendar) : ""}</span>
+                    </span>
+                  )}
+                  onClick={() => setKitoPage("calendar")}
+                  testId="kito-event-calendar"
+                />
               )}
               <KitoSelectRow
                 label={t("form.show_as")}
@@ -1861,12 +1867,6 @@ export function EventModal({
                   onChange={(v) => setStatus(v as CalendarEvent["status"])}
                 />
               )}
-              <KitoRowButton
-                label={t("form.color")}
-                value={dot(color ?? calendarColor)}
-                onClick={() => setKitoPage("color")}
-                testId="kito-event-color"
-              />
             </KitoCard>
             {privacyEditable && (
               <KitoHint>
@@ -2107,28 +2107,15 @@ export function EventModal({
           </div>
         </Dialog>
 
-        <Dialog
-          isOpen={kitoPage === "color"}
-          onClose={() => setKitoPage("form")}
-          title={t("form.color")}
-          sheetBack={{ onBack: () => setKitoPage("form"), label: tShell("back"), onCloseAll: () => { setKitoPage("form"); cancelForm(); } }}
-          testId="kito-event-color-page"
-        >
-          <div data-kito-page="">
-            <KitoCard>
-              <button type="button" data-kito-row="" onClick={() => { setColor(null); setKitoPage("form"); }} aria-pressed={color === null} data-testid="event-color-calendar">
-                {dot(calendarColor)}
-                <span data-kito-row-label="">{t("form.color_calendar")}</span>
-                {color === null && <Check aria-hidden="true" data-kito-row-check="" />}
-              </button>
-            </KitoCard>
-            <KitoCard>
-              <div data-kito-cal-colors="">
-                <CalendarColorPicker value={color ?? ""} onChange={(c) => { setColor(c); setKitoPage("form"); }} allowCustom />
-              </div>
-            </KitoCard>
-          </div>
-        </Dialog>
+        <KitoCalendarPage
+          isOpen={kitoPage === "calendar"}
+          title={t("form.calendar_select")}
+          calendars={selectableCalendars}
+          value={calendarId}
+          onSelect={(id) => { setCalendarId(id); setKitoPage("form"); }}
+          onBack={() => setKitoPage("form")}
+          onCloseAll={() => { setKitoPage("form"); cancelForm(); }}
+        />
 
         {kitoFilesPicker && kitoFilesClient && (
           <FilePickerDialog client={kitoFilesClient} onClose={() => setKitoFilesPicker(false)} onPick={handleKitoFilesPicked} overSheet />
@@ -2398,31 +2385,6 @@ export function EventModal({
                 </select>
               </div>
             )}
-          </div>
-
-          {/* The event's own colour, or its calendar's (#1668). */}
-          <div>
-            <span id={labelFor("color")} className="text-sm font-medium mb-1 block">{t("form.color")}</span>
-            <div role="group" aria-labelledby={labelFor("color")} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <button
-                type="button"
-                onClick={() => setColor(null)}
-                aria-pressed={color === null}
-                data-testid="event-color-calendar"
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md border border-input px-2 py-1 text-sm hover:bg-muted transition-colors",
-                  color === null && "ring-2 ring-offset-1 ring-offset-background ring-foreground",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 rounded-full flex-shrink-0"
-                  style={{ backgroundColor: paint(sanitizeColor(calendars.find((c) => c.id === calendarId)?.color)) }}
-                />
-                {t("form.color_calendar")}
-              </button>
-              <CalendarColorPicker value={color ?? ""} onChange={setColor} allowCustom />
-            </div>
           </div>
 
           <div>

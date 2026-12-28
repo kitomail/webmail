@@ -6,6 +6,8 @@ import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { Button } from "@/components/ui/button";
 import { Repeat, Trash2 } from "@/components/icons";
 import { ModalWindow } from "@/components/ui/dialog-surface";
+import { KitoActionSheet } from "@/components/kitomail/action-sheet";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 
 export type RecurrenceEditScope = "this" | "this_and_future" | "all";
 
@@ -38,8 +40,10 @@ export function RecurrenceScopeDialog({
   const id = useId();
   const [selected, setSelected] = useState<RecurrenceEditScope>("this");
 
+  const phone = useKitoPhone();
+
   const dialogRef = useFocusTrap({
-    isActive: isOpen,
+    isActive: isOpen && !phone,
     onEscape: onClose,
     restoreFocus: true,
   });
@@ -56,6 +60,23 @@ export function RecurrenceScopeDialog({
     ...(isRsvp ? [] : [{ value: "this_and_future" as const, label: t("this_and_future") }]),
     { value: "all", label: t("all_events") },
   ];
+  // kitomail (r8k, 28.12.2026): on a phone an action sheet, as every question there (confirm-dialog.tsx).
+  // A tap on a scope answers at once.
+  if (phone) {
+    const question = isDelete ? undefined : isRsvp ? t("rsvp_description") : t("description");
+    return (
+      <KitoActionSheet
+        isOpen
+        onClose={onClose}
+        title={isDelete ? t("delete_question") : isRsvp ? t("rsvp_title") : t("edit_title")}
+        message={question ?? note}
+        details={question && note ? <p data-kito-action-message="" style={{ textAlign: "center" }}>{note}</p> : undefined}
+        cancelText={t("cancel")}
+        actions={options.map(({ value, label }) => ({ label, destructive: isDelete, onSelect: () => onSelect(value) }))}
+      />
+    );
+  }
+
   // The choice outlives the dialog closing; fall back when it is not offered.
   const choice = options.some((option) => option.value === selected) ? selected : "this";
 

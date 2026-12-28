@@ -5,7 +5,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import type { Calendar, CalendarEvent } from '@/lib/jmap/types';
 
 // kitomail (11.12.2026): Create event on the phone as a form sheet after the
-// Style Guide: X and check mark in the head, no Cancel/Save bar, Color as a sub-page,
+// Style Guide: X and check mark in the head, no Cancel/Save bar, the calendar as a sub-page,
 // Add file with Files for accounts that have them (kito plus, kito max).
 
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
@@ -92,8 +92,8 @@ describe('Create event on the phone (Style Guide, Formular-Blatt)', () => {
     render(<EventModal isMobile calendars={calendars} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="cal-1" onSave={vi.fn()} onClose={vi.fn()} />);
     await screen.findByTestId('kito-event-form');
     const values = [...document.querySelectorAll('[data-kito-row-value]')].map((v) => v.textContent);
-    expect(values).toEqual(expect.arrayContaining(['recurrence.none', 'form.show_as_busy', 'form.visibility_public', 'form.status_confirmed']));
-    expect(screen.getByText('form.visibility_hint_public')).toBeTruthy();
+    expect(values).toEqual(expect.arrayContaining(['recurrence.none', 'form.show_as_busy', 'form.visibility_private', 'form.status_confirmed']));
+    expect(screen.getByText('form.visibility_hint_private')).toBeTruthy();
     expect(screen.queryByText('alerts.customize')).toBeNull();
     fireEvent.click(screen.getByTestId('kito-event-add-reminder'));
     expect(screen.getByText('alerts.use_defaults')).toBeTruthy();
@@ -107,18 +107,36 @@ describe('Create event on the phone (Style Guide, Formular-Blatt)', () => {
     expect(screen.getByText('alerts.none')).toBeTruthy();
   });
 
-  it('picks the colour on its own page and comes back to the form', async () => {
+  it('has no row for the calendar with one calendar, and none for a colour (r8k)', async () => {
     useClient(false);
-    const onSave = renderForm();
-    const colorRow = await screen.findByTestId('kito-event-color');
-    expect(colorRow.querySelector('[data-kito-cal-swatch]')).not.toBeNull();
-    expect(colorRow.textContent).not.toContain('form.color_calendar');
-    fireEvent.click(colorRow);
-    expect(await screen.findByTestId('kito-event-color-page')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '#ef4444' }));
+    renderForm();
     expect(await screen.findByTestId('kito-event-form')).toBeTruthy();
+    expect(screen.queryByTestId('kito-event-calendar')).toBeNull();
+    expect(screen.queryByText('form.color')).toBeNull();
+  });
+
+  it('shows the calendar\'s colour beside its name and picks one on a page with all colours (r8k)', async () => {
+    useClient(false);
+    const family = { ...calendars[0], id: 'cal-2', name: 'Family', color: '#ff00aa', isDefault: false } as Calendar;
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(<EventModal isMobile calendars={[...calendars, family]} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="cal-1" onSave={onSave} onClose={vi.fn()} />);
+    const row = await screen.findByTestId('kito-event-calendar');
+    const dot = (el: Element) => el.querySelector<HTMLElement>('[data-kito-cal-swatch]')!.style.backgroundColor;
+    expect(row.textContent).toContain('Work');
+    expect(dot(row)).toBe('rgb(18, 52, 86)');
+    fireEvent.click(row);
+    const page = await screen.findByTestId('kito-event-calendar-page');
+    const choices = [...page.querySelectorAll('[data-kito-card] button')];
+    expect(choices.map((el) => [el.textContent, el.getAttribute('aria-pressed'), dot(el)])).toEqual([
+      ['Work', 'true', 'rgb(18, 52, 86)'],
+      ['Family', 'false', 'rgb(255, 0, 170)'],
+    ]);
+    fireEvent.click(choices[1]);
+    expect(dot(await screen.findByTestId('kito-event-calendar'))).toBe('rgb(255, 0, 170)');
     const data = await save(onSave);
-    expect(data.color).toBe('#ef4444');
+    expect(data.calendarIds).toEqual({ 'cal-2': true });
+    expect(data.privacy).toBe('private');
+    expect('color' in data).toBe(false);
   });
 
   it('opens the device picker straight away for an account without Files (kito)', async () => {

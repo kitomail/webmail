@@ -3,8 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { EventModal } from '../event-modal';
 import type { Calendar, CalendarEvent } from '@/lib/jmap/types';
 
-// A colour for one event (#1668): the editor writes event.color, and
-// "Use calendar color" clears it.
+// kitomail (r8k): an event has its calendar's colour. The editor offers none of its own (Bulwark's
+// #1668), and leaves one that is there, e.g. from another app, as it is.
 
 vi.mock('../participant-availability', () => ({ ParticipantAvailability: () => null }));
 
@@ -27,43 +27,26 @@ async function savedData(onSave: ReturnType<typeof vi.fn>): Promise<Partial<Cale
 }
 
 describe('EventModal colour', () => {
-  it('saves a new event in the picked colour', async () => {
+  it('offers no colour and sends none for a new event', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<EventModal calendars={[own]} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="own" onSave={onSave} onClose={vi.fn()} />);
-    expect(screen.getByTestId('event-color-calendar').getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(screen.getByRole('button', { name: '#ef4444' }));
-    expect(screen.getByTestId('event-color-calendar').getAttribute('aria-pressed')).toBe('false');
-
-    const data = await savedData(onSave);
-    expect(data.color).toBe('#ef4444');
-  });
-
-  it('sends no colour for a new event left in its calendar colour', async () => {
-    const onSave = vi.fn().mockResolvedValue(undefined);
-    render(<EventModal calendars={[own]} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="own" onSave={onSave} onClose={vi.fn()} />);
+    expect(screen.queryByText('form.color')).toBeNull();
+    expect(screen.queryByRole('button', { name: '#ef4444' })).toBeNull();
 
     const data = await savedData(onSave);
     expect('color' in data).toBe(false);
   });
 
-  it('clears an event colour with "Use calendar color"', async () => {
-    const onSave = vi.fn().mockResolvedValue(undefined);
+  it('leaves the colour an event has as it is, and a copy has it too', async () => {
     const red = { ...event, color: '#ef4444' } as CalendarEvent;
-    render(<EventModal event={red} startInEditMode calendars={[own]} onSave={onSave} onClose={vi.fn()} />);
-    expect(screen.getByTestId('event-color-calendar').getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(screen.getByTestId('event-color-calendar'));
-
-    const data = await savedData(onSave);
-    expect(data.color).toBeNull();
-  });
-
-  it('leaves the colour out of an edit that did not change it', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
-    const red = { ...event, color: '#ef4444' } as CalendarEvent;
-    render(<EventModal event={red} startInEditMode calendars={[own]} onSave={onSave} onClose={vi.fn()} />);
+    const { unmount } = render(<EventModal event={red} startInEditMode calendars={[own]} onSave={onSave} onClose={vi.fn()} />);
     fireEvent.change(screen.getByLabelText('form.title'), { target: { value: 'Dentist again' } });
+    expect('color' in await savedData(onSave)).toBe(false);
+    unmount();
 
-    const data = await savedData(onSave);
-    expect('color' in data).toBe(false);
+    const onCopy = vi.fn().mockResolvedValue(undefined);
+    render(<EventModal copyOf={red} calendars={[own]} onSave={onCopy} onClose={vi.fn()} />);
+    expect((await savedData(onCopy)).color).toBe('#ef4444');
   });
 });

@@ -7,6 +7,23 @@ import { groupCalendarsByAccount } from "@/lib/calendar-targets";
 import type { Calendar } from "@/lib/jmap/types";
 import { useAccountStore } from "@/stores/account-store";
 
+/** kitomail (r8k): the items by account, also for the phone's page of calendars (kito-calendar-page.tsx). */
+export function useCalendarGroups<T extends { id: string; localAccountId?: string }>(items: T[]) {
+  const accounts = useAccountStore((s) => s.accounts);
+  const activeAccountId = useAccountStore((s) => s.activeAccountId);
+  return useMemo(() => groupCalendarsByAccount(items, accounts, activeAccountId), [items, accounts, activeAccountId]);
+}
+
+/** kitomail (r8k): a calendar's name in a chooser. */
+export function useCalendarLabel(kind: "event" | "task"): (cal: Calendar) => string {
+  const shownName = useCollectionNames();
+  const t = useTranslations("ux_p2_pim_cal");
+  return (cal) => {
+    const name = shownName.calendar(cal);
+    return kind === "event" && cal.isTasksOnly ? t("task_list_not_in_calendar", { name }) : name;
+  };
+}
+
 /**
  * The options of any calendar or address book select, under each account's
  * address when several accounts are signed in (pim-p2-3), the account on
@@ -16,9 +33,7 @@ export function AccountGroupedOptions<T extends { id: string; localAccountId?: s
   items: T[];
   label: (item: T) => string;
 }) {
-  const accounts = useAccountStore((s) => s.accounts);
-  const activeAccountId = useAccountStore((s) => s.activeAccountId);
-  const groups = useMemo(() => groupCalendarsByAccount(items, accounts, activeAccountId), [items, accounts, activeAccountId]);
+  const groups = useCalendarGroups(items);
   const options = (list: T[]) => list.map((item) => <option key={item.id} value={item.id}>{label(item)}</option>);
   return (
     <>
@@ -43,12 +58,7 @@ interface CalendarSelectProps {
 
 /** Every calendar and task list chooser: grouped by account, names as Settings shows them. */
 export function CalendarSelect({ id, calendars, value, onChange, className, title, kind = "event", ...rest }: CalendarSelectProps) {
-  const shownName = useCollectionNames();
-  const t = useTranslations("ux_p2_pim_cal");
-  const label = (cal: Calendar) => {
-    const name = shownName.calendar(cal);
-    return kind === "event" && cal.isTasksOnly ? t("task_list_not_in_calendar", { name }) : name;
-  };
+  const label = useCalendarLabel(kind);
   return (
     <select
       id={id}
