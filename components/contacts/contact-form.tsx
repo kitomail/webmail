@@ -1106,7 +1106,7 @@ export function ContactForm({ contact, addressBooks, allKeywords, allOrganizatio
                   <label key={`bd${row}`} data-kito-row="" data-kito-contact-birthday="">
                     <span data-kito-row-label="">{t("anniversary_birth")}</span>
                     <span data-kito-row-value="" data-empty={birthday ? undefined : ""}>{birthday ? birthdayText(birthday) : t("anniversary_date")}</span>
-                    <KitoDateInput value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(date) => setBirthday(index, date)} aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
+                    <KitoDateInput value={/^\d{4}-\d{2}-\d{2}$/.test(birthday) ? birthday : ""} onChange={(date) => setBirthday(index, date)} over aria-label={t("anniversary_birth")} data-testid="kito-contact-birthday" />
                   </label>
                 );
               })}

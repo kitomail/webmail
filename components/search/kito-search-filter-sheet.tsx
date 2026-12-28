@@ -160,6 +160,7 @@ export function KitoSearchFilterSheet({
                 <span data-kito-row-label="">{key === "dateAfter" ? t("date_after") : t("date_before")}</span>
                 <span data-kito-row-value="">{filters[key] ? new Date(`${filters[key]}T00:00`).toLocaleDateString() : t("any_time")}</span>
                 <KitoDateInput
+                  over
                   data-kito-date=""
                   aria-label={key === "dateAfter" ? t("date_after") : t("date_before")}
                   value={filters[key]}

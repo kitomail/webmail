@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { addYears, format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { KitoDateField } from "@/components/kitomail/kito-date-input";
+import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import type { CalendarRecurrenceRule } from "@/lib/jmap/types";
 import { createRecurrenceRule } from "@/lib/recurrence-rule";
 
@@ -157,6 +159,8 @@ interface RecurrenceEditorProps {
 export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: RecurrenceEditorProps) {
   const t = useTranslations("calendar");
   const locale = useLocale();
+  // kitomail (r8o): on Android the date is a button; it goes to the next line where it has no room.
+  const wheels = useKitoWheels();
 
   const startDay = INDEX_TO_DAY[eventStart.getDay()];
   const initialNthDay = rule ? getNthDay(rule) : null;
@@ -356,7 +360,7 @@ export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: Recurre
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-sm">
+      <div className={`flex items-center gap-2 text-sm${wheels ? " flex-wrap" : ""}`}>
         <span className="shrink-0">{t("recurrence.editor_ends")}</span>
         <select
           value={endsMode}
@@ -369,13 +373,7 @@ export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: Recurre
           <option value="after">{t("recurrence.editor_ends_after")}</option>
         </select>
         {endsMode === "on" && (
-          <input
-            type="date"
-            value={untilDate}
-            onChange={(e) => setUntilDate(e.target.value)}
-            className={`${selectCls} flex-1 min-w-0`}
-            aria-label={t("recurrence.editor_ends_on")}
-          />
+          <KitoDateField value={untilDate} onChange={setUntilDate} className={`${selectCls} flex-1 ${wheels ? "min-w-fit text-start" : "min-w-0"}`} label={t("recurrence.editor_ends_on")} title={t("recurrence.until")} />
         )}
         {endsMode === "after" && (
           <>

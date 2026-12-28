@@ -7,7 +7,9 @@ import { toast } from "@/stores/toast-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
+import { KitoDateField } from "@/components/kitomail/kito-date-input";
 import { KitoTimeField } from "@/components/kitomail/kito-time-field";
+import { KitoWhen } from "@/components/kitomail/kito-wheel-button";
 import { LinkifiedText } from "@/components/ui/linkified-text";
 import { X, Trash2, Users, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
@@ -1756,13 +1758,17 @@ export function EventModal({
               <KitoSwitchRow label={t("form.all_day_event")} checked={allDay} onChange={handleAllDayChange} testId="kito-event-allday" />
               <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
                 <span data-kito-row-label="">{t("form.start_date")}</span>
-                <input type="date" value={startDate} onChange={(e) => handleStartDateChange(e.target.value)} aria-label={t("form.start_date")} />
-                {!allDay && <KitoTimeField value={startTime} onChange={handleStartTimeChange} label={t("form.start_time")} />}
+                <KitoWhen>
+                  <KitoDateField value={startDate} onChange={handleStartDateChange} label={t("form.start_date")} />
+                  {!allDay && <KitoTimeField value={startTime} onChange={handleStartTimeChange} label={t("form.start_time")} />}
+                </KitoWhen>
               </div>
               <div data-kito-row="" data-kito-row-static="" data-kito-ev-when="">
                 <span data-kito-row-label="">{t("form.end_date")}</span>
-                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-label={t("form.end_date")} />
-                {!allDay && <KitoTimeField value={endTime} onChange={setEndTime} label={t("form.end_time")} />}
+                <KitoWhen>
+                  <KitoDateField value={endDate} onChange={setEndDate} label={t("form.end_date")} />
+                  {!allDay && <KitoTimeField value={endTime} onChange={setEndTime} label={t("form.end_time")} />}
+                </KitoWhen>
               </div>
               {fieldZone && (
                 <KitoRowButton label={tEvent("time_zone")} value={timeZoneCity(fieldZone)} onClick={() => setShowZonePicker((v) => !v)} testId="kito-event-zone" />

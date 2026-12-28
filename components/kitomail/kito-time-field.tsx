@@ -1,6 +1,8 @@
 "use client";
 
+import { KitoWheelTimeButton } from "@/components/kitomail/kito-wheel-button";
 import { TimeField } from "@/components/ui/time-field";
+import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { formatTimeOfDay } from "@/lib/time-of-day";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -10,6 +12,9 @@ import { useSettingsStore } from "@/stores/settings-store";
  * picker, on the iPhone the wheels, on Android the clock; Bulwark's TimeField there brings the
  * keyboard with letters. The time shown is in the app's 12- or 24-hour setting, which a time input
  * does not know: the input lies unseen over it, as on the vacation page (data-kito-date).
+ *
+ * r8o (28.12.2026): on Android kitomail's own wheels instead of the clock, whose button to
+ * confirm could be cut off (hooks/use-kito-wheels.ts).
  *
  * A narrow window without a touch screen keeps TimeField: there the unseen input would be typed in.
  */
@@ -21,6 +26,8 @@ export function KitoTimeField({ value, onChange, label }: {
 }) {
   const touch = useMediaQuery("(any-pointer: coarse)");
   const timeFormat = useSettingsStore((s) => s.timeFormat);
+  const wheels = useKitoWheels();
+  if (wheels) return <KitoWheelTimeButton value={value} onChange={onChange} label={label} />;
   if (!touch) return <TimeField value={value} onChange={onChange} aria-label={label} />;
   return (
     <span data-kito-time="">
