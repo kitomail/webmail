@@ -56,6 +56,7 @@ import { clearRescuedDrafts } from '@/lib/popout/rescued-drafts';
 import { isPopoutWindow } from '@/lib/popout/window-role';
 import { PUSH_STATE_CACHE } from '@/lib/push-preferences';
 import { loginFingerprint } from '@/lib/pwa-notify/login-fingerprint';
+import { FAVORITES_BY_LOGIN_KEY, forgetFileLists, RECENT_BY_LOGIN_KEY } from '@/lib/files-login-lists';
 import { ACCOUNT_STORAGE_KEYS, closeShownNotifications, onBeforeSignOut, SIGNED_OUT_STORAGE_PREFIXES } from '@/lib/sign-out-cleanup';
 import {
   checkInWithInstance,
@@ -90,6 +91,7 @@ import { generateAccountId } from '@/lib/account-utils';
 import { onAccountRemoved, useAccountStore, type AccountEntry } from '@/stores/account-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { usePolicyStore } from '@/stores/policy-store';
+import { useSearchHistoryStore } from '@/stores/search-history-store';
 import { onCredentialsRejected, type ForcedSignOutKind } from './credentials-rejected';
 import { forgetEvictedSecrets } from './evicted-secrets';
 // Offline mode itself only when a wipe runs: the check that runs on every start
@@ -140,8 +142,11 @@ const KNOWN_PLUGIN_DATABASES = ['smime-plugin-store', 'bulwark-openpgp', 'smime-
  */
 const KEPT_BY_SIGN_OUT = ['webmail_usernames', 'template-storage'];
 
+/** kitomail (r8v): these name the account each entry is of. A wipe of one account takes its own (scrubAccount). */
+const KEYS_BY_ACCOUNT = [FAVORITES_BY_LOGIN_KEY, RECENT_BY_LOGIN_KEY, 'search-history-storage'];
+
 /** What every account shared and can't be told apart by account. */
-export const SHARED_LOCAL_KEYS = [...ACCOUNT_STORAGE_KEYS, ...KEPT_BY_SIGN_OUT];
+export const SHARED_LOCAL_KEYS = [...ACCOUNT_STORAGE_KEYS.filter((key) => !KEYS_BY_ACCOUNT.includes(key)), ...KEPT_BY_SIGN_OUT];
 export const SHARED_LOCAL_PREFIXES = SIGNED_OUT_STORAGE_PREFIXES;
 
 const running = new Map<string, Promise<void>>();
@@ -290,6 +295,8 @@ async function scrubAccount(account: string): Promise<boolean> {
   await forgetPluginAccounts(account).catch(() => {});
   clearPluginStorageForAccount(account);
   forgetMailSnapshot(account);
+  forgetFileLists(account);
+  useSearchHistoryStore.getState().forgetAccount(account);
   return complete;
 }
 
@@ -418,7 +425,10 @@ async function scrubShared(account: string | null, leaving?: LeavingLogin): Prom
   useNotificationCenterStore.getState().clear();
   await closeShownNotifications().catch(() => {});
   await scrubPushState(account, leaving).catch(() => {});
-  removeLocalKeys(SHARED_LOCAL_KEYS, SHARED_LOCAL_PREFIXES);
+  if (account === null) useSearchHistoryStore.getState().clearRecentSearches();
+  // Writes the staying accounts' searches anew: what was one list for everyone until r8v goes.
+  else useSearchHistoryStore.setState({});
+  removeLocalKeys(account === null ? [...SHARED_LOCAL_KEYS, ...KEYS_BY_ACCOUNT] : SHARED_LOCAL_KEYS, SHARED_LOCAL_PREFIXES);
 }
 
 /**

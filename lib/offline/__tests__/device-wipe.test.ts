@@ -1293,6 +1293,22 @@ describe('what else goes with a wipe', () => {
     expect(deletedCaches).not.toContain('bulwark-push-state-v1');
   });
 
+  it('with another account left, only the wiped one\'s starred folders, recent files and searches go (r8v)', async () => {
+    const { keepFavorites, keepRecentFiles, readFileLists } = await import('@/lib/files-login-lists');
+    const { useSearchHistoryStore } = await import('@/stores/search-history-store');
+    useAccountStore.setState({ accounts: [entry(ALICE, 0), entry(BOB, 1)] } as never);
+    for (const id of [ALICE, BOB]) {
+      keepFavorites(id, ['/Docs']);
+      keepRecentFiles(id, [{ id: 'f', name: 'a.txt', timestamp: 1 }]);
+    }
+    useSearchHistoryStore.setState({ byAccount: { [ALICE]: ['hers'], [BOB]: ['his'] } });
+    await wipe.wipeAccountFromDevice(ALICE, 'admin');
+    expect(readFileLists(ALICE)).toEqual({ favorites: [], recentFiles: [] });
+    expect(readFileLists(BOB)).toEqual({ favorites: ['/Docs'], recentFiles: [{ id: 'f', name: 'a.txt', timestamp: 1 }] });
+    expect(useSearchHistoryStore.getState().byAccount).toEqual({ [BOB]: ['his'] });
+    expect(localStorage.getItem('search-history-storage')).not.toContain('hers');
+  });
+
   it('a wipe from settings takes them too', async () => {
     await wipe.wipeWholeDevice('user');
     for (const key of ACCOUNT_KEYS) expect([key, localStorage.getItem(key)]).toEqual([key, null]);

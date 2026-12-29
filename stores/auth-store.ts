@@ -28,6 +28,7 @@ import { snapshotAccount, restoreAccount, clearAllStores, evictAccount, evictAll
 import { getDesktopPolicy, onDesktopPolicyChange } from '@/lib/desktop/policy';
 import { accountRefusedByDesktopPolicy, planForRefusedAccounts } from '@/lib/desktop/refused-accounts';
 import { clearAllPluginStorage, clearPluginStorageForAccount } from '@/lib/plugin-sandbox/storage-scope';
+import { forgetFileLists } from '@/lib/files-login-lists';
 import { clearPendingCookies, freshLoginDone } from '@/lib/app-lock/sign-out';
 import { isAppLockedNow, isAppLockOn } from '@/lib/app-lock/state';
 import { broadcastSignOut, onSignedOutElsewhere, passSignOutGates, purgeSignedOutData, runBeforeSignOut, type SignOutCleanupOptions } from '@/lib/sign-out-cleanup';
@@ -1941,6 +1942,12 @@ async function requireAccountSignIn(accountId: string): Promise<void> {
   void clearSlotCredentials(account.cookieSlot, account.authMode === 'oauth');
 }
 
+/** kitomail (r8v): an account that leaves takes its starred folders, recent files and searches along. */
+function forgetListsOf(accountId: string): void {
+  forgetFileLists(accountId);
+  useSearchHistoryStore.getState().forgetAccount(accountId);
+}
+
 function performFullLogout(set: (state: Partial<AuthState>) => void, options: SignOutCleanupOptions & { activeAccountId?: string | null } = {}): void {
   // A session that ran out comes back with the next sign-in, mostly to the
   // same account: its calendar view waits for it (#1790).
@@ -3193,6 +3200,7 @@ export const useAuthStore = create<AuthState>()(
           forgetPrincipals(accountId);
           forgetSharedTags(accountId);
           if (!wasDemoMode) clearPluginStorageForAccount(accountId);
+          if (!keepLocalData) forgetListsOf(accountId);
         }
 
         await useSettingsStore.getState().flushSync();
@@ -3345,6 +3353,7 @@ export const useAuthStore = create<AuthState>()(
         forgetPrincipals(accountId);
         forgetSharedTags(accountId);
         clearPluginStorageForAccount(accountId);
+        forgetListsOf(accountId);
       },
 
       logoutAll: async (options) => {
@@ -4493,6 +4502,11 @@ useAuthStore.subscribe((state, prev) => {
   if (state.client !== prev.client) dropSendersOfOtherLogin(state.client);
 });
 onSettingsLoadSettled((accountId) => fileDeviceSendersOnceSettled(accountId));
+
+// kitomail (r8v): the search offers the last terms of the account on screen.
+useAuthStore.subscribe((state, prev) => {
+  if (state.activeAccountId !== prev.activeAccountId) useSearchHistoryStore.getState().showAccount(state.activeAccountId);
+});
 
 // Before signing in, the server only hands out the public part of the admin
 // policy; fetch the rest once a session exists.
