@@ -19,7 +19,7 @@ const jmap = vi.mocked(stalwartJmap);
 beforeEach(() => {
   jmap.mockReset();
   useAccountSecurityStore.setState({ otpEnabled: false, appPasswords: [], error: null });
-  // As mx1 answers: a refused call comes back as "error", not under its own name.
+  // As the server answers: a refused call comes back as "error", not under its own name.
   jmap.mockImplementation(async (calls) => (calls as [string, unknown, string][]).map(([method, , id]) => {
     if (method.startsWith('x:ApiKey/')) return ['error', { type: 'forbidden' }, id];
     if (method === 'x:AccountPassword/get') return [method, { list: [{ otpAuth: { otpUrl: 'otpauth://totp/x' } }] }, id];

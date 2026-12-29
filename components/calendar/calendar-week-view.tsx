@@ -469,7 +469,7 @@ export function CalendarWeekView({
   const touchCreate = !!isMobile || coarsePointer;
   const slotLongPress = useKitoSlotLongPress(touchCreate, handleSlotDoubleClick);
   // kitomail: one axis per gesture and a bounce under the head, on the phone.
-  // The Week keeps iOS' own sideways scrolling (as on web1): bounce only, no axis lock.
+  // The Week keeps iOS' own sideways scrolling: bounce only, no axis lock.
   useKitoTouchAxis({ rootRef, headerRef, enabled: !!isMobile, lockAxis: false });
 
   // The days in view. Tab stays in them: events of the weeks loaded on

@@ -50,7 +50,7 @@ export const KITOMAIL_FEATURES: {
   // kitomail (10.12.2026): no command palette (phone menu entry, Ctrl/⌘+K). The
   // keyboard shortcuts help (`?`) and the global search stay.
   commandPalette: false,
-  // kitomail (10.12.2026): no forwarding in the out of office reply. mx1 refuses
+  // kitomail (10.12.2026): no forwarding in the out of office reply. The server refuses
   // redirects anyway (Sieve: 0 redirects); hidden here too, should that ever change.
   vacationForward: false,
   // kitomail (10.12.2026): no sharing of calendars and address books (Share…, Free/busy,
@@ -61,9 +61,8 @@ export const KITOMAIL_FEATURES: {
   // game „Spam Siege“ - no use for customers, and English only.
   spamSiege: false,
   // kitomail (21.12.2026, r7a): the app does not ask whether a signed-in account is a
-  // Stalwart admin (the shield to the admin console). The public site blocks /api/admin/*,
-  // so every load asked once per login and per place (top bar, rail) and got 403 each time;
-  // the console is reached through the tunnel, where /admin checks the sign-in itself.
+  // Stalwart admin (the shield to the admin console). Every load asked once per login and per
+  // place (top bar, rail) for something customers never have; /admin checks the sign-in itself.
   adminProbe: false,
   // kitomail (28.12.2026, r8l): settings sync keeps one copy, the account's file on the webmail
   // server. Bulwark writes many of them into the mailbox's metadata as well, for its own mobile

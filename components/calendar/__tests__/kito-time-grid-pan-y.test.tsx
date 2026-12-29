@@ -5,7 +5,7 @@ import { CalendarDayView } from '../calendar-day-view';
 import type { Calendar } from '@/lib/jmap/types';
 
 // kitomail (12.12.2026): on the phone the Day grid pans only vertically (paging by the
-// swipe in calendar-app); the Week scrolls sideways itself, as in Bulwark on web1.
+// swipe in calendar-app); the Week scrolls sideways itself, as in Bulwark.
 
 const calendars = [{ id: 'cal-1', name: 'Work', color: '#123456' }] as unknown as Calendar[];
 const common = {
@@ -20,7 +20,7 @@ const common = {
 };
 
 describe('time grids on the phone', () => {
-  it('week grid keeps its own sideways scrolling on the phone (as web1)', () => {
+  it('week grid keeps its own sideways scrolling on the phone', () => {
     render(<CalendarWeekView {...common} isMobile windowKey="week:2026-12-07" onSelectDate={vi.fn()} />);
     const grid = document.querySelector<HTMLElement>('[role="grid"]')!;
     expect(grid.className).not.toContain('touch-pan-y');

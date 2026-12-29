@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MobileHeader } from '../mobile-header';
 
-// kitomail: ticked rows turn the phone bar into the selection's header (as on web1).
+// kitomail: ticked rows turn the phone bar into the selection's header.
 describe('MobileHeader selection (kitomail)', () => {
   it('shows the count, clears and selects all', () => {
     const onClear = vi.fn();

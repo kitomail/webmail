@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 
 // kitomail r7a (21.12.2026): the app never asks /api/admin/auth whether a login is a
-// Stalwart admin; the public site answers 403 there, the console is reached by tunnel.
+// Stalwart admin; the console is not part of the webmail customers use.
 
 const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/browser-navigation', () => ({ apiFetch }));
