@@ -5313,7 +5313,10 @@
       "other": "{count, plural, one {# other reminder} other {# other reminders}}",
       "calendar_defaults": "Calendar defaults",
       "customize": "Customize",
-      "use_defaults": "Use calendar defaults"
+      "use_defaults": "Use calendar defaults",
+      "kito_on_day": "On the day of the event",
+      "kito_at_nine": "{label}, 9:00 AM",
+      "kito_default_hint": "Applies to all your calendars. New events get this reminder unless you change it in the event. Events you already have stay as they are."
     },
     "settings": {
       "limit_hours": "Limit visible hours",

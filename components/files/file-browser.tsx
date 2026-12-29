@@ -362,6 +362,8 @@ export function FileBrowser({
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const dragDepth = useRef(0);
   const anchorName = useRef<string | null>(null);
+  // kitomail (Style Guide, Files): marks the page for kitomail.css (card on the sheet colour).
+  const kitoPhone = useKitoPhone();
   const menu = useContextMenu<MenuData>();
   const tOffline = useTranslations("offlineStorage");
   const { keptOffline, canKeepOffline, toggleKeptOffline } = useKeepFileOffline(client);
@@ -562,13 +564,16 @@ export function FileBrowser({
     const was = before.names.indexOf(focusedName);
     const active = document.activeElement;
     if (was === -1 || (active && active !== document.body)) return;
+    // kitomail (r8w, 29.12.2026): not on the phone, where there are no keys. The neighbour came up
+    // ticked, so a second tap on the bin took a file nobody had picked.
+    if (kitoPhone) { setFocusedName(null); anchorName.current = null; return; }
     const next = names[Math.min(was, names.length - 1)];
     if (!next) return;
     setFocusedName(next);
     anchorName.current = next;
     onSetSelection(new Set([next]));
     scrollAreaRef.current?.querySelector<HTMLElement>(`[data-resource="${CSS.escape(next)}"]`)?.focus({ preventScroll: true });
-  }, [displayResources, currentPath, focusedName, onSetSelection]);
+  }, [displayResources, currentPath, focusedName, onSetSelection, kitoPhone]);
 
   // ---- Opening ---------------------------------------------------------------
   const openResource = useCallback((resource: FileResource) => {
@@ -643,8 +648,6 @@ export function FileBrowser({
   }, [displayResources, onSetSelection]);
 
   const allSelected = displayResources.length > 0 && selectedList.length === displayResources.length;
-  // kitomail (Style Guide, Files): marks the page for kitomail.css (card on the sheet colour).
-  const kitoPhone = useKitoPhone();
   // kitomail (r8i): Back from a folder opened from the results finds them again.
   const kitoFound = useRef({ path: currentPath, query: "", kept: new Map<string, string>() });
   useEffect(() => {

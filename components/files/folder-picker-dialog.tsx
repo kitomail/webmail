@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronRight, Folder, FolderOpen, FolderPlus, HardDrive } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { KitoCard } from "@/components/kitomail/kito-rows";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { cn } from "@/lib/utils";
 
 export interface PickerFolder {
@@ -85,6 +87,18 @@ export function FolderPickerDialog({
     return out;
   }, [childrenOf, expanded, t]);
 
+  // kitomail (r8w, 29.12.2026, variant A): on the phone one card with every folder, as „Move to“
+  // in Mail: a tap picks it, no tree to open and no button under it.
+  const phone = useKitoPhone() && !onCreateFolder;
+  const allRows = useMemo(() => {
+    const out: { id: string; name: string; depth: number }[] = [{ id: ROOT, name: t("my_files"), depth: 0 }];
+    const walk = (parent: string, depth: number) => {
+      for (const folder of childrenOf.get(parent) ?? []) { out.push({ id: folder.id, name: folder.name, depth }); walk(folder.id, depth + 1); }
+    };
+    walk(ROOT, 1);
+    return out;
+  }, [childrenOf, t]);
+
   const current = currentId ?? ROOT;
   const canPick = selected !== null && selected !== current;
 
@@ -141,6 +155,35 @@ export function FolderPickerDialog({
       setSelected(folder.id);
     }, () => setMakeFailed(true)).finally(() => setMakeBusy(false));
   };
+
+  if (phone) {
+    return (
+      <Dialog isOpen={isOpen} onClose={onClose} title={title}>
+        <div data-kito-sec="" data-kito-folder-list="">
+          <KitoCard>
+            {allRows.map((row) => {
+              const Icon = row.id === ROOT ? HardDrive : Folder;
+              return (
+                <button
+                  key={row.id || "root"}
+                  type="button"
+                  data-kito-row=""
+                  data-kito-row-with-icon=""
+                  // Where it is already: shown, but no place to go.
+                  disabled={row.id === current}
+                  style={{ "--kito-tiefe": row.depth } as React.CSSProperties}
+                  onClick={() => { onPick(row.id === ROOT ? null : row.id); onClose(); }}
+                >
+                  <span data-kito-row-icon="" aria-hidden="true"><Icon /></span>
+                  <span data-kito-row-label="">{row.name}</span>
+                </button>
+              );
+            })}
+          </KitoCard>
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog

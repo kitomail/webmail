@@ -9,7 +9,7 @@ import type { Calendar } from '@/lib/jmap/types';
 // kitomail: Bulwark's behaviour (sharing, all settings) is what these tests check.
 vi.mock('@/lib/kitomail-features', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
-  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true } };
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true, remindersPerCalendar: true } };
 });
 
 // Stalwart 1.0 accepts a calendar colour only as #rgb, #rrggbb or a CSS name

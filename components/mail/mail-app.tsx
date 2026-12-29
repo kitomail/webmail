@@ -7094,7 +7094,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
               allInboxesSelected={allInboxesSelected}
               // kitomail: ticked rows turn the bar into the selection's header.
               selection={isMobile && !isScheduledView && selectedEmailKeys.size > 0 ? {
-                label: t('email_list.batch_actions.selected_messages', { count: selectedEmailKeys.size }),
+                label: t('files.selected_count', { count: selectedEmailKeys.size }),
                 clearLabel: t('email_list.batch_actions.clear_selection'),
                 selectAllLabel: t('email_list.batch_actions.select_all'),
                 onClear: clearSelection,

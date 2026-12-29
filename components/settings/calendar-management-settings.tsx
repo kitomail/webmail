@@ -674,7 +674,7 @@ export function CalendarManagementSettings() {
   // Each row shows one "Edit…" (name, colour, then reminders and sharing
   // from there) and a ⋮ with the rest; right-click opens the same menu.
   // Seven icons on hover hid what they did (pim-20).
-  const canEditAlerts = (cal: Calendar) => !cal.isShared;
+  const canEditAlerts = (cal: Calendar) => KITOMAIL_FEATURES.remindersPerCalendar && !cal.isShared;
   // Subscribing to a calendar shared with the user shows it in Calendar while
   // unsubscribed ones are hidden; the choice is kept on the server (#1731).
   const canToggleSubscribed = (cal: Calendar) => hideUnsubscribedCalendars && !!cal.isShared;
@@ -777,7 +777,6 @@ export function CalendarManagementSettings() {
           // Saved unchanged, the shown name keeps the server's own (as Bulwark's form).
           onRename={(cal, name) => run(() => updateCalendar(client!, cal.id, { name }), t('calendar_updated'), t('error_update'))}
           onColor={(cal, color) => { void handleColorChange(cal.id, color); }}
-          onDefaultAlerts={(cal, updates) => run(() => updateCalendar(client!, cal.id, updates), t('default_alerts_updated'), t('error_update'))}
           onCreate={async (name, color) => {
             if (!client) return false;
             setIsLoading(true);

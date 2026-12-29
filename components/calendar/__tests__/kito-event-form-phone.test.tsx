@@ -87,14 +87,15 @@ describe('Create event on the phone (Style Guide, Formular-Blatt)', () => {
     expect(data.title).toBe('Site visit 2');
   });
 
-  it('shows the choices as rows with their value, and Reminders with + Add reminder', async () => {
+  it('shows the choices as rows with their value, and Reminder as one of them; „Anpassen“ shows its own rows (r8w)', async () => {
     useClient(false);
     render(<EventModal isMobile calendars={calendars} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="cal-1" onSave={vi.fn()} onClose={vi.fn()} />);
     await screen.findByTestId('kito-event-form');
     const values = [...document.querySelectorAll('[data-kito-row-value]')].map((v) => v.textContent);
     expect(values).toEqual(expect.arrayContaining(['recurrence.none', 'form.show_as_busy', 'form.visibility_private', 'form.status_confirmed']));
     expect(screen.getByText('form.visibility_hint_private')).toBeTruthy();
-    expect(screen.queryByText('alerts.customize')).toBeNull();
+    expect(screen.queryByTestId('kito-event-add-reminder')).toBeNull();
+    fireEvent.change(screen.getByTestId('kito-event-reminder'), { target: { value: 'custom' } });
     fireEvent.click(screen.getByTestId('kito-event-add-reminder'));
     expect(screen.getByText('alerts.use_defaults')).toBeTruthy();
     // Own reminders: one row each, "None" first among the units takes it away.

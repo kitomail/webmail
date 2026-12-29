@@ -11,7 +11,7 @@ import { KitoDateField } from "@/components/kitomail/kito-date-input";
 import { KitoTimeField } from "@/components/kitomail/kito-time-field";
 import { KitoWhen } from "@/components/kitomail/kito-wheel-button";
 import { LinkifiedText } from "@/components/ui/linkified-text";
-import { X, Trash2, Users, FolderOpen, Selector, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
+import { X, Trash2, Users, FolderOpen, CalendarDays, CopyPlus, Pencil, Clock, MapPin, Video, Repeat, Bell, AlignLeft, AlertTriangle, MoreVertical, Lock, Maximize2, Minimize2, Paperclip } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { findMeetingLink, locationAction, mapsUrl, primaryLocationName } from "@/lib/event-links";
 import { descriptionAsText, isHtmlDescription, plainDescriptionFields } from "@/lib/calendar-description";
@@ -21,6 +21,9 @@ import { format, parseISO, addDays, addHours, isSameDay } from "date-fns";
 import type { CalendarEvent, Calendar, CalendarLink, CalendarParticipant, CalendarEventAlert, CalendarRecurrenceRule } from "@/lib/jmap/types";
 import { AlertListEditor, AlertSummary, formatEventAlertsLabel } from "./alert-list-editor";
 import { alertRowToOffset, describeAlert, getCalendarDefaultAlerts, newAlertRow, withOwnAlertIds, type AlertAction, type AlertRow as EditableAlertRow, type AlertUnit } from "@/lib/calendar-alerts";
+import { kitoChoiceOf, kitoRowFor } from "@/lib/kito-reminders";
+import { KitoReminderRows } from "@/components/kitomail/kito-reminder-rows";
+import { kitoReminderMenu, kitoReminderText } from "@/components/kitomail/kito-reminder-menu";
 import { RecurrenceEditor, buildRecurrenceSummary, isSimpleRecurrenceRule } from "./recurrence-editor";
 import { parseDuration, getEventColor } from "./event-card";
 import { KitoCalendarDot, KitoCalendarPage } from "./kito-calendar-page";
@@ -247,7 +250,7 @@ type RecurrenceOption = "none" | "daily" | "weekly" | "monthly" | "yearly" | "cu
  * keeps that alert, under its id.
  */
 export interface AlertRow extends EditableAlertRow {
-  source?: { alertId: string; value: number; unit: AlertUnit; action: AlertAction };
+  source?: { alertId: string; value: number; unit: AlertUnit; action: AlertAction; nine?: boolean };
 }
 
 /**
@@ -255,19 +258,19 @@ export interface AlertRow extends EditableAlertRow {
  * show (absolute triggers, offsets after the start or relative to the end),
  * which a save keeps as they are.
  */
-export function alertRowsOf(alerts: CalendarEvent["alerts"] | undefined): {
+export function alertRowsOf(alerts: CalendarEvent["alerts"] | undefined, allDay = false): {
   rows: AlertRow[];
   preserved: Record<string, CalendarEventAlert>;
 } {
   const rows: AlertRow[] = [];
   const preserved: Record<string, CalendarEventAlert> = {};
   for (const [id, alert] of Object.entries(alerts ?? {})) {
-    const row = describeAlert(alert);
+    const row = describeAlert(alert, allDay);
     if (!row) {
       preserved[id] = alert;
       continue;
     }
-    rows.push({ ...newAlertRow(row.value, row.unit, row.action), source: { alertId: id, ...row } });
+    rows.push({ ...newAlertRow(row.value, row.unit, row.action), ...(allDay ? { nine: row.nine, allDay } : {}), source: { alertId: id, ...row } });
   }
   return { rows, preserved };
 }
@@ -298,6 +301,7 @@ export function buildAlertsPatch(
     if (offset === null) continue;
     const { source } = row;
     if (source && row.value === source.value && row.unit === source.unit && row.action === source.action
+      && !row.nine === !source.nine
       && original[source.alertId]) {
       kept[source.alertId] = original[source.alertId];
       continue;
@@ -609,7 +613,7 @@ export function EventModal({
   // Alerts the rows can't represent (absolute triggers, offsets after the
   // start or relative to the end) are kept here so they survive a save.
   const [initialAlerts] = useState(() =>
-    seed && !seed.useDefaultAlerts ? alertRowsOf(seed.alerts) : { rows: [], preserved: {} }
+    seed && !seed.useDefaultAlerts ? alertRowsOf(seed.alerts, !!seed.showWithoutTime) : { rows: [], preserved: {} }
   );
   const [preservedAlerts, setPreservedAlerts] = useState<Record<string, CalendarEventAlert>>(initialAlerts.preserved);
   const [alertRows, setAlertRows] = useState<AlertRow[]>(initialAlerts.rows);
@@ -636,11 +640,44 @@ export function EventModal({
   }, [refreshDefaults, event, calendars, calendarId, allDay]);
 
   const customizeAlerts = useCallback(() => {
-    const { rows, preserved } = alertRowsOf(defaultAlerts);
+    const { rows, preserved } = alertRowsOf(defaultAlerts, allDay);
     setAlertRows(rows);
     setPreservedAlerts(preserved);
     setUseDefaultAlerts(false);
-  }, [defaultAlerts]);
+  }, [defaultAlerts, allDay]);
+  // kitomail (r8w): the user's own reminders as they are for a timed or an all-day event; and
+  // on the phone the reminder row's menu, or null while the reminders' own rows show.
+  const shownAlertRows = useMemo(() => alertRows.map((row) => kitoRowFor(row, allDay)), [alertRows, allDay]);
+  const keptAlerts = Object.keys(preservedAlerts).length;
+  const [initialReminderRows] = useState(() => initialAlerts.rows.length > 1
+    || initialAlerts.rows.some((row) => row.action !== "display") || Object.keys(initialAlerts.preserved).length > 0);
+  const [reminderRows, setReminderRows] = useState(initialReminderRows);
+  const backToDefaults = useCallback(() => { setUseDefaultAlerts(true); setRefreshDefaults(true); setReminderRows(false); }, []);
+  const kitoReminder = useMemo(() => {
+    if (!useDefaultAlerts && reminderRows) return null;
+    const current = alertRowsOf(getCalendarDefaultAlerts(calendars.find((c) => c.id === calendarId), allDay) ?? undefined, allDay);
+    const textOf = (list: typeof current) => kitoReminderText(list.rows, Object.keys(list.preserved).length, t);
+    const standard = { value: "default", label: `${t("settings.default_reminder")} (${textOf(current)})` };
+    const own = useDefaultAlerts ? alertRowsOf(defaultAlerts ?? undefined, allDay) : { rows: shownAlertRows, preserved: preservedAlerts };
+    const menu = kitoReminderMenu(own.rows, Object.keys(own.preserved).length, allDay, t);
+    const shownLabel = textOf(own);
+    // An event keeps the default it was made with: „default“ stands for the one of today.
+    const isStandard = useDefaultAlerts && shownLabel === textOf(current);
+    return {
+      value: isStandard ? "default" : menu.value,
+      shownLabel,
+      options: [standard, ...menu.options.filter((o) => !isStandard || o.value !== "current")],
+    };
+  }, [useDefaultAlerts, reminderRows, calendars, calendarId, allDay, defaultAlerts, shownAlertRows, preservedAlerts, t]);
+  const pickReminder = useCallback((value: string) => {
+    if (value === "current") return;
+    if (value === "default") { backToDefaults(); return; }
+    if (value === "custom") { if (useDefaultAlerts) customizeAlerts(); setReminderRows(true); return; }
+    const choice = kitoChoiceOf(value, allDay);
+    setAlertRows(choice ? [{ ...newAlertRow(choice.value, choice.unit), nine: choice.nine, allDay }] : []);
+    setPreservedAlerts({});
+    setUseDefaultAlerts(false);
+  }, [allDay, backToDefaults, customizeAlerts, useDefaultAlerts]);
   const [isSaving, setIsSaving] = useState(false);
   // Set synchronously, so a second save in the same tick is refused too.
   const savingRef = useRef(false);
@@ -798,10 +835,10 @@ export function EventModal({
     setTimeZone(f.timeZone); setShowZonePicker(false);
     setRemovedAttachments(f.removedAttachments); setPendingAttachments([]);
     setCalendarId(f.calendarId); setRecurrence(f.recurrence); setCustomRule(f.customRule); setShowRecurrenceEditor(false);
-    setUseDefaultAlerts(f.useDefaultAlerts); setAlertRows(f.alertRows); setPreservedAlerts(f.preservedAlerts); setRefreshDefaults(false);
+    setUseDefaultAlerts(f.useDefaultAlerts); setAlertRows(f.alertRows); setPreservedAlerts(f.preservedAlerts); setRefreshDefaults(false); setReminderRows(initialReminderRows);
     setAttendees(f.attendees); setSendInvitations(f.sendInvitations);
     setFreeBusyStatus(f.freeBusyStatus); setPrivacy(seed ? f.privacy : null); setStatus(f.status); showAsPickedRef.current = false;
-  }, [initialForm, seed]);
+  }, [initialForm, seed, initialReminderRows]);
 
   const { dialogProps: discardDialogProps, confirm: confirmDiscard } = useConfirmDialog();
   const askingRef = useRef(false);
@@ -1193,7 +1230,7 @@ export function EventModal({
       const defaultAlertIds = calendars
         .filter((c) => c.id === calendarId || event?.calendarIds?.[c.id])
         .flatMap((c) => [...Object.keys(c.defaultAlertsWithTime ?? {}), ...Object.keys(c.defaultAlertsWithoutTime ?? {})]);
-      Object.assign(data, buildAlertsPatch(event, alertRows, preservedAlerts, defaultAlertIds));
+      Object.assign(data, buildAlertsPatch(event, shownAlertRows, preservedAlerts, defaultAlertIds));
     }
 
     // A rule the user did not touch is no change, however the server spells it.
@@ -1307,7 +1344,7 @@ export function EventModal({
       savingRef.current = false;
       setIsSaving(false);
     }
-  }, [title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone, initialForm, calendarId, calendars, recurrence, customRule, useDefaultAlerts, defaultAlerts, alertRows, preservedAlerts, attendees, initialAttendees, sendInvitations, freeBusyStatus, privacy, privacyEditable, status, currentUserEmails, userIsOrganizer, organizerOnBehalf, resolveContactName, event, seed, eventDescription, onSave, isSaving, defaultEventLength, pendingAttachments, removedAttachments, attachTarget, t]);
+  }, [title, description, location, virtualLocation, startDate, startTime, endDate, endTime, allDay, timeZone, initialForm, calendarId, calendars, recurrence, customRule, useDefaultAlerts, defaultAlerts, shownAlertRows, preservedAlerts, attendees, initialAttendees, sendInvitations, freeBusyStatus, privacy, privacyEditable, status, currentUserEmails, userIsOrganizer, organizerOnBehalf, resolveContactName, event, seed, eventDescription, onSave, isSaving, defaultEventLength, pendingAttachments, removedAttachments, attachTarget, t]);
 
   // The user's own answer, and the owner's in a calendar shared with them
   // (lib/calendar-delegate.ts).
@@ -1965,101 +2002,16 @@ export function EventModal({
               </KitoCard>
             )}
 
+            {/* kitomail (r8w, 29.12.2026): one row with a menu - the default reminder, none or the
+                usual times. „Anpassen“, several reminders or one by e-mail show the reminders' own rows. */}
             <KitoCard testId="kito-event-reminders">
-              {useDefaultAlerts ? (
-                <>
-                  <div data-kito-row="" data-kito-row-static="" data-kito-ev-reminders="">
-                    <span data-kito-row-label="">
-                      {t("alerts.title")}
-                      <span data-kito-row-sub="">{t("alerts.calendar_defaults")}</span>
-                    </span>
-                    <span data-kito-row-value=""><AlertSummary alerts={defaultAlerts} /></span>
-                  </div>
-                  <KitoRowButton
-                    label={<>+ {t("alerts.add")}</>}
-                    tone="action"
-                    onClick={() => {
-                      const { rows, preserved } = alertRowsOf(defaultAlerts);
-                      setAlertRows([...rows, newAlertRow(10, "minutes")]);
-                      setPreservedAlerts(preserved);
-                      setUseDefaultAlerts(false);
-                    }}
-                    testId="kito-event-add-reminder"
-                  />
-                </>
+              {kitoReminder ? (
+                <KitoSelectRow label={t("alerts.title")} {...kitoReminder} onChange={pickReminder} testId="kito-event-reminder" />
               ) : (
                 <>
-                  {/* kitomail (11.12.2026): own reminders in the card, two lines each:
-                      the amount on the left and the unit on the right, the kind under it
-                      on the right; "None" first among the units takes the reminder away. */}
                   <div data-kito-row="" data-kito-row-static=""><span data-kito-row-label="">{t("alerts.title")}</span></div>
-                  {alertRows.length === 0 && Object.keys(preservedAlerts).length === 0 && (
-                    <div data-kito-row="" data-kito-row-static="" data-kito-alert-none=""><span data-kito-row-label="">{t("alerts.none")}</span></div>
-                  )}
-                  {alertRows.map((row) => {
-                    const unitLabel: Record<AlertUnit, string> = {
-                      at_time: t("alerts.at_time"),
-                      minutes: t("alerts.unit_minutes_before"),
-                      hours: t("alerts.unit_hours_before"),
-                      days: t("alerts.unit_days_before"),
-                      weeks: t("alerts.unit_weeks_before"),
-                    };
-                    const update = (patch: Partial<EditableAlertRow>) => setAlertRows((rows) => rows.map((r) => (r.id === row.id ? { ...r, ...patch } : r)));
-                    return (
-                      <div key={row.id} data-kito-alert-row="" data-testid="kito-alert-row">
-                        <div data-kito-alert-line="">
-                          {row.unit !== "at_time" && (
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min={1}
-                              max={999}
-                              value={row.value}
-                              onChange={(e) => { const n = parseInt(e.target.value, 10); update({ value: Number.isFinite(n) ? Math.max(1, n) : 1 }); }}
-                              aria-label={t("alerts.amount")}
-                              data-kito-alert-num=""
-                            />
-                          )}
-                          <label data-kito-alert-pick="">
-                            <span>{unitLabel[row.unit]}</span>
-                            <Selector aria-hidden="true" />
-                            <select
-                              value={row.unit}
-                              aria-label={t("alerts.unit")}
-                              data-testid="kito-alert-unit"
-                              onChange={(e) => {
-                                const unit = e.target.value as AlertUnit | "none";
-                                if (unit === "none") { setAlertRows((rows) => rows.filter((r) => r.id !== row.id)); return; }
-                                update({ unit, value: unit === "at_time" ? 0 : (row.value || 1) });
-                              }}
-                            >
-                              <option value="none">{t("tasks.alert_none")}</option>
-                              <option value="at_time">{t("alerts.at_time")}</option>
-                              <option value="minutes">{t("alerts.unit_minutes_before")}</option>
-                              <option value="hours">{t("alerts.unit_hours_before")}</option>
-                              <option value="days">{t("alerts.unit_days_before")}</option>
-                              <option value="weeks">{t("alerts.unit_weeks_before")}</option>
-                            </select>
-                          </label>
-                        </div>
-                        <div data-kito-alert-line="" data-kito-alert-kind="">
-                          <label data-kito-alert-pick="">
-                            <span>{row.action === "email" ? t("alerts.action_email") : t("alerts.action_display")}</span>
-                            <Selector aria-hidden="true" />
-                            <select value={row.action} aria-label={t("alerts.action")} data-testid="kito-alert-action" onChange={(e) => update({ action: e.target.value as AlertAction })}>
-                              <option value="display">{t("alerts.action_display")}</option>
-                              <option value="email">{t("alerts.action_email")}</option>
-                            </select>
-                          </label>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {Object.keys(preservedAlerts).length > 0 && (
-                    <KitoHint>{t("alerts.kept", { count: Object.keys(preservedAlerts).length })}</KitoHint>
-                  )}
-                  <KitoRowButton label={<>+ {t("alerts.add")}</>} tone="action" onClick={() => setAlertRows((rows) => [...rows, newAlertRow(10, "minutes")])} testId="kito-event-add-reminder" />
-                  <KitoRowButton label={t("alerts.use_defaults")} tone="action" onClick={() => { setUseDefaultAlerts(true); setRefreshDefaults(true); }} testId="kito-event-use-defaults" />
+                  <KitoReminderRows rows={shownAlertRows} onChange={setAlertRows} keptCount={keptAlerts} allDay={allDay} />
+                  <KitoRowButton label={t("alerts.use_defaults")} tone="action" onClick={backToDefaults} testId="kito-event-use-defaults" />
                 </>
               )}
             </KitoCard>
@@ -2551,7 +2503,7 @@ export function EventModal({
             {useDefaultAlerts ? (
               <div>
                 <p className="text-xs text-muted-foreground mb-1">{t("alerts.calendar_defaults")}</p>
-                <AlertSummary alerts={defaultAlerts} />
+                <AlertSummary alerts={defaultAlerts} allDay={allDay} />
                 <button
                   type="button"
                   onClick={customizeAlerts}
@@ -2562,7 +2514,8 @@ export function EventModal({
               </div>
             ) : (
               <AlertListEditor
-                rows={alertRows}
+                rows={shownAlertRows}
+                allDay={allDay}
                 onChange={setAlertRows}
                 keptCount={Object.keys(preservedAlerts).length}
                 extraAction={

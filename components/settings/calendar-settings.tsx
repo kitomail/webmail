@@ -16,6 +16,7 @@ import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { useKitoPhone } from '@/hooks/use-kito-phone';
 import { KitoCard, KitoGroupLabel, KitoHint } from '@/components/kitomail/kito-rows';
 import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
+import { KitoDefaultReminder } from '@/components/kitomail/kito-default-reminder';
 
 // Indexed by Date.getDay(), which is how calendarWorkingDays stores days.
 const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
@@ -115,6 +116,7 @@ export function CalendarSettings() {
           <KitoSelectRow label={t('default_event_length')} value={String(defaultEventLength)} options={lengthOptions} onChange={(value) => updateSetting('defaultEventLength', Number(value) as EventLength)} testId="kito-cal-length" />
           <KitoSwitchRow label={t('show_week_numbers')} checked={showWeekNumbers} onChange={(checked) => updateSetting('showWeekNumbers', checked)} testId="kito-cal-week-numbers" />
         </KitoCard>
+        {!KITOMAIL_FEATURES.remindersPerCalendar && <KitoDefaultReminder phone />}
         <KitoGroupLabel>{t('visible_hours')}</KitoGroupLabel>
         <KitoCard testId="kito-cal-hours">
           <KitoSelectRow label={plain(tx('from_label'))} value={String(calendarDayStartHour)} options={hourOptions(0, 23)} onChange={(value) => setStartHour(parseInt(value, 10))} testId="kito-cal-hours-from" />
@@ -145,6 +147,8 @@ export function CalendarSettings() {
           options={lengthOptions}
         />
       </SettingItem>
+
+      {!KITOMAIL_FEATURES.remindersPerCalendar && <KitoDefaultReminder phone={false} />}
 
       {client && participantIdentities.length > 1 && (
         <SettingItem

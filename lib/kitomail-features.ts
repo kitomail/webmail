@@ -20,7 +20,7 @@ export const KITOMAIL_FEATURES: {
   subAddressing: boolean; serverDetails: boolean; autoBcc: boolean; apiKeys: boolean; encryptionAtRest: boolean;
   linkMobileApp: boolean; recipientServerSearch: boolean; fewSettings: boolean; signatureSources: boolean;
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
-  adminProbe: boolean; settingsInMailbox: boolean;
+  adminProbe: boolean; settingsInMailbox: boolean; remindersPerCalendar: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -70,4 +70,7 @@ export const KITOMAIL_FEATURES: {
   // server. Bulwark writes many of them into the mailbox's metadata as well, for its own mobile
   // app - an app kitomail doesn't offer, and a second place to clear.
   settingsInMailbox: false,
+  // kitomail (29.12.2026, r8w): one default reminder for all calendars, in Settings > Calendar
+  // (components/kitomail/kito-default-reminder.tsx). Bulwark sets it in each calendar's form.
+  remindersPerCalendar: false,
 };

@@ -9,6 +9,7 @@ describe('kitomail features', () => {
       linkMobileApp: false, recipientServerSearch: false, fewSettings: true, signatureSources: false,
       sieveEditor: false, commandPalette: false, vacationForward: false, sharing: false, spamSiege: false,
       settingsInMailbox: false,
+      remindersPerCalendar: false,
     });
   });
 

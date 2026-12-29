@@ -5,6 +5,12 @@ import { useCalendarStore } from '@/stores/calendar-store';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Calendar, CalendarEventAlert } from '@/lib/jmap/types';
 
+// kitomail (r8w) has one default reminder for all calendars; Bulwark's form per calendar stays checked.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, remindersPerCalendar: true } };
+});
+
 // #1209: each calendar the user owns gets editable default reminders for
 // timed and all-day events.
 

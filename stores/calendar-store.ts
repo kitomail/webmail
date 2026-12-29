@@ -54,6 +54,8 @@ import { noteRefreshed, oneTabChecks, refreshedInAnyTab } from '@/lib/ical-subsc
 import { currentStoreEpoch } from '@/lib/store-epoch';
 import { isCalendarEventArray, isFetchRange, isPartialCalendarEvent } from '@/lib/plugin-calendar-hooks';
 import { sentByPatchValue } from '@/lib/calendar-delegate';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { kitoReminderCalendars, kitoWithDefaultReminder } from '@/lib/kito-reminders';
 
 /**
  * When the Pro shell aggregates calendars/events from every connected
@@ -76,6 +78,11 @@ function resolveAccountClient<T extends IJMAPClient>(active: T, localAccountId?:
   return lookup;
 }
 
+/** The user's own calendars that live with this client. */
+function ownCalendarsOf(client: IJMAPClient, calendars: Calendar[]): Calendar[] {
+  return calendars.filter((c) => !c.isShared && (c.localAccountId ? getClientByLocalAccountId(c.localAccountId) : client) === client);
+}
+
 /**
  * A new calendar without a sortOrder gets 0 and, once the user has reordered
  * the account's calendars (1, 2, 3...), would jump to the top. Give it the
@@ -83,9 +90,7 @@ function resolveAccountClient<T extends IJMAPClient>(active: T, localAccountId?:
  */
 function withNextSortOrder<T extends Partial<Calendar>>(client: IJMAPClient, calendars: Calendar[], calendar: T): T {
   if (calendar.sortOrder !== undefined) return calendar;
-  const highest = Math.max(0, ...calendars
-    .filter((c) => !c.isShared && (c.localAccountId ? getClientByLocalAccountId(c.localAccountId) : client) === client)
-    .map((c) => c.sortOrder ?? 0));
+  const highest = Math.max(0, ...ownCalendarsOf(client, calendars).map((c) => c.sortOrder ?? 0));
   return highest > 0 ? { ...calendar, sortOrder: highest + 1 } : calendar;
 }
 
@@ -1992,10 +1997,13 @@ export const useCalendarStore = create<CalendarStore>()(
           // A shared account (a group's, managed from Settings) when one is
           // named; the login's own calendar account otherwise.
           const sharedAccountId = targetAccountId && targetAccountId !== client.getCalendarsAccountId() ? targetAccountId : null;
+          // kitomail: one default reminder for all calendars, so a new one starts with it.
+          const withKitoReminder = (made: Partial<Calendar>) => (KITOMAIL_FEATURES.remindersPerCalendar ? made
+            : kitoWithDefaultReminder(kitoReminderCalendars(ownCalendarsOf(client, get().calendars), get().isSubscriptionCalendar), made));
           // The user's own order doesn't reach into another account's calendars.
           const made = sharedAccountId
             ? await client.createCalendar(calendar, sharedAccountId, options)
-            : await client.createCalendar(withNextSortOrder(client, get().calendars, calendar), undefined, options);
+            : await client.createCalendar(withNextSortOrder(client, get().calendars, withKitoReminder(calendar)), undefined, options);
           // A calendar asked to hold tasks is one from now on, though it is
           // empty and the server won't say so (#1595). One for tasks alone
           // stays off the grid, as it will once it holds a task. Only the

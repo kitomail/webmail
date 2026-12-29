@@ -5303,7 +5303,10 @@
       "other": "{count, plural, one {# weitere Erinnerung} other {# weitere Erinnerungen}}",
       "calendar_defaults": "Standarderinnerungen des Kalenders",
       "customize": "Anpassen",
-      "use_defaults": "Standarderinnerungen des Kalenders verwenden"
+      "use_defaults": "Standarderinnerung verwenden",
+      "kito_on_day": "Am Tag des Termins",
+      "kito_at_nine": "{label}, 9:00",
+      "kito_default_hint": "Gilt für alle Ihre Kalender. Neue Termine bekommen diese Erinnerung, außer Sie ändern sie im Termin. Termine, die Sie schon haben, bleiben, wie sie sind."
     },
     "settings": {
       "limit_hours": "Sichtbare Stunden begrenzen",

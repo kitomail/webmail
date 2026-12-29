@@ -32,7 +32,6 @@ function management(overrides: Partial<React.ComponentProps<typeof KitoCalendarM
     isLoading: false,
     onRename: vi.fn(async () => true),
     onColor: vi.fn(),
-    onDefaultAlerts: vi.fn(async () => true),
     onCreate: vi.fn(async () => true),
     onDelete: vi.fn(),
     onClear: vi.fn(),
@@ -71,13 +70,13 @@ describe('Calendar settings on the phone', () => {
     expect(screen.queryByText('share_open')).toBeNull();
   });
 
-  it('a calendar opens with name, colour and reminders; the default one has no Delete', () => {
+  it('a calendar opens with name and colour, without reminders of its own (r8w); the default one has no Delete', () => {
     management();
     fireEvent.click(screen.getByTestId('kito-calendar-c1'));
     const form = screen.getByTestId('kito-calendar-form');
     expect((within(form).getByTestId('kito-calendar-name') as HTMLInputElement).value).toBe('Mein Kalender');
     expect(within(form).getByTestId('kito-calendar-color')).toBeTruthy();
-    expect(within(form).getByTestId('kito-calendar-alerts')).toBeTruthy();
+    expect(within(form).queryByText('default_alerts_open')).toBeNull();
     expect(within(form).getByTestId('kito-calendar-clear')).toBeTruthy();
     expect(within(form).queryByTestId('kito-calendar-delete')).toBeNull();
   });

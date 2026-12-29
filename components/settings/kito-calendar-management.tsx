@@ -7,8 +7,6 @@ import { Dialog } from '@/components/ui/dialog';
 import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
 import { kitoCloseSettings } from '@/components/kitomail/kito-choice';
 import { KitoActionSheet } from '@/components/kitomail/action-sheet';
-import { AlertListEditor } from '@/components/calendar/alert-list-editor';
-import { alertsToRows, rowsToAlerts, type AlertRow } from '@/lib/calendar-alerts';
 import { MailAppsSetup } from './mail-apps-setup';
 import { CalendarColorPicker } from './calendar-management-settings';
 import { KitoNewCalendarSheet } from '@/components/calendar/kito-new-calendar-sheet';
@@ -16,8 +14,6 @@ import type { Calendar } from '@/lib/jmap/types';
 
 /** kitomail: the colour new calendars get (Style Guide, Kalender-Standardfarbe). */
 export const KITO_NEW_CALENDAR_COLOR = '#9B59EE';
-
-type DefaultAlertsUpdate = Pick<Calendar, 'defaultAlertsWithTime' | 'defaultAlertsWithoutTime'>;
 
 export interface KitoCalendarSubscription {
   id: string;
@@ -30,11 +26,11 @@ export interface KitoCalendarSubscription {
  * the calendars (colour square, name, „Standard“ under the default one, ›), a card with
  * New calendar, Import and Subscribe, and „In anderen Apps nutzen ›“, which opens the same
  * page as Password & sign-in › Zugangsdaten. A calendar opens as a form sheet: name, colour,
- * default reminders, Clear all events and Delete. No sharing (KITOMAIL_FEATURES.sharing).
+ * Clear all events and Delete; its reminders are the ones for all calendars (kito-default-reminder). No sharing (KITOMAIL_FEATURES.sharing).
  */
 export function KitoCalendarManagement({
   calendars, colorOf, nameOf, subscriptions, mayCreate, canImport, canSubscribe, isLoading,
-  onRename, onColor, onDefaultAlerts, onCreate, onDelete, onClear, onImport, onSubscribe,
+  onRename, onColor, onCreate, onDelete, onClear, onImport, onSubscribe,
   onRefreshSubscription, onEditSubscription, onUnsubscribe,
 }: {
   calendars: Calendar[];
@@ -47,7 +43,6 @@ export function KitoCalendarManagement({
   isLoading: boolean;
   onRename: (cal: Calendar, name: string) => Promise<boolean>;
   onColor: (cal: Calendar, color: string) => void;
-  onDefaultAlerts: (cal: Calendar, updates: DefaultAlertsUpdate) => Promise<boolean>;
   onCreate: (name: string, color: string) => Promise<boolean>;
   onDelete: (cal: Calendar) => void;
   onClear: (cal: Calendar) => void;
@@ -70,14 +65,10 @@ export function KitoCalendarManagement({
   const [form, setForm] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [name, setName] = useState('');
-  const [page, setPage] = useState<'color' | 'alerts' | null>(null);
+  const [page, setPage] = useState<'color' | null>(null);
   const [ask, setAsk] = useState<'delete' | 'clear' | null>(null);
   const [appsOpen, setAppsOpen] = useState(false);
   const [subMenu, setSubMenu] = useState<string | null>(null);
-  const [timed, setTimed] = useState<ReturnType<typeof alertsToRows> | null>(null);
-  const [allDay, setAllDay] = useState<ReturnType<typeof alertsToRows> | null>(null);
-  const [timedRows, setTimedRows] = useState<AlertRow[]>([]);
-  const [allDayRows, setAllDayRows] = useState<AlertRow[]>([]);
 
   const editing = form ? calendars.find((c) => c.id === form) : undefined;
   const close = () => { setForm(null); setPage(null); setAsk(null); };
@@ -86,13 +77,6 @@ export function KitoCalendarManagement({
   const openCalendar = (cal: Calendar) => { setForm(cal.id); setName(nameOf(cal)); };
   // New calendar: its own sheet with name and colour (11.12.2026), shared with My calendars.
   const openNew = () => setNewOpen(true);
-  const openAlerts = () => {
-    if (!editing) return;
-    const a = alertsToRows(editing.defaultAlertsWithTime);
-    const b = alertsToRows(editing.defaultAlertsWithoutTime);
-    setTimed(a); setAllDay(b); setTimedRows(a.rows); setAllDayRows(b.rows);
-    setPage('alerts');
-  };
 
   const save = async () => {
     const trimmed = name.trim();
@@ -100,23 +84,6 @@ export function KitoCalendarManagement({
     if (editing) {
       if (trimmed === nameOf(editing) || await onRename(editing, trimmed)) close();
     }
-  };
-
-  const saveAlerts = async () => {
-    if (!editing || !timed || !allDay) return;
-    // As Bulwark's form: ids unique across both lists and all calendars (Stalwart 1.0, #1435).
-    const taken = [
-      ...calendars.filter((c) => c.id !== editing.id).flatMap((c) => [
-        ...Object.keys(c.defaultAlertsWithTime ?? {}),
-        ...Object.keys(c.defaultAlertsWithoutTime ?? {}),
-      ]),
-      ...Object.keys(timed.preserved), ...Object.keys(allDay.preserved),
-    ];
-    const ok = await onDefaultAlerts(editing, {
-      defaultAlertsWithTime: rowsToAlerts(timedRows, timed.preserved, { prefix: `${editing.id}-timed-`, taken }),
-      defaultAlertsWithoutTime: rowsToAlerts(allDayRows, allDay.preserved, { prefix: `${editing.id}-allday-`, taken }),
-    });
-    if (ok) setPage(null);
   };
 
   const square = (color: string) => <span data-kito-cal-swatch="" style={{ backgroundColor: color }} aria-hidden="true" />;
@@ -201,9 +168,6 @@ export function KitoCalendarManagement({
             <>
               <KitoCard>
                 <KitoRowButton label={t('color')} value={square(colorOf(editing))} onClick={() => setPage('color')} testId="kito-calendar-color" />
-                {!editing.isShared && (
-                  <KitoRowButton label={plain(tUx('default_alerts_open'))} onClick={openAlerts} testId="kito-calendar-alerts" />
-                )}
               </KitoCard>
               <KitoCard>
                 <KitoRowButton label={plain(tUx('clear_all_events'))} tone="danger" onClick={() => setAsk('clear')} testId="kito-calendar-clear" />
@@ -234,29 +198,6 @@ export function KitoCalendarManagement({
               )}
             </div>
           </KitoCard>
-        </div>
-      </Dialog>
-
-      <Dialog
-        isOpen={page === 'alerts' && !!editing}
-        onClose={() => setPage(null)}
-        title={plain(tUx('default_alerts_open'))}
-        sheetSave={{ onSave: () => { void saveAlerts(); }, disabled: isLoading, label: t('save') }}
-      >
-        <div data-kito-page="" data-testid="kito-calendar-alerts-page">
-          <KitoGroupLabel>{t('default_alerts_timed')}</KitoGroupLabel>
-          <KitoCard>
-            <div data-kito-alerts-editor="">
-              <AlertListEditor rows={timedRows} onChange={setTimedRows} keptCount={Object.keys(timed?.preserved ?? {}).length} disabled={isLoading} />
-            </div>
-          </KitoCard>
-          <KitoGroupLabel>{t('default_alerts_all_day')}</KitoGroupLabel>
-          <KitoCard>
-            <div data-kito-alerts-editor="">
-              <AlertListEditor rows={allDayRows} onChange={setAllDayRows} keptCount={Object.keys(allDay?.preserved ?? {}).length} disabled={isLoading} />
-            </div>
-          </KitoCard>
-          <KitoHint>{t('default_alerts_hint')}</KitoHint>
         </div>
       </Dialog>
 
