@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z234 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z235 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -5904,3 +5904,58 @@ html body [data-kito-transfer-bar="paused"]:not(#k1) > div{background:#eab308}
 @media (max-width:349px){
   html body[data-theme-skin="mizu"] [data-mv-reply-row][data-kito-reply-more] > button:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6):not(#k7):not(#k8):not(#k9):not(#k10):not(#k11):not(#k12):not(#k13){font-size:var(--mz-knopf-klein-text)!important}
 }
+
+/* 1z-z235 · Seitenleiste, Dateien, Termin, Kontakt, Anmeldung und Abstände */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"]:not(#n1):not(#n2){--mz-sl-mark-flaeche:var(--mz-karte-flaeche);--mz-sl-mark-linie:var(--mz-knopf-linie);--mz-sl-mark-schatten:0 0 0 var(--mz-knopf-haar) var(--mz-sl-mark-linie),var(--mz-taste-schatten)}
+  /* 1) Ort im Termin */
+  html body [data-kito-ev-view-card] [data-kito-ev-place]:not(#k1):not(#k2){flex:1 1 auto;color:var(--k-fg)}
+  html body [data-kito-ev-view-card] [data-kito-ev-place-copy]:not(#k1):not(#k2){margin:-11px -14px -17px auto;color:var(--k-mut)}
+  /* 3) Dateien auswählen */
+  html body[data-theme-skin="mizu"] [data-kito-file-row][data-checked]:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-zeile)!important;box-shadow:none!important}
+  html.dark body[data-theme-skin="mizu"] [data-kito-file-list] [data-kito-tick][data-checked]:not(#k1):not(#k2):not(#k3){background-color:var(--mz-auswahl-kreis)!important;color:var(--mz-auswahl-haken)!important}
+  /* 4) Seitenleiste: offene Zeile, Tags, Kalenderkarten */
+  html:not(.dark) body[data-theme-skin="mizu"] :is([data-kito-drawer] [data-mv-nav-row][data-selected="true"]:not([data-tour="keyword-tags"] > *),[data-kito-drawer-body] [data-kito-row][data-selected="true"]):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5)::before{box-shadow:var(--mz-sl-mark-schatten)}
+  html.dark body[data-theme-skin="mizu"] [data-kito-drawer] [data-mv-nav-row][data-selected="true"]:not([data-tour="keyword-tags"] > *):not(#k1):not(#k2):not(#k3):not(#k4):not(#k5),
+  html body[data-theme-skin="mizu"] [data-kito-drawer] [data-tour="keyword-tags"] > [data-mv-nav-row]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){background:var(--mz-sl-mark-flaeche)!important;border-color:transparent!important;box-shadow:var(--mz-sl-mark-schatten)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.dark body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3){position:relative;isolation:isolate;background:transparent!important;color:var(--mz-sl-gewaehlt)!important;font-weight:var(--mz-sl-gewaehlt-gewicht)!important}
+  html.dark body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3)::before{content:"";position:absolute;inset:0;border-radius:var(--mz-sl-zeile-rund);background:var(--mz-sl-mark-flaeche);box-shadow:var(--mz-sl-mark-schatten);z-index:-1;pointer-events:none}
+  html.dark body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-row][data-selected="true"]:not(#k1):not(#k2):not(#k3) svg{color:var(--mz-sl-gewaehlt)!important}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-mini-cal]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){background:var(--mz-sl-mark-flaeche);border-radius:var(--mz-karte-radius);box-shadow:var(--mz-sl-mark-schatten);padding:12px 10px 10px}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){width:calc(100% - 24px)!important;margin:12px 12px 0!important;min-height:var(--mz-zeile)!important;padding:0 16px!important;gap:16px!important;font-size:19px!important;background:var(--mz-sl-mark-flaeche)!important;border-radius:var(--mz-karte-radius)!important;box-shadow:var(--mz-sl-mark-schatten)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5) svg{flex:none;width:20px;height:20px;color:var(--mz-sl-schrift-farbe)}
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry] > span:not(#k1):not(#k2){white-space:nowrap}
+  /* 5) Gruppentitel auf Unterseiten */
+  html body [data-kito-page] > [data-kito-group-label]:not(:first-child):not(#k1):not(#k2){margin-top:16px!important}
+  html body [data-kito-page] > [data-kito-group-label] + [data-kito-card]:not(#k1):not(#k2):not(#k3){margin-top:0!important}
+  /* 9) Erinnerung im Termin */
+  html body [data-kito-ev-reminders]:not(#k1):not(#k2){flex-wrap:wrap;column-gap:12px;row-gap:2px;padding-block:12px!important}
+  html body [data-kito-ev-reminders] > [data-kito-row-label]:not(#k1):not(#k2):not(#k3):not(#k4){display:contents}
+  html body [data-kito-ev-reminders] [data-kito-row-sub]:not(#k1):not(#k2){order:3;flex:1 0 100%;margin:0;overflow-wrap:break-word;line-height:1.25}
+  html body [data-kito-ev-reminders] > [data-kito-row-value]:not(#k1):not(#k2):not(#k3):not(#k4){order:2;margin-inline-start:auto;max-width:none}
+  /* 10) Composer: „An:“ */
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-to-row]:not(#c1):not(#c2):not(#c3){align-items:flex-start}
+  html body[data-theme-skin="mizu"] [data-kito-compose-mizu] [data-composer-to-row] > span:first-child:not(#c1):not(#c2):not(#c3){margin-top:4.38px}
+  /* 11) Farbpunkt der Tags */
+  html body [data-kito-row-icon] > [data-kito-tag-dot]:not(#k1):not(#k2){margin:auto}
+  /* 12) Notizen im Kontakt */
+  body[data-theme-skin="mizu"]{--mz-notiz-hoehe:150px}
+  html body [data-kito-cv-note]:not(#k1):not(#k2):not(#k3):not(#k4),
+  html body [data-kito-cv-note-field]:only-child:not(#k1):not(#k2):not(#k3){min-height:calc(var(--mz-notiz-hoehe) - 2px)}
+  html body [data-kito-contact-note] textarea:not(#k1):not(#k2):not(#k3){min-height:var(--mz-notiz-hoehe)}
+}
+@media (max-width:374px){
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){gap:8px!important}
+}
+@media (max-width:349px){
+  html body[data-theme-skin="mizu"] [data-kito-drawer-body] [data-kito-tasks-entry]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5):not(#k6){padding:0 12px!important;gap:6px!important}
+}
+/* 6) Anmeldung: Feld für den zweiten Code */
+html body .login-frame:has(#password) .login-card label[for="totp"]:not(#k1){font-size:15px!important;font-weight:400!important;color:#5B5A60!important;margin:14px 0 6px 16px!important}
+html.dark body .login-frame:has(#password) .login-card label[for="totp"]:not(#k1){color:#AEACB3!important}
+html body .login-frame:has(#password) .login-card #totp:not(#k1){height:52px!important;border-radius:18px!important;font-family:inherit!important;font-size:19px!important;letter-spacing:normal!important;text-align:start!important;font-variant-numeric:tabular-nums;padding-inline:16px!important;background:transparent!important;color:#1A191E!important}
+html body .login-frame:has(#password) .login-card #totp:not(:focus-visible):not([aria-invalid="true"]):not(#k1){border-color:transparent!important;box-shadow:inset 0 0 0 1px #1A191E1A!important}
+html.dark body .login-frame:has(#password) .login-card #totp:not(#k1){color:#FAFAFD!important}
+html.dark body .login-frame:has(#password) .login-card #totp:not(:focus-visible):not([aria-invalid="true"]):not(#k1){box-shadow:inset 0 0 0 1px #FFFFFF24!important}
+html body .login-frame:has(#password) .login-card #totp::placeholder{color:#5B5A60!important;opacity:1}
+html.dark body .login-frame:has(#password) .login-card #totp::placeholder{color:#AEACB3!important}
