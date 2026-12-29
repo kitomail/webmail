@@ -24,6 +24,8 @@ export interface AllowedState {
 }
 
 export const SERVER_STATE_ALLOWLIST: AllowedState[] = [
+  { site: 'lib/kito-settings-account.ts#known', class: 'cache', why: 'the main address behind a sign-in, by a hash of the credential, 15 min, capped at 1000; the mail server has it' },
+  { site: 'lib/auth/stored-name.ts#saidNameless', class: 'per-process', why: 'whether this process has logged a token sign-in with no username from the mail server' },
   { site: 'app/api/admin/auth/route.ts#adminCheckCache', class: 'cache', why: 'Stalwart superuser probe, 60 s per entry, capped at 1000' },
   { site: 'app/api/dev-jmap/[...path]/route.ts#scheduledSubmissions', class: 'per-process', why: 'dev mock JMAP server, removed from the Docker build' },
   { site: 'app/api/dev-jmap/[...path]/route.ts#emailCreationIds', class: 'per-process', why: 'dev mock JMAP server' },

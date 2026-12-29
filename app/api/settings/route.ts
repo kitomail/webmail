@@ -88,7 +88,7 @@ function normalizeUrl(url: string): string {
  * settings access it signed in to. When the server can't be asked, the
  * answer is 'unreachable' rather than a match or a mismatch.
  */
-async function verifyIdentity(username: string, serverUrl: string): Promise<SettingsAccount | null | 'unreachable'> {
+async function verifyIdentity(request: NextRequest, username: string, serverUrl: string): Promise<SettingsAccount | null | 'unreachable'> {
   const cookieStore = await cookies();
   const normalizedServerUrl = normalizeUrl(serverUrl);
   let unreachable = false;
@@ -100,7 +100,7 @@ async function verifyIdentity(username: string, serverUrl: string): Promise<Sett
     const ctx = await readCurrentStalwartAuthContext(cookieStore, slot);
     if (ctx && ctx.username === username && normalizeUrl(ctx.serverUrl) === normalizedServerUrl) {
       const liveness = await storedCredentialLiveness(ctx.serverUrl, ctx.authHeader);
-      if (liveness === 'valid') return settingsAccountOf(ctx.serverUrl, ctx.authHeader);
+      if (liveness === 'valid') return settingsAccountOf({ ...ctx, slot }, request);
       if (liveness === 'unreachable') unreachable = true;
       continue;
     }
@@ -115,8 +115,9 @@ async function verifyIdentity(username: string, serverUrl: string): Promise<Sett
       if (session && session.username === username && normalizeUrl(session.serverUrl) === normalizedServerUrl) {
         if ('token' in session && session.token && !username.includes('@')) continue;
         if (await rememberedSessionPastMaxAge(session)) continue;
-        const liveness = await storedCredentialLiveness(session.serverUrl, sessionAuthHeader(session));
-        if (liveness === 'valid') return settingsAccountOf(session.serverUrl, sessionAuthHeader(session));
+        const authHeader = sessionAuthHeader(session);
+        const liveness = await storedCredentialLiveness(session.serverUrl, authHeader);
+        if (liveness === 'valid') return settingsAccountOf({ serverUrl: session.serverUrl, username, authHeader, slot }, request);
         if (liveness === 'unreachable') unreachable = true;
       }
     }
@@ -132,10 +133,10 @@ function identityFailure(result: 'unreachable' | null): NextResponse {
     : NextResponse.json({ error: 'Identity mismatch' }, { status: 403 });
 }
 
+const syncDisabled = () => NextResponse.json({ error: 'Settings sync is disabled' }, { status: 404 });
+
 export async function GET(request: NextRequest) {
-  if (!isEnabled()) {
-    return NextResponse.json({ error: 'Settings sync is disabled' }, { status: 404 });
-  }
+  if (!isEnabled()) return syncDisabled();
 
   const username = request.headers.get('x-settings-username');
   const serverUrl = request.headers.get('x-settings-server');
@@ -143,10 +144,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Missing identity headers' }, { status: 400 });
   }
 
-  const owner = await verifyIdentity(username, serverUrl);
-  if (!owner || owner === 'unreachable') return identityFailure(owner);
-
   try {
+    const owner = await verifyIdentity(request, username, serverUrl);
+    if (!owner || owner === 'unreachable') return identityFailure(owner);
     const settings = await loadUserSettings(owner.account, owner.serverUrl);
     return NextResponse.json({ settings: settings || null });
   } catch (error) {
@@ -188,7 +188,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Settings must be an object' }, { status: 400 });
     }
 
-    const owner = await verifyIdentity(username, serverUrl);
+    const owner = await verifyIdentity(request, username, serverUrl);
     if (!owner || owner === 'unreachable') return identityFailure(owner);
 
     // Enforce admin policy - strip locked settings so users can't override them
@@ -262,7 +262,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    const owner = await verifyIdentity(username, serverUrl);
+    const owner = await verifyIdentity(request, username, serverUrl);
     if (!owner || owner === 'unreachable') return identityFailure(owner);
 
     await deleteUserSettings(owner.account, owner.serverUrl);

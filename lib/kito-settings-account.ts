@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
+import { loginClientAddress } from '@/lib/auth/client-address';
+import type { StoredLogin } from '@/lib/auth/reported-name';
+import { isSupportSession } from '@/lib/auth/stored-name';
 import { JmapAuthVerificationError, resolveSessionUsername } from '@/lib/auth/verify-jmap-auth';
 import { isTrustedJmapServerUrl } from '@/lib/stalwart/server-fetch';
+import { acquireStoredCredential } from '@/lib/stalwart/stored-credential-budget';
 import { SETTINGS_STAMPS_FIELD, readStamps } from '@/lib/settings-sync-stamps';
 
 /**
@@ -31,22 +35,35 @@ const MAX_KNOWN = 1000;
 const known = new Map<string, { account: string; until: number }>();
 
 /**
- * The account `authHeader` signs in to, or `null` when the server refuses it
- * or it is an operator's login as somebody else (`name%operator`): that one
- * neither reads nor writes the customer's settings. `unreachable` when the
+ * The account `login` signs in to, or `null` when the server refuses it or it
+ * is an operator's login as somebody else (`name%operator`, or a support
+ * session): that one neither reads nor writes the customer's settings. `unreachable` when the
  * server can't say; the caller then stores nothing rather than guess a name.
+ *
+ * kitomail (29.12.2026): asked as Bulwark asks since 1.22.6 (reported-name):
+ * a password the server refused before isn't tried again, and `request` is the
+ * browser's, so the question names its address to the mail server.
  */
-export async function settingsAccountOf(serverUrl: string, authHeader: string): Promise<SettingsAccount | null | 'unreachable'> {
-  const server = serverUrl.replace(/\/+$/, '');
-  if (isOperatorLogin(authHeader)) return null;
+export async function settingsAccountOf(login: StoredLogin & { slot: number }, request?: Request): Promise<SettingsAccount | null | 'unreachable'> {
+  const { authHeader } = login;
+  const server = login.serverUrl.replace(/\/+$/, '');
+  if (isOperatorLogin(authHeader) || await isSupportSession(login)) return null;
   const key = createHash('sha256').update(`${server}\n${authHeader}`).digest('base64');
   const now = Date.now();
   const hit = known.get(key);
   if (hit && hit.until > now) return { account: hit.account, serverUrl: server };
+  const pass = await acquireStoredCredential(authHeader);
+  if (!pass) return 'unreachable';
   let account: string | undefined;
   try {
-    account = (await resolveSessionUsername(server, authHeader, { trusted: await isTrustedJmapServerUrl(server) }))?.trim().toLowerCase();
+    account = (await resolveSessionUsername(server, authHeader, {
+      trusted: await isTrustedJmapServerUrl(server),
+      clientIp: request && loginClientAddress(request, server),
+    }))?.trim().toLowerCase();
+    pass.answered(200);
   } catch (error) {
+    if (error instanceof JmapAuthVerificationError && error.upstreamStatus !== undefined) pass.answered(error.upstreamStatus);
+    else pass.failed();
     return error instanceof JmapAuthVerificationError && error.status === 401 ? null : 'unreachable';
   }
   if (!account) return 'unreachable';

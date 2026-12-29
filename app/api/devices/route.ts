@@ -8,6 +8,7 @@ import { getStore } from '@/lib/shared-store';
 import { getStalwartCredentials } from '@/lib/stalwart/credentials';
 import { settingsAccountOf } from '@/lib/kito-settings-account';
 import { isStoreUnavailable } from '@/lib/stored-data-errors';
+import { addressLimitKey } from '@/lib/security/ip-ranges';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 const MAX_BODY_BYTES = 2048;
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
   if (crossOrigin) return crossOrigin;
 
   const limit = await getStore().counters.reserve([
-    { key: `device-checkin:${getClientIP(request)}`, max: PER_MINUTE, windowMs: 60_000 },
+    { key: `device-checkin:${addressLimitKey(getClientIP(request))}`, max: PER_MINUTE, windowMs: 60_000 },
   ]).catch(() => ({ ok: true }));
   if (!limit.ok) return NextResponse.json({ error: 'rate limited' }, { status: 429, headers: NO_STORE });
 
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
     // kitomail (28.12.2026): under the account's main address, like its settings
     // file. The row holds the name in the clear and went under the login as
     // typed, so it was not found when the account was deleted.
-    const owner = await settingsAccountOf(creds.serverUrl, creds.authHeader);
+    const owner = await settingsAccountOf(creds, request);
     if (owner === 'unreachable') {
       return NextResponse.json({ error: 'Temporarily unavailable' }, { status: 503, headers: { ...NO_STORE, 'Retry-After': '30' } });
     }
@@ -79,7 +80,8 @@ export async function POST(request: NextRequest) {
     ]).catch(() => ({ ok: true }));
     if (!newRows.ok) return NextResponse.json({ error: 'rate limited' }, { status: 429, headers: NO_STORE });
     const created = await registerDevice(owner.account, owner.serverUrl, info);
-    return NextResponse.json({ ...created, wipe: null }, { headers: NO_STORE });
+    // The device checks the row is for the account it asked for, by the name it signed in with.
+    return NextResponse.json({ ...created, user: creds.username, wipe: null }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof Error && error.name === new TooManyDevicesError().name) {
       return NextResponse.json({ error: 'too_many_devices' }, { status: 429, headers: NO_STORE });
