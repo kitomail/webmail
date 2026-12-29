@@ -21,3 +21,14 @@ export function setClientLookup(fn: ClientLookup): void {
 export function getClientByLocalAccountId(localAccountId: string): IJMAPClient | undefined {
   return lookup ? lookup(localAccountId) : undefined;
 }
+
+let activeLookup: (() => IJMAPClient | null) | null = null;
+
+/** kitomail (r8u): the client of the login on screen, for stores that hold one login's data. */
+export function setActiveClientLookup(fn: () => IJMAPClient | null): void {
+  activeLookup = fn;
+}
+
+export function getActiveClient(): IJMAPClient | null {
+  return activeLookup ? activeLookup() : null;
+}

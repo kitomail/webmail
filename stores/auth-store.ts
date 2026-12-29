@@ -3,13 +3,13 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { JMAPClient, RateLimitError, RequestTimeoutError } from '@/lib/jmap/client';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import { useIdentityStore } from './identity-store';
-import { setClientLookup } from './client-registry';
-import { forgetLoginContacts, useContactStore } from './contact-store';
+import { setActiveClientLookup, setClientLookup } from './client-registry';
+import { dropSendersOfOtherLogin, fileDeviceSendersOnceSettled, forgetLoginContacts, useContactStore } from './contact-store';
 import { useVacationStore } from './vacation-store';
 import { forgetLoginCalendars, readCalendarView, restoreCalendarViewSetAside, setCalendarViewAside, subscriptionOwner, useCalendarStore } from './calendar-store';
 import { forgetLoginTasks } from './task-store';
 import { useFilterStore } from './filter-store';
-import { useSettingsStore } from './settings-store';
+import { onSettingsLoadSettled, useSettingsStore } from './settings-store';
 import { useAccountStore, type AccountEntry, type AccountRemovalReason } from './account-store';
 import { fetchPrincipalDisplayName } from '@/lib/stalwart/principal';
 import { fetchConfig, getCachedConfig } from '@/hooks/use-config';
@@ -4484,6 +4484,15 @@ export const useAuthStore = create<AuthState>()(
 // Expose getClientForAccount to the calendar/contact stores via a small
 // shared registry - see [[stores/client-registry]] for rationale.
 setClientLookup((accountId) => useAuthStore.getState().getClientForAccount(accountId));
+setActiveClientLookup(() => useAuthStore.getState().client);
+
+// kitomail (r8u): while a login is added or switched to, the page still loads with the client of
+// the one before, after the stores were emptied. What came in that way goes before the next
+// login shows, whichever path set its client.
+useAuthStore.subscribe((state, prev) => {
+  if (state.client !== prev.client) dropSendersOfOtherLogin(state.client);
+});
+onSettingsLoadSettled((accountId) => fileDeviceSendersOnceSettled(accountId));
 
 // Before signing in, the server only hands out the public part of the admin
 // policy; fetch the rest once a session exists.
