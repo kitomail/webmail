@@ -56,6 +56,8 @@ export const KITOMAIL_FEATURES: {
   // kitomail (10.12.2026): no sharing of calendars and address books (Share…, Free/busy,
   // Hide shared calendars). Typing an address to share with would tell whether that customer
   // exists - customers must never learn about each other.
+  // 29.12.2026: nor of mail folders and files, and not in the menus of the calendar and
+  // address book lists either; until then only the settings left it out.
   sharing: false,
   // kitomail (10.12.2026): three taps on the logo under About no longer open Bulwark's
   // game „Spam Siege“ - no use for customers, and English only.

@@ -93,6 +93,7 @@ import { useContactStore } from "@/stores/contact-store";
 import { cn, generateUUID } from "@/lib/utils";
 import type { Calendar, CalendarEvent, CalendarParticipant, CalendarRights, CalendarTask } from "@/lib/jmap/types";
 import { ShareCollectionDialog } from "@/components/settings/share-collection-dialog";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { useFormatEventDate } from "@/hooks/use-format-event-date";
@@ -2753,7 +2754,7 @@ export function CalendarApp({ linkSegments: routeSegments, surface = "calendar" 
           // auto-assign effect (so it never reverts to a collision).
           removeSharedCalendarColor(sharedCalendarColorKey(cal));
         }}
-        onShareCalendar={client ? (cal) => setSharingCalendarId(cal.id) : undefined}
+        onShareCalendar={KITOMAIL_FEATURES.sharing && client ? (cal) => setSharingCalendarId(cal.id) : undefined}
         onCreateEvent={(cal: Calendar) => {
           setDefaultCalendarIdForCreate(cal.id);
           openCreateModal();

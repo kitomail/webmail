@@ -58,6 +58,7 @@ import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useRefreshGesture } from "@/hooks/use-refresh-gesture";
 import type { ContactCard, AddressBook, AddressBookRights } from "@/lib/jmap/types";
 import { ShareCollectionDialog } from "@/components/settings/share-collection-dialog";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { appPath, buildContactsPath, buildSettingsPath, parseContactsPath, type ContactDeepLink } from "@/lib/deep-links";
 import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/deep-link-handoff";
 import { useHandoffFiles } from "@/hooks/use-handoff-files";
@@ -1475,7 +1476,7 @@ function ContactsAppContent({ linkSegments: routeSegments }: ContactsAppProps = 
       onDropContacts={handleDropContacts}
       onDropContactsToCategory={handleDropContactsToCategory}
       onRenameAddressBook={client ? fromDrawer((book: AddressBook) => setRenamingAddressBook(book)) : undefined}
-      onShareAddressBook={client ? fromDrawer((book: AddressBook) => setSharingAddressBookId(book.id)) : undefined}
+      onShareAddressBook={KITOMAIL_FEATURES.sharing && client ? fromDrawer((book: AddressBook) => setSharingAddressBookId(book.id)) : undefined}
       onSetDefaultAddressBook={client ? fromDrawer(async (book: AddressBook) => {
         try {
           await setDefaultAddressBook(client, book);

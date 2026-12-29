@@ -70,6 +70,7 @@ import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-label
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { KitoQuerContext, kitoQuerSwipeNames, useKitoQuerMark, useKitoQuerScreen } from "@/hooks/use-kito-quer";
 import { useKitoFolderSteps } from "@/hooks/use-kito-folder-steps";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 export interface FilesAppProps {
   /** Path segments after `/files` - the folder path, one segment per level. */
@@ -967,7 +968,7 @@ export function FilesApp({ linkSegments: routeSegments }: FilesAppProps = {}) {
 
   // Sharing: the browsing client (store-attached) drives the principal picker
   // and share mutations. supportsPrincipals() gates the whole Share affordance.
-  const sharingEnabled = !!storeClient?.supportsPrincipals();
+  const sharingEnabled = KITOMAIL_FEATURES.sharing && !!storeClient?.supportsPrincipals();
   const filesAccountId = storeClient?.getFilesAccountId() ?? null;
   const handleShare = useCallback(async (id: string, principalId: string, rights: FileNodeRights | null) => {
     await shareResource(id, principalId, rights);

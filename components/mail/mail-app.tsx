@@ -264,6 +264,7 @@ import type { QuoteHeader } from "@/lib/plugin-types";
 import { initialLinkSearch, useLiteLinkSegments } from "@/hooks/use-lite-link-segments";
 import { useMinimisedComposerFlush } from "@/hooks/use-minimised-composer-flush";
 import { useSharedSentRecipients } from "@/hooks/use-shared-sent-recipients";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { quickReplyEnvelope, saveQuickReplyDraft } from "@/lib/outgoing/quick-reply-envelope";
 import { MailConversationSkeleton, MailSkeleton } from "@/components/boot-skeleton/mail-skeleton";
 import { useSkeletonLabels } from "@/components/boot-skeleton/use-skeleton-labels";
@@ -6163,7 +6164,7 @@ export function MailApp({ linkSegments: routeSegments }: MailAppProps = {}) {
     onCreateFolder: handleCreateFolderFromContextMenu,
     onRenameFolder: handleRenameFolderFromContextMenu,
     onDeleteFolder: handleDeleteFolderFromContextMenu,
-    onShareFolder: supportsMailboxSharing ? handleShareFolderFromContextMenu : undefined,
+    onShareFolder: KITOMAIL_FEATURES.sharing && supportsMailboxSharing ? handleShareFolderFromContextMenu : undefined,
     onImportEmail: handleImportEmailFromContextMenu,
     onRefreshMailboxes: handleRefreshMailboxes,
     onCompose: () => {
