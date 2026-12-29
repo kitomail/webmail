@@ -222,7 +222,8 @@ export function FilterSettings() {
   // unless the script is one only it can edit. A search result shows it once.
   // It follows the switch itself too, so it stays hidden outside a settings page.
   const showAdvanced = useSettingsStore((s) => s.showAdvancedSettings);
-  const rawEditor = useAdvancedVisibility(true);
+  // kitomail (29.12.2026): without the script editor nothing is hidden here.
+  const rawEditor = useAdvancedVisibility(KITOMAIL_FEATURES.sieveEditor);
   const showRawEditor = rawEditor.visible && (showAdvanced || rawEditor.revealed);
   const { client } = useAuthStore();
   const storeMailboxes = useEmailStore((s) => s.mailboxes);

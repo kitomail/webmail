@@ -11,6 +11,9 @@ import { usePolicyStore } from '@/stores/policy-store';
 import { FONT_SIZES, type FontSize } from '@/lib/accessibility-settings';
 import { ACCESSIBILITY_PRESET_IDS, presetChanges, type AccessibilityPresetId, type PresetChange } from '@/lib/accessibility-presets';
 import { noteSignedOutChoice } from '@/lib/signed-out-choices';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoGroupLabel } from '@/components/kitomail/kito-rows';
+import { KitoSelectRow, KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 type SettingKey = Parameters<ReturnType<typeof useSettingsStore.getState>['updateSetting']>[0];
 
@@ -49,6 +52,54 @@ export function QuickPanel({ isOpen, onClose, signedIn }: { isOpen: boolean; onC
     onClose();
     router.push('/settings/accessibility');
   };
+
+  // kitomail (29.12.2026): on a phone the panel has the rows and cards of Settings > Accessibility,
+  // with the choices that make sense before signing in; no keyboard shortcut to explain.
+  const phone = useKitoPhone();
+  if (phone) {
+    return (
+      <Dialog isOpen={isOpen} onClose={onClose} title={t('title')} size="md" testId="accessibility-panel">
+        <div data-kito-sec="" data-testid="kito-accessibility-panel" data-keep-focus-outline>
+          <KitoGroupLabel>{tA('sections.text')}</KitoGroupLabel>
+          <KitoCard>
+            <KitoSelectRow label={tA('text_size.label')} value={settings.fontSize} disabled={isSettingLocked('fontSize')}
+              onChange={(value) => set('fontSize', value as FontSize)}
+              options={FONT_SIZES.map((size) => ({ value: size, label: tA(`text_size.${size}`) }))} testId="kito-panel-font-size" />
+            <KitoSelectRow label={tA('font.label')} value={settings.appFont} disabled={isSettingLocked('appFont')}
+              onChange={(value) => set('appFont', value)}
+              options={[
+                { value: 'default', label: tA('font.default') },
+                { value: 'atkinson', label: 'Atkinson Hyperlegible' },
+                { value: 'lexend', label: 'Lexend' },
+                { value: 'opendyslexic', label: 'OpenDyslexic' },
+              ]} testId="kito-panel-font" />
+          </KitoCard>
+          <KitoGroupLabel>{tA('sections.contrast')}</KitoGroupLabel>
+          <KitoCard>
+            <KitoSelectRow label={tA('contrast.label')} value={settings.contrast} disabled={isSettingLocked('contrast')}
+              onChange={(value) => set('contrast', value)}
+              options={[
+                { value: 'system', label: tA('system') },
+                { value: 'more', label: tA('contrast.more') },
+                { value: 'normal', label: tA('contrast.normal') },
+              ]} testId="kito-panel-contrast" />
+            <KitoSwitchRow label={tA('underline_links.label')} checked={settings.underlineLinks} disabled={isSettingLocked('underlineLinks')}
+              onChange={(checked) => set('underlineLinks', checked)} testId="kito-panel-underline" />
+          </KitoCard>
+          <KitoGroupLabel>{tA('sections.motion')}</KitoGroupLabel>
+          <KitoCard>
+            <KitoSelectRow label={tA('reduce_motion.label')} value={settings.reduceMotion} disabled={isSettingLocked('reduceMotion')}
+              onChange={(value) => set('reduceMotion', value)}
+              options={[
+                { value: 'system', label: tA('system') },
+                { value: 'on', label: tA('on') },
+                { value: 'off', label: tA('off') },
+              ]} testId="kito-panel-motion" />
+          </KitoCard>
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title={t('title')} description={t('description')} size="md" testId="accessibility-panel">

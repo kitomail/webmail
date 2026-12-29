@@ -1598,6 +1598,7 @@ export function FileBrowser({
               size="icon-lg"
               className="absolute bottom-4 end-4 z-20 rounded-full shadow-lg"
               data-kito-plus=""
+              aria-haspopup="menu"
               aria-label={t("new")}
               onClick={(e) => menu.openContextMenuFrom(e.currentTarget, { kind: "new" }, "end")}
             >

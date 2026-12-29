@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import {
   Menu, ChevronRight, Search, X, ArrowUpDown, LayoutGrid, LayoutList,
   PanelRight, Download, Trash2, Scissors, Copy, Pencil, Share2, Clipboard,
-  MoreHorizontal, FolderOpen, Folder, ArrowUp, ArrowDown, RefreshCw, RotateCcw, MoveTo, CheckCircle, Info,
+  MoreHorizontal, MoreVertical, FolderOpen, Folder, ArrowUp, ArrowDown, RefreshCw, RotateCcw, MoveTo, CheckCircle, Info,
 } from "@/components/icons";
 import { Button, TOUCH_HIT_AREA } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -256,7 +256,7 @@ export function FilesHeader({
               {/* kitomail (r5u, 17.12.2026): ⓘ between Download and Delete; greyed out unless exactly one item is ticked. */}
               {kitoPhone && selection.onDetails && <ToolButton icon={Info} label={t("details")} onClick={selection.onDetails} disabled={selection.count !== 1} compact />}
               <ToolButton icon={Trash2} label={t("delete")} onClick={selection.onDelete} compact destructive />
-              <ToolButton icon={MoreHorizontal} label={tTopBar("more")} onClick={() => { if (barMoreRef.current) selectionMoreMenu.openContextMenuFrom(barMoreRef.current, null, "end"); }} compact />
+              <ToolButton icon={MoreVertical} label={tTopBar("more")} onClick={() => { if (barMoreRef.current) selectionMoreMenu.openContextMenuFrom(barMoreRef.current, null, "end"); }} compact />
               <span ref={barMoreRef} aria-hidden="true" />
             </div>
             </div>

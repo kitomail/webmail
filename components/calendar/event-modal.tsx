@@ -88,6 +88,8 @@ import type { FileNode } from "@/lib/jmap/types";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
 import { KitoSwitchRow, KitoSelectRow } from "@/components/kitomail/kito-choice";
 import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoEventPlace } from "@/components/kitomail/kito-event-place";
+import { useNoThirdPartyTraffic } from "@/hooks/use-third-party-mode";
 import { Dialog } from "@/components/ui/dialog";
 
 /**
@@ -358,6 +360,7 @@ export function EventModal({
   overlapEvents,
 }: EventModalProps) {
   const t = useTranslations("calendar");
+  const noThirdParty = useNoThirdPartyTraffic();
   const paint = useCvdColor();
   // Ids that tie each visible label to its field.
   const labelIdBase = useId();
@@ -1409,7 +1412,8 @@ export function EventModal({
     const meeting = findMeetingLink(event);
     const virtualLoc = meeting?.uri ?? null;
     const locationHref = locationName
-      ? (() => { const action = locationAction(locationName, meeting); return action.kind === "url" ? action.uri : mapsUrl(action.query); })()
+      // kitomail (29.12.2026): no maps link while third-party traffic is off, as on the card.
+      ? (() => { const action = locationAction(locationName, meeting); return action.kind === "url" ? action.uri : noThirdParty ? null : mapsUrl(action.query); })()
       : null;
     const viewParticipants = getParticipantList(event, { resolveName: resolveContactName });
     const recurrenceLabel = getRecurrenceLabel(event, t, locale);
@@ -1504,11 +1508,15 @@ export function EventModal({
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                 {/* A URL opens as a link, a postal address in the maps, as on the card. */}
-                <a href={locationHref ?? undefined} target="_blank" rel="noreferrer" onClick={gateLinkClick} onAuxClick={gateLinkClick} className="text-sm text-primary hover:underline min-w-0 break-words" title={locationName}>
-                  {/^https?:\/\//i.test(locationName)
-                    ? (() => { try { return new URL(locationName).hostname; } catch { return locationName; } })()
-                    : locationName}
-                </a>
+                {locationHref ? (
+                  <a href={locationHref} target="_blank" rel="noreferrer" onClick={gateLinkClick} onAuxClick={gateLinkClick} className="text-sm text-primary hover:underline min-w-0 break-words" title={locationName}>
+                    {/^https?:\/\//i.test(locationName)
+                      ? (() => { try { return new URL(locationName).hostname; } catch { return locationName; } })()
+                      : locationName}
+                  </a>
+                ) : (
+                  <KitoEventPlace name={locationName} copyLabel={t("detail.copy_location")} />
+                )}
               </div>
             );
     const secVirtual = virtualLoc && (
