@@ -88,6 +88,7 @@ export function KitoCalHead({
   found = false,
 }: CalendarToolbarProps & { found?: boolean }) {
   const t = useTranslations("calendar");
+  const tSearch = useTranslations("global_search");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const [myCalendarsOpen, setMyCalendarsOpen] = useState(false);
@@ -241,6 +242,7 @@ export function KitoCalHead({
                 value={view}
                 onChange={(e) => pickView(e.target.value)}
                 aria-label={t("toolbar.select_view", { view: viewName })}
+                data-title={tSearch("view_label")}
               >
                 {views.flatMap((v) => (v === "month" && own
                   ? KITO_MONTH_FORMS.map((f) => <option key={f} value={`month:${f}`}>{t(`views.kito_month_${f}`)}</option>)

@@ -41,6 +41,8 @@ export interface KitoChoiceOption {
   hint?: string;
   /** More words the search finds it by. */
   keywords?: string;
+  /** Shorter, for a wheel (kito-select-wheel.tsx), where a line has no second one. */
+  short?: string;
 }
 
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -154,7 +156,7 @@ export function KitoSelectValue({ value, options, onChange, ariaLabel, testId }:
  * 08.12.2026): a row with label, value and chevron; a see-through select over the whole
  * row opens the iOS menu at the row. Choices that need a hint or a try go to KitoChoicePage.
  */
-export function KitoSelectRow({ label, value, options, groups, onChange, testId, disabled, shownLabel }: {
+export function KitoSelectRow({ label, value, options, groups, onChange, testId, disabled, shownLabel, wide }: {
   label: string;
   value: string;
   /** A shorter text for the chosen value in the row; the picker keeps the option's own. */
@@ -166,11 +168,13 @@ export function KitoSelectRow({ label, value, options, groups, onChange, testId,
   testId?: string;
   /** Only one choice (or fixed by policy): the value without a menu. */
   disabled?: boolean;
+  /** A long value beside a short label: it may take more than half the row (r8x). */
+  wide?: boolean;
 }) {
   const all = groups ? groups.flatMap((g) => g.options) : options ?? [];
   const current = shownLabel ?? all.find((o) => o.value === value)?.label ?? value;
   return (
-    <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-search-label={label}>
+    <div data-kito-row="" data-kito-row-static="" data-kito-select-row="" data-kito-select-wide={wide ? "" : undefined} data-search-label={label}>
       <span data-kito-row-label="">{label}</span>
       <span data-kito-row-value="">{current}</span>
       {!disabled && <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
@@ -179,7 +183,7 @@ export function KitoSelectRow({ label, value, options, groups, onChange, testId,
           ? groups.map((group, i) => group.label
             ? <optgroup key={i} label={group.label}>{group.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>
             : group.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>))
-          : all.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          : all.map((o) => <option key={o.value} value={o.value} data-short={o.short}>{o.label}</option>)}
       </select>}
     </div>
   );

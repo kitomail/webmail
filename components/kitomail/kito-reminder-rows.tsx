@@ -48,6 +48,7 @@ export function KitoReminderRows({ rows, onChange, keptCount = 0, allDay }: {
               <select
                 value={kitoUnitValue(row)}
                 aria-label={t("alerts.unit")}
+                data-title={t("alerts.title")}
                 data-testid="kito-alert-unit"
                 onChange={(e) => {
                   if (e.target.value === "none") onChange(rows.filter((r) => r.id !== row.id));
@@ -63,7 +64,7 @@ export function KitoReminderRows({ rows, onChange, keptCount = 0, allDay }: {
             <label data-kito-alert-pick="">
               <span>{row.action === "email" ? t("alerts.action_email") : t("alerts.action_display")}</span>
               <Selector aria-hidden="true" />
-              <select value={row.action} aria-label={t("alerts.action")} data-testid="kito-alert-action" onChange={(e) => update({ ...row, action: e.target.value as AlertAction })}>
+              <select value={row.action} aria-label={t("alerts.action")} data-title={t("alerts.title")} data-testid="kito-alert-action" onChange={(e) => update({ ...row, action: e.target.value as AlertAction })}>
                 <option value="display">{t("alerts.action_display")}</option>
                 <option value="email">{t("alerts.action_email")}</option>
               </select>

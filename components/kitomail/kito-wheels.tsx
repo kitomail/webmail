@@ -34,6 +34,8 @@ export interface KitoWheelItem {
   text: string;
   /** Small and grey before the text: the weekday. */
   hint?: string;
+  /** Too long for a line: smaller, on two. */
+  long?: boolean;
 }
 
 // The rows are some hundred, and the choice changes with every one that passes: they are drawn
@@ -42,7 +44,7 @@ const WheelRows = memo(function WheelRows({ items, copies }: { items: KitoWheelI
   return Array.from({ length: copies * items.length }, (_, row) => {
     const item = items[row % items.length];
     return (
-      <div key={row} data-row={row}>
+      <div key={row} data-row={row} data-long={item.long ? "" : undefined}>
         {item.hint && <span>{item.hint}</span>}
         {item.text}
       </div>
@@ -355,6 +357,30 @@ export function KitoWhenSheet({ isOpen, title, value, start, ahead = DAYS_AHEAD,
           <KitoWheel field="minute" name={wheelName("minute", locale)} items={MINUTES} index={when.minute} onIndex={setMinute} round />
           {twelve && <KitoWheel field="half" name={wheelName("dayPeriod", locale)} items={HALVES} index={when.hour >= 12 ? 1 : 0} onIndex={setHalf} />}
         </div>
+      </div>
+    </WheelSheet>
+  );
+}
+
+/** One of a few texts, on a wheel of its own (r8x): the phone's select menu on Android, see kito-select-wheel.tsx. */
+export function KitoChoiceSheet({ isOpen, title, items, index, onClose, onPick }: {
+  isOpen: boolean;
+  title: string;
+  items: KitoWheelItem[];
+  index: number;
+  onClose: () => void;
+  onPick: (index: number) => void;
+}) {
+  const [at, setAt] = useState(index);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setAt(index);
+  }
+  return (
+    <WheelSheet isOpen={isOpen} title={title} onClose={onClose} onSave={() => onPick(at)} testId="kito-choice-sheet">
+      <div data-kito-wheel-row="choice">
+        <KitoWheel field="choice" name={title} items={items} index={at} onIndex={setAt} />
       </div>
     </WheelSheet>
   );

@@ -3,6 +3,7 @@ import { KitoKeyboardHost } from "@/components/providers/kito-keyboard-host";
 import { KitoHeadAutoHide } from "@/components/providers/kito-head-auto-hide";
 import { KitoReadBars } from "@/components/providers/kito-read-bars";
 import { KitoSheetSwipe } from "@/components/providers/kito-sheet-swipe";
+import { KitoSelectWheel } from "@/components/providers/kito-select-wheel";
 import { KitoDrawerSwipe } from "@/components/providers/kito-drawer-swipe";
 import { KitoStatusStrip } from "@/components/providers/kito-status-strip";
 import { KitoPageMarks } from "@/components/providers/kito-page-marks";
@@ -161,6 +162,7 @@ export default async function LocaleLayout({
                   <KitoHeadAutoHide />
                   <KitoReadBars />
                   <KitoSheetSwipe />
+                  <KitoSelectWheel />
                   <KitoDrawerSwipe />
                   <KitoStatusStrip />
                   <KitoPageMarks />

@@ -657,7 +657,7 @@ export function EventModal({
     if (!useDefaultAlerts && reminderRows) return null;
     const current = alertRowsOf(getCalendarDefaultAlerts(calendars.find((c) => c.id === calendarId), allDay) ?? undefined, allDay);
     const textOf = (list: typeof current) => kitoReminderText(list.rows, Object.keys(list.preserved).length, t);
-    const standard = { value: "default", label: `${t("settings.default_reminder")} (${textOf(current)})` };
+    const standard = { value: "default", label: `${t("settings.default_reminder")} (${textOf(current)})`, short: `${t("management.default")} (${textOf(current)})` };
     const own = useDefaultAlerts ? alertRowsOf(defaultAlerts ?? undefined, allDay) : { rows: shownAlertRows, preserved: preservedAlerts };
     const menu = kitoReminderMenu(own.rows, Object.keys(own.preserved).length, allDay, t);
     const shownLabel = textOf(own);
@@ -1815,6 +1815,17 @@ export function EventModal({
                   {!allDay && <KitoTimeField value={endTime} onChange={setEndTime} label={t("form.end_time")} />}
                 </KitoWhen>
               </div>
+              {/* kitomail (r8w, r8x): the reminder under the end, one row with a menu - the default reminder,
+                  none or the usual times. „Anpassen“, several or one by e-mail show the reminders' own rows. */}
+              {kitoReminder ? (
+                <KitoSelectRow label={t("alerts.title")} {...kitoReminder} onChange={pickReminder} wide testId="kito-event-reminder" />
+              ) : (
+                <>
+                  <div data-kito-row="" data-kito-row-static=""><span data-kito-row-label="">{t("alerts.title")}</span></div>
+                  <KitoReminderRows rows={shownAlertRows} onChange={setAlertRows} keptCount={keptAlerts} allDay={allDay} />
+                  <KitoRowButton label={t("alerts.use_defaults")} tone="action" onClick={backToDefaults} testId="kito-event-use-defaults" />
+                </>
+              )}
               {fieldZone && (
                 <KitoRowButton label={tEvent("time_zone")} value={timeZoneCity(fieldZone)} onClick={() => setShowZonePicker((v) => !v)} testId="kito-event-zone" />
               )}
@@ -1822,6 +1833,7 @@ export function EventModal({
                 label={t("recurrence.title")}
                 value={recurrence}
                 options={recurrenceOptions}
+                wide
                 onChange={(v) => {
                   const value = v as RecurrenceOption;
                   if (value === "custom") {
@@ -2001,20 +2013,6 @@ export function EventModal({
                 <KitoSwitchRow label={t("participants.send_invitations")} checked={sendInvitations} onChange={setSendInvitations} />
               </KitoCard>
             )}
-
-            {/* kitomail (r8w, 29.12.2026): one row with a menu - the default reminder, none or the
-                usual times. „Anpassen“, several reminders or one by e-mail show the reminders' own rows. */}
-            <KitoCard testId="kito-event-reminders">
-              {kitoReminder ? (
-                <KitoSelectRow label={t("alerts.title")} {...kitoReminder} onChange={pickReminder} testId="kito-event-reminder" />
-              ) : (
-                <>
-                  <div data-kito-row="" data-kito-row-static=""><span data-kito-row-label="">{t("alerts.title")}</span></div>
-                  <KitoReminderRows rows={shownAlertRows} onChange={setAlertRows} keptCount={keptAlerts} allDay={allDay} />
-                  <KitoRowButton label={t("alerts.use_defaults")} tone="action" onClick={backToDefaults} testId="kito-event-use-defaults" />
-                </>
-              )}
-            </KitoCard>
 
             <KitoCard>
               <textarea
