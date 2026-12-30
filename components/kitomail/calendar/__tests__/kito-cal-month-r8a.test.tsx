@@ -131,8 +131,9 @@ describe('the month of its own (kitomail r8a)', () => {
     const events = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => event(`t-${id}`, '2027-01-13'));
     const { container } = setup({ events, tasks: [] });
     const week = container.querySelector('[data-kito-kal-in="2027-01"][data-kito-kal-woche="2027-01-11"]')!;
-    expect(week.querySelectorAll('[data-kito-kal-balken] > span')).toHaveLength(3);
-    expect(week.querySelector('small')?.textContent).toBe('+3');
+    // r8y: five rows, one of them for the rest.
+    expect(week.querySelectorAll('[data-kito-kal-balken] > span')).toHaveLength(4);
+    expect(week.querySelector('small')?.textContent).toBe('+2');
   });
 
   it('shows titles where the dots of before r8e are still picked', () => {
@@ -159,7 +160,7 @@ describe('the month of its own (kitomail r8a)', () => {
     const told = vi.mocked(props.onVisibleDateChange!);
     told.mockClear();
     const list = container.querySelector<HTMLElement>('[data-kito-kal-monat]')!;
-    list.scrollTop += 5 * 104 + 46;
+    list.scrollTop += 5 * 142 + 46;
     fireEvent.scroll(list);
     act(() => { vi.advanceTimersByTime(20); });
     const drawn = [...container.querySelectorAll<HTMLElement>('[data-kito-kal-in]')].map((el) => el.dataset.kitoKalIn);
@@ -177,7 +178,7 @@ describe('the month of its own (kitomail r8a)', () => {
     const told = vi.mocked(props.onVisibleDateChange!);
     told.mockClear();
     const list = container.querySelector<HTMLElement>('[data-kito-kal-monat]')!;
-    // The list starts where the week of January 12 is on screen, 207 px below the head of the month's
+    // The list starts where the week of January 12 is on screen, 283 px below the head of the month's
     // five weeks: with a part of the last one still on screen it is January.
     const move = (by: number) => {
       list.scrollTop += by;
@@ -186,13 +187,13 @@ describe('the month of its own (kitomail r8a)', () => {
     };
     // The name the head says is marked in the list: it would shine through the head (r8q).
     const said = () => [...list.querySelectorAll('[data-kito-kal-name="head"]')].map((name) => name.textContent);
-    expect(said()).toEqual(['January']);
-    move(5 * 104 - 207 - 10);
+    expect(said()).toEqual(['January 2027']);
+    move(5 * 142 - 283 - 10);
     expect(told).not.toHaveBeenCalled();
-    expect(said()).toEqual(['January']);
+    expect(said()).toEqual(['January 2027']);
     move(10);
     expect(told).toHaveBeenCalledWith(new Date(2027, 1, 1));
-    expect(said()).toEqual(['February']);
+    expect(said()).toEqual(['February 2027']);
   });
 
   it('keeps its place while it is put away as a whole, as printing does (r8d)', () => {

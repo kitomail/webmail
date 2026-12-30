@@ -19,6 +19,7 @@ import { TaskToolbar } from "@/components/calendar/task-toolbar";
 
 export { CalendarViewSkeleton as BulwarkCalendarViewSkeleton } from "@/components/boot-skeleton/calendar-skeleton";
 export { KitoCalBootView } from "@/components/kitomail/calendar-boot/kito-cal-boot";
+export { KitoTodayIcon } from "@/components/kitomail/kito-today-icon";
 export { CalendarMonthView as BulwarkCalendarMonthView, fitMonthWeek } from "@/components/calendar/calendar-month-view";
 export { CalendarToolbar as BulwarkCalendarToolbar } from "@/components/calendar/calendar-toolbar";
 export { CalendarAgendaView as BulwarkCalendarAgendaView, agendaDayPart } from "@/components/calendar/calendar-agenda-view";

@@ -48,7 +48,7 @@ export interface KitoCalMonthProps extends CalendarMonthViewProps {
 
 /** The heights the stylesheet draws (px, at the normal font size): the month's name and a week. */
 const NAME_HEIGHT = 46;
-const WEEK_HEIGHT = 104;
+const WEEK_HEIGHT = 142;
 /**
  * Drawn beyond the screen on either side (px): enough for a few swipes. More is drawn when the list
  * has come to rest, or when less than MARGIN is left: every week put on the page makes the browser
@@ -375,10 +375,10 @@ function KitoCalMonthScroll({
   );
 
   const names = useMemo(() => {
-    const month = new Intl.DateTimeFormat(locale, { month: "long" });
-    const withYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-    return (date: Date) => (date.getFullYear() === Number(today.slice(0, 4)) ? month : withYear).format(date);
-  }, [locale, today]);
+    // r8y: always with the year. This year's months were without.
+    const name = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+    return (date: Date) => name.format(date);
+  }, [locale]);
 
   const move = useKitoCalMove({ canEditEvent, onMoveEvent, currentUserEmails });
   const dayOf = (target: Element) => target.closest<HTMLElement>("[data-kito-kal-tag]")?.dataset.kitoKalTag;
@@ -440,7 +440,7 @@ function KitoCalMonthScroll({
 }
 
 const NO_EMAILS: string[] = [];
-/** A bar is 16 px high: a finger this near it means it (px). */
+/** A bar is 18 px high: a finger this near it means it (px). */
 const NEAR_BAR = 3;
 
 /** The event's bar under the finger; the bars themselves let every touch through to their day. */

@@ -18,7 +18,7 @@ import type { KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form
 
 const FALLBACK_COLOR = "#9B59EE";
 /** Rows of titles a week has room for; the last one says "+2" when there are more. */
-export const KITO_TITLE_ROWS = 4;
+export const KITO_TITLE_ROWS = 5;
 const DOTS = 3;
 
 /** What every week needs to draw itself; one object for all of them, so they are drawn anew together. */

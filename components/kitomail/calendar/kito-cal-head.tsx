@@ -9,6 +9,7 @@ import {
   ContextMenuItem,
   Globe,
   KitoMyCalendarsSheet,
+  KitoTodayIcon,
   MobileHeader,
   Printer,
   RefreshCw,
@@ -25,6 +26,7 @@ import { dayKey, monthKey, parseDay, weekDays, weeksOfMonth } from "@/components
 import { keepKitoCalPlace } from "@/components/kitomail/calendar/kito-cal-place";
 import { kitoCalShown, useKitoCalShownMonth } from "@/components/kitomail/calendar/kito-cal-shown";
 import { setKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
+import { KitoCalTitle } from "@/components/kitomail/calendar/kito-cal-title";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
 import { useKitoCalOwn } from "@/components/kitomail/calendar/use-kito-cal-own";
 import { useKitoCalSteps } from "@/components/kitomail/calendar/use-kito-cal-steps";
@@ -33,7 +35,7 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
 
 /**
  * kitomail (r7z, 26.12.2026, phone, Mizu): the calendar's head. Mail's head pill, and below it one
- * row: the month (its year only in Month), Today and the view menu. Outside Month the name of the
+ * row: the month and its year, Today and the view menu. Outside Month the name of the
  * month leads back to it. No arrows: a swipe turns the page.
  *
  * The pill and the bars at the bottom go and come back with the scrolling as in Mail
@@ -62,6 +64,9 @@ const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
  *
  * r8j (27.12.2026): the year, a form of the month for the menu, has its number for a name and no
  * weekdays. The month's name leads to it, as the other views' leads to the month.
+ *
+ * r8y (30.12.2026): every view names the year with the month (kito-cal-title.tsx). Today is a sheet
+ * with the day's number instead of the word, which took the year's place.
  */
 export function KitoCalHead({
   selectedDate,
@@ -207,16 +212,13 @@ export function KitoCalHead({
               onClick={() => { if (!backTo("year")) setKitoMonthForm("year"); }}
             >
               <ChevronLeft aria-hidden="true" />
-              <span data-kito-kal-mitjahr="">
-                <span>{monthName}</span>
-                <small>{yearName}</small>
-              </span>
+              <KitoCalTitle date={shown} locale={locale} />
             </button>
           ) : (
             <button
               type="button"
               data-kito-kal-titel=""
-              aria-label={`${monthName}, ${t("back_to_month")}`}
+              aria-label={`${monthName} ${yearName}, ${t("back_to_month")}`}
               onClick={() => {
                 if (backTo("month")) return;
                 if (onNavigateBack) onNavigateBack();
@@ -224,12 +226,17 @@ export function KitoCalHead({
               }}
             >
               <ChevronLeft aria-hidden="true" />
-              <span>{monthName}</span>
+              <KitoCalTitle date={shown} locale={locale} />
             </button>
           )}
           {hasDates && (
-            <button type="button" data-kito-kal-knopf="" onClick={() => { kitoHeadRest(); onToday(); }}>
-              {t("views.today")}
+            <button
+              type="button"
+              data-kito-kal-knopf="heute"
+              aria-label={t("views.today")}
+              onClick={() => { kitoHeadRest(); onToday(); }}
+            >
+              <KitoTodayIcon day={parseDay(today).getDate()} />
             </button>
           )}
           {showViewSwitcher && (

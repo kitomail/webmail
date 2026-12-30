@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { CalendarSkeletonText } from "@/components/boot-skeleton/calendar-skeleton";
 import { Bar, Circle, repeat, textWidth } from "@/components/boot-skeleton/kit";
+import { KitoTodayIcon } from "@/components/kitomail/kito-today-icon";
 import { ChevronDown, ChevronLeft, Menu, Plus, Search, UnfoldVertical } from "@/components/icons";
 import type { CalendarViewMode } from "@/stores/calendar-store";
 
@@ -36,9 +37,9 @@ export function KitoCalBoot({ text }: { text?: CalendarSkeletonText }) {
             <Circle />
           </div>
           <div data-kito-kal-boot-zeile="">
-            {view !== "month" && view !== "tasks" && <ChevronLeft />}
-            {view === "tasks" ? <b>{text?.views?.tasks}</b> : <Bar w="7.5rem" />}
-            {view !== "tasks" && text?.today && <span>{text.today}</span>}
+            {view !== "tasks" && <ChevronLeft />}
+            {view === "tasks" ? <b>{text?.views?.tasks}</b> : <Bar w="9rem" />}
+            {view !== "tasks" && <span data-heute=""><KitoTodayIcon /></span>}
             {text?.views && <span>{text.views[view]}<ChevronDown /></span>}
           </div>
           <KitoCalBootView view={view} text={text} />

@@ -86,8 +86,8 @@ describe('calendar head on the phone in Mizu (kitomail r7z)', () => {
     for (const viewMode of ['week', 'day', 'agenda'] as const) {
       const { props, title, unmount } = setup({ viewMode });
       expect(title()?.tagName).toBe('BUTTON');
-      expect(title()?.textContent).toBe('January');
-      expect(title()?.getAttribute('aria-label')).toBe('January, back_to_month');
+      expect(title()?.textContent).toBe('January2027');
+      expect(title()?.getAttribute('aria-label')).toBe('January 2027, back_to_month');
       fireEvent.click(title()!);
       expect(props.onViewModeChange).toHaveBeenCalledWith('month');
       unmount();
