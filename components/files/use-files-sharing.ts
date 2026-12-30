@@ -18,6 +18,8 @@ import { formatRecipient } from "@/lib/email-composer-utils";
 import { isTrashLocation } from "@/lib/files-trash";
 import { setFilesDropTarget, hasQueuedFilesUpload, takeQueuedFilesUpload, subscribeQueuedFilesUpload } from "@/lib/file-drop/files-target";
 import type { FilesShell } from "./use-files-shell";
+import { useKitoFilesPreview } from "./use-kito-files-phone";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import type { FilesLinks } from "./use-files-links";
 import type { FilesUploads } from "./use-files-uploads";
 
@@ -42,13 +44,16 @@ export function useFilesSharing(shell: FilesShell, links: FilesLinks, uploads: F
   // previews and the pane of a file with no preview (pim-p2-18). Office
   // documents open the editor, so the arrows pass them by.
   const shownName = previewedName ?? infoFile;
+  const kitoPreview = useKitoFilesPreview(shell);
+  const { peek: kitoPeek, swipeNames: kitoSwipeNames } = kitoPreview;
   const previewNeighbours = useMemo(() => {
     if (!shownName) return undefined;
     const byName = new Map(resources.map((r) => [r.name, r]));
-    const names = listedNames
+    const names = kitoSwipeNames(listedNames
       .flatMap((name) => byName.get(name) ?? [])
       .filter((r) => !r.isDirectory && !r.isSymlink && (isImageFile(r.name) || isFilePreviewable(r.name) || !isOfficeEditable(r.name)))
-      .map((r) => r.name);
+      .map((r) => r.name));
+    if (!names) return undefined;
     const i = names.indexOf(shownName);
     if (i === -1) return undefined;
     return {
@@ -63,8 +68,9 @@ export function useFilesSharing(shell: FilesShell, links: FilesLinks, uploads: F
         else if (isFilePreviewable(name)) setPreviewFile(name);
         else setInfoFile(name);
       },
+      peek: kitoPeek,
     };
-  }, [shownName, resources, listedNames, addRecentFile, isOfficeEditable, setInfoFile, setPreviewFile, setPreviewImage]);
+  }, [shownName, resources, listedNames, addRecentFile, isOfficeEditable, setInfoFile, setPreviewFile, setPreviewImage, kitoPeek, kitoSwipeNames]);
   const previewedView = useMemo(() => {
     const resource = previewedName ? resources.find((r) => r.name === previewedName) : undefined;
     return resource ? resourceToView(resource, currentPath) : null;
@@ -80,7 +86,7 @@ export function useFilesSharing(shell: FilesShell, links: FilesLinks, uploads: F
 
   // Sharing: the browsing client (store-attached) drives the principal picker
   // and share mutations. supportsPrincipals() gates the whole Share affordance.
-  const sharingEnabled = !!storeClient?.supportsPrincipals();
+  const sharingEnabled = KITOMAIL_FEATURES.sharing && !!storeClient?.supportsPrincipals();
   const filesAccountId = storeClient?.getFilesAccountId() ?? null;
 
   // After sharing with someone new: "Send a message" opens the composer to
@@ -172,5 +178,5 @@ export function useFilesSharing(shell: FilesShell, links: FilesLinks, uploads: F
   }, [supportsFiles, isLoading, storeClient, isAccountPicker, canTakeDrops, navigate]);
 
   // Until the session is restored: the page skeleton the server drew.
-  return { isFocusedProTab, currentParentId, filesLinkPath, previewedName, shownName, previewNeighbours, previewedView, currentFilesAccountId, sharingEnabled, filesAccountId, tUx, router, handleShared, accountFolders, isAccountPicker, currentAccountLabel, handleSelectAccount, dropRootRef, canTakeDrops, dropUploadRef };
+  return { kitoPreview, isFocusedProTab, currentParentId, filesLinkPath, previewedName, shownName, previewNeighbours, previewedView, currentFilesAccountId, sharingEnabled, filesAccountId, tUx, router, handleShared, accountFolders, isAccountPicker, currentAccountLabel, handleSelectAccount, dropRootRef, canTakeDrops, dropUploadRef };
 }

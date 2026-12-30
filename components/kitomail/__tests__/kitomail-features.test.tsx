@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { tabSearchEntries } from '@/lib/settings-search';
+import { DEFAULT_SETTINGS } from '@/stores/settings-state';
+import { migrateSettings } from '@/stores/settings-migrations';
 
 describe('kitomail features', () => {
   it('keeps sub-addressing and the server detail rows switched off', () => {
@@ -10,7 +12,18 @@ describe('kitomail features', () => {
       sieveEditor: false, commandPalette: false, vacationForward: false, sharing: false, spamSiege: false,
       settingsInMailbox: false,
       remindersPerCalendar: false,
+      eventColor: false,
+      scheduling: false,
+      // Bulwark's new defaults of 1.23 and 1.24, as they were here before.
+      bulkDeleteAsks: true,
+      unifiedAcrossAccounts: false,
     });
+  });
+
+  it('keeps the defaults of before 1.23, also for who has them stored, and maps without Google', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({ confirmBulkDelete: true, unifiedCrossAccount: false, mapsProvider: 'openstreetmap' });
+    const stored = migrateSettings({ confirmBulkDelete: true, unifiedCrossAccount: false }, 17) as unknown as Record<string, unknown>;
+    expect(stored).toMatchObject({ confirmBulkDelete: true, unifiedCrossAccount: false });
   });
 
   it('leaves the hidden rows out of the settings search', () => {

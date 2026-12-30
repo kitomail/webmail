@@ -6,7 +6,7 @@ import { loggableError } from '@/lib/oauth/answer-summary';
 import { decryptSession, sessionAuthHeader } from '@/lib/auth/crypto';
 import { sessionCookieName } from '@/lib/auth/session-cookie';
 import { readCurrentStalwartAuthContext, rememberedSessionPastMaxAge } from '@/lib/stalwart/auth-context';
-import { updateUserSettings, loadUserSettings, deleteUserSettings, storedSettingsBytes, takeOverSettings } from '@/lib/settings-sync';
+import { updateUserSettings, loadUserSettings, deleteUserSettings, storedSettingsBytes } from '@/lib/settings-sync';
 import { SETTINGS_MAX_BYTES, SettingsTooLargeError, boundStoredSettings } from '@/lib/settings-sync-limits';
 import { isTrustedJmapServerUrl } from '@/lib/stalwart/server-fetch';
 import { readBodyCapped } from '@/lib/security/capped-body';
@@ -28,6 +28,7 @@ import { readJsonBody } from '@/lib/api/json-body';
 import { invalidJsonBody } from '@/lib/api/responses';
 import { noStore } from '@/lib/api/no-store';
 import { envFlag } from '@/lib/env-flag';
+import { settingsAccountOf, settingsToStore, type SettingsAccount } from '@/lib/kito-settings-account';
 
 /** The most a save may send, for an account whose stored settings are over the limit already. */
 const OVERSIZE_SAVE_MAX_BYTES = 32 * 1024 * 1024;
@@ -84,19 +85,9 @@ function isEnabled(): boolean {
   return flagOn && hasSessionSecret();
 }
 
-/**
- * The server address settings are stored under. Identity matching ignores
- * trailing slashes, so every extra one would key another blob of up to
- * SETTINGS_MAX_BYTES on disk. Clients send the address with or without a
- * single slash, and both keep the key they have always had.
- */
-function storageServerUrl(url: string): string {
-  return url.replace(/\/{2,}$/, '/');
-}
-
 interface VerifiedIdentity {
-  /** What the settings are filed under (storedName); null keeps none for this sign-in. */
-  name: string | null;
+  /** The account the settings are filed under (lib/kito-settings-account). */
+  owner: SettingsAccount;
   login: StoredLogin;
 }
 
@@ -105,10 +96,10 @@ interface VerifiedIdentity {
  * With multi-account, the requesting account may be on any slot.
  * Checks both basic-auth session cookies and stalwart auth context cookies
  * (used by OAuth/SSO and TOTP-upgraded sessions).
- * Returns the sign-in with the name to key the settings on, or null when no
- * cookie matches. That name is the mail server's own (lib/auth/stored-name.ts):
- * a Bearer login may claim a bare local part or any address of its account,
- * and must not share the settings of somebody else who has it.
+ * Returns the sign-in with the account to key the settings on, or null when
+ * no cookie matches. kitomail (28.12.2026): the account is the one the mail
+ * server names for the cookie's credential, not the login as it was typed
+ * (lib/kito-settings-account).
  *
  * A cookie counts only while the mail server still takes the password or
  * token in it (GHSA-pgpj-r2xr-985r): a revoked app password ends the
@@ -120,13 +111,9 @@ async function verifyIdentity(request: NextRequest, username: string, serverUrl:
   const normalizedServerUrl = withoutTrailingSlashes(serverUrl);
   let unreachable = false;
   const identified = async (login: StoredLogin, slot: number): Promise<VerifiedIdentity | null> => {
-    const stored = await storedName({ ...login, slot }, request);
-    if (stored === 'unavailable') {
-      unreachable = true;
-      return null;
-    }
-    if (stored) await takeOverSettings(stored.name, stored.earlier, storageServerUrl(serverUrl));
-    return { name: stored?.name ?? null, login };
+    const owner = await settingsAccountOf({ ...login, slot }, request);
+    if (owner === 'unreachable') unreachable = true;
+    return owner && owner !== 'unreachable' ? { owner, login } : null;
   };
 
   for (let slot = 0; slot < MAX_ACCOUNT_SLOTS; slot++) {
@@ -216,9 +203,7 @@ export const GET = noStore(async function GET(request: NextRequest) {
   try {
     const identity = await verifyIdentity(request, username, serverUrl);
     if (!identity || identity === 'unreachable') return identityFailure(identity);
-    const { name } = identity;
-    if (name === null) return syncDisabled();
-    const settings = await loadUserSettings(name, storageServerUrl(serverUrl));
+    const settings = await loadUserSettings(identity.owner.account, identity.owner.serverUrl);
     return NextResponse.json({ settings: settings || null });
   } catch (error) {
     const message = loggableError(error);
@@ -264,8 +249,7 @@ export const POST = noStore(async function POST(request: NextRequest) {
 
     const identity = await verifyIdentity(request, username, serverUrl);
     if (!identity || identity === 'unreachable') return identityFailure(identity);
-    const { name } = identity;
-    if (name === null) return syncDisabled();
+    const { owner } = identity;
 
     // Enforce admin policy - strip locked settings so users can't override them
     await configManager.ensureLoaded();
@@ -309,12 +293,12 @@ export const POST = noStore(async function POST(request: NextRequest) {
     // stamps). In one step against what is stored now: two saves at once (two
     // tabs, two replicas) each keep the other's additions.
     await updateUserSettings(
-      name,
-      storageServerUrl(serverUrl),
-      (stored) => boundStoredSettings(stored, mergeStoredPluginSync(stored, mergeStoredSubscriptions(
+      owner.account,
+      owner.serverUrl,
+      (stored) => settingsToStore(boundStoredSettings(stored, mergeStoredPluginSync(stored, mergeStoredSubscriptions(
         stored,
         mergeStoredTemplates(stored, mergeStoredSettingStamps(stored, filteredSettings)),
-      ))),
+      )))),
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -351,9 +335,8 @@ export const DELETE = noStore(async function DELETE(request: NextRequest) {
 
     const identity = await verifyIdentity(request, username, serverUrl);
     if (!identity || identity === 'unreachable') return identityFailure(identity);
-    if (identity.name === null) return syncDisabled();
 
-    await deleteUserSettings(identity.name, storageServerUrl(serverUrl));
+    await deleteUserSettings(identity.owner.account, identity.owner.serverUrl);
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = loggableError(error);

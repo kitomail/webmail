@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { isAppLockedNow } from "@/lib/app-lock/state";
 import { getDesktopBridge } from "@/lib/desktop/bridge";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "@/stores/toast-store";
 import { returnToContacts, type ContactsDraft } from "./contacts-return";
@@ -20,7 +21,8 @@ function viewBehind(draft: ContactsDraft) {
 
 /** Keeps what a contact or group form holds: any way out of it closes it at once, with an Undo. */
 export function useContactsEditorGuard(shell: ContactsShell) {
-  const { isEmbedded, router, setNarrowSidebarOpen, setView, t, view } = shell;
+  const { ask, isEmbedded, router, setNarrowSidebarOpen, setView, t, view } = shell;
+  const kitoPhone = useKitoPhone() && !isEmbedded;
   const tCalendar = useTranslations("calendar");
   const [editorDirty, setEditorDirty] = useState(false);
   const draftRef = useRef<ContactsDraft | null>(null);
@@ -92,6 +94,23 @@ export function useContactsEditorGuard(shell: ContactsShell) {
   }, [keepDraft]);
 
   const guard = <A extends unknown[]>(action: (...args: A) => unknown) => (...args: A): void => {
+    // kitomail: the phone's notices have no Undo, so it asks before anything typed goes.
+    if (kitoPhone && draftRef.current) {
+      void ask.confirm({
+        at: "kito-discard",
+        title: t("form.discard_title"),
+        message: t("form.discard_message"),
+        confirmText: t("form.discard"),
+        cancelText: t("form.keep_editing"),
+        variant: "destructive",
+      }).then((yes) => {
+        if (!yes) return;
+        keepDraft(null);
+        setRestored(null);
+        action(...args);
+      });
+      return;
+    }
     discard();
     action(...args);
   };
@@ -119,7 +138,8 @@ export function useContactsEditorGuard(shell: ContactsShell) {
   // guard's history entry is in the way then, and is stepped over.
   const leavingRef = useRef(false);
   useEffect(() => { if (editorDirty) leavingRef.current = false; }, [editorDirty]);
-  const backGuard = useCloseOnBack({ active: editorDirty, onBack: () => {
+  // kitomail (r8h): on the phone the open form or page is a step itself, and asks as its X does.
+  const backGuard = useCloseOnBack({ active: editorDirty && !kitoPhone, onBack: () => {
     if (leavingRef.current) {
       leavingRef.current = false;
       window.history.back();

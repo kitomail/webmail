@@ -16,6 +16,7 @@ import { applyMailTextSize } from "@/lib/mail-reading";
 import { pauseAnimatedImages } from "@/lib/animated-images";
 import { EMAIL_DARK_CANVAS, applyEmailDarkMode, readSurfaceColor } from "@/lib/email-dark-mode";
 import { measureEmailFrameHeight } from "@/lib/email-frame-height";
+import { paintKitoQuoteToggle } from "@/lib/kito-mail-frame";
 import { createFrameSizer } from "@/lib/email-frame-sizer";
 import { forwardFrameKeys } from "@/lib/email-frame-keys";
 import { fitEmailBodyWidth, type FitOptions } from "@/lib/email-fit-width";
@@ -63,6 +64,8 @@ interface EmailBodyFrameProps {
   onReady?: (doc: Document, srcDoc: string) => void;
   /** The height the frame was given. */
   onHeight?: (height: number) => void;
+  /** kitomail: the "..." over a quote in kitomail's colours, on the light or the dark mail (the phone with Mizu). */
+  kitoQuote?: "light" | "dark" | null;
 }
 
 /** One document and the frame it is in. */
@@ -104,6 +107,7 @@ export function EmailBodyFrame({
   onMention,
   onReady,
   onHeight,
+  kitoQuote,
 }: EmailBodyFrameProps) {
   const t = useTranslations('email_viewer');
   const [wired, setWired] = useState<WiredFrame | null>(null);
@@ -319,6 +323,7 @@ export function EmailBodyFrame({
           });
         }
       });
+      step(() => { if (kitoQuote) paintKitoQuoteToggle(doc, kitoQuote); });
       step(() => {
         // Auto-resize iframe to fit content
         // measureEmailFrameHeight reads the content, not the frame: the root's
@@ -459,7 +464,7 @@ export function EmailBodyFrame({
       // Cross-origin restrictions - iframe will still display content
     }
     reveal(iframe);
-  }, [frameRef, recolorDark, ownDarkStyles, remoteContentAllowed, emailId, t, onCidLink, onSelection, onMention, selectionMenu.openRef, downloadsOffRef, reveal]);
+  }, [frameRef, recolorDark, ownDarkStyles, remoteContentAllowed, emailId, t, onCidLink, onSelection, onMention, selectionMenu.openRef, downloadsOffRef, reveal, kitoQuote]);
 
   // Wire up the iframe as soon as its sandboxed document has parsed, rather than
   // waiting for the iframe 'load' event. 'load' also waits on every subresource,

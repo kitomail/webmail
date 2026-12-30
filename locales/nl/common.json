@@ -583,7 +583,9 @@
       "previous": "Vorige pagina",
       "next": "Volgende pagina",
       "position": "{more, select, yes {Pagina {page} van {pages} of meer} other {Pagina {page} van {pages}}}"
-    }
+    },
+    "no_more_emails": "Geen e-mails meer om te laden",
+    "group_by_date": "Groeperen op datum"
   },
   "category_tab_strip": {
     "earlier": "Vorige categorieën",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Naar de prullenbak verplaatst",
     "moved_to": "Verplaatst naar {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail verplaatst naar {mailbox}} other {# e-mails verplaatst naar {mailbox}}}",
-    "new_folder_title": "Nieuwe map"
+    "new_folder_title": "Nieuwe map",
+    "new_subfolder_title": "Nieuwe submap"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# gesprek gearchiveerd} other {# gesprekken gearchiveerd}}",
@@ -1761,7 +1764,9 @@
     "hours_ago": "{count} uur geleden",
     "hours_ago_plural": "{count} uur geleden",
     "days_ago": "{count} dag geleden",
-    "days_ago_plural": "{count} dagen geleden"
+    "days_ago_plural": "{count} dagen geleden",
+    "this_month": "Deze maand",
+    "this_week": "Deze week"
   },
   "language": {
     "title": "Taal",
@@ -4439,7 +4444,9 @@
     "mark_all_confirm": "Alle ongelezen berichten in uw persoonlijke account als gelezen markeren? Dit kan niet ongedaan worden.",
     "name_in": "Nieuwe map in {parent}",
     "name_rename": "Nieuwe naam voor {name}",
-    "name_taken": "Er is al een map met deze naam."
+    "name_taken": "Er is al een map met deze naam.",
+    "prompt_new_subfolder": "Voer een naam in voor de nieuwe submap.",
+    "prompt_rename": "Voer een nieuwe naam in voor deze map."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mappen",
@@ -5027,7 +5034,13 @@
       "online_service_url": "Adres",
       "anniversary_date": "Datum",
       "anniversary_kind": "Gelegenheid",
-      "personal_info_kind": "Soort"
+      "personal_info_kind": "Soort",
+      "discard_title": "Wijzigingen verwerpen?",
+      "discard_message": "Je wijzigingen zijn niet opgeslagen.",
+      "discard": "Verwerpen",
+      "keep_editing": "Doorgaan met bewerken",
+      "addresses": "Adressen",
+      "section_address_book": "Adresboek"
     },
     "groups": {
       "create": "Nieuwe groep",
@@ -5051,7 +5064,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "De contacten erin blijven bewaard."
+      "contacts_kept": "De contacten erin blijven bewaard.",
+      "delete_message": "De groep wordt verwijderd. De contacten erin blijven bewaard."
     },
     "import": {
       "title": "Contacten importeren",
@@ -5086,7 +5100,8 @@
       "adding_contacts": "{count, plural, one {1 contact} other {# contacten}} toevoegen",
       "moving_contacts": "{count, plural, one {1 contact} other {# contacten}} verplaatsen",
       "added_to_group": "Contacten aan groep toegevoegd",
-      "clear": "Selectie wissen"
+      "clear": "Selectie wissen",
+      "delete": "Verwijderen"
     },
     "toast": {
       "created": "Contact aangemaakt",
@@ -5147,7 +5162,8 @@
     },
     "open_categories": "Categorieën openen",
     "row_actions": "Acties voor {name}",
-    "category_taken": "Er is al een categorie met deze naam."
+    "category_taken": "Er is al een categorie met deze naam.",
+    "delete_details_message": "E-mailadressen, telefoonnummers, notities en alle andere gegevens worden verwijderd. Dit kan niet ongedaan worden gemaakt."
   },
   "ux_pim_contact": {
     "context_private": "Thuis",
@@ -5290,7 +5306,8 @@
       "expand": "Vergroten",
       "restore_size": "Oorspronkelijke grootte",
       "find_a_time": "Tijd zoeken",
-      "description_example": "Agenda, links, notities"
+      "description_example": "Agenda, links, notities",
+      "all_day_event": "Hele dag evenement"
     },
     "participants": {
       "availability": {
@@ -5328,7 +5345,8 @@
       "limit_warning": "Meer dan {max, plural, one {# deelnemer} other {# deelnemers}}, de organisator meegeteld: de server kan weigeren dit evenement op te slaan. Een beheerder kan de limiet verhogen.",
       "count": "{count, plural, one {# deelnemer} other {# deelnemers}}",
       "optional": "Optioneel",
-      "optional_role": "optioneel"
+      "optional_role": "optioneel",
+      "respond_below": "Reageer met de knoppen hieronder"
     },
     "recurrence": {
       "title": "Herhaling",
@@ -5412,7 +5430,11 @@
       "delete_all_tasks": "Alle taken verwijderen"
     },
     "discard": {
-      "done": "Wijzigingen verworpen"
+      "done": "Wijzigingen verworpen",
+      "title": "Wijzigingen verwerpen?",
+      "message": "Je wijzigingen zijn niet opgeslagen.",
+      "keep": "Doorgaan met bewerken",
+      "confirm": "Verwerpen"
     },
     "delete_dialog": {
       "event_title": "Afspraak verwijderen?",
@@ -5421,7 +5443,8 @@
       "task_message": "\"{title}\" wordt verwijderd. Dit kan niet ongedaan worden gemaakt.",
       "subscription_title": "Afmelden voor agenda?",
       "confirm": "Verwijderen",
-      "others_cancellation": "{count, plural, one {De andere deelnemer krijgt een annulering.} other {De {count} andere deelnemers krijgen een annulering.}}"
+      "others_cancellation": "{count, plural, one {De andere deelnemer krijgt een annulering.} other {De {count} andere deelnemers krijgen een annulering.}}",
+      "task_title": "Taak verwijderen?"
     },
     "attachments": {
       "title": "Bijlagen",
@@ -5856,7 +5879,8 @@
     "caldav_title": "Adres voor andere apps (CalDAV)",
     "caldav_hint": "Voeg dit adres toe in Thunderbird, Apple Agenda of DAVx⁵ om je agenda’s te synchroniseren.",
     "caldav_shared_by": "Gedeeld door {name}:",
-    "freebusy_description": "Wie je deelt, ziet wanneer je bezet bent, niet wat je afspraken zijn. ‘Tijd zoeken’ gebruikt dit."
+    "freebusy_description": "Wie je deelt, ziet wanneer je bezet bent, niet wat je afspraken zijn. ‘Tijd zoeken’ gebruikt dit.",
+    "rename_confirm": "Naam wijzigen"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lijst",
@@ -6192,7 +6216,10 @@
     "fit_width": "Breedte passend maken",
     "pdf_password": "Deze pdf is beveiligd met een wachtwoord.",
     "pdf_damaged": "Deze pdf is beschadigd en kan niet worden getoond.",
-    "always_open_account": "Dit account altijd openen"
+    "always_open_account": "Dit account altijd openen",
+    "rename_title": "Hernoemen",
+    "sidebar_hint": "Geef mappen een ster en open bestanden om ze hier terug te vinden.",
+    "selection_actions": "Acties voor geselecteerde items"
   },
   "ux_pim_files": {
     "conflict_title": "{name} bestaat al.",
@@ -8323,7 +8350,8 @@
       "edit": "Adres bewerken",
       "modal_title": "Uw e-mailadressen",
       "offer_new_mail": "Aanbieden voor nieuwe mail. Uit: alleen om te antwoorden op mail aan dit adres.",
-      "offer_new_mail_named": "{address} aanbieden voor nieuwe mail"
+      "offer_new_mail_named": "{address} aanbieden voor nieuwe mail",
+      "label": "Uw adressen"
     },
     "signatures": {
       "title": "Handtekeningen",

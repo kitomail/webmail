@@ -583,7 +583,9 @@
       "previous": "Trang trước",
       "next": "Trang tiếp theo",
       "position": "{more, select, yes {Trang {page} trong số {pages} trở lên} other {Trang {page} trong số {pages}}}"
-    }
+    },
+    "no_more_emails": "Không còn email để tải",
+    "group_by_date": "Nhóm theo ngày"
   },
   "category_tab_strip": {
     "earlier": "Danh mục trước",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Đã chuyển vào thùng rác",
     "moved_to": "Đã chuyển tới {mailbox}",
     "moved_count_to": "{count, plural, other {Đã chuyển # email tới {mailbox}}}",
-    "new_folder_title": "Thư mục mới"
+    "new_folder_title": "Thư mục mới",
+    "new_subfolder_title": "Thư mục con mới"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {Đã lưu trữ # cuộc trò chuyện}}",
@@ -1763,7 +1766,9 @@
     "hours_ago": "{count} giờ trước",
     "hours_ago_plural": "{count} giờ trước",
     "days_ago": "{count} ngày trước",
-    "days_ago_plural": "{count} ngày trước"
+    "days_ago_plural": "{count} ngày trước",
+    "this_month": "Tháng này",
+    "this_week": "Tuần này"
   },
   "language": {
     "title": "Ngôn ngữ",
@@ -4441,7 +4446,9 @@
     "mark_all_confirm": "Đánh dấu mọi thư chưa đọc trong tài khoản cá nhân của bạn là đã đọc? Không thể hoàn tác.",
     "name_in": "Thư mục mới trong {parent}",
     "name_rename": "Tên mới cho {name}",
-    "name_taken": "Đã có thư mục mang tên này."
+    "name_taken": "Đã có thư mục mang tên này.",
+    "prompt_new_subfolder": "Nhập tên cho thư mục con mới.",
+    "prompt_rename": "Nhập tên mới cho thư mục này."
   },
   "mail_p2_folders": {
     "all_folders": "Tất cả thư mục",
@@ -5031,7 +5038,13 @@
       "online_service_url": "Địa chỉ",
       "anniversary_date": "Ngày",
       "anniversary_kind": "Dịp",
-      "personal_info_kind": "Loại"
+      "personal_info_kind": "Loại",
+      "discard_title": "Hủy thay đổi?",
+      "discard_message": "Những thay đổi của bạn chưa được lưu.",
+      "discard": "Loại bỏ",
+      "keep_editing": "Tiếp tục chỉnh sửa",
+      "addresses": "Địa chỉ",
+      "section_address_book": "Sổ địa chỉ"
     },
     "groups": {
       "create": "Nhóm mới",
@@ -5055,7 +5068,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Nhóm này không có thành viên nào có địa chỉ email.",
-      "contacts_kept": "Các liên hệ trong đó được lưu giữ."
+      "contacts_kept": "Các liên hệ trong đó được lưu giữ.",
+      "delete_message": "Nhóm sẽ bị xóa. Các liên hệ trong đó được lưu giữ."
     },
     "import": {
       "title": "Nhập danh bạ",
@@ -5090,7 +5104,8 @@
       "adding_contacts": "Đang thêm {count, plural, one {1 liên hệ} other {# liên hệ}}",
       "moving_contacts": "Đang di chuyển {count, plural, one {1 liên hệ} other {# liên hệ}}",
       "added_to_group": "Đã thêm liên hệ vào nhóm",
-      "clear": "Xóa lựa chọn"
+      "clear": "Xóa lựa chọn",
+      "delete": "Xóa"
     },
     "toast": {
       "created": "Đã tạo liên hệ",
@@ -5149,7 +5164,8 @@
       "open": "Mở liên hệ",
       "menu": "Mở menu của liên hệ"
     },
-    "category_taken": "Đã có danh mục mang tên này."
+    "category_taken": "Đã có danh mục mang tên này.",
+    "delete_details_message": "Địa chỉ email, số điện thoại, ghi chú và tất cả các chi tiết khác sẽ bị xóa. Bạn không thể hoàn tác việc này."
   },
   "ux_pim_contact": {
     "context_private": "Nhà riêng",
@@ -5292,7 +5308,8 @@
       "expand": "Mở rộng",
       "restore_size": "Khôi phục kích thước",
       "find_a_time": "Tìm thời gian",
-      "description_example": "Chương trình, liên kết, ghi chú"
+      "description_example": "Chương trình, liên kết, ghi chú",
+      "all_day_event": "Sự kiện cả ngày"
     },
     "participants": {
       "availability": {
@@ -5330,7 +5347,8 @@
       "limit_warning": "Nhiều hơn {max, plural, one {# người tham gia} other {# người tham gia}}, bao gồm cả người tổ chức: máy chủ có thể từ chối lưu sự kiện này. Quản trị viên có thể tăng giới hạn.",
       "count": "{count, plural, one {# người tham gia} other {# người tham gia}}",
       "optional": "Không bắt buộc",
-      "optional_role": "không bắt buộc"
+      "optional_role": "không bắt buộc",
+      "respond_below": "Trả lời bằng các nút bên dưới"
     },
     "recurrence": {
       "title": "Lặp lại",
@@ -5414,7 +5432,11 @@
       "delete_all_tasks": "Xóa tất cả tác vụ"
     },
     "discard": {
-      "done": "Đã hủy thay đổi"
+      "done": "Đã hủy thay đổi",
+      "title": "Hủy thay đổi?",
+      "message": "Những thay đổi của bạn chưa được lưu.",
+      "keep": "Tiếp tục chỉnh sửa",
+      "confirm": "Loại bỏ"
     },
     "delete_dialog": {
       "event_title": "Xóa sự kiện?",
@@ -5423,7 +5445,8 @@
       "task_message": "\"{title}\" sẽ bị xóa. Không thể hoàn tác việc này.",
       "subscription_title": "Hủy đăng ký khỏi lịch?",
       "confirm": "Xóa",
-      "others_cancellation": "{count, plural, other {{count} người tham gia khác sẽ nhận được thông báo hủy.}}"
+      "others_cancellation": "{count, plural, other {{count} người tham gia khác sẽ nhận được thông báo hủy.}}",
+      "task_title": "Xóa công việc?"
     },
     "attachments": {
       "title": "Tệp đính kèm",
@@ -5858,7 +5881,8 @@
     "caldav_title": "Địa chỉ cho ứng dụng khác (CalDAV)",
     "caldav_hint": "Thêm địa chỉ này vào Thunderbird, Lịch Apple hoặc DAVx⁵ để đồng bộ lịch của bạn.",
     "caldav_shared_by": "Được chia sẻ bởi {name}:",
-    "freebusy_description": "Người được chia sẻ thấy khi nào bạn bận, không thấy nội dung sự kiện. Tính năng tìm thời gian dùng thông tin này."
+    "freebusy_description": "Người được chia sẻ thấy khi nào bạn bận, không thấy nội dung sự kiện. Tính năng tìm thời gian dùng thông tin này.",
+    "rename_confirm": "Đổi tên"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Danh sách",
@@ -6551,7 +6575,10 @@
     "fit_width": "Vừa chiều rộng",
     "pdf_password": "Tệp PDF này được bảo vệ bằng mật khẩu.",
     "pdf_damaged": "Tệp PDF này bị hỏng và không thể hiển thị.",
-    "always_open_account": "Luôn mở tài khoản này"
+    "always_open_account": "Luôn mở tài khoản này",
+    "rename_title": "Đổi tên",
+    "sidebar_hint": "Gắn dấu sao cho thư mục và mở tệp để tìm chúng tại đây.",
+    "selection_actions": "Hành động cho các mục đã chọn"
   },
   "ux_pim_files": {
     "conflict_title": "{name} đã tồn tại.",
@@ -8325,7 +8352,8 @@
       "edit": "Sửa địa chỉ",
       "modal_title": "Địa chỉ email của bạn",
       "offer_new_mail": "Đề xuất cho thư mới. Tắt: chỉ dùng để trả lời thư gửi đến địa chỉ này.",
-      "offer_new_mail_named": "Đề xuất {address} cho thư mới"
+      "offer_new_mail_named": "Đề xuất {address} cho thư mới",
+      "label": "Địa chỉ của bạn"
     },
     "signatures": {
       "title": "Chữ ký",

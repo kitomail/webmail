@@ -6,7 +6,7 @@ import type { Email } from "@/lib/jmap/types";
 import type { ConfirmFn } from "@/lib/mail-removal-confirm";
 import { emailKeyFor } from "@/lib/thread-utils";
 import { useEmailStoreApi } from "@/hooks/use-email-store-api";
-import { isKitoPhone } from "@/hooks/use-kito-phone";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEmailStore } from "@/stores/email-store";
 import type { EmailStore } from "@/stores/email/types";
@@ -72,6 +72,8 @@ export function useMailAskOwner({ ownMessage = false }: { ownMessage?: boolean }
   const emailStore = useEmailStoreApi();
   const { confirm: open, place, askingAt: openAt, dismiss, fallback } = useAskInPlace();
   const [asked, setAsked] = useState({ round: 0, login: "", list: "" });
+  // kitomail: on the phone `place` draws the row alone (ask-in-place.tsx).
+  const phone = useKitoPhone();
   const activeAccountId = useAuthStore((s) => s.activeAccountId);
   const viewingAccountId = useEmailStore((s) => s.viewingAccountId);
   const list = useEmailStore((s) => (ownMessage ? "" : shownList(s)));
@@ -97,7 +99,7 @@ export function useMailAskOwner({ ownMessage = false }: { ownMessage?: boolean }
   useEffect(() => { if (openAt !== null && !stillHere) dismiss(); }, [openAt, stillHere, dismiss]);
   // `place` is new on every render, but draws something else only once a question comes or goes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const ask = useMemo<MailAsk>(() => ({ confirm, place: openAt === null || askingAt ? place : (_at, row) => row, askingAt }), [confirm, openAt, askingAt, asked]);
+  const ask = useMemo<MailAsk>(() => ({ confirm, place: openAt === null || askingAt ? place : (_at, row) => row, askingAt }), [confirm, openAt, askingAt, asked, phone]);
   return { ask, fallback };
 }
 

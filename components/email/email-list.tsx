@@ -4,6 +4,10 @@ import { spamApplicableIn } from "@/lib/spam-applicable";
 import { useSelectionBatchActions } from "@/components/email/use-selection-batch-actions";
 import { Email, ThreadGroup } from "@/lib/jmap/types";
 import { MemoizedThreadListItem, type ListFolder } from "./thread-list-item";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useNewFolderForMove } from "./kito-new-folder";
+import { KitoSourceSheet } from "./kito-source-sheet";
+import { resolveEmailBlobContext } from "@/stores/email/routing";
 import { useRowSlots } from "./list-row-slots";
 import { TableHeader, gridStyle } from "./list-rows/table-header";
 import { useListboxFocus, ROW_KEY_ATTR } from "./list-a11y";
@@ -26,7 +30,7 @@ import { useCopyToAccount, useEmailExport, requestPrint } from "@/hooks/use-mess
 import { BatchTagButton } from "./batch-tag-button";
 import { cn } from "@/lib/cn";
 import { cleanMailListPreview } from "@/lib/mail-list-preview";
-import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, CheckSquare, ShieldCheck, ShieldAlert, Archive, MoreVertical, X, FolderX, FolderInput, FishHook } from "@/components/icons";
+import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, CheckSquare, ShieldCheck, ShieldAlert, Archive, MoreVertical, MoveTo, X, FolderX, FolderInput, FishHook } from "@/components/icons";
 import { createPortal } from "react-dom";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
@@ -77,7 +81,7 @@ import { RowTranslatorsProvider } from "./row-translators";
 import { localizeMailboxName } from "@/lib/mailbox-label";
 import { toast } from "@/stores/toast-store";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { measureVisibleRow } from "@/lib/virtual-row-measure";
+import { measureVisibleRow, observeKeptRect } from "@/lib/virtual-row-measure";
 import { TagDisplaySourceContext, useMeasuredTagDisplaySource } from "@/hooks/use-tag-display";
 import { SearchChips } from "@/components/search/search-chips";
 import { isFilterEmpty, DEFAULT_SEARCH_FILTERS } from "@/lib/jmap/search-utils";
@@ -98,6 +102,7 @@ import { MvListSectionHeader } from "./mv-list-section-header";
 import { ListDateGroupHeader, LIST_DATE_GROUP_HEADER_HEIGHT } from "./list-date-group-header";
 import { applyListOrder, useListSortable } from "./mail-list-menus";
 import { listGroupLabel, sectionThreads, type ListSection } from "@/lib/list-date-groups";
+import { kitoListPeriodLabel, kitoListPeriods } from "@/lib/kito-list-periods";
 import { getEffectiveTimeZone, getWallClock } from "@/lib/timezone";
 import { getEffectiveLocale } from "@/i18n/detect-locale";
 import { resolveDateLocale } from "@/lib/date-format";
@@ -161,6 +166,9 @@ interface EmailListProps {
   onTogglePinned?: (email: Email, conversation?: Email[]) => void;
   onDelete?: (email: Email, conversation?: Email[]) => void;
   onArchive?: (email: Email, conversation?: Email[]) => void;
+  /** kitomail: a conversation row's swipe acts on all of its messages. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   /**
    * `emailKey` (emailKeyFor of the row) tells namesakes in other accounts apart.
    * `conversation`: every message of a conversation row, which the change covers.
@@ -203,6 +211,9 @@ type ListItem =
   // `id` tells apart two runs of the same group, should the order ever split one.
   | { kind: 'date-header'; group: ListSection['key']; label?: string; id: string }
   | { kind: 'unread-empty' };
+
+/** kitomail: pages loaded into one folded date group while looking for the next group. */
+const FOLDED_PAGES = 20;
 
 /** The most messages "Select all N conversations" loads to tick them (mail-p2-11). */
 const SELECT_ALL_LIMIT = 5000;
@@ -278,6 +289,8 @@ export const EmailList = memo(function EmailList({
   onTogglePinned,
   onDelete,
   onArchive,
+  onDeleteConversation,
+  onArchiveConversation,
   onSetTag,
   onMarkAsSpam,
   onUndoSpam,
@@ -297,7 +310,9 @@ export const EmailList = memo(function EmailList({
   const emailStore = useEmailStoreApi();
   const isFolderTab = useIsFolderTab();
   const t = useTranslations('email_list');
+  const tDate = useTranslations('date');
   const tContextMenu = useTranslations('context_menu');
+  const tCommon = useTranslations('common');
   const openInWindow = useOpenEmailInWindow();
   const tSidebar = useTranslations('sidebar');
   const tListExtra = useTranslations('mail_list_extra');
@@ -520,8 +535,10 @@ export const EmailList = memo(function EmailList({
   // "Group by sort order": headers for Today, Yesterday, the weekdays, Last week,
   // Last month and Older while the list runs by date, else for each sender, subject,
   // size or state it is sorted by. Search, filter and cross-account lists are always
-  // newest first. The "Unread first" sections, the Scheduled view and simple mode's
-  // paged list keep their rows.
+  // newest first. The Scheduled view and simple mode's paged list keep their rows.
+  // kitomail (28.12.2026): the dates by day, week, month and year (lib/kito-list-periods);
+  // and in the "Unread first" inbox they take the place of "Everything else", below
+  // Unread. The switch did nothing there before. A phone has the dates only.
   const groupListByDate = useSettingsStore((state) => state.groupListByDate);
   const paged = useSettingsStore(usesPagedList);
   // A list loaded with the Unread section holds only part of the unread mail:
@@ -537,7 +554,10 @@ export const EmailList = memo(function EmailList({
   const timeZoneSetting = useSettingsStore((state) => state.timeZone);
   const dateLocale = useSettingsStore((state) => state.dateLocale);
   const listOrder = searchQuery || crossView || !isFilterEmpty(searchFilters) ? NO_ORDER : fetchedListOrder;
-  const dateGrouped = groupListByDate && !unreadSection && !isScheduledView && !paged;
+  const firstDayOfWeek = useSettingsStore((state) => state.firstDayOfWeek);
+  const kitoPhone = useKitoPhone();
+  const byDate = (listOrder[0]?.criterion ?? 'receivedAt') === 'receivedAt';
+  const dateGrouped = groupListByDate && !isScheduledView && !paged && (byDate || (!unreadSection && !kitoPhone));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- follows the setting
   const dateTimeZone = useMemo(() => getEffectiveTimeZone(), [timeZoneSetting]);
   // Weekday names follow the date locale setting, else the UI language.
@@ -545,12 +565,18 @@ export const EmailList = memo(function EmailList({
   const dateGroupLocale = resolveDateLocale(dateLocale, uiLocale === 'en' ? 'en-US' : uiLocale);
   // The groups move on at midnight, with the first render after it.
   const today = dateGrouped ? Object.values(getWallClock(new Date(), dateTimeZone)).slice(0, 3).join('-') : '';
+  const datedThreads = sections ? sections.rest : allThreadGroups;
   const dateSections = useMemo(
-    () => (dateGrouped
-      ? sectionThreads(allThreadGroups, { now: new Date(), timeZone: dateTimeZone, order: listOrder })
-      : null),
+    () => {
+      if (!dateGrouped) return null;
+      const now = new Date();
+      return sectionThreads(datedThreads, {
+        now, timeZone: dateTimeZone, order: listOrder,
+        dateGroup: kitoListPeriods(now, dateTimeZone, firstDayOfWeek),
+      });
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `today` stands for the date taken inside
-    [dateGrouped, allThreadGroups, dateTimeZone, listOrder, today],
+    [dateGrouped, datedThreads, dateTimeZone, listOrder, firstDayOfWeek, today],
   );
   // Folded date groups, for the view they were folded in: another folder,
   // search or tab opens with every group open.
@@ -564,9 +590,9 @@ export const EmailList = memo(function EmailList({
     });
   }, [viewKey]);
   const threadGroups = useMemo(() => {
-    if (sections) return [...(unreadCollapsed ? [] : sections.unread), ...(restCollapsed ? [] : sections.rest)];
-    if (dateSections) return dateSections.flatMap((section) => (collapsedDateGroups.has(section.key) ? [] : section.threads));
-    return allThreadGroups;
+    const dated = dateSections?.flatMap((section) => (collapsedDateGroups.has(section.key) ? [] : section.threads));
+    if (sections) return [...(unreadCollapsed ? [] : sections.unread), ...(dated ?? (restCollapsed ? [] : sections.rest))];
+    return dated ?? allThreadGroups;
   }, [sections, unreadCollapsed, restCollapsed, dateSections, collapsedDateGroups, allThreadGroups]);
   const { items, itemOfThread } = useMemo(() => {
     const items: ListItem[] = [];
@@ -577,6 +603,13 @@ export const EmailList = memo(function EmailList({
         items.push({ kind: 'row', thread });
       }
     };
+    if (sections) {
+      items.push({ kind: 'header', section: 'unread' });
+      if (!unreadCollapsed) {
+        if (sections.unread.length === 0) items.push({ kind: 'unread-empty' });
+        addRows(sections.unread);
+      }
+    }
     if (dateSections) {
       const runs = new Map<string, number>();
       for (const section of dateSections) {
@@ -590,11 +623,6 @@ export const EmailList = memo(function EmailList({
     if (!sections) {
       addRows(threadGroups);
       return { items, itemOfThread };
-    }
-    items.push({ kind: 'header', section: 'unread' });
-    if (!unreadCollapsed) {
-      if (sections.unread.length === 0) items.push({ kind: 'unread-empty' });
-      addRows(sections.unread);
     }
     items.push({ kind: 'header', section: 'rest' });
     if (!restCollapsed) addRows(sections.rest);
@@ -790,8 +818,8 @@ export const EmailList = memo(function EmailList({
 
   const estimateSize = useCallback((index: number) => {
     const item = items[index];
+    if (item?.kind === 'date-header' || (item?.kind === 'header' && dateGrouped)) return LIST_DATE_GROUP_HEADER_HEIGHT;
     if (item?.kind === 'header' || item?.kind === 'unread-empty') return 48;
-    if (item?.kind === 'date-header') return LIST_DATE_GROUP_HEADER_HEIGHT;
     const shape = rowShapeOf(index);
     const measured = shape ? measuredRowHeights.current.get(shape.key) : undefined;
     if (measured !== undefined) return measured;
@@ -816,7 +844,7 @@ export const EmailList = memo(function EmailList({
     // The chip row (attachments, verification code).
     if (shape?.chips) size += 24;
     return size;
-  }, [density, isFocusedMailLayout, table, cardLines, showPreview, items, rowShapeOf]);
+  }, [density, isFocusedMailLayout, table, cardLines, showPreview, items, rowShapeOf, dateGrouped]);
 
   const measureRow = useCallback((element: HTMLDivElement, entry: ResizeObserverEntry | undefined, instance: Parameters<typeof measureVisibleRow<HTMLDivElement>>[2]) => {
     const size = measureVisibleRow(element, entry, instance);
@@ -858,7 +886,10 @@ export const EmailList = memo(function EmailList({
       clearTimeout(timer);
     };
   }, [overscanFull, hasItems]);
+  // kitomail (r7e): on a phone the rows stay while a message hides the list.
+  const [observeListRect] = useState(() => observeKeptRect<HTMLDivElement>(isKitoPhone));
   const virtualizer = useVirtualizer({
+    observeElementRect: observeListRect,
     count: items.length,
     getScrollElement: () => parentRef.current,
     estimateSize,
@@ -882,6 +913,68 @@ export const EmailList = memo(function EmailList({
     shownViewKey.current = viewKey;
     virtualizer.scrollToOffset(0);
   }, [viewKey, virtualizer]);
+
+  // kitomail: the list keeps its place while a message is open. The focused
+  // layout narrows the pane to 0 px and phones hide it; either way the
+  // container loses its scrollTop, and the rows are measured anew at the
+  // narrow width. Remember the first row in view (by key, so new mail above
+  // it does not shift the place) while the list is shown, and bring that row
+  // back to the same spot once the list is shown again.
+  const listAnchor = useRef<{ viewKey: string; key: string; offset: number } | null>(null);
+  const anchorItems = useRef({ getItemKey, count: items.length });
+  anchorItems.current = { getItemKey, count: items.length };
+  useEffect(() => {
+    const el = parentRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const shown = () => el.clientWidth >= 120 && el.clientHeight > 0 && !el.closest('[inert]');
+    let wasShown = shown();
+    let frame = 0;
+    const remember = () => {
+      if (!shown()) return;
+      const top = el.scrollTop;
+      if (top <= 0) { listAnchor.current = null; return; }
+      const first = virtualizer.getVirtualItems().find((item) => item.end > top);
+      listAnchor.current = first
+        ? { viewKey: shownViewKey.current, key: String(first.key), offset: top - first.start }
+        : null;
+    };
+    const restore = () => {
+      const anchor = listAnchor.current;
+      if (!anchor || anchor.viewKey !== shownViewKey.current) return;
+      const { getItemKey: keyOf, count } = anchorItems.current;
+      let index = -1;
+      for (let i = 0; i < count; i++) {
+        if (String(keyOf(i)) === anchor.key) { index = i; break; }
+      }
+      if (index < 0) return;
+      // On a phone the rows and their heights were kept (observeKeptRect): the row goes
+      // straight to its spot, before the list is painted.
+      const kept = isKitoPhone() ? virtualizer.measurementsCache[index]?.start : undefined;
+      if (kept !== undefined) virtualizer.scrollToOffset(kept + anchor.offset);
+      else virtualizer.scrollToIndex(index, { align: 'start' });
+      // Once the rows in view are measured at the restored width, place the
+      // row exactly where it was.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          const start = virtualizer.measurementsCache[index]?.start;
+          if (start !== undefined) virtualizer.scrollToOffset(start + anchor.offset);
+        });
+      });
+    };
+    const observer = new ResizeObserver(() => {
+      const now = shown();
+      if (now && !wasShown) restore();
+      wasShown = now;
+    });
+    el.addEventListener('scroll', remember, { passive: true });
+    observer.observe(el);
+    return () => {
+      el.removeEventListener('scroll', remember);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [virtualizer]);
 
   const hasSelection = selectedEmailKeys.size > 0;
   // What plugin buttons in the selection toolbar act on: the JMAP ids of the
@@ -966,6 +1059,10 @@ export const EmailList = memo(function EmailList({
     heading: selectionFolders.owner,
   });
   const chooseMoveFolder = useChooseMoveFolder();
+  const phoneViewport = useKitoPhone();
+  // kitomail: on a phone "View source" is a sheet over the list (kito-source-sheet.tsx).
+  const [sourceEmail, setSourceEmail] = useState<Email | null>(null);
+  const newFolderForMove = useNewFolderForMove();
   // One read/unread button: "Mark as read" while any selected message is unread.
   const selectionHasUnread = selectedEmailsForRemoval.some((email) => !email.keywords?.$seen);
 
@@ -1026,7 +1123,7 @@ export const EmailList = memo(function EmailList({
             disabled={isProcessing}
             data-testid="batch-move"
           >
-            <FolderInput />
+            {phoneViewport ? <MoveTo /> : <FolderInput />}
           </IconButton>
         )}
         <IconButton
@@ -1078,6 +1175,18 @@ export const EmailList = memo(function EmailList({
   // selection. At most SELECT_ALL_LIMIT messages are loaded for it.
   const [selectingAll, setSelectingAll] = useState(false);
   const allLoadedSelected = hasSelection && emails.length > 0 && emails.every((e) => selectedEmailKeys.has(emailKeyFor(e)));
+  // kitomail: on a phone the selection's actions float at the bottom, in
+  // place of the navigation; its header (count, X, Select all) is the phone
+  // bar's (mobile-header.tsx).
+  const phoneSelectBar = phoneViewport && !hideBatchToolbar;
+  const floatOnPhone = (node: React.ReactNode) => phoneSelectBar && typeof document !== 'undefined'
+    ? createPortal(
+        <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+          <div className="pointer-events-auto rounded-full border border-border bg-background shadow-lg">{node}</div>
+        </div>,
+        document.body,
+      )
+    : node;
   const offerSelectAll = allLoadedSelected && footerHasMore && !isScheduledView && !hideBatchToolbar && !!client
     && emails.length < SELECT_ALL_LIMIT;
   const inPlainFolder = !!currentMailbox && !searchQuery.trim() && isFilterEmpty(searchFilters) && !isUnifiedView;
@@ -1225,6 +1334,8 @@ export const EmailList = memo(function EmailList({
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1285,10 +1396,15 @@ export const EmailList = memo(function EmailList({
   // it empty, and it would ask for that page again and again.
   const loadWhenEmptiedRef = useRef(false);
 
-  // A folded "Everything else", or a folded last date group, has nothing
-  // below to load into.
-  const lastDateSection = dateSections?.[dateSections.length - 1];
-  const loadsMore = !(sections && restCollapsed) && !(lastDateSection && collapsedDateGroups.has(lastDateSection.key));
+  // A folded "Everything else" has nothing below to load into.
+  // kitomail (28.12.2026): below a folded last date group older months follow,
+  // so the list goes on loading until one shows, at most FOLDED_PAGES pages
+  // for one group. Bulwark stopped there: with every group folded the older
+  // mail looked gone.
+  const lastDateGroup = dateSections?.at(-1)?.key;
+  const lastDateFolded = lastDateGroup !== undefined && collapsedDateGroups.has(lastDateGroup);
+  const foldedLoads = useRef({ group: '', pages: 0 });
+  const loadsMore = !!dateSections || !(sections && restCollapsed);
   useEffect(() => {
     if (items.length > 0) loadWhenEmptiedRef.current = true;
     if (!loadsMore) return;
@@ -1298,14 +1414,20 @@ export const EmailList = memo(function EmailList({
       if (loadMoreTimerRef.current) clearTimeout(loadMoreTimerRef.current);
       loadMoreTimerRef.current = setTimeout(() => {
         if (emptied) loadWhenEmptiedRef.current = false;
-        handleLoadMore();
         loadMoreTimerRef.current = null;
+        if (lastDateFolded && hasMoreEmails && !isLoadingMore && !isLoading) {
+          const group = `${viewKey} ${lastDateGroup}`;
+          if (foldedLoads.current.group !== group) foldedLoads.current = { group, pages: 0 };
+          if (foldedLoads.current.pages >= FOLDED_PAGES) return;
+          foldedLoads.current.pages++;
+        }
+        handleLoadMore();
       }, 150);
     }
     return () => {
       if (loadMoreTimerRef.current) clearTimeout(loadMoreTimerRef.current);
     };
-  }, [lastVirtualItemIndex, items.length, handleLoadMore, loadsMore]);
+  }, [lastVirtualItemIndex, items.length, handleLoadMore, loadsMore, lastDateFolded, lastDateGroup, viewKey, hasMoreEmails, isLoadingMore, isLoading]);
 
   // Scroll to the thread group containing the selected email
   useEffect(() => {
@@ -1360,6 +1482,7 @@ export const EmailList = memo(function EmailList({
               paged={!!unreadPaging}
               onNewer={unreadPaging?.onNewer}
               onOlder={unreadPaging?.onOlder}
+              dated={dateGrouped}
             />
           ) : (
             <MvListSectionHeader
@@ -1373,7 +1496,7 @@ export const EmailList = memo(function EmailList({
         )}
         {listItem?.kind === 'date-header' && (
           <ListDateGroupHeader
-            title={listItem.label || listGroupLabel(listItem.group, t, dateGroupLocale)}
+            title={listItem.label || (byDate ? kitoListPeriodLabel(listItem.group, { list: t, date: tDate }, dateGroupLocale) : listGroupLabel(listItem.group, t, dateGroupLocale))}
             collapsed={collapsedDateGroups.has(listItem.group)}
             onToggle={() => toggleDateGroup(listItem.group)}
           />
@@ -1402,6 +1525,8 @@ export const EmailList = memo(function EmailList({
           onMarkAsRead={rowHandlers.onMarkAsRead}
           onDelete={rowHandlers.onDelete}
           onArchive={rowHandlers.onArchive}
+          onDeleteConversation={onDeleteConversation ? rowHandlers.onDeleteConversation : undefined}
+          onArchiveConversation={onArchiveConversation ? rowHandlers.onArchiveConversation : undefined}
           onSetTag={rowHandlers.onSetTag}
           onMarkAsSpam={rowHandlers.onMarkAsSpam}
           onUndoSpam={rowHandlers.onUndoSpam}
@@ -1482,17 +1607,17 @@ export const EmailList = memo(function EmailList({
         )}
       >
         {/* Only drawn while shown: collapsed it would still render every button. */}
-        {batchBarShown && (
+        {batchBarShown && floatOnPhone(
         <AskPlace at={selectionAt} className={cn("border-b border-border", !batchNarrow && "px-4")}>
-        <div ref={batchBarRef} data-batch-bar="" className={cn("py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", batchNarrow ? "px-2" : "px-4")} data-batch-narrow={batchNarrow ? "" : undefined}>
-          <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
+        <div ref={batchBarRef} data-batch-bar="" data-kito-select-bar-inner={phoneSelectBar ? "" : undefined} className={cn(phoneSelectBar ? "flex items-center gap-1 px-2 py-1.5" : "py-2 border-b bg-accent/30 border-border flex items-center justify-between gap-2", !phoneSelectBar && (batchNarrow ? "px-2" : "px-4"))} data-batch-narrow={batchNarrow ? "" : undefined}>
+          {!phoneSelectBar && <div className="flex items-center gap-2 min-w-0 animate-in fade-in slide-in-from-left-3 duration-300">
             {/* "5 conversations": the bar is narrow beside its buttons. */}
             <span className="text-sm font-medium text-foreground whitespace-nowrap truncate" title={selectionTitle}>
               {disableThreading ? selectionTitle : tListExtra('conversation_count', { count: selectionRows })}
             </span>
-          </div>
+          </div>}
           {/* Plugin buttons in the room the bar's own leave; what doesn't fit is in its ⋮. */}
-          <PluginActions
+          {!phoneSelectBar && <PluginActions
             surface="message-bulk-actions"
             context={bulkActionContext}
             accountKind={folderAccountKind}
@@ -1500,7 +1625,7 @@ export const EmailList = memo(function EmailList({
             compact
             fold
             className={cn("justify-end", batchNarrow ? "gap-0" : "gap-0.5")}
-          />
+          />}
           <div className={cn("flex items-center flex-shrink-0 animate-in fade-in slide-in-from-right-3 duration-300", batchNarrow ? "gap-0" : "gap-0.5")}>
             {/* Archive, Delete, Move, Mark read/unread, Tag, then what
                 fits a wide bar. The rest is in its ⋮, the selection's
@@ -1550,10 +1675,11 @@ export const EmailList = memo(function EmailList({
             >
               {isProcessing ? <Spinner size="sm" /> : <MoreVertical />}
             </IconButton>
-            <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />
+            {!phoneSelectBar && <div className={cn("w-px h-6 bg-border", batchNarrow ? "mx-0.5" : "mx-1")} />}
             {/* The bar's buttons share one height (R1): 32px icons, and the
-                text button at xs when there is room for it. */}
-            {batchNarrow ? (
+                text button at xs when there is room for it. kitomail: on a
+                phone the header's X clears the selection. */}
+            {phoneSelectBar ? null : batchNarrow ? (
               <IconButton
                 label={t('batch_actions.clear_selection')}
                 onClick={clearSelection}
@@ -1611,8 +1737,25 @@ export const EmailList = memo(function EmailList({
       {/* How long Trash and Junk keep mail, and Recover deleted items from the account's own Trash, on one line */}
       {(currentMailbox?.role === 'trash' || currentMailbox?.role === 'junk') && <FolderRetentionLine mailbox={currentMailbox} />}
 
+      {/* kitomail (Style Guide, like Files › Trash; decided 09.12.2026, variant A): on the phone
+          no banner - a round bin button takes the place of Compose, only with mail in the folder;
+          a tap asks first (action sheet). */}
+      {phoneViewport && inRow(listPlace(selectedMailbox), isEmptyableFolder && emails.length > 0 && !hasSelection && (
+        <button
+          type="button"
+          data-kito-empty-fab=""
+          onClick={handleEmptyFolder}
+          disabled={isProcessing}
+          aria-label={tRoot(emptyFolderLabelKey(currentMailbox?.role) ?? 'email_list.empty_folder.button')}
+          title={tRoot(emptyFolderLabelKey(currentMailbox?.role) ?? 'email_list.empty_folder.button')}
+          data-testid="kito-empty-folder-fab"
+        >
+          {isProcessing ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
+        </button>
+      ))}
+
       {/* Empty Folder Banner for Junk/Trash. What the folder's menu asks, it asks here for any folder. */}
-      {inRow(listPlace(selectedMailbox), isEmptyableFolder && emails.length > 0 && !hasSelection && (
+      {!phoneViewport && inRow(listPlace(selectedMailbox), isEmptyableFolder && emails.length > 0 && !hasSelection && (
         <div className="px-4 py-2 border-b border-border bg-muted/30 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0 text-sm text-muted-foreground">
             <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -1782,8 +1925,8 @@ export const EmailList = memo(function EmailList({
                   not as "No messages found" over "This mailbox is empty". */}
               <EmptyState
                 icon={isScheduledView ? CalendarClock : isSearching ? SearchX : MailX}
-                title={isScheduledView ? t('no_scheduled_emails') : isSearching ? t('no_search_results') : listNarrowed ? t('no_emails') : t('no_emails_description')}
-                description={isScheduledView ? t('no_scheduled_emails_description') : isSearching ? t('no_search_results_description') : undefined}
+                title={isScheduledView ? t('no_scheduled_emails') : isSearching ? t('no_search_results') : listNarrowed || kitoPhone ? t('no_emails') : t('no_emails_description')}
+                description={isScheduledView ? t('no_scheduled_emails_description') : isSearching ? t('no_search_results_description') : kitoPhone && !listNarrowed ? t('no_emails_description') : undefined}
                 actions={!isScheduledView && isSearching && onClearSearch ? (
                   <Button size="sm" variant="outline" onClick={onClearSearch}>{tSidebar('clear_search')}</Button>
                 ) : !isScheduledView && !isSearching && effectiveMailboxRole === 'drafts' && onCompose ? (
@@ -1871,6 +2014,12 @@ export const EmailList = memo(function EmailList({
                 </div>
               </div>
             )}
+            {/* kitomail: on the phone the end says so, as before. */}
+            {kitoPhone && loadsMore && !footerHasMore && emails.length > 0 && (
+              <div className="py-4 flex justify-center">
+                <div className="text-sm text-muted-foreground border-t border-border pt-6">{t('no_more_emails')}</div>
+              </div>
+            )}
             {composeButtonRoom}
           </>
           )
@@ -1897,6 +2046,7 @@ export const EmailList = memo(function EmailList({
           position={moveMenu.contextMenu.position}
           onClose={moveMenu.closeContextMenu}
           label={tContextMenu('move_to')}
+          sheet={{ title: tContextMenu('move_to'), closeLabel: tCommon('close') }}
         >
           <div className="w-64 max-w-full">
             <MoveFolderList
@@ -1904,6 +2054,9 @@ export const EmailList = memo(function EmailList({
               onPick={(mailboxId) => { moveMenu.closeContextMenu(); void handleBatchMoveToMailbox(mailboxId); }}
               onChooseFolder={chooseMoveFolder
                 ? () => { const anchorRect = pointAnchorRect(moveMenu.contextMenu.position.x, moveMenu.contextMenu.position.y); moveMenu.closeContextMenu(); chooseMoveFolder({ emails: selectedEmailsForRemoval, onMove: (mailboxId) => void handleBatchMoveToMailbox(mailboxId), anchorRect }); }
+                : undefined}
+              onNewFolder={newFolderForMove && !selectionMoveModel.heading
+                ? () => { moveMenu.closeContextMenu(); newFolderForMove((mailboxId) => void handleBatchMoveToMailbox(mailboxId)); }
                 : undefined}
             />
           </div>
@@ -2008,7 +2161,7 @@ export const EmailList = memo(function EmailList({
             const target = contextMenuEmail!;
             if (requestPrint(emailKeyFor(target), deviceSubjectOf(target, emailStore.getState))) onEmailSelect(target);
           } : undefined}
-          onViewSource={contextMenuEmail && !canExport(deviceSubjectOf(contextMenuEmail, emailStore.getState)) ? undefined : onViewSource && (() => onViewSource(contextMenuEmail!))}
+          onViewSource={contextMenuEmail && !canExport(deviceSubjectOf(contextMenuEmail, emailStore.getState)) ? undefined : phoneViewport ? () => setSourceEmail(contextMenuEmail) : onViewSource && (() => onViewSource(contextMenuEmail!))}
           onBatchMarkAsRead={(read) => markSelectionRead(read)}
           onBatchSetStarred={(starred) => void handleBatchSetStarred(starred)}
           section={menuSection}
@@ -2036,6 +2189,7 @@ export const EmailList = memo(function EmailList({
         />
       )}
 
+      {sourceEmail && <KitoSourceSheet email={sourceEmail} source={resolveEmailBlobContext(emailStore.getState, sourceEmail, client)} onClose={() => setSourceEmail(null)} />}
     </div>
     </TagDisplaySourceContext.Provider>
     </RowTranslatorsProvider>,

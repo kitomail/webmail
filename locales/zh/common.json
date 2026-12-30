@@ -583,7 +583,9 @@
       "previous": "上一页",
       "next": "下一页",
       "position": "{more, select, yes {第 {page} 页，共 {pages} 页或更多} other {第 {page} 页，共 {pages} 页}}"
-    }
+    },
+    "no_more_emails": "没有更多邮件了",
+    "group_by_date": "按日期分组"
   },
   "category_tab_strip": {
     "earlier": "上一组分类",
@@ -597,7 +599,8 @@
     "moved_to_trash": "已移至已删除",
     "moved_to": "已移至 {mailbox}",
     "moved_count_to": "{count, plural, other {已将 # 封邮件移至 {mailbox}}}",
-    "new_folder_title": "新建文件夹"
+    "new_folder_title": "新建文件夹",
+    "new_subfolder_title": "新建子文件夹"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {已归档 # 个会话}}",
@@ -1760,7 +1763,9 @@
     "hours_ago": "{count} 小时前",
     "hours_ago_plural": "{count} 小时前",
     "days_ago": "{count} 天前",
-    "days_ago_plural": "{count} 天前"
+    "days_ago_plural": "{count} 天前",
+    "this_month": "本月",
+    "this_week": "本周"
   },
   "language": {
     "title": "语言",
@@ -4438,7 +4443,9 @@
     "mark_all_confirm": "将您个人账户中的所有未读邮件标记为已读？此操作无法撤销。",
     "name_in": "{parent} 中的新文件夹",
     "name_rename": "{name} 的新名称",
-    "name_taken": "已有同名文件夹。"
+    "name_taken": "已有同名文件夹。",
+    "prompt_new_subfolder": "请输入新子文件夹的名称。",
+    "prompt_rename": "请输入此文件夹的新名称。"
   },
   "mail_p2_folders": {
     "all_folders": "所有文件夹",
@@ -5026,7 +5033,13 @@
       "online_service_url": "地址",
       "anniversary_date": "日期",
       "anniversary_kind": "场合",
-      "personal_info_kind": "类型"
+      "personal_info_kind": "类型",
+      "discard_title": "放弃更改？",
+      "discard_message": "你的更改尚未保存。",
+      "discard": "放弃",
+      "keep_editing": "继续编辑",
+      "addresses": "地址",
+      "section_address_book": "地址簿"
     },
     "groups": {
       "create": "新建群组",
@@ -5050,7 +5063,8 @@
       "send_email_cc": "抄送",
       "send_email_bcc": "密送",
       "no_member_emails": "这个群组里没有带邮箱地址的成员。",
-      "contacts_kept": "其中的联系人会保留。"
+      "contacts_kept": "其中的联系人会保留。",
+      "delete_message": "该群组将被删除。其中的联系人会保留。"
     },
     "import": {
       "title": "导入联系人",
@@ -5085,7 +5099,8 @@
       "adding_contacts": "正在添加{count, plural, one {1 位联系人} other {# 位联系人}}",
       "moving_contacts": "正在移动{count, plural, one {1 位联系人} other {# 位联系人}}",
       "added_to_group": "联系人已添加至群组",
-      "clear": "清除选择"
+      "clear": "清除选择",
+      "delete": "删除"
     },
     "toast": {
       "created": "已创建联系人",
@@ -5146,7 +5161,8 @@
     },
     "open_categories": "打开分类",
     "row_actions": "{name} 的操作",
-    "category_taken": "已有同名类别。"
+    "category_taken": "已有同名类别。",
+    "delete_details_message": "电子邮件地址、电话号码、备注及所有其他信息都将被删除。此操作无法撤销。"
   },
   "ux_pim_contact": {
     "context_private": "住宅",
@@ -5289,7 +5305,8 @@
       "expand": "展开",
       "restore_size": "还原",
       "find_a_time": "查找时间",
-      "description_example": "议程、链接、备注"
+      "description_example": "议程、链接、备注",
+      "all_day_event": "全天活动"
     },
     "participants": {
       "availability": {
@@ -5327,7 +5344,8 @@
       "limit_warning": "参与者（含组织者）超过 {max, plural, other {# 位}}：服务器可能会拒绝保存此活动。管理员可以提高此限制。",
       "count": "{count, plural, one {# 位参与者} other {# 位参与者}}",
       "optional": "可选",
-      "optional_role": "可选"
+      "optional_role": "可选",
+      "respond_below": "使用下面的按钮回复"
     },
     "recurrence": {
       "title": "重复",
@@ -5411,7 +5429,11 @@
       "delete_all_tasks": "删除所有任务"
     },
     "discard": {
-      "done": "已放弃更改"
+      "done": "已放弃更改",
+      "title": "放弃更改？",
+      "message": "你的更改尚未保存。",
+      "keep": "继续编辑",
+      "confirm": "放弃"
     },
     "delete_dialog": {
       "event_title": "删除事件？",
@@ -5420,7 +5442,8 @@
       "task_message": "“{title}”将被删除，且无法撤销。",
       "subscription_title": "退订日历？",
       "confirm": "删除",
-      "others_cancellation": "{count, plural, other {其他 {count} 位参与者会收到取消通知。}}"
+      "others_cancellation": "{count, plural, other {其他 {count} 位参与者会收到取消通知。}}",
+      "task_title": "删除任务？"
     },
     "attachments": {
       "title": "附件",
@@ -5855,7 +5878,8 @@
     "caldav_title": "其他应用使用的地址 (CalDAV)",
     "caldav_hint": "在 Thunderbird、Apple 日历或 DAVx⁵ 中添加此地址即可同步日历。",
     "caldav_shared_by": "{name} 共享：",
-    "freebusy_description": "共享对象能看到你何时忙碌，看不到活动内容。“查找时间”会用到它。"
+    "freebusy_description": "共享对象能看到你何时忙碌，看不到活动内容。“查找时间”会用到它。",
+    "rename_confirm": "重命名"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "列表",
@@ -6191,7 +6215,10 @@
     "fit_width": "适合宽度",
     "pdf_password": "此 PDF 受密码保护。",
     "pdf_damaged": "此 PDF 已损坏，无法显示。",
-    "always_open_account": "始终打开此账户"
+    "always_open_account": "始终打开此账户",
+    "rename_title": "重命名",
+    "sidebar_hint": "收藏文件夹或打开文件后，它们会显示在这里。",
+    "selection_actions": "所选项目的操作"
   },
   "ux_pim_files": {
     "conflict_title": "{name} 已存在。",
@@ -8322,7 +8349,8 @@
       "edit": "编辑地址",
       "modal_title": "你的电子邮件地址",
       "offer_new_mail": "用于新邮件。关闭后：只在回复发到此地址的邮件时使用。",
-      "offer_new_mail_named": "将 {address} 用于新邮件"
+      "offer_new_mail_named": "将 {address} 用于新邮件",
+      "label": "你的地址"
     },
     "signatures": {
       "title": "签名",

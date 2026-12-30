@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Email } from "@/lib/jmap/types";
 import { emitThreadExpand } from "@/lib/plugin-thread-expand";
 import { useQuietState } from "@/hooks/use-quiet-state";
+import { lineSnapPosition, messageLineBottom, readerHeadEdge } from "@/lib/kito-line-snap";
 import { conversationOpenPlan } from "./mv-conversation";
 
 /**
@@ -51,7 +52,10 @@ export function useReaderConversationFolds({ mvConversation, email }: {
       if (!card || !pane) return;
       // Bring the newest message's start into view when it's below the fold.
       const cardTop = card.getBoundingClientRect().top - pane.getBoundingClientRect().top;
-      if (cardTop > pane.clientHeight - 96) pane.scrollTop += cardTop - 8;
+      if (cardTop <= pane.clientHeight - 96) return;
+      // kitomail (r7w): on the phone under the glass head, its line at the head's.
+      const edge = readerHeadEdge(pane);
+      pane.scrollTop = edge === null ? pane.scrollTop + cardTop - 8 : lineSnapPosition(pane.scrollTop, messageLineBottom(card), edge);
     });
     return () => cancelAnimationFrame(frame);
   }, [mvNewestToShow]);

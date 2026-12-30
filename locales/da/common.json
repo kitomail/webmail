@@ -583,7 +583,9 @@
       "previous": "Forrige side",
       "next": "Næste side",
       "position": "{more, select, yes {Side {page} af {pages} eller flere} other {Side {page} af {pages}}}"
-    }
+    },
+    "no_more_emails": "Ikke flere e-mails at indlæse",
+    "group_by_date": "Gruppér efter dato"
   },
   "category_tab_strip": {
     "earlier": "Forrige kategorier",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Flyttet til papirkurven",
     "moved_to": "Flyttet til {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail flyttet til {mailbox}} other {# e-mails flyttet til {mailbox}}}",
-    "new_folder_title": "Ny mappe"
+    "new_folder_title": "Ny mappe",
+    "new_subfolder_title": "Ny undermappe"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# samtale arkiveret} other {# samtaler arkiveret}}",
@@ -1758,7 +1761,9 @@
     "hours_ago": "{count} time siden",
     "hours_ago_plural": "{count} timer siden",
     "days_ago": "{count} dag siden",
-    "days_ago_plural": "{count} dage siden"
+    "days_ago_plural": "{count} dage siden",
+    "this_month": "Denne måned",
+    "this_week": "Denne uge"
   },
   "language": {
     "title": "Sprog",
@@ -4436,7 +4441,9 @@
     "mark_all_confirm": "Markér alle ulæste beskeder på din personlige konto som læst? Det kan ikke fortrydes.",
     "name_in": "Ny mappe i {parent}",
     "name_rename": "Nyt navn til {name}",
-    "name_taken": "Der findes allerede en mappe med dette navn."
+    "name_taken": "Der findes allerede en mappe med dette navn.",
+    "prompt_new_subfolder": "Indtast et navn til den nye undermappe.",
+    "prompt_rename": "Indtast et nyt navn til denne mappe."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mapper",
@@ -5024,7 +5031,13 @@
       "online_service_url": "Adresse",
       "anniversary_date": "Dato",
       "anniversary_kind": "Anledning",
-      "personal_info_kind": "Type"
+      "personal_info_kind": "Type",
+      "discard_title": "Kassér ændringer?",
+      "discard_message": "Dine ændringer er ikke gemt.",
+      "discard": "Kassér",
+      "keep_editing": "Fortsæt redigering",
+      "addresses": "Adresser",
+      "section_address_book": "Adressebog"
     },
     "groups": {
       "create": "Ny gruppe",
@@ -5048,7 +5061,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "Kontakterne i den bevares."
+      "contacts_kept": "Kontakterne i den bevares.",
+      "delete_message": "Gruppen bliver slettet. Kontakterne i den bevares."
     },
     "import": {
       "title": "Importér kontakter",
@@ -5083,7 +5097,8 @@
       "adding_contacts": "Tilføjer {count, plural, one {1 kontakt} other {# kontakter}}",
       "moving_contacts": "Flytter {count, plural, one {1 kontakt} other {# kontakter}}",
       "added_to_group": "Kontakter tilføjet til gruppe",
-      "clear": "Ryd markering"
+      "clear": "Ryd markering",
+      "delete": "Slet"
     },
     "toast": {
       "created": "Kontakt oprettet",
@@ -5144,7 +5159,8 @@
     },
     "open_categories": "Åbn kategorier",
     "row_actions": "Handlinger for {name}",
-    "category_taken": "Der findes allerede en kategori med dette navn."
+    "category_taken": "Der findes allerede en kategori med dette navn.",
+    "delete_details_message": "E-mailadresser, telefonnumre, noter og alle andre oplysninger bliver slettet. Det kan ikke fortrydes."
   },
   "ux_pim_contact": {
     "context_private": "Hjem",
@@ -5287,7 +5303,8 @@
       "expand": "Udvid",
       "restore_size": "Gendan størrelse",
       "find_a_time": "Find et tidspunkt",
-      "description_example": "Dagsorden, links, noter"
+      "description_example": "Dagsorden, links, noter",
+      "all_day_event": "Heldagsbegivenhed"
     },
     "participants": {
       "availability": {
@@ -5325,7 +5342,8 @@
       "limit_warning": "Mere end {max, plural, one {# deltager} other {# deltagere}}, arrangøren medregnet: serveren kan afvise at gemme denne begivenhed. En administrator kan hæve grænsen.",
       "count": "{count, plural, one {# deltager} other {# deltagere}}",
       "optional": "Valgfri",
-      "optional_role": "valgfri"
+      "optional_role": "valgfri",
+      "respond_below": "Svar ved hjælp af knapperne nedenfor"
     },
     "recurrence": {
       "title": "Gentagelse",
@@ -5409,7 +5427,11 @@
       "delete_all_tasks": "Slet alle opgaver"
     },
     "discard": {
-      "done": "Ændringer kasseret"
+      "done": "Ændringer kasseret",
+      "title": "Kassér ændringer?",
+      "message": "Dine ændringer er ikke gemt.",
+      "keep": "Fortsæt redigering",
+      "confirm": "Kassér"
     },
     "delete_dialog": {
       "event_title": "Slet begivenhed?",
@@ -5418,7 +5440,8 @@
       "task_message": "\"{title}\" bliver slettet. Det kan ikke fortrydes.",
       "subscription_title": "Afmeld kalender?",
       "confirm": "Slet",
-      "others_cancellation": "{count, plural, one {Den anden deltager får en aflysning.} other {De {count} andre deltagere får en aflysning.}}"
+      "others_cancellation": "{count, plural, one {Den anden deltager får en aflysning.} other {De {count} andre deltagere får en aflysning.}}",
+      "task_title": "Slet opgave?"
     },
     "attachments": {
       "title": "Vedhæftninger",
@@ -5853,7 +5876,8 @@
     "caldav_title": "Adresse til andre apps (CalDAV)",
     "caldav_hint": "Tilføj denne adresse i Thunderbird, Apple Kalender eller DAVx⁵ for at synkronisere dine kalendere.",
     "caldav_shared_by": "Delt af {name}:",
-    "freebusy_description": "Dem, du deler med, ser, hvornår du er optaget, ikke hvad dine begivenheder er. Find et tidspunkt bruger det."
+    "freebusy_description": "Dem, du deler med, ser, hvornår du er optaget, ikke hvad dine begivenheder er. Find et tidspunkt bruger det.",
+    "rename_confirm": "Omdøb"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6546,7 +6570,10 @@
     "fit_width": "Tilpas til bredden",
     "pdf_password": "Denne PDF er beskyttet med en adgangskode.",
     "pdf_damaged": "Denne PDF er beskadiget og kan ikke vises.",
-    "always_open_account": "Åbn altid denne konto"
+    "always_open_account": "Åbn altid denne konto",
+    "rename_title": "Omdøb",
+    "sidebar_hint": "Favoritmapper og åbnede filer vises her.",
+    "selection_actions": "Handlinger for valgte elementer"
   },
   "ux_pim_files": {
     "conflict_title": "{name} findes allerede.",
@@ -8320,7 +8347,8 @@
       "edit": "Rediger adresse",
       "modal_title": "Dine e-mailadresser",
       "offer_new_mail": "Tilbyd til ny post. Fra: bruges kun til at svare på post sendt til denne adresse.",
-      "offer_new_mail_named": "Tilbyd {address} til ny post"
+      "offer_new_mail_named": "Tilbyd {address} til ny post",
+      "label": "Dine adresser"
     },
     "signatures": {
       "title": "Signaturer",

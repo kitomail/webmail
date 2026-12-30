@@ -15,7 +15,7 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
 }));
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
-const { FilesHeader } = await import('../files-header');
+const { KitoFilesHead } = await import('../kito-files-head');
 const { useKitoSelectMode } = await import('../kito-select-mode');
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -32,7 +32,7 @@ const props = () => {
 
 describe('⋮ on the phone', () => {
   it('shows Select first, before Sort by', () => {
-    render(<FilesHeader {...props()} selection={null} onKitoSelect={vi.fn()} />);
+    render(<KitoFilesHead {...props()} selection={null} onSelect={vi.fn()} />);
     fireEvent.click(screen.getAllByRole('button').find((b) => b.getAttribute('aria-haspopup') === 'menu')!);
     const select = screen.getByText('filters.select');
     const sort = screen.getByText('sort_by');

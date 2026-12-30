@@ -10,11 +10,13 @@ import type { useContextMenu } from "@/hooks/use-context-menu";
 import { useSettingsStore } from "@/stores/settings-store";
 import { PluginActions, PluginMenuSection, type useMessageActionTarget } from "@/components/plugins/plugin-actions";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
+import { displayText } from "@/lib/bidi";
 import { cn } from "@/lib/cn";
 import { planToHide, toolbarHideOrder } from "@/lib/toolbar-overflow";
 import {
   Archive,
   ArrowLeft,
+  ArrowUp,
   CalendarClock,
   CalendarX,
   ExternalLink,
@@ -26,6 +28,7 @@ import {
   Minimize2,
   Moon,
   MoreVertical,
+  MoveTo,
   Pencil,
   Printer,
   Send,
@@ -39,6 +42,7 @@ import {
 import type { MessageActionKey, MessageActionOptions } from "./message-actions";
 import { MoveFolderList, type useMoveMenu } from "./move-target-list";
 import type { useChooseMoveFolder } from "./move-to-dialog";
+import type { useNewFolderForMove } from "./kito-new-folder";
 import { pointAnchorRect } from "@/components/ui/anchored-popover";
 import { ReaderMoreMenu } from "./reader-more-menu";
 import { TagPicker } from "./tag-picker";
@@ -92,16 +96,27 @@ function applyKnownAnswer(el: HTMLElement, items: HTMLElement[], known: { hidden
  * labels first, then the optional buttons, then the labels of the main ones,
  * then those too. Reads every width in one pass.
  */
+/** kitomail: the phone's floating bar - Mark unread (8), Move (5), Tag (6); Delete and More have no priority. */
+const KITO_FLOATING_BAR_PRIORITIES = [8, 5, 6] as const;
+
 function measureToolbarOverflow(el: HTMLElement, items: HTMLElement[]): { hidden: Set<number>; compact: ToolbarCompact } {
   // Show all items, with their labels, to measure their natural widths
   items.forEach(item => { item.style.display = ''; });
   el.removeAttribute(TOOLBAR_COMPACT_ATTRIBUTE);
+  // kitomail: the phone's subject title takes whatever room the buttons
+  // leave; it is no button and must not push them into the More menu.
+  const toolbarTitle = el.querySelector<HTMLElement>('[data-reader-toolbar-title]');
+  // !important: the stylesheet sets the title's display with !important too.
+  if (toolbarTitle) toolbarTitle.style.setProperty('display', 'none', 'important');
   const leftGroup = el.firstElementChild as HTMLElement;
   const rightGroup = el.lastElementChild as HTMLElement;
   const mainGap = parseFloat(getComputedStyle(el).gap) || 0;
   // Temporarily prevent flex shrinking so we can measure natural widths
   leftGroup.style.flexShrink = '0';
   rightGroup.style.flexShrink = '0';
+  // kitomail: a start group that grows for the phone's title would
+  // measure as wide as the toolbar.
+  leftGroup.style.setProperty('flex-grow', '0', 'important');
   el.style.overflow = 'hidden';
   const containerWidth = el.clientWidth;
   const overflowNow = () => leftGroup.scrollWidth + rightGroup.scrollWidth + mainGap - (containerWidth + 1);
@@ -156,10 +171,26 @@ function measureToolbarOverflow(el: HTMLElement, items: HTMLElement[]): { hidden
       }
     }
   }
+  // kitomail: on the phone the end group floats at the bottom of the screen
+  // (kitomail.css), so it shares no row with the start group and is not
+  // measured against it. It holds a fixed set - Mark unread, Move, Tag
+  // (Delete and More carry no priority); everything else goes to the More
+  // sheet, which leaves out what the bar shows.
+  if (getComputedStyle(rightGroup).position === 'fixed') {
+    items.forEach((item, i) => {
+      if (item.parentElement !== rightGroup) return;
+      const keep = (KITO_FLOATING_BAR_PRIORITIES as readonly number[]).includes(priorities[i]);
+      item.style.display = keep ? '' : 'none';
+      if (keep) hidden.delete(priorities[i]);
+      else hidden.add(priorities[i]);
+    });
+  }
   // Restore layout
   leftGroup.style.flexShrink = '';
   rightGroup.style.flexShrink = '';
+  leftGroup.style.removeProperty('flex-grow');
   el.style.overflow = '';
+  if (toolbarTitle) toolbarTitle.style.removeProperty('display');
   return { hidden, compact };
 }
 
@@ -468,6 +499,13 @@ export interface ReaderToolbarProps {
   setReaderMenuPluginKeys: (keys: ReadonlySet<string>) => void;
   /** The plugin side panel's button, at the end of the row. */
   panelToggle: ReactNode;
+  /** kitomail: on a phone (icons and menus of the Style Guide). */
+  kitoPhone: boolean;
+  /** kitomail: the design Mizu, where the subject wanders into the bar. */
+  kitoMizu: boolean;
+  tCommon: Translate;
+  /** kitomail: "New folder" in Move on the phone. */
+  newFolderForMove: ReturnType<typeof useNewFolderForMove>;
 }
 
 /**
@@ -489,7 +527,10 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
     toggleViewMode, onOpenInWindow, onToggleFullscreen, moreMenuRef, moreButtonRef,
     moreMenuOpen, moreMenuId, setMoreMenuOpen, setMoreMenuSlideEnabled, setMoreMenuSub, readerMenu, closeReaderMenu,
     readerActionOptions, readerMenuPluginKeys, setReaderMenuOmit, setReaderMenuPluginKeys, panelToggle,
+    kitoPhone, tCommon, newFolderForMove,
   } = p;
+  // kitomail: on a phone the Style Guide's icon for Move, as in the menus.
+  const MoveIcon = kitoPhone ? MoveTo : FolderInput;
   const shownActions = () => toolbarShownActions(toolbarRef.current, { toolbarPosition, mvViewer, isMobile, mvMobileViewer });
   const hiddenPluginActions = () => toolbarHiddenPluginActions(toolbarRef.current);
   // Inside the message's header: the main actions only, the rest under ⋮.
@@ -536,7 +577,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
   return (
     <>
       {/* Left: Reply actions */}
-      <div className="flex items-center gap-0 sm:gap-0.5">
+      <div className={cn("flex items-center gap-0 sm:gap-0.5", showBackButton && mvMobileViewer && "min-w-0 flex-1")} data-reader-toolbar-start="">
         {showBackButton && (isMobile || isFocusedMailLayout) && onBack && (
           <Button
             variant="ghost"
@@ -549,6 +590,12 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
           </Button>
         )}
         {((showBackButton && mvMobileViewer) || !header) && steps}
+        {/* kitomail: the subject, shown once the one above the message has scrolled away (data-subject-out). */}
+        {showBackButton && mvMobileViewer && (
+          <span data-reader-toolbar-title="" aria-hidden="true" dir="auto" className="min-w-0 flex-1 truncate text-base font-semibold text-foreground">
+            {displayText(email.subject) || t('no_subject')}
+          </span>
+        )}
         {isScheduled && canCancelScheduled && (
           <>
             <Button
@@ -558,8 +605,11 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
               onClick={() => void rescheduleScheduled(new Date(Date.now() + 1000).toISOString())}
               className="sm:flex sm:flex-row sm:h-8 sm:gap-1.5 sm:py-0"
               title={t('send_now')}
+              aria-label={t('send_now')}
+              data-kito-send-now={kitoPhone ? "" : undefined}
             >
-              <Send className="w-4 h-4" />
+              {/* kitomail: on a phone the arrow up, as Send in the composer (Style Guide). */}
+              {kitoPhone ? <ArrowUp className="w-6 h-6" aria-hidden="true" /> : <Send className="w-4 h-4" />}
               {showToolbarLabels && <span className="hidden sm:inline text-sm whitespace-nowrap">{t('send_now')}</span>}
             </Button>
             <Button
@@ -639,7 +689,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
 
       {/* Right: Organize actions - order: archive, delete, move, tag, spam, read state, print, view source */}
       {!isScheduled && (
-      <div className="flex items-center gap-0 sm:gap-0.5">
+      <div className="flex items-center gap-0 sm:gap-0.5" data-reader-toolbar-end="">
         {/* Archive. In Spam "Not spam" takes its place, in Trash "Restore". */}
         {isInJunkFolder && onUndoSpam && (
           <Button
@@ -738,15 +788,16 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
               aria-expanded={moveMenuOpen}
               data-reader-move=""
             >
-              <FolderInput className="w-4 h-4" />
+              <MoveIcon className="w-4 h-4" />
               {showToolbarLabels && <span data-toolbar-label="primary" className="text-3xs leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('move')}</span>}
             </Button>
-            <ContextMenu ref={moveMenu.menuRef} isOpen={moveMenuOpen} position={moveMenu.contextMenu.position} onClose={closeMoveMenu} label={t('move_to')}>
+            <ContextMenu ref={moveMenu.menuRef} isOpen={moveMenuOpen} position={moveMenu.contextMenu.position} onClose={closeMoveMenu} label={t('move_to')} sheet={{ title: t('move_to'), closeLabel: tCommon('close') }}>
               <div className="w-64 max-w-full" data-reader-move-menu="">
                 <MoveFolderList
                   model={moveModel}
                   onPick={(mailboxId) => { onMoveToMailbox(mailboxId); closeMoveMenu(); }}
                   onChooseFolder={chooseMoveFolder ? () => { const anchorRect = pointAnchorRect(moveMenu.contextMenu.position.x, moveMenu.contextMenu.position.y); closeMoveMenu(); chooseMoveFolder({ emails: moveEmails, onMove: onMoveToMailbox, mailboxes, selectedMailbox, heading: moveHeading, anchorRect }); } : undefined}
+                  onNewFolder={newFolderForMove && !moveModel.heading ? () => { closeMoveMenu(); newFolderForMove(onMoveToMailbox); } : undefined}
                 />
               </div>
             </ContextMenu>
@@ -764,7 +815,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
               aria-label={`${t('move_to')}. ${moveUnavailableHint}`}
               data-testid="reader-move-unavailable"
             >
-              <FolderInput className="w-4 h-4" />
+              <MoveIcon className="w-4 h-4" />
               {showToolbarLabels && <span data-toolbar-label="primary" className="text-3xs leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('move')}</span>}
             </Button>
           </div>
@@ -789,7 +840,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
             <Tag className="w-4 h-4" />
             {showToolbarLabels && <span data-toolbar-label="" className="text-3xs leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('tag')}</span>}
           </Button>
-          <ContextMenu ref={tagMenu.menuRef} isOpen={tagMenuOpen} position={tagMenu.contextMenu.position} onClose={closeTagMenu} label={t('tag')}>
+          <ContextMenu ref={tagMenu.menuRef} isOpen={tagMenuOpen} position={tagMenu.contextMenu.position} onClose={closeTagMenu} label={t('tag')} sheet={{ title: t('tag'), closeLabel: tCommon('close') }}>
             <div className="w-56">
               <TagPicker
                 selectedIds={currentTagIds}
@@ -1017,6 +1068,13 @@ export function renderReaderTopToolbar(p: ReaderToolbarProps) {
           )}
         </div>
       </div>
+      {/* kitomail (Mizu, r4q/r4r): the subject that wanders into the bar; kitomail.css shows it.
+          After the row: kitomail.css finds the row as the bar's first child (it alone takes taps). */}
+      {p.mvMobileViewer && p.kitoMizu && (
+        <span data-kito-subject-ghost="" aria-hidden="true" dir="auto" className="hidden">
+          {displayText(p.email.subject) || p.t('no_subject')}
+        </span>
+      )}
     </div>
   );
 }

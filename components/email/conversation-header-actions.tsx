@@ -11,7 +11,8 @@ import { useArchiveActionEnabled } from "@/lib/archive-gate";
 import { resolveMoveOwnerAccountId } from "@/lib/move-targets";
 import { resolveEmailBlobContext } from "@/stores/email/routing";
 import { useAuthStore } from "@/stores/auth-store";
-import { Archive, MoveTo, MoreVertical, Trash2 } from "@/components/icons";
+import { Archive, MoreVertical, Trash2 } from "@/components/icons";
+import { MoveIcon } from "@/components/kitomail/phone-icon";
 import { EmailContextMenu } from "./email-context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
@@ -96,7 +97,7 @@ export function ConversationHeaderActions({ email, actions }: { email: Email; ac
           aria-expanded={moveMenu.contextMenu.isOpen}
           onClick={(e) => moveMenu.openContextMenuFrom(e.currentTarget, null, "end")}
         >
-          <MoveTo />
+          <MoveIcon />
         </IconButton>
       )}
       <IconButton

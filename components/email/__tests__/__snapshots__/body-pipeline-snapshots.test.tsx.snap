@@ -27,6 +27,9 @@ exports[`dark theme > conversation: hostile html with cid parts 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -35,6 +38,7 @@ exports[`dark theme > conversation: hostile html with cid parts 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: transparent; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -117,6 +121,9 @@ exports[`dark theme > conversation: word html with its own dark styles 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -125,6 +132,7 @@ exports[`dark theme > conversation: word html with its own dark styles 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: transparent; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -186,6 +194,9 @@ exports[`dark theme > reader: hostile html with cid parts 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -194,6 +205,7 @@ exports[`dark theme > reader: hostile html with cid parts 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: transparent; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -276,6 +288,9 @@ exports[`dark theme > reader: word html with its own dark styles 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -284,6 +299,7 @@ exports[`dark theme > reader: word html with its own dark styles 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: transparent; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -345,6 +361,9 @@ exports[`remote content allowed > conversation: hostile html with cid parts 1`] 
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -353,6 +372,7 @@ exports[`remote content allowed > conversation: hostile html with cid parts 1`] 
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -430,6 +450,9 @@ exports[`remote content allowed > conversation: nested eml 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -438,6 +461,7 @@ exports[`remote content allowed > conversation: nested eml 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -501,6 +525,9 @@ exports[`remote content allowed > conversation: plugin-rendered body 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -509,6 +536,7 @@ exports[`remote content allowed > conversation: plugin-rendered body 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -586,6 +614,9 @@ exports[`remote content allowed > conversation: tnef attachment 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -594,6 +625,7 @@ exports[`remote content allowed > conversation: tnef attachment 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -647,6 +679,9 @@ exports[`remote content allowed > conversation: word html with its own dark styl
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -655,6 +690,7 @@ exports[`remote content allowed > conversation: word html with its own dark styl
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -711,6 +747,9 @@ exports[`remote content allowed > reader: hostile html with cid parts 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -719,6 +758,7 @@ exports[`remote content allowed > reader: hostile html with cid parts 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -796,6 +836,9 @@ exports[`remote content allowed > reader: nested eml 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -804,6 +847,7 @@ exports[`remote content allowed > reader: nested eml 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -867,6 +911,9 @@ exports[`remote content allowed > reader: plugin-rendered body 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -875,6 +922,7 @@ exports[`remote content allowed > reader: plugin-rendered body 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -952,6 +1000,9 @@ exports[`remote content allowed > reader: tnef attachment 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -960,6 +1011,7 @@ exports[`remote content allowed > reader: tnef attachment 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1013,6 +1065,9 @@ exports[`remote content allowed > reader: word html with its own dark styles 1`]
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1021,6 +1076,7 @@ exports[`remote content allowed > reader: word html with its own dark styles 1`]
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1077,6 +1133,9 @@ exports[`remote content blocked > conversation: hostile html with cid parts 1`] 
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1085,6 +1144,7 @@ exports[`remote content blocked > conversation: hostile html with cid parts 1`] 
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1162,6 +1222,9 @@ exports[`remote content blocked > conversation: nested eml 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1170,6 +1233,7 @@ exports[`remote content blocked > conversation: nested eml 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1233,6 +1297,9 @@ exports[`remote content blocked > conversation: plugin-rendered body 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1241,6 +1308,7 @@ exports[`remote content blocked > conversation: plugin-rendered body 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1318,6 +1386,9 @@ exports[`remote content blocked > conversation: tnef attachment 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1326,6 +1397,7 @@ exports[`remote content blocked > conversation: tnef attachment 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1379,6 +1451,9 @@ exports[`remote content blocked > conversation: word html with its own dark styl
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1387,6 +1462,7 @@ exports[`remote content blocked > conversation: word html with its own dark styl
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0; padding-right: 0; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1443,6 +1519,9 @@ exports[`remote content blocked > reader: hostile html with cid parts 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1451,6 +1530,7 @@ exports[`remote content blocked > reader: hostile html with cid parts 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1528,6 +1608,9 @@ exports[`remote content blocked > reader: nested eml 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1536,6 +1619,7 @@ exports[`remote content blocked > reader: nested eml 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1599,6 +1683,9 @@ exports[`remote content blocked > reader: plugin-rendered body 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1607,6 +1694,7 @@ exports[`remote content blocked > reader: plugin-rendered body 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1684,6 +1772,9 @@ exports[`remote content blocked > reader: tnef attachment 1`] = `
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1692,6 +1783,7 @@ exports[`remote content blocked > reader: tnef attachment 1`] = `
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to
@@ -1745,6 +1837,9 @@ exports[`remote content blocked > reader: word html with its own dark styles 1`]
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -1753,6 +1848,7 @@ exports[`remote content blocked > reader: word html with its own dark styles 1`]
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: 1rem 1.25rem; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: #ffffff; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: 0.75rem; padding-right: 0.75rem; } }
+  
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to

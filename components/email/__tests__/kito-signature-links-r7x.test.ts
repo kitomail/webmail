@@ -5,7 +5,7 @@ import { SignatureBlock } from '../signature-block';
 import { buildSignatureBlock } from '@/components/email/signature-markers';
 import { SIGNATURE_BLOCK_MARKER } from '@/components/email/signature-markers';
 import { serializeEditorContent } from '../quoted-html';
-import { KITO_DARK_LINK, KITO_DARK_LINK_CSS, markDarkLinks } from '@/lib/kito-signature-links';
+import { KITO_DARK_LINK, KITO_DARK_LINK_CSS, KITO_SIGNATURE_EDGE_CSS, markDarkLinks } from '@/lib/kito-signature-links';
 
 const box = (html: string) => {
   const root = document.createElement('div');
@@ -46,7 +46,7 @@ describe('signature links on the dark page (kitomail)', () => {
     });
     const shadow = editor.view.dom.querySelector(`[${SIGNATURE_BLOCK_MARKER}]`)!.shadowRoot!;
     expect(marked(shadow)).toEqual(['us']);
-    expect(shadow.querySelector('style')!.textContent).toBe(KITO_DARK_LINK_CSS);
+    expect(shadow.querySelector('style')!.textContent).toBe(KITO_DARK_LINK_CSS + KITO_SIGNATURE_EDGE_CSS);
     const sent = serializeEditorContent(editor);
     expect(sent).toContain('color:#534474');
     expect(sent).not.toContain('kito');

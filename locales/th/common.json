@@ -231,7 +231,9 @@
     "hours_ago": "{count} ชั่วโมงที่แล้ว",
     "hours_ago_plural": "{count} ชั่วโมงที่แล้ว",
     "days_ago": "{count} วันที่แล้ว",
-    "days_ago_plural": "{count} วันที่แล้ว"
+    "days_ago_plural": "{count} วันที่แล้ว",
+    "this_month": "เดือนนี้",
+    "this_week": "สัปดาห์นี้"
   },
   "command_palette": {
     "title": "แถบคำสั่งด่วน (Command palette)",
@@ -1077,7 +1079,9 @@
       "previous": "หน้าก่อนหน้า",
       "next": "หน้าถัดไป",
       "position": "{more, select, yes {หน้า {page} จาก {pages} หรือมากกว่า} other {หน้า {page} จาก {pages}}}"
-    }
+    },
+    "no_more_emails": "ไม่มีอีเมลเพิ่มเติมแล้ว",
+    "group_by_date": "จัดกลุ่มตามวันที่"
   },
   "category_tab_strip": {
     "earlier": "หมวดหมู่ก่อนหน้า",
@@ -1091,7 +1095,8 @@
     "moved_to_trash": "ย้ายไปถังขยะแล้ว",
     "moved_to": "ย้ายไปยัง {mailbox} แล้ว",
     "moved_count_to": "{count, plural, other {ย้าย # อีเมลไปยัง {mailbox} แล้ว}}",
-    "new_folder_title": "สร้างโฟลเดอร์ใหม่"
+    "new_folder_title": "สร้างโฟลเดอร์ใหม่",
+    "new_subfolder_title": "สร้างโฟลเดอร์ย่อยใหม่"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {เก็บถาวร # การสนทนาแล้ว}}",
@@ -1287,7 +1292,9 @@
     "mark_all_confirm": "ต้องการทำเครื่องหมายข้อความที่ยังไม่อ่านทั้งหมดในบัญชีส่วนตัวของคุณว่าอ่านแล้วหรือไม่? ย้อนกลับไม่ได้",
     "name_in": "โฟลเดอร์ใหม่ใน {parent}",
     "name_rename": "ชื่อใหม่ของ {name}",
-    "name_taken": "มีโฟลเดอร์ชื่อนี้อยู่แล้ว"
+    "name_taken": "มีโฟลเดอร์ชื่อนี้อยู่แล้ว",
+    "prompt_new_subfolder": "ระบุชื่อสำหรับโฟลเดอร์ย่อยใหม่",
+    "prompt_rename": "ระบุชื่อใหม่สำหรับโฟลเดอร์นี้"
   },
   "mail_p2_folders": {
     "all_folders": "โฟลเดอร์ทั้งหมด",
@@ -3124,7 +3131,10 @@
     "fit_width": "พอดีความกว้าง",
     "pdf_password": "PDF นี้มีรหัสผ่านป้องกันอยู่",
     "pdf_damaged": "PDF นี้เสียหายและไม่สามารถแสดงได้",
-    "always_open_account": "เปิดบัญชีนี้เสมอ"
+    "always_open_account": "เปิดบัญชีนี้เสมอ",
+    "rename_title": "เปลี่ยนชื่อ",
+    "sidebar_hint": "ติดดาวโฟลเดอร์และเปิดไฟล์เพื่อค้นหาได้อย่างรวดเร็วที่นี่",
+    "selection_actions": "การดำเนินการกับรายการที่เลือก"
   },
   "ux_pim_files": {
     "conflict_title": "{name} มีอยู่แล้ว",
@@ -4427,7 +4437,13 @@
       "online_service_url": "ที่อยู่",
       "anniversary_date": "วันที่",
       "anniversary_kind": "โอกาส",
-      "personal_info_kind": "ประเภท"
+      "personal_info_kind": "ประเภท",
+      "discard_title": "ละทิ้งการเปลี่ยนแปลงหรือไม่?",
+      "discard_message": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก",
+      "discard": "ละทิ้ง",
+      "keep_editing": "แก้ไขต่อ",
+      "addresses": "ที่อยู่",
+      "section_address_book": "สมุดที่อยู่"
     },
     "groups": {
       "create": "กลุ่มใหม่",
@@ -4451,7 +4467,8 @@
       "send_email_cc": "สำเนา (Cc)",
       "send_email_bcc": "สำเนาลับ (Bcc)",
       "no_member_emails": "กลุ่มนี้ไม่มีสมาชิกที่มีที่อยู่อีเมล",
-      "contacts_kept": "ผู้ติดต่อในกลุ่มจะยังคงอยู่"
+      "contacts_kept": "ผู้ติดต่อในกลุ่มจะยังคงอยู่",
+      "delete_message": "กลุ่มจะถูกลบ ผู้ติดต่อในกลุ่มจะยังคงอยู่"
     },
     "import": {
       "title": "นำเข้าผู้ติดต่อ",
@@ -4486,7 +4503,8 @@
       "adding_contacts": "กำลังเพิ่มผู้ติดต่อ {count, plural, one {1 รายการ} other {# รายการ}}",
       "moving_contacts": "กำลังย้ายผู้ติดต่อ {count, plural, one {1 รายการ} other {# รายการ}}",
       "added_to_group": "เพิ่มผู้ติดต่อในกลุ่มแล้ว",
-      "clear": "ล้างการเลือก"
+      "clear": "ล้างการเลือก",
+      "delete": "ลบ"
     },
     "toast": {
       "created": "สร้างผู้ติดต่อแล้ว",
@@ -4545,7 +4563,8 @@
       "open": "เปิดผู้ติดต่อ",
       "menu": "เปิดเมนูของผู้ติดต่อ"
     },
-    "category_taken": "มีหมวดหมู่ชื่อนี้อยู่แล้ว"
+    "category_taken": "มีหมวดหมู่ชื่อนี้อยู่แล้ว",
+    "delete_details_message": "ที่อยู่อีเมล หมายเลขโทรศัพท์ บันทึก และรายละเอียดอื่นทั้งหมดจะถูกลบ คุณไม่สามารถเลิกทำได้"
   },
   "ux_pim_contact": {
     "context_private": "บ้าน",
@@ -4688,7 +4707,8 @@
       "expand": "ขยาย",
       "restore_size": "คืนขนาดเดิม",
       "find_a_time": "หาเวลา",
-      "description_example": "วาระ ลิงก์ บันทึก"
+      "description_example": "วาระ ลิงก์ บันทึก",
+      "all_day_event": "กิจกรรมตลอดวัน"
     },
     "participants": {
       "availability": {
@@ -4726,7 +4746,8 @@
       "limit_warning": "มีผู้เข้าร่วมมากกว่า {max, plural, one {# คน} other {# คน}} (รวมผู้จัด): เซิร์ฟเวอร์อาจปฏิเสธการบันทึกกิจกรรมนี้ ผู้ดูแลระบบสามารถเพิ่มขีดจำกัดได้",
       "count": "{count, plural, one {ผู้เข้าร่วม 1 คน} other {ผู้เข้าร่วม # คน}}",
       "optional": "ไม่บังคับ",
-      "optional_role": "ไม่บังคับ"
+      "optional_role": "ไม่บังคับ",
+      "respond_below": "ตอบกลับโดยใช้ปุ่มด้านล่าง"
     },
     "recurrence": {
       "title": "การทำซ้ำ",
@@ -4810,7 +4831,11 @@
       "delete_all_tasks": "ลบงานทั้งหมด"
     },
     "discard": {
-      "done": "ละทิ้งการเปลี่ยนแปลงแล้ว"
+      "done": "ละทิ้งการเปลี่ยนแปลงแล้ว",
+      "title": "ละทิ้งการเปลี่ยนแปลงหรือไม่?",
+      "message": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก",
+      "keep": "แก้ไขต่อ",
+      "confirm": "ละทิ้ง"
     },
     "delete_dialog": {
       "event_title": "ลบกิจกรรมหรือไม่?",
@@ -4819,7 +4844,8 @@
       "task_message": "“{title}” จะถูกลบ และไม่สามารถเรียกคืนได้",
       "subscription_title": "ยกเลิกการสมัครรับปฏิทินหรือไม่?",
       "confirm": "ลบ",
-      "others_cancellation": "{count, plural, other {ผู้เข้าร่วมอีก {count} คนจะได้รับแจ้งการยกเลิก }}"
+      "others_cancellation": "{count, plural, other {ผู้เข้าร่วมอีก {count} คนจะได้รับแจ้งการยกเลิก }}",
+      "task_title": "ลบงานหรือไม่?"
     },
     "attachments": {
       "title": "ไฟล์แนบ",
@@ -5254,7 +5280,8 @@
     "caldav_title": "ที่อยู่สำหรับแอปอื่น (CalDAV)",
     "caldav_hint": "เพิ่มที่อยู่นี้ใน Thunderbird, ปฏิทินของ Apple หรือ DAVx⁵ เพื่อซิงค์ปฏิทินของคุณ",
     "caldav_shared_by": "แชร์โดย {name}:",
-    "freebusy_description": "ผู้ที่คุณแชร์ด้วยจะเห็นว่าคุณไม่ว่างเมื่อใด แต่ไม่เห็นรายละเอียดกิจกรรม ฟีเจอร์หาเวลาใช้ข้อมูลนี้"
+    "freebusy_description": "ผู้ที่คุณแชร์ด้วยจะเห็นว่าคุณไม่ว่างเมื่อใด แต่ไม่เห็นรายละเอียดกิจกรรม ฟีเจอร์หาเวลาใช้ข้อมูลนี้",
+    "rename_confirm": "เปลี่ยนชื่อ"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "รายการ",
@@ -8321,7 +8348,8 @@
       "edit": "แก้ไขที่อยู่",
       "modal_title": "ที่อยู่อีเมลของคุณ",
       "offer_new_mail": "แสดงสำหรับอีเมลใหม่ ปิด: ใช้เฉพาะตอบกลับอีเมลที่ส่งมาที่ที่อยู่นี้",
-      "offer_new_mail_named": "แสดง {address} สำหรับอีเมลใหม่"
+      "offer_new_mail_named": "แสดง {address} สำหรับอีเมลใหม่",
+      "label": "ที่อยู่ของคุณ"
     },
     "signatures": {
       "title": "ลายเซ็น",

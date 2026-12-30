@@ -19,6 +19,7 @@ import type { RevealTime } from "@/hooks/use-display-hours";
 import { debug } from "@/lib/debug";
 import { isRecurringEvent } from "@/components/calendar/series-scope";
 import { calendarItemRect } from "@/components/calendar/calendar-anchor";
+import { kitoShowSavedCalendar } from "@/lib/kito-show-saved-calendar";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData, useCalendarIdentity } from "@/components/calendar/use-calendar-data";
 import type { useCalendarEditors } from "@/components/calendar/use-calendar-editors";
@@ -33,7 +34,7 @@ type SeriesChange =
   | { type: "delete"; event: CalendarEvent; sendScheduling?: boolean; fromEditor?: boolean };
 
 export function useCalendarSave(
-  { t, describeError, tOffline, client }: ReturnType<typeof useCalendarShell>,
+  { t, describeError, tOffline, client, isMobile }: ReturnType<typeof useCalendarShell>,
   { events, createEvent, updateEvent, deleteEvent }: ReturnType<typeof useCalendarData>,
   { rememberEventCalendar, userEmailsFor, resolveContactName }: ReturnType<typeof useCalendarIdentity>,
   { setShowEventModal, confirmAction, editEvent, setEditEvent,
@@ -150,7 +151,8 @@ export function useCalendarSave(
         setShowEventModal(false);
         setEditEvent(null);
       }
-      toast.success(t(action.type === "edit" ? "notifications.event_updated" : "notifications.event_deleted"));
+      // kitomail (r8i): not for one of a series moved with the finger on the phone.
+      if (action.type === "delete" || action.fromEditor || !isMobile) toast.success(t(action.type === "edit" ? "notifications.event_updated" : "notifications.event_deleted"));
       try {
         // The series' account only: the calendars shared with the user
         // didn't change (#1857).
@@ -167,7 +169,7 @@ export function useCalendarSave(
     }
   }, [
     client, updateEvent, deleteEvent, createEvent, findMasterEvent, userEmailsFor, resolveContactName,
-    refetchCurrentRange, describeError, t, tOffline, setShowEventModal, setEditEvent,
+    refetchCurrentRange, describeError, t, tOffline, setShowEventModal, setEditEvent, isMobile,
   ]);
 
   const handleSaveEvent = useCallback(async (data: Partial<CalendarEvent>, requestedScheduling?: boolean, editor?: EventEditorState, scope: RecurrenceEditScope = "this") => {
@@ -188,6 +190,7 @@ export function useCalendarSave(
           }
           // false: a plugin stopped it and said why; the form stays open.
           if (!(await updateEvent(client, editEvent.id, data, sendSchedulingMessages))) return;
+          kitoShowSavedCalendar(data.calendarIds);
           if (data.start) {
             // An all-day event keeps the hours in view (#1970).
             focusCalendarOnEvent({ start: data.start, showWithoutTime: data.showWithoutTime ?? editEvent.showWithoutTime });
@@ -203,6 +206,7 @@ export function useCalendarSave(
           const pickedId = Object.keys(data.calendarIds ?? {})[0];
           const picked = pickedId ? useCalendarStore.getState().calendars.find((c) => c.id === pickedId) : undefined;
           if (picked) rememberEventCalendar(picked);
+          kitoShowSavedCalendar(created.calendarIds);
           focusCalendarOnEvent(created);
           setJustSaved({ id: created.id, marked: true });
           if (sendSchedulingMessages) {
@@ -266,7 +270,7 @@ function keepEventClearOfToast(eventId: string, toastId: string): void {
 }
 
 export function useCalendarMutations(
-  { t, describeError, client }: ReturnType<typeof useCalendarShell>,
+  { t, describeError, client, isMobile }: ReturnType<typeof useCalendarShell>,
   { events, updateEvent, deleteEvent, rsvpEvent, timeFormat }: ReturnType<typeof useCalendarData>,
   { userEmailsFor, resolveContactName }: ReturnType<typeof useCalendarIdentity>,
   { setShowEventModal, editEvent, setEditEvent, pendingScopeAction, setPendingScopeAction,
@@ -417,6 +421,8 @@ export function useCalendarMutations(
       toast.error(describeError(error, t(kind === "resize" ? "notifications.event_resize_error" : "notifications.event_move_error")));
       return;
     }
+    // kitomail (r8i): on the phone the event is where the finger put it, that says it all.
+    if (isMobile) return;
     const before: Partial<CalendarEvent> = { start: event.start, duration: event.duration };
     if (updates.timeZone !== undefined) before.timeZone = event.timeZone;
     // The move asked the attendees again; back at the old time their answers count as before.
@@ -434,7 +440,7 @@ export function useCalendarMutations(
     keepEventClearOfToast(event.id, shown);
   }, [
     client, updateEvent, resolveContactName, describeError, t, userEmailsFor, askMove,
-    movedWhen, setPendingScopeAction,
+    movedWhen, setPendingScopeAction, isMobile,
   ]);
 
   const handleRsvp = useCallback(async (eventId: string, participantId: string, status: CalendarParticipant['participationStatus'], sentBy?: string) => {

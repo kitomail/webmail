@@ -18,7 +18,7 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
 const { FileListView } = await import('../file-views');
-const { FilesHeader } = await import('../files-header');
+const { KitoFilesHead } = await import('../kito-files-head');
 
 const file = (name: string): FileResource => ({
   id: name, name, serverName: name, isDirectory: false, contentType: 'text/plain', contentLength: 10,
@@ -100,7 +100,7 @@ describe('files list on the phone', () => {
 describe('files head on the phone', () => {
   it('turns into Mail\'s selection head with the actions floating at the bottom', () => {
     const sel = selection();
-    render(<FilesHeader {...headerProps()} selection={sel} />);
+    render(<KitoFilesHead {...headerProps()} selection={sel} />);
     const head = document.querySelector('header[data-kito-select-head]') as HTMLElement;
     expect(head).not.toBeNull();
     fireEvent.click(within(head).getByText('select_all'));
@@ -118,25 +118,25 @@ describe('files head on the phone', () => {
   });
 
   it('the selection mode with nothing ticked shows "0 selected" and ✕ but no bar (r5r)', () => {
-    render(<FilesHeader {...headerProps()} selection={selection({ count: 0, fileCount: 0 })} />);
+    render(<KitoFilesHead {...headerProps()} selection={selection({ count: 0, fileCount: 0 })} />);
     expect(document.querySelector('header[data-kito-select-head]')).not.toBeNull();
     expect(screen.queryByTestId('kito-files-select-bar')).toBeNull();
   });
 
   it('leaves Select all out once everything is ticked', () => {
-    render(<FilesHeader {...headerProps()} selection={selection({ onSelectAll: undefined })} />);
+    render(<KitoFilesHead {...headerProps()} selection={selection({ onSelectAll: undefined })} />);
     expect(screen.queryByText('select_all')).toBeNull();
   });
 
   it('keeps the trash on its own bar', () => {
-    render(<FilesHeader {...headerProps()} selection={selection({ trash: true })} />);
+    render(<KitoFilesHead {...headerProps()} selection={selection({ trash: true })} />);
     expect(document.querySelector('header[data-kito-select-head]')).toBeNull();
     expect(screen.getByRole('toolbar', { name: 'selection_actions' })).not.toBeNull();
   });
 
   it('opens the search in the same pill: no ←, ☰ and ⋮ stay, ✕ empties and closes (r4e)', () => {
     const props = headerProps();
-    render(<FilesHeader {...props} selection={null} onMenuClick={vi.fn()} />);
+    render(<KitoFilesHead {...props} selection={null} onMenuClick={vi.fn()} />);
     fireEvent.click(screen.getByLabelText('search_placeholder'));
     const head = document.querySelector('[data-kito-files-head]') as HTMLElement;
     expect(head.hasAttribute('data-kito-files-searching')).toBe(true);
@@ -153,7 +153,7 @@ describe('files head on the phone', () => {
 
 describe('files pill on the phone like Mail (r6r)', () => {
   it('holds ☰, a search field, ⋮ and no path or magnifier button', () => {
-    render(<FilesHeader {...headerProps()} crumbs={[{ id: null, name: 'my_files', path: '/' }, { id: 't1', name: 'Test1', path: '/Test1' }]} selection={null} />);
+    render(<KitoFilesHead {...headerProps()} crumbs={[{ id: null, name: 'my_files', path: '/' }, { id: 't1', name: 'Test1', path: '/Test1' }]} selection={null} />);
     const head = document.querySelector('[data-kito-files-head]') as HTMLElement;
     expect(head.hasAttribute('data-kito-files-mailstyle')).toBe(true);
     expect(head.querySelector('nav')).toBeNull();
@@ -165,7 +165,7 @@ describe('files pill on the phone like Mail (r6r)', () => {
   });
 
   it('has no Paste or Empty trash button in the pill', () => {
-    render(<FilesHeader {...headerProps()} clipboardCount={2} emptyTrash={{ onEmpty: vi.fn(), disabled: false }} selection={null} />);
+    render(<KitoFilesHead {...headerProps()} clipboardCount={2} emptyTrash={{ onEmpty: vi.fn(), disabled: false }} selection={null} />);
     const head = document.querySelector('[data-kito-files-head]') as HTMLElement;
     expect(within(head).queryByTitle('paste_here')).toBeNull();
     expect(within(head).queryByTitle('empty_trash')).toBeNull();
@@ -174,7 +174,7 @@ describe('files pill on the phone like Mail (r6r)', () => {
   it('offers Paste on top and Empty trash at the bottom of the ⋮, only while they apply', () => {
     const onPaste = vi.fn();
     const onEmpty = vi.fn();
-    render(<FilesHeader {...headerProps()} clipboardCount={2} onPaste={onPaste} emptyTrash={{ onEmpty, disabled: false }} selection={null} />);
+    render(<KitoFilesHead {...headerProps()} clipboardCount={2} onPaste={onPaste} emptyTrash={{ onEmpty, disabled: false }} selection={null} />);
     fireEvent.click(screen.getAllByLabelText('more')[0]);
     const items = screen.getAllByRole('menuitem').map((el) => el.textContent ?? '');
     expect(items[0]).toContain('paste_count');
@@ -186,7 +186,7 @@ describe('files pill on the phone like Mail (r6r)', () => {
   });
 
   it('leaves them out of the ⋮ when there is nothing to paste and no trash', () => {
-    render(<FilesHeader {...headerProps()} selection={null} />);
+    render(<KitoFilesHead {...headerProps()} selection={null} />);
     fireEvent.click(screen.getAllByLabelText('more')[0]);
     expect(screen.queryByText('paste_count')).toBeNull();
     expect(screen.queryByText('empty_trash')).toBeNull();

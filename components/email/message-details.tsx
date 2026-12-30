@@ -11,6 +11,7 @@ import { getSecurityStatus, getSenderVerification, isImportedMessage, spamVerdic
 import { AlertTriangle, ShieldCheck, ChevronDown, ChevronUp, ShieldAlert, CheckCircle, CircleDashed } from "@/components/icons";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { BreakableAddress } from "@/components/ui/breakable-address";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { sameAddress, shownSender } from "@/lib/sender-name";
 import { BrandVerifiedBadge } from "@/components/email/brand-verified-badge";
 import { ExternalSenderChip } from "./external-sender-chip";
@@ -98,7 +99,8 @@ export function senderCheckText(email: Email, t: Translate) {
  * "Show details" switch. The open message and every unfolded message of a
  * conversation show the same line (#1743). The phone gives To and CC a
  * line each (the first recipient and the rest as a count), keeps them
- * from wrapping, and puts the details behind a chevron.
+ * from wrapping, and puts the details behind a chevron. kitomail's phone
+ * keeps its one line for all of them, with BCC left to the details.
  */
 export function MessageRecipientsLine({
   email,
@@ -119,12 +121,13 @@ export function MessageRecipientsLine({
 }) {
   const t = useTranslations('email_viewer');
   const isOwn = useIsMe(currentUserEmail);
+  const kitoPhone = useKitoPhone();
 
   // The phone never wraps a recipient over several lines: To shows two and
   // CC two, each with a clickable count of the rest. The count and the
   // chevron open the same details panel, which holds the full list with
   // every address.
-  if (phone) {
+  if (phone && !kitoPhone) {
     const to = email.to ?? [];
     const cc = email.cc ?? [];
     // The second name keeps a floor of room ("Bob" stays whole beside a
@@ -207,7 +210,7 @@ export function MessageRecipientsLine({
   }
 
   return (
-    <div className={cn("flex items-center text-sm text-muted-foreground flex-wrap", "mt-1 gap-2", className)} data-message-recipients="">
+    <div className={cn("flex items-center text-sm text-muted-foreground flex-wrap", phone ? "mt-0.5 gap-1" : "mt-1 gap-2", className)} data-message-recipients="">
       {email.to && email.to.length > 0 && (
         <>
           <span>{t('recipient_to_prefix')}</span>
@@ -239,7 +242,7 @@ export function MessageRecipientsLine({
           )}
         </>
       )}
-      {email.bcc && email.bcc.length > 0 && (
+      {!phone && email.bcc && email.bcc.length > 0 && (
         <>
           <span className="text-muted-foreground">|</span>
           <span>{t('bcc')}:</span>

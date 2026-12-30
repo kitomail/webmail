@@ -27,13 +27,14 @@ const props = {
 };
 
 describe('no contacts yet: the icon (kitomail r5j, 17.12.2026)', () => {
-  it('shows the people of the navigation bar on the phone, the address book elsewhere', () => {
+  // Bulwark 1.26 draws the people everywhere.
+  it('shows the people of the navigation bar, on the phone and elsewhere', () => {
     phone = true;
     const { container, unmount } = render(<ContactList {...props} />);
     expect(container.querySelector('[data-kito-empty-icon] svg.tabler-icon-users')).not.toBeNull();
     unmount();
     phone = false;
     const desk = render(<ContactList {...props} />);
-    expect(desk.container.querySelector('[data-kito-empty-icon] svg.tabler-icon-address-book')).not.toBeNull();
+    expect(desk.container.querySelector('[data-kito-empty-icon] svg.tabler-icon-users')).not.toBeNull();
   });
 });

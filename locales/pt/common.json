@@ -583,7 +583,9 @@
       "previous": "Página anterior",
       "next": "Próxima página",
       "position": "{more, select, yes {Página {page} de {pages} ou mais} other {Página {page} de {pages}}}"
-    }
+    },
+    "no_more_emails": "Não há mais e-mails para carregar",
+    "group_by_date": "Agrupar por data"
   },
   "category_tab_strip": {
     "earlier": "Categorias anteriores",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Movido para a lixeira",
     "moved_to": "Movido para {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail movido para {mailbox}} other {# e-mails movidos para {mailbox}}}",
-    "new_folder_title": "Nova pasta"
+    "new_folder_title": "Nova pasta",
+    "new_subfolder_title": "Nova subpasta"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversa arquivada} other {# conversas arquivadas}}",
@@ -1764,7 +1767,9 @@
     "hours_ago": "{count} hora atrás",
     "hours_ago_plural": "{count} horas atrás",
     "days_ago": "{count} dia atrás",
-    "days_ago_plural": "{count} dias atrás"
+    "days_ago_plural": "{count} dias atrás",
+    "this_month": "Este mês",
+    "this_week": "Esta semana"
   },
   "language": {
     "title": "Idioma",
@@ -4442,7 +4447,9 @@
     "mark_all_confirm": "Marcar todas as mensagens não lidas da sua conta pessoal como lidas? Não é possível desfazer.",
     "name_in": "Nova pasta em {parent}",
     "name_rename": "Novo nome para {name}",
-    "name_taken": "Já existe uma pasta com este nome."
+    "name_taken": "Já existe uma pasta com este nome.",
+    "prompt_new_subfolder": "Digite um nome para a nova subpasta.",
+    "prompt_rename": "Digite um novo nome para esta pasta."
   },
   "mail_p2_folders": {
     "all_folders": "Todas as pastas",
@@ -5030,7 +5037,13 @@
       "online_service_url": "Endereço",
       "anniversary_date": "Data",
       "anniversary_kind": "Ocasião",
-      "personal_info_kind": "Tipo"
+      "personal_info_kind": "Tipo",
+      "discard_title": "Descartar alterações?",
+      "discard_message": "Suas alterações não foram salvas.",
+      "discard": "Descartar",
+      "keep_editing": "Continuar editando",
+      "addresses": "Endereços",
+      "section_address_book": "Catálogo de endereços"
     },
     "groups": {
       "create": "Novo grupo",
@@ -5054,7 +5067,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Cco",
       "no_member_emails": "Este grupo não tem membros com endereço de e-mail.",
-      "contacts_kept": "Os contatos nele são mantidos."
+      "contacts_kept": "Os contatos nele são mantidos.",
+      "delete_message": "O grupo será excluído. Os contatos nele são mantidos."
     },
     "import": {
       "title": "Importar contatos",
@@ -5089,7 +5103,8 @@
       "adding_contacts": "Adicionando {count, plural, one {1 contato} other {# contatos}}",
       "moving_contacts": "Movendo {count, plural, one {1 contato} other {# contatos}}",
       "added_to_group": "Contatos adicionados ao grupo",
-      "clear": "Limpar seleção"
+      "clear": "Limpar seleção",
+      "delete": "Excluir"
     },
     "toast": {
       "created": "Contato criado",
@@ -5150,7 +5165,8 @@
     },
     "open_categories": "Abrir categorias",
     "row_actions": "Ações para {name}",
-    "category_taken": "Já existe uma categoria com este nome."
+    "category_taken": "Já existe uma categoria com este nome.",
+    "delete_details_message": "Endereços de e-mail, telefones, notas e todos os outros dados serão excluídos. Não é possível desfazer."
   },
   "ux_pim_contact": {
     "context_private": "Residencial",
@@ -5293,7 +5309,8 @@
       "expand": "Expandir",
       "restore_size": "Restaurar tamanho",
       "find_a_time": "Encontrar um horário",
-      "description_example": "Pauta, links, notas"
+      "description_example": "Pauta, links, notas",
+      "all_day_event": "Evento de dia inteiro"
     },
     "participants": {
       "availability": {
@@ -5331,7 +5348,8 @@
       "limit_warning": "Mais de {max, plural, one {# participante} other {# participantes}}, incluindo o organizador: o servidor pode se recusar a salvar este evento. Um administrador pode aumentar o limite.",
       "count": "{count, plural, one {# participante} other {# participantes}}",
       "optional": "Opcional",
-      "optional_role": "opcional"
+      "optional_role": "opcional",
+      "respond_below": "Responda com os botões abaixo"
     },
     "recurrence": {
       "title": "Recorrência",
@@ -5415,7 +5433,11 @@
       "delete_all_tasks": "Excluir todas as tarefas"
     },
     "discard": {
-      "done": "Alterações descartadas"
+      "done": "Alterações descartadas",
+      "title": "Descartar alterações?",
+      "message": "Suas alterações não foram salvas.",
+      "keep": "Continuar editando",
+      "confirm": "Descartar"
     },
     "delete_dialog": {
       "event_title": "Excluir evento?",
@@ -5424,7 +5446,8 @@
       "task_message": "\"{title}\" será excluída. Isso não pode ser desfeito.",
       "subscription_title": "Cancelar assinatura do calendário?",
       "confirm": "Excluir",
-      "others_cancellation": "{count, plural, one {O outro participante recebe um cancelamento.} other {Os outros {count} participantes recebem um cancelamento.}}"
+      "others_cancellation": "{count, plural, one {O outro participante recebe um cancelamento.} other {Os outros {count} participantes recebem um cancelamento.}}",
+      "task_title": "Excluir tarefa?"
     },
     "attachments": {
       "title": "Anexos",
@@ -5859,7 +5882,8 @@
     "caldav_title": "Endereço para outros apps (CalDAV)",
     "caldav_hint": "Adicione este endereço no Thunderbird, no Calendário da Apple ou no DAVx⁵ para sincronizar os seus calendários.",
     "caldav_shared_by": "Compartilhado por {name}:",
-    "freebusy_description": "Quem recebe o compartilhamento vê quando você está ocupado, não quais são seus eventos. “Encontrar um horário” usa isso."
+    "freebusy_description": "Quem recebe o compartilhamento vê quando você está ocupado, não quais são seus eventos. “Encontrar um horário” usa isso.",
+    "rename_confirm": "Renomear"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lista",
@@ -6195,7 +6219,10 @@
     "fit_width": "Ajustar à largura",
     "pdf_password": "Este PDF está protegido por uma palavra-passe.",
     "pdf_damaged": "Este PDF está danificado e não pode ser mostrado.",
-    "always_open_account": "Abrir sempre esta conta"
+    "always_open_account": "Abrir sempre esta conta",
+    "rename_title": "Renomear",
+    "sidebar_hint": "Adicione estrelas a pastas e abra arquivos para encontrá-los aqui.",
+    "selection_actions": "Ações para os itens selecionados"
   },
   "ux_pim_files": {
     "conflict_title": "{name} já existe.",
@@ -8326,7 +8353,8 @@
       "edit": "Editar endereço",
       "modal_title": "Seus endereços de e-mail",
       "offer_new_mail": "Oferecer para e-mails novos. Desligado: só para responder a e-mails enviados para este endereço.",
-      "offer_new_mail_named": "Oferecer {address} para e-mails novos"
+      "offer_new_mail_named": "Oferecer {address} para e-mails novos",
+      "label": "Seus endereços"
     },
     "signatures": {
       "title": "Assinaturas",

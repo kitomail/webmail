@@ -7,6 +7,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { useToastStore } from '@/stores/toast-store';
 import type { Calendar } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true } };
+});
+
 // Shared calendars in Settings > Calendar management.
 
 vi.mock('next-intl', async () => (await import('@/lib/__tests__/helpers/next-intl')).keysWithValues());

@@ -43,7 +43,7 @@ describe('file preview on the phone', () => {
   });
 
   it('puts the header extras (Print, Open in new tab) into the bar too', () => {
-    shell({ actions: <button type="button" aria-label="print">P</button> });
+    shell({ menuActions: [{ id: 'print', label: 'print', icon: () => null, onClick: vi.fn() }] });
     const bar = screen.getByTestId('kito-preview-bar');
     expect(within(bar).getByRole('button', { name: 'print' })).toBeInTheDocument();
   });

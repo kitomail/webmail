@@ -127,18 +127,7 @@ describe('names typed in the list', () => {
     expect(popup()).toBeNull();
   });
 
-  it('gives a text file its extension only when none was typed', async () => {
-    open();
-    let input = await newItem('files_new_text_file');
-    fireEvent.change(input, { target: { value: 'todo' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    await row('todo.txt');
-    await waitFor(() => expect(screen.queryByTestId('files-name-field')).toBeNull());
-    input = await newItem('files_new_text_file');
-    fireEvent.change(input, { target: { value: 'readme.md' } });
-    fireEvent.keyDown(input, { key: 'Enter' });
-    await row('readme.md');
-  });
+  // kitomail: no "new text file" (new-file-menu.tsx), so no test of its name either.
 
   it('makes the folder where the name was typed when another folder opens meanwhile', async () => {
     const { client } = open();

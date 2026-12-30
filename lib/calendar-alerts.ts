@@ -113,7 +113,7 @@ export interface AlertRow {
   unit: AlertUnit;
   action: AlertAction;
   /** The alert the row was read from: a row left as it was keeps that alert, under its id. */
-  source?: { alertId: string; value: number; unit: AlertUnit; action: AlertAction };
+  source?: { alertId: string; value: number; unit: AlertUnit; action: AlertAction; nine?: boolean };
   /** kitomail: at nine in the morning, for all-day events (days and weeks before, or on the day). */
   nine?: boolean;
   /** kitomail: made for an all-day event (kitoRowFor). */
@@ -190,7 +190,7 @@ export function alertsToRows(alerts: Record<string, CalendarEventAlert> | null |
   const preserved: Record<string, CalendarEventAlert> = {};
   for (const [id, alert] of Object.entries(alerts ?? {})) {
     const row = describeAlert(alert, allDay);
-    if (row) rows.push({ ...newAlertRow(row.value, row.unit, row.action), ...(allDay ? { nine: row.nine, allDay } : {}), source: { alertId: id, value: row.value, unit: row.unit, action: row.action } });
+    if (row) rows.push({ ...newAlertRow(row.value, row.unit, row.action), ...(allDay ? { nine: row.nine, allDay } : {}), source: { alertId: id, value: row.value, unit: row.unit, action: row.action, ...(row.nine ? { nine: true } : {}) } });
     else preserved[id] = alert;
   }
   return { rows, preserved };

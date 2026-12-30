@@ -24,6 +24,7 @@ import {
 } from "@/components/icons";
 import { CALENDAR_VIEWS } from "@/lib/boot-skeleton/surfaces";
 import { cn } from "@/lib/cn";
+import { KitoCalBoot } from "@/components/kitomail/calendar-boot/kito-cal-boot";
 import { Bar, Block, Circle, Line, repeat, textWidth } from "./kit";
 import { SidebarHeadingSkeleton, SidebarHeadSkeleton, SidebarRowSkeleton } from "./sidebar-skeleton";
 import { AppShellSkeleton, MV_CARD_ROW, type RailLabels } from "./shell";
@@ -538,13 +539,15 @@ export function CalendarSkeletonBody({ text }: { text?: CalendarSkeletonText }) 
       <div className="flex flex-1 min-w-0 min-h-0">
         <SidebarSkeleton text={text} />
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          {/* kitomail (r8d): the phone's calendar in Mizu; kitomail.css shows it there and hides the rest. */}
+          <KitoCalBoot text={text} />
           <ToolbarSkeleton text={text} />
           <div className="relative flex flex-1 overflow-hidden isolate">
             <div className="flex flex-1 min-w-0">
               <CalendarViewSkeleton text={text} />
             </div>
             {/* The floating create button of a phone. */}
-            <span className="desk:hidden absolute bottom-4 end-4 z-40 flex items-center justify-center h-14 w-14 rounded-full shadow-lg bg-primary text-primary-foreground">
+            <span data-sk-fab="plus" className="desk:hidden absolute bottom-4 end-4 z-40 flex items-center justify-center h-14 w-14 rounded-full shadow-lg bg-primary text-primary-foreground">
               <Plus className="h-6 w-6" />
             </span>
           </div>

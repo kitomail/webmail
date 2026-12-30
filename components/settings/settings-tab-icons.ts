@@ -19,6 +19,7 @@ import {
   Wrench,
   type AppIcon, FilterCog, Restore, PenSquare, Folder, Share, Shield,
 } from '@/components/icons';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import type { SettingsSearchTab } from '@/lib/settings-search';
 
 /**
@@ -63,7 +64,8 @@ export type SettingsTabGroup = 'top' | 'mail' | 'apps' | 'bottom';
  * from the last session's hints.
  */
 export const SETTINGS_NAV_GROUPS: readonly { group: SettingsTabGroup; tabs: readonly SettingsSearchTab[] }[] = [
-  { group: 'top', tabs: ['account', 'security', 'privacy', 'sharing', 'notifications', 'general', 'desktop', 'offline', 'appearance', 'accessibility'] },
+  // kitomail: no Delegates page without sharing, so its skeleton draws none either.
+  { group: 'top', tabs: ['account', 'security', 'privacy', ...(KITOMAIL_FEATURES.sharing ? ['sharing' as const] : []), 'notifications', 'general', 'desktop', 'offline', 'appearance', 'accessibility'] },
   { group: 'mail', tabs: ['message_list', 'reading', 'composing', 'organize', 'filters', 'vacation', 'recovery'] },
   { group: 'apps', tabs: ['calendar', 'contacts', 'files', 'files_sync', 'addons'] },
   { group: 'bottom', tabs: ['backup', 'troubleshooting', 'about'] },

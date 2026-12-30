@@ -12,6 +12,10 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { usePolicyStore } from "@/stores/policy-store";
 import { toast } from "@/stores/toast-store";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoCard, KitoHint, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoSwitchRow } from "@/components/kitomail/kito-choice";
 
 export function ContactsSettings() {
   const t = useTranslations("contacts");
@@ -34,13 +38,26 @@ export function ContactsSettings() {
   const updateSetting = useSettingsStore((s) => s.updateSetting);
   const [showImport, setShowImport] = useState(false);
   const exporting = useContactExportBusy();
+  // kitomail („gute Standardwerte statt Schalter“, 10.12.2026): grouping by letter is always on
+  // and the directory always off (policy.json); only sorting by last name stays.
+  const few = KITOMAIL_FEATURES.fewSettings;
+  const kitoPhone = useKitoPhone() && few;
 
   const individuals = contacts.filter(c => c.kind !== "group");
 
-  const handleImport = useCallback(async (importedContacts: import("@/lib/jmap/types").ContactCard[]) => {
+  // kitomail (r8f): with the progress and Cancel, as in Contacts.
+  const handleImport = useCallback(async (
+    importedContacts: import("@/lib/jmap/types").ContactCard[],
+    addressBookId?: string,
+    onProgress?: (done: number) => void,
+    signal?: AbortSignal,
+  ) => {
     return importContacts(
       supportsSync && client ? client : null,
-      importedContacts
+      importedContacts,
+      addressBookId,
+      onProgress,
+      signal,
     );
   }, [supportsSync, client, importContacts]);
 
@@ -62,13 +79,40 @@ export function ContactsSettings() {
     );
   }
 
+  if (kitoPhone) {
+    return (
+      <div data-kito-sec="" data-kito-contacts="" data-testid="kito-contacts-settings">
+        <KitoCard>
+          <KitoSwitchRow
+            label={tSettings("sort_by_last_name_label")}
+            checked={sortContactsByLastName}
+            onChange={(checked) => updateSetting("sortContactsByLastName", checked)}
+            testId="kito-contacts-sort"
+          />
+        </KitoCard>
+        <KitoHint>{tSettings("sort_by_last_name_description")}</KitoHint>
+        <KitoCard>
+          <KitoRowButton icon={<Upload />} label={t("import.title")} tone="action" onClick={() => setShowImport(true)} testId="kito-contacts-import" />
+          <KitoRowButton
+            icon={exporting ? <Loader2 className="animate-spin" /> : <Download />}
+            label={exporting ? t("export.exporting") : t("export.title")}
+            tone="action"
+            onClick={() => { void handleExport(); }}
+            disabled={individuals.length === 0 || exporting}
+            testId="kito-contacts-export"
+          />
+        </KitoCard>
+      </div>
+    );
+  }
+
   return (
     <SettingsSection
       id="contacts"
       title={tSettings("title")}
       description={tSettings("description")}
     >
-      {!groupByLetterHidden && (
+      {!few && !groupByLetterHidden && (
       <SettingItem
         label={tSettings("group_by_letter_label")}
         description={tSettings("group_by_letter_description")}
@@ -94,7 +138,7 @@ export function ContactsSettings() {
       </SettingItem>
       )}
 
-      {!!client?.supportsPrincipals() && !directoryHidden && (
+      {!few && !!client?.supportsPrincipals() && !directoryHidden && (
         <SettingItem
           label={tSettings("show_directory_label")}
           description={tSettings("show_directory_description")}

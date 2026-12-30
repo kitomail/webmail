@@ -4,7 +4,8 @@ import type { ContactCard, Email } from '@/lib/jmap/types';
 import { clearAllStores } from '@/lib/account-state-manager';
 import { useAccountStore } from '../account-store';
 import { useAuthStore } from '../auth-store';
-import { fileDeviceSendersOnceSettled, TRUSTED_SENDERS_BOOK_NAME, useContactStore } from '../contact-store';
+import { TRUSTED_SENDERS_BOOK_NAME, useContactStore } from '../contact-store';
+import { settleSettingsLoad } from '../settings-owner';
 import { useSettingsStore } from '../settings-store';
 
 // kitomail r8u (29.12.2026): two accounts in one browser. After an account was added or switched
@@ -173,7 +174,8 @@ describe('trusted senders', () => {
     show(two.client);
     await contacts().loadTrustedSendersBook(two.client);
     useSettingsStore.setState({ trustedSenders: ['shop@example.org'] });
-    fileDeviceSendersOnceSettled('two');
+    localStorage.setItem('settings-sync-owner', 'two');
+    settleSettingsLoad('two', 'copy');
     await vi.waitFor(() => expect(two.client.createContact).toHaveBeenCalledTimes(1));
     await vi.waitFor(() => expect(useSettingsStore.getState().trustedSenders).toEqual([]));
     expect(contacts().isTrustedAddressBookSender('shop@example.org')).toBe(true);

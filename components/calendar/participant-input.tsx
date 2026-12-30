@@ -43,13 +43,15 @@ interface ParticipantInputProps {
   /** What is typed in the field and not added yet, for a form that keeps it. */
   text?: string;
   onTextChange?: (text: string) => void;
+  /** kitomail: the phone form shows only the field's name (Style Guide, Formular-Blatt). */
+  placeholder?: string;
 }
 
 export interface ParticipantInputHandle {
   flush: () => Participant | null;
 }
 
-export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id, statusOf, text, onTextChange }, ref) {
+export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id, statusOf, text, onTextChange, placeholder }, ref) {
   const t = useTranslations("calendar.participants");
   const tContacts = useTranslations("contacts");
   const [ownText, setOwnText] = useState("");
@@ -192,7 +194,7 @@ export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantIn
           onKeyDown={handleKeyDown}
           onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
           onBlur={handleBlur}
-          placeholder={t("email_placeholder")}
+          placeholder={placeholder ?? t("email_placeholder")}
           disabled={disabled}
           role="combobox"
           aria-expanded={showSuggestions}

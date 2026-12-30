@@ -19,10 +19,13 @@ import { shiftedEnd, defaultShowAs, endDateForTime, formatDateInput, formatTimeI
 import { contactKeywordNames } from "@/lib/contacts/keywords";
 import { loadAccountCategories } from "@/lib/calendar-categories";
 import type { useEventFiles } from "@/components/calendar/use-event-guests";
+import { newEventPrivacy } from "@/lib/kito-event-privacy";
+import { kitoRowFor } from "@/lib/kito-reminders";
 
 export function useEventFields(
-  { event, defaultDate, defaultEndDate, defaultAllDay, defaultTitle }: ReturnType<typeof editorProps>,
+  { event, calendars, defaultDate, defaultEndDate, defaultAllDay, defaultTitle }: ReturnType<typeof editorProps>,
   { locale, defaultEventLength, timeDisplayFmt, seed }: ReturnType<typeof useEventDisplay>,
+  { calendarId }: ReturnType<typeof useEventCalendar>,
 ) {
   const getInitialStart = (): Date => {
     if (seed?.start) return getEventStartDate(seed);
@@ -102,7 +105,9 @@ export function useEventFields(
     setAllDay(next);
     if (!seed && !showAsPickedRef.current) setFreeBusyStatus(defaultShowAs(next));
   };
-  const [privacy, setPrivacy] = useState<CalendarEvent["privacy"]>(seed?.privacy ?? "public");
+  // kitomail (r8k): null until the user picks one for a new event: it follows its calendar (newEventPrivacy).
+  const [pickedPrivacy, setPrivacy] = useState<CalendarEvent["privacy"] | null>(seed ? seed.privacy ?? "public" : null);
+  const privacy = pickedPrivacy ?? newEventPrivacy(calendars.find((c) => c.id === calendarId));
   // Confirmed, tentative or cancelled (#1909). A copy starts confirmed.
   const [status, setStatus] = useState<CalendarEvent["status"]>(event?.status ?? "confirmed");
   // The event's own colour; null paints it in its calendar's (#1668).
@@ -240,10 +245,12 @@ export function useEventAlerts(
   // Alerts the rows can't represent (absolute triggers, offsets after the
   // start or relative to the end) are kept here so they survive a save.
   const [initialAlerts] = useState(() =>
-    seed && !seed.useDefaultAlerts ? alertsToRows(seed.alerts) : { rows: [], preserved: {} }
+    seed && !seed.useDefaultAlerts ? alertsToRows(seed.alerts, !!seed.showWithoutTime) : { rows: [], preserved: {} }
   );
   const [preservedAlerts, setPreservedAlerts] = useState<Record<string, CalendarEventAlert>>(initialAlerts.preserved);
-  const [alertRows, setAlertRows] = useState<AlertRow[]>(initialAlerts.rows);
+  const [ownAlertRows, setAlertRows] = useState<AlertRow[]>(initialAlerts.rows);
+  // kitomail (r8w): the user's own reminders as they are for a timed or an all-day event.
+  const alertRows = useMemo(() => ownAlertRows.map((row) => kitoRowFor(row, allDay)), [ownAlertRows, allDay]);
 
   // Set once "Use calendar defaults" is clicked: from then on the event takes
   // the calendar's current defaults, not the copy it stored.
@@ -267,11 +274,11 @@ export function useEventAlerts(
   }, [refreshDefaults, event, calendars, calendarId, allDay]);
 
   const customizeAlerts = useCallback(() => {
-    const { rows, preserved } = alertsToRows(defaultAlerts);
+    const { rows, preserved } = alertsToRows(defaultAlerts, allDay);
     setAlertRows(rows);
     setPreservedAlerts(preserved);
     setUseDefaultAlerts(false);
-  }, [defaultAlerts]);
+  }, [defaultAlerts, allDay]);
 
   return {
     useDefaultAlerts, setUseDefaultAlerts, preservedAlerts, setPreservedAlerts, alertRows,

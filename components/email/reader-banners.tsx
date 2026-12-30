@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { CalendarClock, CalendarX, FilePen, Image, Pencil, ShieldAlert } from "@/components/icons";
 import { formatScheduledSendAt } from "@/lib/scheduled-send-label";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KITO_NOTICE_ACTION_CLASS, KitoReaderNotice } from "./kito-reader-notice";
 
 // The icon's colour. The text stays in the foreground colour (a muted
 // notice's in the muted one): yellow or green text on the white reader is
@@ -40,7 +42,7 @@ export const NOTICE_ACTION_CLASS = "inline-flex items-center gap-1.5 text-sm tex
  * `rootProps`: what the row itself does (an invitation folded away opens on
  * a click).
  */
-export function ReaderNotice({ icon: Icon, tone = "muted", label, children, actions, testId, as: Root = "div", rootProps }: {
+export function ReaderNotice({ icon: Icon, tone = "muted", label, children, actions, testId, as: Root = "div", rootProps, closing, kitoCard, kitoIcon }: {
   icon: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
   tone?: ReaderNoticeTone;
   label?: string;
@@ -49,7 +51,17 @@ export function ReaderNotice({ icon: Icon, tone = "muted", label, children, acti
   testId?: string;
   as?: "div" | "section";
   rootProps?: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string | undefined>;
+  /** kitomail: the notice folds away on the phone. */
+  closing?: boolean;
+  /** kitomail: on the phone the children are a whole card; the colours of its icon (kito-reader-notice.tsx). */
+  kitoCard?: string;
+  /** kitomail: the phone's symbol, where it is another. */
+  kitoIcon?: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
 }) {
+  const kitoPhone = useKitoPhone();
+  if (kitoPhone) {
+    return <KitoReaderNotice icon={kitoIcon ?? Icon} card={kitoCard} tone={tone} label={label} actions={actions} testId={testId} as={Root} rootProps={rootProps} closing={closing}>{children}</KitoReaderNotice>;
+  }
   return (
     <Root
       role={label && Root === "div" ? "group" : undefined}
@@ -72,6 +84,8 @@ export function ReaderNotice({ icon: Icon, tone = "muted", label, children, acti
 /** An action of a reader notice: plain until pointed at, at least 36 px high. */
 export const ReaderNoticeAction = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
   function ReaderNoticeAction({ className, type = "button", ...props }, ref) {
+    const kitoPhone = useKitoPhone();
+    if (kitoPhone) return <button ref={ref} type={type} className={cn(KITO_NOTICE_ACTION_CLASS, className)} {...props} />;
     return <button ref={ref} type={type} data-button="outline" data-button-size="sm" className={cn(NOTICE_ACTION_CLASS, className)} {...props} />;
   },
 );
@@ -145,7 +159,7 @@ export function DraftBanner() {
  * The body's remote content is held back: why, and the ways to load it
  * there are (this message, or the sender trusted from now on).
  */
-export function RemoteContentNotice({ blockedByOrg, onLoad, onTrustSender, onTrustDomain, domain }: {
+export function RemoteContentNotice({ blockedByOrg, onLoad, onTrustSender, onTrustDomain, domain, closing }: {
   /** The organisation turned remote content off: nothing to offer. */
   blockedByOrg: boolean;
   /** Load it for this message: under "ask", and under "block" when a check speaks against a trusted sender's address. */
@@ -156,23 +170,28 @@ export function RemoteContentNotice({ blockedByOrg, onLoad, onTrustSender, onTru
   onTrustDomain?: () => void;
   /** The sender's domain, shown in the domain-trust action. */
   domain?: string;
+  /** kitomail: the card folds away before the pictures load. */
+  closing?: boolean;
 }) {
   const t = useTranslations('email_viewer');
   const tThirdParty = useTranslations('third_party');
+  // kitomail: a whole domain is trusted on wider screens only.
+  const trustDomain = useKitoPhone() ? undefined : onTrustDomain;
   return (
     <ReaderNotice
       icon={Image}
       label={t('external_content_label')}
       testId="external-content-notice"
-      actions={!blockedByOrg && (onLoad || onTrustSender || (onTrustDomain && domain)) ? (
+      closing={closing}
+      actions={!blockedByOrg && (onLoad || onTrustSender || (trustDomain && domain)) ? (
         <>
           {onLoad && <ReaderNoticeAction onClick={onLoad}>{t('load_external_content')}</ReaderNoticeAction>}
           {/* Trusting a forged address would load remote content
             for the next forgery too; and no sender's trust covers an
             attached message's body. The reader offers it only where it may. */}
           {onTrustSender && <ReaderNoticeAction onClick={onTrustSender}>{t('trust_sender')}</ReaderNoticeAction>}
-          {onTrustDomain && domain && (
-            <ReaderNoticeAction onClick={onTrustDomain}>{t('trust_domain', { domain })}</ReaderNoticeAction>
+          {trustDomain && domain && (
+            <ReaderNoticeAction onClick={trustDomain}>{t('trust_domain', { domain })}</ReaderNoticeAction>
           )}
         </>
       ) : undefined}

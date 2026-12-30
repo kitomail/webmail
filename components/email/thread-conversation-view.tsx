@@ -27,6 +27,11 @@ import { collectReferencedCids, isEmbeddedInBody, isReportPart } from "@/lib/att
 import { mailLanguage } from "@/lib/mail-language";
 import { mailFitOptions, plainReadingMeasure } from "@/lib/mail-reading";
 import { useMailReading } from "@/hooks/use-mail-reading";
+import { useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KITO_MAIL_EDGE } from "@/lib/kito-mail-frame";
+import { isFilePreviewable } from "@/lib/file-preview";
+import { KitoConversationAttachments } from "./kito-conversation-attachments";
 import { useRemoteContentProxyBase } from "@/hooks/use-remote-content-proxy";
 import { emailColorScheme, emailHasNativeDarkMode } from "@/lib/email-dark-mode";
 import { buildEmailFrameDocument } from "@/lib/email-frame-document";
@@ -85,7 +90,7 @@ import { useIdentityStore } from "@/stores/identity-store";
 import { useAccountStore } from "@/stores/account-store";
 import { isSelfSent, ownReplyAddresses } from "@/lib/reply-recipients";
 
-import { useWopiStatus } from "@/hooks/use-wopi-status";
+import { canWopiOpen, useWopiStatus } from "@/hooks/use-wopi-status";
 import { useOwnDomainAddress } from "@/hooks/use-own-domain-address";
 import { emitThreadExpand } from "@/lib/plugin-thread-expand";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
@@ -120,6 +125,7 @@ import { ConversationHeaderActions, type ConversationActions } from "./conversat
 import { PhishingMarkBanner } from "./phishing-mark-banner";
 import { OwnResponseBanner, hasOwnResponse } from "./own-response-banner";
 import { LicenseActivationBanner } from "./license-activation-banner";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { IS_DESKTOP_BUILD } from "@/lib/desktop/flag";
 import { findBulwarkLicenseAttachment } from "@/lib/license-mail";
 import { IS_LITE } from "@/lib/lite";
@@ -136,6 +142,8 @@ import { useEmailStoreApi } from "@/hooks/use-email-store-api";
 
 export type ConversationAttachmentHandler = (
   blobId: string, name: string, type: string | undefined, source: EmailBlobContext,
+  /** Save it even where a click would preview it (kitomail, r7m). */
+  forceDownload?: boolean,
 ) => void;
 
 interface ThreadConversationViewProps {
@@ -772,6 +780,8 @@ interface ConversationEmailBodyProps {
   className?: string;
   /** Shown inside the reader's message card, whose colour mail in the app's colours takes. */
   onCard?: boolean;
+  /** kitomail (r7m): attachments and edges as the open message has them (phone, Mizu). */
+  likeOpenMessage?: boolean;
 }
 
 /**
@@ -805,8 +815,12 @@ export function ConversationEmailBody({
   bodyStyle,
   className,
   onCard = false,
+  likeOpenMessage = false,
 }: ConversationEmailBodyProps) {
   const emailStore = useEmailStoreApi();
+  const kitoPhone = useKitoPhone();
+  const kitoMailEdge = useKitoMailEdge(likeOpenMessage);
+  const messageSpacing = useSettingsStore((state) => state.messageSpacing);
   const remoteBlockedByOrg = useRemoteContentBlockedByOrg(email.sourceClientAccountId);
   const t = useTranslations();
   const resolvedTheme = useThemeStore((state) => state.resolvedTheme);
@@ -956,6 +970,10 @@ export function ConversationEmailBody({
     : t('email_viewer.frame_title_from', { sender: frameSender?.name || frameSender?.email || t('email_viewer.unknown_sender') });
   // A mail with its own dark styles gets them in the dark theme (emailColorScheme).
   const ownDarkStyles = useMemo(() => emailContent.isHtml && emailHasNativeDarkMode(emailContent.html), [emailContent.isHtml, emailContent.html]);
+  const hasStyleTag = useMemo(
+    () => likeOpenMessage && /<style[\s>]/i.test(pluginBody.html ?? getRenderableHtmlBody(email) ?? ''),
+    [likeOpenMessage, pluginBody.html, email],
+  );
   const emailIframeSrcDoc = useMemo(() => {
     if (!emailContent.isHtml || !emailContent.html) return '';
     // Strict while external content is blocked: the network-level backstop
@@ -964,7 +982,7 @@ export function ConversationEmailBody({
     // Colours are rewritten after load (applyEmailDarkMode in handleIframeLoad).
     return buildEmailFrameDocument({
       html: emailContent.html,
-      hasStyleTag: false,
+      hasStyleTag,
       csp,
       lang: bodyLanguage,
       readingKey: reading.frameKey,
@@ -975,10 +993,13 @@ export function ConversationEmailBody({
       surfaceId: activeThemeId,
       // The card around the frame gives the body its gutter.
       spacing: 'edge',
+      // kitomail (r7m): the open message's edge, inside the frame.
+      kitoEdge: kitoMailEdge,
+      kitoSpacing: messageSpacing,
       noPrint: devices.noPrint,
       noDownloads: devices.noDownloads,
     });
-  }, [emailContent.isHtml, emailContent.html, emailContent.externalBlocked, isDark, ownDarkStyles, activeThemeId, bodyLanguage, reading.frameKey, reading.frameCss, reading.ownText, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
+  }, [emailContent.isHtml, emailContent.html, emailContent.externalBlocked, isDark, ownDarkStyles, kitoMailEdge, messageSpacing, hasStyleTag, activeThemeId, bodyLanguage, reading.frameKey, reading.frameCss, reading.ownText, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
   useLayoutEffect(() => { setHtmlBodyEl(null); }, [emailIframeSrcDoc]);
   // One object per body: React writes innerHTML again whenever this object
   // changes, dropping whatever was mounted in the body.
@@ -1044,12 +1065,27 @@ export function ConversationEmailBody({
   return (
     <div ref={bodyRootRef} className={className}>
       {/* A security warning first, so it is read before a file is opened. */}
-      {phishingMarked && <PhishingMarkBanner className="px-4" />}
+      {phishingMarked && <PhishingMarkBanner className={likeOpenMessage ? "-mx-4" : "px-4"} />}
       {/* Attachments: right under the message's header and its security
           warning, above the other notices and the body, on one line; the
           rest behind "Show N more". Inline images stay in the body, so a
           message with only those has none. */}
-      {renderConversationAttachments({
+      {likeOpenMessage ? visibleAttachments.length > 0 && (
+        <div className="-mx-4 border-b border-border px-4 py-3" data-reader-attachments-strip="">
+          <KitoConversationAttachments
+            email={email}
+            attachments={visibleAttachments}
+            source={{ ...source, message: { id: email.id, reported: phishingMarked } }}
+            opensPreview={(attachment) => (isFilePreviewable(attachment.name ?? undefined, attachment.type)
+              || (!!attachment.blobId && canWopiOpen(wopiStatus, attachment.name)))
+              && (mailAttachmentAction === 'preview' || devices.noDownloads)}
+            downloadsOff={devices.noDownloads}
+            onDownloadAttachment={onDownloadAttachment}
+            openDecodedPart={openDecodedPart}
+            onSaveToFiles={canSaveToFiles ? setSaveToFilesTarget : undefined}
+          />
+        </div>
+      ) : renderConversationAttachments({
          accountId, attachmentRow, attachmentsExpanded, blobClient, bodyStyle, canEditAttachment,
          // Its button can be turned off on Settings > Reading, as on the reader's tiles.
          canSaveToFiles: canSaveToFiles && attachmentActions.includes('saveToFiles'),
@@ -1113,7 +1149,8 @@ export function ConversationEmailBody({
                 {t("email_viewer.trust_sender")}
               </Button>
             )}
-            {onTrustDomain && !decodedBodyShown && (
+            {/* kitomail: a whole domain is trusted on wider screens only. */}
+            {onTrustDomain && !kitoPhone && !decodedBodyShown && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -1131,7 +1168,7 @@ export function ConversationEmailBody({
         </div>
       )}
       {hasOwnResponse(email) && <OwnResponseBanner email={email} blobSource={source} className="border-b-0 bg-muted/50 px-4 sm:px-4" />}
-      {licenseAttachment && (
+      {KITOMAIL_FEATURES.adminProbe && licenseAttachment && (
         <LicenseActivationBanner
           key={emailKeyFor(email)}
           attachment={licenseAttachment}
@@ -1143,7 +1180,7 @@ export function ConversationEmailBody({
       )}
 
       {verificationCode && (
-        <div className="flex" style={{ paddingInline: 'var(--density-card-p)', paddingTop: 'var(--density-card-p)' }}>
+        <div className="flex" style={{ paddingInline: likeOpenMessage ? 0 : 'var(--density-card-p)', paddingTop: 'var(--density-card-p)' }}>
           <VerificationCodeChip code={verificationCode} className="py-1 text-sm" />
         </div>
       )}
@@ -1163,7 +1200,10 @@ export function ConversationEmailBody({
       )}
 
       {/* Email Body */}
-      <div className="relative" style={bodyStyle ?? { padding: 'var(--density-card-p)' }}>
+      <div
+        className={cn("relative", likeOpenMessage && emailContent.isHtml && "-mx-4")}
+        style={likeOpenMessage ? { paddingBlock: emailContent.isHtml ? 0 : KITO_MAIL_EDGE } : bodyStyle ?? { padding: 'var(--density-card-p)' }}
+      >
         <Watermark text={watermark} />
         {emailContent.isHtml ? (
           <EmailBodyFrame
@@ -1182,6 +1222,7 @@ export function ConversationEmailBody({
             selectionMenu={selectionMenu}
             onCidLink={openCidLink}
             onReady={onFrameReady}
+            kitoQuote={kitoMailEdge ? (isDark ? 'dark' : 'light') : null}
           />
         ) : (
           <div
@@ -1198,7 +1239,7 @@ export function ConversationEmailBody({
               "[&_table]:border-collapse [&_td]:p-2 [&_th]:p-2",
               "[&_img]:max-w-full [&_img]:h-auto"
             )}
-            style={{ whiteSpace: 'pre-wrap', ...(plainTextFont === 'mono' && { fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace' }), fontSize: reading.plainFontSize(13), ...(reading.comfortableWidth && { maxWidth: plainReadingMeasure(plainTextFont === 'mono'), marginInline: 'auto' }) }}
+            style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', ...(plainTextFont === 'mono' && { fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace' }), fontSize: reading.plainFontSize(likeOpenMessage ? 14 : 13), ...(likeOpenMessage && { lineHeight: '1.6' }), ...(reading.comfortableWidth && { maxWidth: plainReadingMeasure(plainTextFont === 'mono'), marginInline: 'auto' }) }}
             data-plugin-source="email-body"
             data-email-id={email.id}
             onContextMenu={(e) => selectionMenu.onElementContextMenu(e, email.id)}

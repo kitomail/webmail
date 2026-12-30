@@ -4,6 +4,7 @@ import { SendUnconfirmedError } from '@/lib/jmap/email-submission';
 import { useEffect, useRef, useState } from 'react';
 import { MailCheck, Loader2, CheckCircle } from '@/components/icons';
 import { useTranslations } from 'next-intl';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
 import { ReaderNotice, ReaderNoticeAction } from './reader-banners';
 
 interface ReadReceiptBannerProps {
@@ -20,6 +21,7 @@ export function ReadReceiptBanner({ requestedBy, onSend, onIgnore }: ReadReceipt
   const errors = useTranslations('errors');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'unconfirmed'>('idle');
   const status = useRef<HTMLDivElement>(null);
+  const kitoPhone = useKitoPhone();
   // Set by the user's Send: only that hands focus to the confirmation.
   const focusWhenSent = useRef(false);
 
@@ -68,7 +70,8 @@ export function ReadReceiptBanner({ requestedBy, onSend, onIgnore }: ReadReceipt
       )}
     >
       {t('prompt')}
-      <span data-notice-detail="" className="block text-xs break-all">{t('requested_by', { address: requestedBy })}</span>
+      {/* kitomail: on the phone the prompt names the request, the address follows it alone. */}
+      <span data-notice-detail="" className={kitoPhone ? "block text-xs font-normal text-muted-foreground break-all" : "block text-xs break-all"}>{kitoPhone ? requestedBy : t('requested_by', { address: requestedBy })}</span>
     </ReaderNotice>
   );
 }

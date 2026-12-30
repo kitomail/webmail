@@ -583,7 +583,9 @@
       "previous": "Iepriekšējā lapa",
       "next": "Nākamā lapa",
       "position": "{more, select, yes {{page}. lapa no {pages} vai vairāk} other {{page}. lapa no {pages}}}"
-    }
+    },
+    "no_more_emails": "Vairāk vēstuļu nav",
+    "group_by_date": "Grupēt pēc datuma"
   },
   "category_tab_strip": {
     "earlier": "Iepriekšējās kategorijas",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Pārvietots uz atkritni",
     "moved_to": "Pārvietots uz {mailbox}",
     "moved_count_to": "{count, plural, zero {# vēstules pārvietotas uz {mailbox}} one {# vēstule pārvietota uz {mailbox}} other {# vēstules pārvietotas uz {mailbox}}}",
-    "new_folder_title": "Jauna mape"
+    "new_folder_title": "Jauna mape",
+    "new_subfolder_title": "Jauna apakšmape"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, zero {# sarunas arhivētas} one {# saruna arhivēta} other {# sarunas arhivētas}}",
@@ -1760,7 +1763,9 @@
     "hours_ago": "Pirms {count} stundas",
     "hours_ago_plural": "Pirms {count} stundām",
     "days_ago": "Pirms {count} dienas",
-    "days_ago_plural": "Pirms {count} dienām"
+    "days_ago_plural": "Pirms {count} dienām",
+    "this_month": "Šomēnes",
+    "this_week": "Šonedēļ"
   },
   "language": {
     "title": "Valoda",
@@ -4438,7 +4443,9 @@
     "mark_all_confirm": "Atzīmēt visas nelasītās ziņas jūsu personīgajā kontā kā lasītas? To nevar atsaukt.",
     "name_in": "Jauna mape šeit: {parent}",
     "name_rename": "Jauns nosaukums mapei {name}",
-    "name_taken": "Mape ar šādu nosaukumu jau ir."
+    "name_taken": "Mape ar šādu nosaukumu jau ir.",
+    "prompt_new_subfolder": "Ievadiet nosaukumu jaunajai apakšmapei.",
+    "prompt_rename": "Ievadiet jaunu nosaukumu šai mapei."
   },
   "mail_p2_folders": {
     "all_folders": "Visas mapes",
@@ -5017,7 +5024,13 @@
       "online_service_url": "Adrese",
       "anniversary_date": "Datums",
       "anniversary_kind": "Notikums",
-      "personal_info_kind": "Veids"
+      "personal_info_kind": "Veids",
+      "discard_title": "Atmest izmaiņas?",
+      "discard_message": "Jūsu izmaiņas nav saglabātas.",
+      "discard": "Atmest",
+      "keep_editing": "Turpināt rediģēšanu",
+      "addresses": "Adreses",
+      "section_address_book": "Adrešu grāmata"
     },
     "groups": {
       "create": "Jauna grupa",
@@ -5041,7 +5054,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "Tajā esošie kontakti tiks saglabāti."
+      "contacts_kept": "Tajā esošie kontakti tiks saglabāti.",
+      "delete_message": "Grupa tiks dzēsta. Tajā esošie kontakti tiks saglabāti."
     },
     "import": {
       "title": "Kontaktu imports",
@@ -5076,7 +5090,8 @@
       "adding_contacts": "Pievieno {count, plural, one {1 kontaktu} other {# kontaktus}}",
       "moving_contacts": "Pārvieto {count, plural, one {1 kontaktu} other {# kontaktus}}",
       "added_to_group": "Kontakti pievienoti grupai",
-      "clear": "Notīrīt atlasi"
+      "clear": "Notīrīt atlasi",
+      "delete": "Dzēst"
     },
     "toast": {
       "created": "Kontakts izveidots",
@@ -5146,7 +5161,8 @@
     },
     "open_categories": "Atvērt kategorijas",
     "row_actions": "Darbības: {name}",
-    "category_taken": "Kategorija ar šādu nosaukumu jau ir."
+    "category_taken": "Kategorija ar šādu nosaukumu jau ir.",
+    "delete_details_message": "Tiks dzēstas e-pasta adreses, tālruņa numuri, piezīmes un visa pārējā informācija. To nevar atsaukt."
   },
   "ux_pim_contact": {
     "context_private": "Mājas",
@@ -5288,7 +5304,8 @@
       "expand": "Palielināt",
       "restore_size": "Atjaunot izmēru",
       "find_a_time": "Atrast laiku",
-      "description_example": "Darba kārtība, saites, piezīmes"
+      "description_example": "Darba kārtība, saites, piezīmes",
+      "all_day_event": "Visas dienas pasākums"
     },
     "participants": {
       "availability": {
@@ -5326,7 +5343,8 @@
       "limit_warning": "Vairāk nekā {max, plural, one {# dalībnieks} other {# dalībnieki}}, ieskaitot organizatoru: serveris var atteikties saglabāt šo pasākumu. Administrators var palielināt ierobežojumu.",
       "count": "{count, plural, one {# dalībnieks} other {# dalībnieki}}",
       "optional": "Neobligāts",
-      "optional_role": "neobligāts"
+      "optional_role": "neobligāts",
+      "respond_below": "Atbildiet, izmantojot pogas zemāk"
     },
     "recurrence": {
       "title": "Atkārtošana",
@@ -5410,7 +5428,11 @@
       "delete_all_tasks": "Dzēst visus uzdevumus"
     },
     "discard": {
-      "done": "Izmaiņas atmestas"
+      "done": "Izmaiņas atmestas",
+      "title": "Atmest izmaiņas?",
+      "message": "Jūsu izmaiņas nav saglabātas.",
+      "keep": "Turpināt rediģēšanu",
+      "confirm": "Atmest"
     },
     "delete_dialog": {
       "event_title": "Dzēst notikumu?",
@@ -5419,7 +5441,8 @@
       "task_message": "«{title}» tiks dzēsts. To nevar atsaukt.",
       "subscription_title": "Atteikties no kalendāra abonementa?",
       "confirm": "Dzēst",
-      "others_cancellation": "{count, plural, =1 {Otrs dalībnieks saņem atcelšanas paziņojumu.} one {Pārējie {count} dalībnieki saņem atcelšanas paziņojumu.} other {Pārējie {count} dalībnieki saņem atcelšanas paziņojumu.}}"
+      "others_cancellation": "{count, plural, =1 {Otrs dalībnieks saņem atcelšanas paziņojumu.} one {Pārējie {count} dalībnieki saņem atcelšanas paziņojumu.} other {Pārējie {count} dalībnieki saņem atcelšanas paziņojumu.}}",
+      "task_title": "Dzēst uzdevumu?"
     },
     "attachments": {
       "title": "Pielikumi",
@@ -5855,7 +5878,8 @@
     "caldav_title": "Adrese citām lietotnēm (CalDAV)",
     "caldav_hint": "Pievienojiet šo adresi Thunderbird, Apple kalendārā vai DAVx⁵, lai sinhronizētu kalendārus.",
     "caldav_shared_by": "Kopīgoja {name}:",
-    "freebusy_description": "Tas, ar kuru kopīgojat, redz, kad esat aizņemts, bet ne jūsu notikumus. To izmanto “Atrast laiku”."
+    "freebusy_description": "Tas, ar kuru kopīgojat, redz, kad esat aizņemts, bet ne jūsu notikumus. To izmanto “Atrast laiku”.",
+    "rename_confirm": "Pārdēvēt"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Saraksts",
@@ -6191,7 +6215,10 @@
     "fit_width": "Pielāgot platumam",
     "pdf_password": "Šis PDF ir aizsargāts ar paroli.",
     "pdf_damaged": "Šis PDF ir bojāts, un to nevar parādīt.",
-    "always_open_account": "Vienmēr atvērt šo kontu"
+    "always_open_account": "Vienmēr atvērt šo kontu",
+    "rename_title": "Pārdēvēt",
+    "sidebar_hint": "Atzīmējiet mapes ar zvaigznīti un atveriet failus, lai tos atrastu šeit.",
+    "selection_actions": "Darbības ar atlasītajiem elementiem"
   },
   "ux_pim_files": {
     "conflict_title": "{name} jau pastāv.",
@@ -8322,7 +8349,8 @@
       "edit": "Rediģēt adresi",
       "modal_title": "Jūsu e-pasta adreses",
       "offer_new_mail": "Piedāvāt jaunām vēstulēm. Izslēgts: tikai atbildēm uz vēstulēm, kas sūtītas uz šo adresi.",
-      "offer_new_mail_named": "Piedāvāt {address} jaunām vēstulēm"
+      "offer_new_mail_named": "Piedāvāt {address} jaunām vēstulēm",
+      "label": "Jūsu adreses"
     },
     "signatures": {
       "title": "Paraksti",

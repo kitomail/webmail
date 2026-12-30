@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Search, RefreshCw, Loader2, Lock, AlertCircle, ChevronLeft, ChevronRight, Menu, UsersGroup, MapPin, Box, Printer, Building } from "@/components/icons";
+import { BookUser, Check, Search, RefreshCw, Loader2, Lock, AlertCircle, ChevronLeft, ChevronRight, Menu, UsersGroup, MapPin, Box, Printer, Building } from "@/components/icons";
 import { SelectBox } from "@/components/ui/select-box";
 import { SearchableSelect, type SearchableOption } from "@/components/ui/searchable-select";
 import { ToolbarButton, ToolbarSearch } from "@/components/ui/toolbar";
@@ -92,6 +92,12 @@ interface DirectoryBrowserProps {
    */
   department?: string;
   onDepartmentChange?: (department: string) => void;
+  /**
+   * kitomail: the phone's recipient sheet (Style Guide "Add recipients"): the search
+   * pill and a card of contacts, a selection circle at the end of each row, no
+   * "Select all" and no "1–5 of 5". The keyboard waits for a tap on the search.
+   */
+  sheet?: boolean;
 }
 
 /**
@@ -114,6 +120,7 @@ export function DirectoryBrowser({
   labels,
   department,
   onDepartmentChange,
+  sheet = false,
 }: DirectoryBrowserProps) {
   const t = useTranslations("contacts.directory");
   const tContacts = useTranslations("contacts");
@@ -147,8 +154,8 @@ export function DirectoryBrowser({
   }, [ownEntries, client, status, incomplete, fetchDirectory]);
 
   useEffect(() => {
-    if (autoFocusSearch) searchRef.current?.focus();
-  }, [autoFocusSearch]);
+    if (autoFocusSearch && !sheet) searchRef.current?.focus();
+  }, [autoFocusSearch, sheet]);
 
   // The type switch only appears when the directory holds both kinds.
   const offersTypes = useMemo(
@@ -210,7 +217,9 @@ export function DirectoryBrowser({
   const retry = <Button variant="outline" size="sm" onClick={refresh}>{t("retry")}</Button>;
   let placeholder: React.ReactNode = null;
   if (entries.length === 0 && ownEntries) {
-    placeholder = <EmptyState compact icon={Building} title={labels?.emptyTitle ?? t("empty_title")} description={labels?.emptyHint} />;
+    placeholder = sheet
+      ? <KitoStatePanel icon={<BookUser className="w-6 h-6" />} title={labels?.emptyTitle ?? t("empty_title")} hint={labels?.emptyHint} />
+      : <EmptyState compact icon={Building} title={labels?.emptyTitle ?? t("empty_title")} description={labels?.emptyHint} />;
   } else if (entries.length === 0) {
     if (loading) {
       placeholder = <EmptyState compact className="[&_svg]:animate-spin" icon={Loader2} title={t("loading")} />;
@@ -224,27 +233,31 @@ export function DirectoryBrowser({
       placeholder = <EmptyState compact icon={Building} title={t("empty_title")} description={t("empty_hint")} />;
     }
   } else if (filtered.length === 0) {
-    placeholder = <EmptyState compact icon={Search} title={labels?.noMatch ?? t("no_match")} />;
+    placeholder = sheet
+      ? <KitoStatePanel icon={<Search className="w-6 h-6" />} title={labels?.noMatch ?? t("no_match")} />
+      : <EmptyState compact icon={Search} title={labels?.noMatch ?? t("no_match")} />;
   }
 
   return (
     <div className={cn("flex flex-col h-full min-h-0", className)}>
-      <div className="border-b border-border bg-background">
+      <div className="border-b border-border bg-background" data-kito-pick-head={sheet ? "" : undefined}>
         <div data-app-bar="" className="px-3 h-14 flex items-center gap-1">
           {onMenuClick && (
             <ToolbarButton label={tContacts("open_categories")} onClick={onMenuClick}>
               <Menu />
             </ToolbarButton>
           )}
-          <span className="flex w-6 shrink-0 justify-center">
-            <SelectBox
-              checked={pageAllSelected}
-              mixed={!pageAllSelected && pageEntries.some((e) => selected.has(directoryKey(e)))}
-              visible
-              onToggle={togglePage}
-              label={pageAllSelected ? t("deselect_page") : t("select_page")}
-            />
-          </span>
+          {!sheet && (
+            <span className="flex w-6 shrink-0 justify-center">
+              <SelectBox
+                checked={pageAllSelected}
+                mixed={!pageAllSelected && pageEntries.some((e) => selected.has(directoryKey(e)))}
+                visible
+                onToggle={togglePage}
+                label={pageAllSelected ? t("deselect_page") : t("select_page")}
+              />
+            </span>
+          )}
           <ToolbarSearch
             ref={searchRef}
             className="flex-1"
@@ -321,7 +334,7 @@ export function DirectoryBrowser({
         )}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label={labels?.list ?? t("title")}>
+      <div className="flex-1 min-h-0 overflow-y-auto" role="list" aria-label={labels?.list ?? t("title")} data-kito-pick-list={sheet ? "" : undefined}>
         {placeholder ?? pageEntries.map((entry) => {
           const key = directoryKey(entry);
           const checked = selected.has(key);
@@ -335,18 +348,21 @@ export function DirectoryBrowser({
               data-menu-row=""
               {...person({ name: entry.name, email: entry.email })}
               onClick={() => (onOpen ? onOpen(entry) : toggle(entry))}
+              data-kito-pick-row={sheet ? "" : undefined}
               className={cn(
                 "w-full flex items-center gap-3 px-4 py-2 border-b border-border cursor-pointer select-none transition-colors",
                 activeKey === key ? "bg-selection" : "hover:bg-muted",
                 checked && activeKey !== key && "bg-selection/60",
               )}
             >
-              <SelectBox
-                checked={checked}
-                visible
-                onToggle={() => toggle(entry)}
-                label={t("select_entry", { name: entry.name })}
-              />
+              {!sheet && (
+                <SelectBox
+                  checked={checked}
+                  visible
+                  onToggle={() => toggle(entry)}
+                  label={t("select_entry", { name: entry.name })}
+                />
+              )}
               <Avatar name={entry.name} email={entry.email} size="sm" className="flex-shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -359,15 +375,30 @@ export function DirectoryBrowser({
                 </div>
                 {secondLine && <div className="text-xs text-muted-foreground truncate">{secondLine}</div>}
               </div>
+              {/* kitomail: the round selection at the end of the row; the whole row toggles it. */}
+              {sheet && (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={checked}
+                  aria-label={t("select_entry", { name: entry.name })}
+                  onClick={(e) => { e.stopPropagation(); toggle(entry); }}
+                  data-kito-pick-circle=""
+                  data-checked={checked ? "" : undefined}
+                  className="flex-shrink-0"
+                >
+                  {checked && <Check aria-hidden="true" />}
+                </button>
+              )}
             </div>
           );
         })}
         {addressMenu}
       </div>
 
-      {filtered.length > 0 && (
+      {filtered.length > 0 && (!sheet || pageCount > 1) && (
         <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-border text-xs text-muted-foreground">
-          <span className="tabular-nums">
+          <span className="tabular-nums" hidden={sheet}>
             {t("range", {
               from: currentPage * DIRECTORY_PAGE_SIZE + 1,
               to: currentPage * DIRECTORY_PAGE_SIZE + pageEntries.length,
@@ -400,6 +431,17 @@ export function DirectoryBrowser({
         </div>
       )}
       {printing && <DirectoryListPrint entries={filtered} searchQuery={query} />}
+    </div>
+  );
+}
+
+/** kitomail: an empty list in the phone's recipient sheet (kitomail.css, rubric "Empfänger wählen"). */
+function KitoStatePanel({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center text-center gap-2 px-6 py-12 text-muted-foreground" data-kito-state-panel="">
+      {icon}
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      {hint && <p className="text-xs max-w-xs">{hint}</p>}
     </div>
   );
 }

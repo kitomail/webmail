@@ -180,16 +180,10 @@ vi.mock('@/lib/reply-identity', () => ({
 vi.mock('@/lib/email-threading', () => ({
   computeReplyThreadingHeaders: () => ({ inReplyTo: [], references: [] }),
 }));
-vi.mock('@/lib/signature-utils', () => ({
-  appendPlainTextSignature: (body: string) => body,
-  getPlainTextSignature: () => '',
-}));
+vi.mock('@/lib/signature-utils', async (original) => (await import('./helpers/composer-mocks')).noTextSignature(await original()));
 vi.mock('@/lib/sub-addressing', () => ({ generateSubAddress: () => '' }));
 vi.mock('@/lib/debug', () => ({ debug: () => {} }));
-vi.mock('@/components/email/quoted-html', () => ({
-  buildQuotedHtmlBlock: () => '',
-  serializeEditorContent: () => '',
-}));
+vi.mock('@/components/email/quoted-html', async () => (await import('./helpers/composer-mocks')).noQuotedHtml());
 vi.mock('@/lib/template-utils', () => ({ substitutePlaceholders: (s: string) => s }));
 
 const BASE_DATA = {

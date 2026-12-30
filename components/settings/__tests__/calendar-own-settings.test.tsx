@@ -5,6 +5,12 @@ import { useCalendarStore } from '@/stores/calendar-store';
 import { useAuthStore } from '@/stores/auth-store';
 import type { Calendar, CalendarEventAlert } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, remindersPerCalendar: true } };
+});
+
 // The user's own calendars in Settings > Calendar management: their order and
 // their default reminders.
 

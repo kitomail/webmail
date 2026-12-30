@@ -28,7 +28,7 @@ describe('About on the phone', () => {
 
   it('three taps on the logo open no game', () => {
     render(<AboutSettings />);
-    const logo = within(screen.getByTestId('settings-about')).getAllByRole('button')[0];
+    const logo = screen.getByTestId('settings-about').querySelector('img, svg')!;
     fireEvent.click(logo); fireEvent.click(logo); fireEvent.click(logo);
     expect(document.body.textContent).not.toMatch(/Spam Siege/i);
     expect(screen.queryByTestId('spam-siege')).toBeNull();

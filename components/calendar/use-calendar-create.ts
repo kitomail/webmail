@@ -15,6 +15,7 @@ import { canCreateEventsIn } from "@/lib/calendar-editability";
 import { generateUUID } from "@/lib/uuid";
 import type { CalendarEvent } from "@/lib/jmap/types";
 import { endAfterEventLength } from "@/lib/calendar-event-length";
+import { newEventPrivacy } from "@/lib/kito-event-privacy";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData, useCalendarIdentity } from "@/components/calendar/use-calendar-data";
 import type { useCalendarViewMode } from "@/components/calendar/use-calendar-view-mode";
@@ -119,6 +120,7 @@ export function useCalendarCreate(
   const handleQuickCreateSave = useCallback(async () => {
     if (!quickDraft) return;
     const { start, end, calendarId, allDay } = quickDraft;
+    const privacy = newEventPrivacy(calendars.find((c) => c.id === calendarId));
     // Saving without a title is allowed, as in Google Calendar. The title
     // stays empty on the server, and only the screen says "(No title)", in
     // each reader's language: other apps and attendees saw the words
@@ -138,7 +140,7 @@ export function useCalendarCreate(
         status: "confirmed",
         // An all-day event doesn't block the day, as in the full editor (#1684).
         freeBusyStatus: defaultShowAs(true),
-        privacy: "public",
+        privacy,
       });
       return;
     }
@@ -159,9 +161,9 @@ export function useCalendarCreate(
       calendarIds: { [calendarId]: true },
       status: "confirmed",
       freeBusyStatus: defaultShowAs(false),
-      privacy: "public",
+      privacy,
     });
-  }, [quickDraft, handleSaveEvent, setQuickDraft]);
+  }, [quickDraft, handleSaveEvent, setQuickDraft, calendars]);
 
   // While the quick editor is open its placeholder takes the preview slot.
   const gridPreview = useMemo<PendingEventPreview | null>(() => {

@@ -18,6 +18,7 @@ import { usePolicyStore } from "@/stores/policy-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAccountSubjects } from "@/lib/org/account-subjects";
 import { NO_SAVE_MEDIA_IMPORTANT_CSS } from "@/lib/device-frame";
+import { keepQuoteFitted } from "@/lib/kito-quote-fit";
 
 // Marker attribute that identifies the quoted-original wrapper in serialized
 // HTML, so parseHTML can recognise it on the way back in.
@@ -269,6 +270,9 @@ export const QuotedHtml = TiptapNode.create({
         parkedPictures.textContent = PARKED_PICTURE_CSS;
         shadow.appendChild(parkedPictures);
       }
+      // kitomail (r6x): on a phone a quote wider than the composer is shown
+      // shrunk to its width instead of clipped (lib/kito-quote-fit.ts).
+      const fit = keepQuoteFitted(dom, inner);
 
       // Track focus via focusin/focusout: inside a shadow root,
       // document.activeElement is retargeted to the host, so we can't rely on
@@ -324,6 +328,7 @@ export const QuotedHtml = TiptapNode.create({
           // Don't clobber the caret while the user is redacting inside.
           if (!focused && (updatedNode.attrs.html || "") !== renderedHtml) {
             render(updatedNode.attrs.html || "");
+            fit.refit();
           }
           return true;
         },
@@ -333,6 +338,7 @@ export const QuotedHtml = TiptapNode.create({
           cancelAnimationFrame(darkFrame);
           darkObserver.disconnect();
           for (const stop of stopWatchingPolicy) stop();
+          fit.stop();
         },
       };
     };

@@ -583,7 +583,9 @@
       "previous": "Предыдущая страница",
       "next": "Следующая страница",
       "position": "{more, select, yes {Страница {page} из {pages} или больше} other {Страница {page} из {pages}}}"
-    }
+    },
+    "no_more_emails": "Больше писем нет",
+    "group_by_date": "Группировать по дате"
   },
   "category_tab_strip": {
     "earlier": "Предыдущие категории",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Перемещено в корзину",
     "moved_to": "Перемещено в {mailbox}",
     "moved_count_to": "{count, plural, one {# письмо перемещено в {mailbox}} few {# письма перемещены в {mailbox}} many {# писем перемещено в {mailbox}} other {# письма перемещено в {mailbox}}}",
-    "new_folder_title": "Новая папка"
+    "new_folder_title": "Новая папка",
+    "new_subfolder_title": "Новая вложенная папка"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# беседа перемещена в архив} few {# беседы перемещены в архив} many {# бесед перемещено в архив} other {# беседы перемещено в архив}}",
@@ -1764,7 +1767,9 @@
     "hours_ago": "{count} час назад",
     "hours_ago_plural": "{count} часов назад",
     "days_ago": "{count} день назад",
-    "days_ago_plural": "{count} дней назад"
+    "days_ago_plural": "{count} дней назад",
+    "this_month": "В этом месяце",
+    "this_week": "На этой неделе"
   },
   "language": {
     "title": "Язык",
@@ -4442,7 +4447,9 @@
     "mark_all_confirm": "Отметить все непрочитанные сообщения в вашем личном аккаунте как прочитанные? Это нельзя отменить.",
     "name_in": "Новая папка в «{parent}»",
     "name_rename": "Новое имя для «{name}»",
-    "name_taken": "Папка с таким именем уже есть."
+    "name_taken": "Папка с таким именем уже есть.",
+    "prompt_new_subfolder": "Введите имя для новой вложенной папки.",
+    "prompt_rename": "Введите новое имя для этой папки."
   },
   "mail_p2_folders": {
     "all_folders": "Все папки",
@@ -5030,7 +5037,13 @@
       "online_service_url": "Адрес",
       "anniversary_date": "Дата",
       "anniversary_kind": "Повод",
-      "personal_info_kind": "Вид"
+      "personal_info_kind": "Вид",
+      "discard_title": "Отменить изменения?",
+      "discard_message": "Ваши изменения не сохранены.",
+      "discard": "Отменить изменения",
+      "keep_editing": "Продолжить редактирование",
+      "addresses": "Адреса",
+      "section_address_book": "Адресная книга"
     },
     "groups": {
       "create": "Новая группа",
@@ -5054,7 +5067,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "Контакты из неё сохранятся."
+      "contacts_kept": "Контакты из неё сохранятся.",
+      "delete_message": "Группа будет удалена. Контакты из неё сохранятся."
     },
     "import": {
       "title": "Импорт контактов",
@@ -5089,7 +5103,8 @@
       "adding_contacts": "Добавляем {count, plural, one {1 контакт} other {# контактов}}",
       "moving_contacts": "Перемещение {count, plural, one {# контакта} other {# контактов}}",
       "added_to_group": "Контакты добавлены в группу",
-      "clear": "Очистить выбор"
+      "clear": "Очистить выбор",
+      "delete": "Удалить"
     },
     "toast": {
       "created": "Контакт создан",
@@ -5150,7 +5165,8 @@
     },
     "open_categories": "Открыть категории",
     "row_actions": "Действия для {name}",
-    "category_taken": "Категория с таким именем уже есть."
+    "category_taken": "Категория с таким именем уже есть.",
+    "delete_details_message": "Адреса электронной почты, номера телефонов, заметки и все остальные данные будут удалены. Это действие нельзя отменить."
   },
   "ux_pim_contact": {
     "context_private": "Домашний",
@@ -5293,7 +5309,8 @@
       "expand": "Развернуть",
       "restore_size": "Свернуть",
       "find_a_time": "Подобрать время",
-      "description_example": "Повестка, ссылки, заметки"
+      "description_example": "Повестка, ссылки, заметки",
+      "all_day_event": "Событие на весь день"
     },
     "participants": {
       "availability": {
@@ -5331,7 +5348,8 @@
       "limit_warning": "Больше {max, plural, one {# участника} few {# участников} many {# участников} other {# участника}}, включая организатора: сервер может отказаться сохранить это событие. Администратор может увеличить лимит.",
       "count": "{count, plural, one {# участник} other {# участников}}",
       "optional": "Необязательно",
-      "optional_role": "необязательно"
+      "optional_role": "необязательно",
+      "respond_below": "Ответьте с помощью кнопок ниже"
     },
     "recurrence": {
       "title": "Повторение",
@@ -5415,7 +5433,11 @@
       "delete_all_tasks": "Удалить все задачи"
     },
     "discard": {
-      "done": "Изменения отменены"
+      "done": "Изменения отменены",
+      "title": "Отменить изменения?",
+      "message": "Ваши изменения не сохранены.",
+      "keep": "Продолжить редактирование",
+      "confirm": "Отменить изменения"
     },
     "delete_dialog": {
       "event_title": "Удалить событие?",
@@ -5424,7 +5446,8 @@
       "task_message": "«{title}» будет удалена. Это действие нельзя отменить.",
       "subscription_title": "Отписаться от календаря?",
       "confirm": "Удалить",
-      "others_cancellation": "{count, plural, =1 {Другой участник получит уведомление об отмене.} one {Ещё {count} участник получит уведомление об отмене.} few {Остальные {count} участника получат уведомление об отмене.} many {Остальные {count} участников получат уведомление об отмене.} other {Остальные {count} участника получат уведомление об отмене.}}"
+      "others_cancellation": "{count, plural, =1 {Другой участник получит уведомление об отмене.} one {Ещё {count} участник получит уведомление об отмене.} few {Остальные {count} участника получат уведомление об отмене.} many {Остальные {count} участников получат уведомление об отмене.} other {Остальные {count} участника получат уведомление об отмене.}}",
+      "task_title": "Удалить задачу?"
     },
     "attachments": {
       "title": "Вложения",
@@ -5859,7 +5882,8 @@
     "caldav_title": "Адрес для других приложений (CalDAV)",
     "caldav_hint": "Добавьте этот адрес в Thunderbird, Календарь Apple или DAVx⁵, чтобы синхронизировать календари.",
     "caldav_shared_by": "Поделился {name}:",
-    "freebusy_description": "Те, с кем вы поделились, видят, когда вы заняты, но не видят ваши события. Это использует функция «Подобрать время»."
+    "freebusy_description": "Те, с кем вы поделились, видят, когда вы заняты, но не видят ваши события. Это использует функция «Подобрать время».",
+    "rename_confirm": "Переименовать"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Список",
@@ -6195,7 +6219,10 @@
     "fit_width": "По ширине",
     "pdf_password": "Этот PDF защищён паролем.",
     "pdf_damaged": "Этот PDF повреждён, показать его нельзя.",
-    "always_open_account": "Всегда открывать этот аккаунт"
+    "always_open_account": "Всегда открывать этот аккаунт",
+    "rename_title": "Переименовать",
+    "sidebar_hint": "Добавляйте папки в избранное и открывайте файлы, чтобы они появлялись здесь.",
+    "selection_actions": "Действия с выбранными элементами"
   },
   "ux_pim_files": {
     "conflict_title": "{name} уже существует.",
@@ -8326,7 +8353,8 @@
       "edit": "Изменить адрес",
       "modal_title": "Ваши адреса электронной почты",
       "offer_new_mail": "Предлагать для новых писем. Выкл.: только для ответов на письма, отправленные на этот адрес.",
-      "offer_new_mail_named": "Предлагать {address} для новых писем"
+      "offer_new_mail_named": "Предлагать {address} для новых писем",
+      "label": "Ваши адреса"
     },
     "signatures": {
       "title": "Подписи",

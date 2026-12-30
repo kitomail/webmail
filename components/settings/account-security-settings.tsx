@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { IS_DESKTOP_BUILD } from '@/lib/desktop/flag';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -29,9 +29,27 @@ import { MailAppsSetup } from './mail-apps-setup';
 import { MaskedAddressesSection } from './masked-addresses-section';
 import { LinkDeviceSection } from './link-device-section';
 import { SectionLoading, SectionTitle, useLabelIds } from './security-section-parts';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { Dialog } from '@/components/ui/dialog';
+import { KITO_CLOSE_SETTINGS_SHEET } from '@/lib/kito-settings-sheet';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useConfirmDialog } from '@/hooks/use-confirm-dialog';
+import { KitoCard, KitoCopyRow, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { Key, Mask, Monitor } from '@/components/icons';
 
-function PasswordChangeSection() {
+/** kitomail (phone): the form sheet's check mark submits the form (formId) and the sheet closes on success. */
+interface KitoFormSheetProps {
+  formId?: string;
+  onCanSubmitChange?: (canSubmit: boolean) => void;
+  onDone?: () => void;
+}
+
+function PasswordChangeSection({ formId, onCanSubmitChange, onDone }: KitoFormSheetProps = {}) {
   const t = useTranslations('settings.security');
+  // kitomail: in the phone sheet the fields are rows with their name as placeholder; the
+  // heading and the button are the sheet's title and check mark.
+  const sheet = !!formId;
   const labelFor = useLabelIds();
   const tLogin = useTranslations('login');
   const { changePassword, isSaving, otpEnabled } = useAccountSecurityStore();
@@ -73,6 +91,7 @@ function PasswordChangeSection() {
         return;
       }
       toast.success(t('password.success'));
+      onDone?.();
     } catch (err) {
       const msg = err instanceof Error ? err.message : t('password.error_generic');
       setError(msg);
@@ -80,15 +99,21 @@ function PasswordChangeSection() {
     }
   };
 
+  const canSubmit = !isSaving && !!currentPassword && !!newPassword && !!confirmPassword && !(otpEnabled && !otpCode.trim());
+  useEffect(() => { onCanSubmitChange?.(canSubmit); }, [canSubmit, onCanSubmitChange]);
+  const labelCls = sheet ? 'sr-only' : 'text-xs text-muted-foreground mb-1 block';
+  const ph = (key: string) => (sheet ? t(key) : undefined);
+
   return (
-    <div className="space-y-4">
-      <SectionTitle icon={Password} title={t('password.title')} className="mb-2" />
-      <form onSubmit={handleSubmit} className="space-y-3">
+    <div className="space-y-4" data-kito-form={sheet ? '' : undefined}>
+      {!sheet && <SectionTitle icon={Password} title={t('password.title')} className="mb-2" />}
+      <form id={formId} onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label htmlFor={labelFor("current")} className="text-xs text-muted-foreground mb-1 block">{t('password.current')}</label>
+          <label htmlFor={labelFor("current")} className={labelCls}>{t('password.current')}</label>
           <div className="relative">
             <Input
               id={labelFor("current")}
+              placeholder={ph('password.current')}
               type={showCurrent ? 'text' : 'password'}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
@@ -108,9 +133,10 @@ function PasswordChangeSection() {
         </div>
         {otpEnabled && (
           <div>
-            <label htmlFor={labelFor("verification_code")} className="text-xs text-muted-foreground mb-1 block">{t('totp.verification_code')}</label>
+            <label htmlFor={labelFor("verification_code")} className={labelCls}>{t('totp.verification_code')}</label>
             <Input
               id={labelFor("verification_code")}
+              placeholder={ph('totp.verification_code')}
               value={otpCode}
               onChange={(e) => setOtpCode(e.target.value)}
               required
@@ -121,10 +147,11 @@ function PasswordChangeSection() {
           </div>
         )}
         <div>
-          <label htmlFor={labelFor("new")} className="text-xs text-muted-foreground mb-1 block">{t('password.new')}</label>
+          <label htmlFor={labelFor("new")} className={labelCls}>{t('password.new')}</label>
           <div className="relative">
             <Input
               id={labelFor("new")}
+              placeholder={ph('password.new')}
               type={showNew ? 'text' : 'password'}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
@@ -144,9 +171,10 @@ function PasswordChangeSection() {
           </div>
         </div>
         <div>
-          <label htmlFor={labelFor("confirm")} className="text-xs text-muted-foreground mb-1 block">{t('password.confirm')}</label>
+          <label htmlFor={labelFor("confirm")} className={labelCls}>{t('password.confirm')}</label>
           <Input
             id={labelFor("confirm")}
+            placeholder={ph('password.confirm')}
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -158,6 +186,7 @@ function PasswordChangeSection() {
         {error && (
           <p className="text-xs text-destructive">{error}</p>
         )}
+        {!sheet && (
         <Button
           type="submit"
           size="sm"
@@ -166,6 +195,7 @@ function PasswordChangeSection() {
           {isSaving ? <Loader2 className="w-4 h-4 me-2 animate-spin" /> : null}
           {t('password.submit')}
         </Button>
+        )}
       </form>
     </div>
   );
@@ -192,6 +222,8 @@ function TotpSection({ turnOffOnly = false }: { turnOffOnly?: boolean }) {
   const t = useTranslations('settings.security');
   const tLogin = useTranslations('login');
   const labelFor = useLabelIds();
+  // kitomail: on the phone the switch is a row in a card; setting up and turning off are form sheets.
+  const phone = useKitoPhone();
   const { otpEnabled, enableTotp, disableTotp, isSaving, isLoadingAuth } = useAccountSecurityStore();
   const { client } = useAuthStore();
   const { appName } = useConfig();
@@ -296,6 +328,74 @@ function TotpSection({ turnOffOnly = false }: { turnOffOnly?: boolean }) {
       <SettingItem label={t('totp.label')} description={t('totp.description')}>
         <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
       </SettingItem>
+    );
+  }
+
+  if (phone) {
+    const closeDisable = () => { setDisableOpen(false); setPassword(''); setOtpCode(''); setSetupError(null); };
+    return (
+      <div data-kito-totp="">
+        <KitoCard>
+          <div data-kito-row="" data-kito-row-static="" data-search-label={t('totp.label')}>
+            <span data-kito-row-label="">{t('totp.label')}</span>
+            <ToggleSwitch checked={otpEnabled || !!setupUrl} onChange={handleToggle} disabled={isSaving} ariaLabel={t('totp.label')} />
+          </div>
+        </KitoCard>
+        <KitoHint>{t('totp.description')}</KitoHint>
+
+        <Dialog
+          isOpen={!!setupUrl}
+          onClose={cancelSetup}
+          title={t('totp.label')}
+          description={t('totp.setup_instructions')}
+          sheetSave={{ onSave: () => { void confirmSetup(); }, disabled: isSaving || !password || !otpCode.trim(), label: t('totp.confirm') }}
+        >
+          <div data-kito-page="">
+            <KitoCard>
+              {qrDataUrl && (
+                <div data-kito-qr="">
+                  <img src={qrDataUrl} alt="TOTP QR code" />
+                </div>
+              )}
+              {setupUrl && (
+                <a href={setupUrl} data-kito-row="" data-kito-tone="action" data-testid="totp-open-in-app">
+                  <span data-kito-row-label="">{t('totp.kito_open_in_app')}</span>
+                </a>
+              )}
+              {setupUrl && <KitoCopyRow value={setupUrl} copyLabel={t('email_client.copy')} mono testId="totp-setup-url" />}
+            </KitoCard>
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('password.current')} aria-label={t('password.current')} autoComplete="current-password" />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder={t('totp.verification_code')} aria-label={t('totp.verification_code')} inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
+              </div>
+            </KitoCard>
+            {setupError && <p data-kito-error="" role="alert">{setupError}</p>}
+          </div>
+        </Dialog>
+
+        <Dialog
+          isOpen={disableOpen}
+          onClose={closeDisable}
+          title={t('totp.label')}
+          description={t('totp.disable_confirm_prompt')}
+          sheetSave={{ onSave: () => { void handleDisable(); }, disabled: isSaving || !password || !otpCode.trim(), label: t('totp.disable'), danger: true }}
+        >
+          <div data-kito-page="">
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('password.current')} aria-label={t('password.current')} autoComplete="current-password" />
+              </div>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={otpCode} onChange={(e) => setOtpCode(e.target.value)} placeholder={t('totp.verification_code')} aria-label={t('totp.verification_code')} inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
+              </div>
+            </KitoCard>
+            {setupError && <p data-kito-error="" role="alert">{setupError}</p>}
+          </div>
+        </Dialog>
+      </div>
     );
   }
 
@@ -894,8 +994,183 @@ function PublicKeysSection() {
   );
 }
 
+/**
+ * kitomail (Style Guide, App passwords, phone): the names in a card, a tap asks to delete
+ * (action sheet); "+ New app password" opens a form sheet with the name only (no expiry,
+ * no allowed addresses); the new password shows once on a sheet whose check mark means Done.
+ */
+function KitoPhoneAppPasswords() {
+  const t = useTranslations('settings.security');
+  const tCommon = useTranslations('common');
+  const { appPasswords, createAppPassword, removeAppPassword, isSaving, isLoadingAuth } = useAccountSecurityStore();
+  const [formOpen, setFormOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [created, setCreated] = useState<{ name: string; secret: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dialogProps: confirmProps, confirm } = useConfirmDialog();
+
+  const closeForm = () => { setFormOpen(false); setName(''); };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const description = name.trim();
+    if (!description) return;
+    try {
+      const result = await createAppPassword({ description, expiresAt: null, allowedIps: [] });
+      closeForm();
+      setCreated({ name: description, secret: result.secret });
+    } catch (err) {
+      toast.error(t('app_passwords.add_error'), err instanceof Error ? err.message : undefined);
+    }
+  };
+  const remove = async (entry: AppPasswordInfo) => {
+    const ok = await confirm({
+      title: t('app_passwords.delete_title'),
+      message: t('app_passwords.delete_message', { name: entry.description || entry.id }),
+      confirmText: tCommon('delete'),
+      variant: 'destructive',
+    });
+    if (!ok) return;
+    try {
+      await removeAppPassword(entry.id);
+      toast.success(t('app_passwords.removed'));
+    } catch (err) {
+      toast.error(t('app_passwords.remove_error'), err instanceof Error ? err.message : undefined);
+    }
+  };
+
+  return (
+    <>
+      <KitoHint>{t('app_passwords.description')}</KitoHint>
+      {isLoadingAuth ? (
+        <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+      ) : (
+        <KitoCard testId="kito-app-passwords-list">
+          {appPasswords.length > 0 ? appPasswords.map((entry) => (
+            <KitoRowButton key={entry.id} label={entry.description || entry.id} chevron={false} onClick={() => { void remove(entry); }} testId={`kito-app-password-${entry.id}`} />
+          )) : (
+            <div data-kito-row="" data-kito-row-static="" data-kito-row-muted="">
+              <span data-kito-row-label="">{t('app_passwords.none')}</span>
+            </div>
+          )}
+        </KitoCard>
+      )}
+      <KitoCard>
+        <KitoRowButton icon={<Plus />} label={t('app_passwords.new')} tone="action" onClick={() => setFormOpen(true)} testId="kito-app-password-new" />
+      </KitoCard>
+
+      <Dialog
+        isOpen={formOpen}
+        onClose={closeForm}
+        title={t('app_passwords.new')}
+        sheetSave={{ onSave: () => formRef.current?.requestSubmit(), disabled: isSaving || !name.trim(), label: t('app_passwords.create') }}
+      >
+        <div data-kito-page="">
+          <form ref={formRef} onSubmit={(e) => { void submit(e); }}>
+            <KitoCard>
+              <div data-kito-row="" data-kito-row-static="">
+                <input data-kito-input="" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('app_passwords.name_placeholder')} aria-label={t('app_passwords.name_label')} data-testid="kito-app-password-name" />
+              </div>
+            </KitoCard>
+          </form>
+        </div>
+      </Dialog>
+
+      <Dialog
+        isOpen={!!created}
+        onClose={() => setCreated(null)}
+        title={t('app_passwords.added')}
+        description={t('app_passwords.copy_now_warning')}
+        preventOutsideClose
+        sheetSave={{ onSave: () => setCreated(null), label: t('app_passwords.done'), noCancel: true }}
+      >
+        <div data-kito-page="">
+          {created && (
+            <KitoCard>
+              <KitoCopyRow label={created.name} value={created.secret} copyLabel={t('email_client.copy')} mono testId="kito-app-password-secret" />
+            </KitoCard>
+          )}
+        </div>
+      </Dialog>
+      <ConfirmDialog {...confirmProps} />
+    </>
+  );
+}
+
+/**
+ * kitomail (Style Guide, Einstellungen › Password & sign-in, phone): the page in cards
+ * with rows; what takes room opens as a sub-page (back, title, X) or a form sheet.
+ */
+type KitoSecurityPage = 'password' | 'totp' | 'apps' | 'app_passwords' | 'masked';
+
+function KitoPhoneSecurity({ withoutPassword }: { withoutPassword: boolean }) {
+  const t = useTranslations('settings.security');
+  const tMasked = useTranslations('settings.security.masked_addresses');
+  const tShell = useTranslations('shell');
+  const { otpEnabled, appPasswords } = useAccountSecurityStore();
+  const [page, setPage] = useState<KitoSecurityPage | null>(null);
+  const [canChangePassword, setCanChangePassword] = useState(false);
+  const back = () => setPage(null);
+  const closeAll = () => { setPage(null); window.dispatchEvent(new CustomEvent(KITO_CLOSE_SETTINGS_SHEET)); };
+  const subPage = (id: KitoSecurityPage, title: string, body: React.ReactNode) => (
+    <Dialog
+      isOpen={page === id}
+      onClose={back}
+      title={title}
+      sheetBack={{ onBack: back, label: tShell('back'), onCloseAll: closeAll }}
+    >
+      <div data-kito-page="">{body}</div>
+    </Dialog>
+  );
+
+  return (
+    <div data-kito-sec="">
+      {!withoutPassword && (
+        <>
+          <KitoGroupLabel>{t('title')}</KitoGroupLabel>
+          <KitoCard>
+            <KitoRowButton icon={<Key />} label={t('password.title')} searchLabel={t('password.title')} onClick={() => setPage('password')} testId="kito-sec-password" />
+            <KitoRowButton icon={<Shield />} label={t('totp.label')} value={otpEnabled ? t('totp.active') : t('totp.inactive')} searchLabel={t('totp.label')} onClick={() => setPage('totp')} testId="kito-sec-totp" />
+          </KitoCard>
+        </>
+      )}
+
+      <KitoGroupLabel>{withoutPassword ? t('title') : t('sections.devices')}</KitoGroupLabel>
+      <KitoCard>
+        <KitoRowButton icon={<Monitor />} label={t('email_client.kito_title')} searchLabel={t('email_client.title')} onClick={() => setPage('apps')} testId="kito-sec-apps" />
+        <KitoRowButton icon={<Smartphone />} label={t('app_passwords.title')} value={appPasswords.length} searchLabel={t('app_passwords.title')} onClick={() => setPage('app_passwords')} testId="kito-sec-app-passwords" />
+      </KitoCard>
+
+      {/* kitomail: no group label here, the row already says Masked addresses. */}
+      <KitoCard>
+        <KitoRowButton icon={<Mask />} label={tMasked('title')} searchLabel={tMasked('title')} onClick={() => setPage('masked')} testId="kito-sec-masked" />
+      </KitoCard>
+
+      {/* Change password: a form sheet, X cancels, the check mark changes it. */}
+      <Dialog
+        isOpen={page === 'password'}
+        onClose={back}
+        title={t('password.title')}
+        sheetSave={{
+          onSave: () => (document.getElementById('kito-password-form') as HTMLFormElement | null)?.requestSubmit(),
+          disabled: !canChangePassword,
+          label: t('password.submit'),
+        }}
+      >
+        <div data-kito-page="">
+          <PasswordChangeSection formId="kito-password-form" onCanSubmitChange={setCanChangePassword} onDone={back} />
+        </div>
+      </Dialog>
+      {subPage('totp', t('totp.label'), <TotpSection />)}
+      {subPage('apps', t('email_client.kito_title'), <MailAppsSetup />)}
+      {subPage('app_passwords', t('app_passwords.title'), <KitoPhoneAppPasswords />)}
+      {subPage('masked', tMasked('title'), <MaskedAddressesSection phone={{ backLabel: tShell('back'), onCloseAll: closeAll }} />)}
+    </div>
+  );
+}
+
 export function AccountSecuritySettings() {
   const t = useTranslations('settings.security');
+  const kitoPhone = useKitoPhone();
   const { isStalwart, isProbing, probe, fetchAll, fetchAuthInfo, fetchPublicKeys, fetchCryptoInfo } = useAccountSecurityStore();
   const { isAuthenticated, authMode, client } = useAuthStore();
   const activeAccount = useAccountStore((s) => s.getActiveAccount());
@@ -955,7 +1230,7 @@ export function AccountSecuritySettings() {
       <SettingsSection id="devices" title={t('title')} description={t('description')}>
         {!IS_LITE ? (
           <div className="space-y-6">
-            {!IS_DESKTOP_BUILD && (
+            {!IS_DESKTOP_BUILD && KITOMAIL_FEATURES.linkMobileApp && (
               <>
                 <LinkDeviceSection />
                 <div className="border-t border-border" />
@@ -970,6 +1245,8 @@ export function AccountSecuritySettings() {
       </SettingsSection>
     );
   }
+
+  if (kitoPhone) return <KitoPhoneSecurity withoutPassword={withoutPassword} />;
 
   return (
     <div className="space-y-8">
@@ -1000,7 +1277,8 @@ export function AccountSecuritySettings() {
         description={withoutPassword ? t('description') : t('sections.devices_description')}
       >
         <div className="space-y-6">
-          {!IS_LITE && !IS_DESKTOP_BUILD && (
+          {/* kitomail: no "Link mobile app" (KITOMAIL_FEATURES.linkMobileApp). */}
+          {!IS_LITE && !IS_DESKTOP_BUILD && KITOMAIL_FEATURES.linkMobileApp && (
             <>
               <LinkDeviceSection />
               <div className="border-t border-border" />
@@ -1009,18 +1287,24 @@ export function AccountSecuritySettings() {
           <MailAppsSetup />
           <div className="border-t border-border" />
           <AppPasswordsSection />
+          {/* kitomail: no API keys for customers (KITOMAIL_FEATURES.apiKeys). */}
+          {KITOMAIL_FEATURES.apiKeys && (
           <AdvancedOnly>
             <div className="border-t border-border" />
             <ApiKeysSection />
           </AdvancedOnly>
+          )}
         </div>
       </SettingsSection>
 
       <MaskedAddressesSection />
 
+      {/* kitomail: no encryption at rest (KITOMAIL_FEATURES.encryptionAtRest). */}
+      {KITOMAIL_FEATURES.encryptionAtRest && (
       <SettingsSection id="encryption" title={t('sections.encryption')} advanced>
         <PublicKeysSection />
       </SettingsSection>
+      )}
     </div>
   );
 }

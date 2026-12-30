@@ -15,23 +15,26 @@ import { AttachmentPluginMenu } from "./reader-plugin-surfaces";
 import { ReaderAttachments, type ReaderAttachmentItem } from "./reader-attachments";
 import { RenameAttachmentDialog } from "./rename-attachment-dialog";
 import type { SaveableAttachment } from "./save-to-files-dialog";
+import type { EffectiveAttachment } from "@/hooks/use-effective-attachments";
+import type { ConversationAttachment } from "./conversation-attachments";
 import type { ConversationAttachmentHandler } from "./thread-conversation-view";
 
 /** The reader's limit for a picture shown on its card. */
 const THUMB_MAX = 10_000_000;
 
-type MailAttachment = NonNullable<Email["attachments"]>[number];
-type Item = ReaderAttachmentItem & { renamed?: boolean };
+type Item = ReaderAttachmentItem & { renamed?: boolean; decoded?: EffectiveAttachment };
 
 interface KitoConversationAttachmentsProps {
   email: Email;
-  attachments: MailAttachment[];
+  attachments: ConversationAttachment[];
   /** The login and account the message's files are fetched from. */
   source: EmailBlobContext;
   opensPreview: (attachment: ReaderAttachmentItem) => boolean;
   downloadsOff: boolean;
   /** Opens or, with the last argument, saves one file; the same handler as the open message's. */
   onDownloadAttachment?: ConversationAttachmentHandler;
+  /** Opens or saves a part the browser decoded itself (winmail.dat, an attached message). */
+  openDecodedPart?: (attachment: EffectiveAttachment) => Promise<void>;
   onSaveToFiles?: (attachment: SaveableAttachment) => void;
 }
 
@@ -42,7 +45,7 @@ interface KitoConversationAttachmentsProps {
  * Download. What each button does is the reader's (email-viewer.tsx).
  */
 export function KitoConversationAttachments({
-  email, attachments, source, opensPreview, downloadsOff, onDownloadAttachment, onSaveToFiles,
+  email, attachments, source, opensPreview, downloadsOff, onDownloadAttachment, openDecodedPart, onSaveToFiles,
 }: KitoConversationAttachmentsProps) {
   const tFiles = useTranslations("files");
   const t = useTranslations("email_viewer");
@@ -62,12 +65,12 @@ export function KitoConversationAttachments({
 
   const items = useMemo<Item[]>(() => attachments.map((a, index) => {
     const id = a.blobId || `${a.name || "attachment"}-${index}`;
-    const base = { id, name: a.name ?? null, type: a.type, size: a.size, blobId: a.blobId };
+    const base = { id, name: a.name ?? null, type: a.type, size: a.size, blobId: a.blobId, decoded: a.decoded };
     return names[id] === undefined ? base : { ...base, name: names[id], renamed: true };
   }), [attachments, names]);
 
   // The pictures on the cards. One key for the list, so a new email object with the same files loads nothing again.
-  const pictures = previews ? attachments.filter((a) => a.blobId && (a.type || "").startsWith("image/") && a.size <= THUMB_MAX) : [];
+  const pictures = previews ? attachments.filter((a): a is ConversationAttachment & { blobId: string } => !!a.blobId && (a.type || "").startsWith("image/") && a.size <= THUMB_MAX) : [];
   const pictureKey = pictures.map((a) => a.blobId).join("|");
   const picturesRef = useRef(pictures);
   picturesRef.current = pictures;
@@ -101,9 +104,11 @@ export function KitoConversationAttachments({
   };
 
   const open = (item: Item) => {
+    if (item.decoded) { void openDecodedPart?.(item.decoded); return; }
     if (item.blobId) onDownloadAttachment?.(item.blobId, downloadName(item), item.type, source);
   };
   const download = (item: Item) => {
+    if (item.decoded) { void openDecodedPart?.(item.decoded); return; }
     if (item.blobId && downloadAllowed("attachment", email)) onDownloadAttachment?.(item.blobId, downloadName(item), item.type, source, true);
   };
 

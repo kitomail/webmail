@@ -15,6 +15,7 @@ import { resolveEmailBlobContext } from "@/stores/email/routing";
 import { type EmailBlobContext } from "@/stores/email/types";
 import { useSourceView } from "@/hooks/use-source-view";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useEmailStoreApi } from "@/hooks/use-email-store-api";
 
 interface ConversationMessageMenuProps {
@@ -56,6 +57,8 @@ export function useConversationMessageSource(email: Email, blobSource?: EmailBlo
  */
 export function ConversationMessageMenu({ email, blobSource, onPrint, onDelete, className, iconClassName, renderExtraActions, onToggleDetails, detailsShown }: ConversationMessageMenuProps) {
   const t = useTranslations("email_viewer");
+  // kitomail: on the phone Print and the source only, as before Bulwark 1.26.
+  const kitoPhone = useKitoPhone();
   const menu = useContextMenu<null>();
   const { source, canViewSource } = useConversationMessageSource(email, blobSource);
   const exportEmail = useEmailExport();
@@ -79,7 +82,7 @@ export function ConversationMessageMenu({ email, blobSource, onPrint, onDelete, 
         <MoreVertical className={cn("w-5 h-5", iconClassName)} />
       </button>
       <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu}>
-        {onToggleDetails && (
+        {onToggleDetails && !kitoPhone && (
           <ContextMenuItem
             icon={Info}
             label={t(detailsShown ? "hide_details" : "show_details")}
@@ -95,7 +98,7 @@ export function ConversationMessageMenu({ email, blobSource, onPrint, onDelete, 
             onClick={() => { menu.closeContextMenu(); onPrint(); }}
           />
         )}
-        {canViewSource && (
+        {canViewSource && !kitoPhone && (
           <ContextMenuItem
             icon={Download}
             label={t("export_email")}
@@ -114,8 +117,8 @@ export function ConversationMessageMenu({ email, blobSource, onPrint, onDelete, 
           />
         )}
         {renderExtraActions?.(menu.closeContextMenu)}
-        {onDelete && (onToggleDetails || onPrint || canViewSource || renderExtraActions) && <ContextMenuSeparator />}
-        {onDelete && (
+        {onDelete && !kitoPhone && (onToggleDetails || onPrint || canViewSource || renderExtraActions) && <ContextMenuSeparator />}
+        {onDelete && !kitoPhone && (
           <ContextMenuItem
             icon={Trash2}
             label={t("delete")}

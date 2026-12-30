@@ -30,6 +30,12 @@ import { PrivacySettings } from '../privacy-settings';
 import { ReadingSettings } from '../reading-settings';
 import { SidebarAppsSettings } from '../sidebar-apps-settings';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sharing: true, subAddressing: true, scheduling: true, unifiedAcrossAccounts: true } };
+});
+
 // #2231: every row that writes a setting follows the admin's lock or hide on
 // that setting (policy.json can set either for any of them). Without it the
 // user changes a value the next policy load puts back, or sees a row the
@@ -180,7 +186,6 @@ const PAGES: Page[] = [
     view: () => <SidebarSection />,
     rows: {
       'sidebar_account_switcher.label': 'sidebarAccountSwitcher',
-      'colorful_sidebar_icons.label': 'colorfulSidebarIcons',
       'show_folder_total_count.label': 'showFolderTotalCount',
       'show_rail_account_list.label': 'showRailAccountList',
     },
@@ -471,7 +476,8 @@ const SECTIONS: { page: string; section: string; rows: Rows }[] = [
   {
     page: 'Multiple accounts',
     section: 'accounts',
-    rows: { 'unified_mailbox.label': 'enableUnifiedMailbox', 'account_marker.label': ['tintListRowsByAccount', 'showAccountDot'] },
+    // kitomail: the sidebar's own name of the view.
+    rows: { all_accounts: 'enableUnifiedMailbox', 'account_marker.label': ['tintListRowsByAccount', 'showAccountDot'] },
   },
   {
     page: 'Notifications',

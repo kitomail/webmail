@@ -1,9 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSettingsStore } from '../settings-store';
 import { migrateAttachmentKeywordsDefault, migrateCalendarTasksDefault, migrateSettings } from '../settings-migrations';
 import { DEFAULT_SETTINGS, undoSendOptions } from '../settings-state';
 import { usePolicyStore } from '../policy-store';
 import { DEFAULT_POLICY } from '@/lib/admin/types';
+
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, bulkDeleteAsks: false, unifiedAcrossAccounts: true } };
+});
 
 // How settings stored, exported or synced by older builds become this
 // build's: defaults that changed, settings that are gone, old copies.

@@ -283,7 +283,10 @@ function ids(saved: Record<string, unknown>) {
 }
 
 describe('settings route merging into the stored blob', () => {
-  beforeEach(() => signIn({ username: USER }));
+  beforeEach(() => {
+    session.username = USER;
+    return signIn({ username: USER });
+  });
 
   describe('settings route merges templates into the stored blob', () => {
     it('still removes a template the pushing client deleted', async () => {

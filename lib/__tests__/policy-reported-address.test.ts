@@ -180,7 +180,8 @@ describe('a sign-in from before the address was kept', () => {
       h.jar.clear();
       clients = [];
       await ask();
-      expect([name, clients]).toEqual([name, ['203.0.113.7']]);
+      // kitomail: the settings ask once more, whose account the credential is.
+      expect([name, clients]).toEqual([name, name === 'settings' ? ['203.0.113.7', '203.0.113.7'] : ['203.0.113.7']]);
     }
   });
 

@@ -10,6 +10,12 @@ import { useAccountStore } from '@/stores/account-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSettingsStore } from '@/stores/settings-store';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, adminProbe: true } };
+});
+
 const frame = vi.hoisted(() => ({ embedded: false }));
 vi.mock('@/lib/iframe-bridge', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/iframe-bridge')>()),

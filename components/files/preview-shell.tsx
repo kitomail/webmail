@@ -13,12 +13,23 @@ import { coverWindowRow } from "@/lib/desktop/window-row";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { useCloseBesideControls } from "@/hooks/use-close-beside-controls";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoPreviewShell } from "./kito-preview-shell";
 
 export interface PreviewNeighbours {
   /** The previous and next previewable file of the folder, if any. */
   previous?: string | null;
   next?: string | null;
   onGo: (name: string) => void;
+  /**
+   * kitomail (r5o, 17.12.2026): how a neighbour shows while it slides in on the phone - a
+   * photo as itself, a PDF as its first page, anything else as its icon, name and size.
+   */
+  peek?: {
+    imageUrl?: (name: string) => Promise<string>;
+    pdfBlob?: (name: string) => Promise<Blob>;
+    size?: (name: string) => number | undefined;
+  };
 }
 
 /** A backdrop click this soon after the preview opened is part of the click that opened it. */
@@ -52,7 +63,7 @@ export interface PreviewAction {
   apart?: boolean;
 }
 
-interface PreviewShellProps {
+export interface PreviewShellProps {
   name: string;
   onClose: () => void;
   /** Left out: no download button (a device policy turned downloads off). */
@@ -108,7 +119,16 @@ const FOLD_NEIGHBOURS = 3;
  * buttons and Close, ←/→ to the previous and next file of the folder, Escape
  * to close. In a pane the tab or window has the name and the close.
  */
-export function PreviewShell({ name, onClose, onDownload, menuActions = NO_ACTIONS, tools, viewActions = NO_ACTIONS, search, onKey, neighbours, source, layer = "page", nested = false, children }: PreviewShellProps) {
+export function PreviewShell(props: PreviewShellProps) {
+  const closeFromBackdrop = useBackdropClose(props.onClose);
+  const { layer = "page", ...rest } = props;
+  // kitomail: the phone has a frame of its own.
+  return useKitoPhone() && layer !== "pane"
+    ? <KitoPreviewShell {...rest} layerClass={LAYER_CLASS[layer]} closeFromBackdrop={closeFromBackdrop} />
+    : <BulwarkPreviewShell {...props} />;
+}
+
+function BulwarkPreviewShell({ name, onClose, onDownload, menuActions = NO_ACTIONS, tools, viewActions = NO_ACTIONS, search, onKey, neighbours, source, layer = "page", nested = false, children }: PreviewShellProps) {
   useCornerInUse();
   useEffect(() => (layer === "pane" ? undefined : coverWindowRow()), [layer]);
   const inPane = layer === "pane";

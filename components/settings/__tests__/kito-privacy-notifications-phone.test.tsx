@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // groups with cards and switches, no jump row; choices as sub-pages with a check mark;
 // no delivery notifications, no sender pictures, no relay link, no relay choice, no Refresh.
 
-vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key, useLocale: () => 'en', useFormatter: () => ({ dateTime: String, relativeTime: String, number: String }) }));
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
   useKitoPhone: () => true,

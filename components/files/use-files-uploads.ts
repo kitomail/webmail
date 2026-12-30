@@ -9,11 +9,15 @@ import type { UploadConflictQuestion } from "@/components/files/upload-conflict-
 import { type UploadConflictResolver, resolveConflictsInTurn, type ConflictAnswer, type UploadConflictChoice } from "@/lib/files-upload-conflicts";
 import { formatFileSize } from "@/lib/file-size";
 import type { FilesShell } from "./use-files-shell";
+import type { FilesLinks } from "./use-files-links";
+import { useKitoFilesStep } from "./use-kito-files-phone";
 
 /** Moving between folders, new folders, and uploads with their conflicts and reports. */
-export function useFilesUploads(shell: FilesShell) {
+export function useFilesUploads(shell: FilesShell, { proInterfaceActive }: FilesLinks) {
   const { client, createDirectory, isEmbedded, navigate, navigateByPath, setChoosingLogin, t, tPc, uploadFiles, uploadFolder } = shell;
+  const kitoStep = useKitoFilesStep(shell, proInterfaceActive);
   const handleNavigate = useCallback((path: string, resourceId?: string | null) => {
+    if (kitoStep(path, resourceId)) return;
     // Pro shell only: the Account breadcrumb segment signals "go to this
     // account's filesystem root" via a sentinel, distinguishing it from a
     // Home click (which detaches the account and returns to the picker).
@@ -33,7 +37,7 @@ export function useFilesUploads(shell: FilesShell) {
       // Path-based navigation (breadcrumbs, favorites, recent files)
       navigateByPath(path);
     }
-  }, [navigate, navigateByPath, isEmbedded, setChoosingLogin]);
+  }, [navigate, navigateByPath, isEmbedded, setChoosingLogin, kitoStep]);
 
   // What the server said went wrong, as the second line under an action's
   // own error message; undefined when it said nothing specific.

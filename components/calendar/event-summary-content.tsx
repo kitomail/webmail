@@ -1,7 +1,6 @@
 "use client";
 
 import { EventDateTime } from "./event-date-time";
-import { cn } from "@/lib/cn";
 import { LinkifiedText } from "@/components/ui/linkified-text";
 import { Users, Clock, MapPin, Video, Repeat, Bell, AlignLeft, Lock } from "@/components/icons";
 import { findMeetingLink, locationAction, mapsUrl, primaryLocationName } from "@/lib/event-links";
@@ -17,6 +16,7 @@ import { EventCategories, getRecurrenceLabel } from "./event-detail-popover";
 import type { EventForm } from "@/components/calendar/event-modal";
 import { useSettingsStore } from "@/stores/settings-store";
 import { hostOrText } from "@/lib/http-url";
+import { KitoEventPlace } from "@/components/kitomail/kito-event-place";
 
 export function EventSummaryContent({ form, event }: { form: EventForm; event: CalendarEvent }) {
   const { calendars } = form.props;
@@ -54,9 +54,13 @@ export function EventSummaryContent({ form, event }: { form: EventForm; event: C
           <div className="flex items-start gap-2.5">
             <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
             {/* A URL opens as a link, a postal address in the maps, as on the card; no maps link while third-party traffic is off (#903). */}
-            <a href={locationHref ?? undefined} target="_blank" rel="noreferrer" onClick={gateLinkClick} onAuxClick={gateLinkClick} className={cn("text-sm min-w-0 break-words", locationHref ? "text-primary hover:underline" : "text-foreground")} title={locationName}>
-              {/^https?:\/\//i.test(locationName) ? hostOrText(locationName) : locationName}
-            </a>
+            {locationHref ? (
+              <a href={locationHref} target="_blank" rel="noreferrer" onClick={gateLinkClick} onAuxClick={gateLinkClick} className="text-sm text-primary hover:underline min-w-0 break-words" title={locationName}>
+                {/^https?:\/\//i.test(locationName) ? hostOrText(locationName) : locationName}
+              </a>
+            ) : (
+              <KitoEventPlace name={locationName} copyLabel={t("detail.copy_location")} />
+            )}
           </div>
         )}
 

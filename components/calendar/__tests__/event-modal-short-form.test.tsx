@@ -6,6 +6,12 @@ import type { AttendeeAvailabilityView } from '../participant-availability';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { Calendar, CalendarEvent } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, eventColor: true } };
+});
+
 // The editor opens on what nearly every event needs; Show as, Visibility,
 // Status, Colour and files wait under More options, which opens by itself
 // for an event that uses one of them.

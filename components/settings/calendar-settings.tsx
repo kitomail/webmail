@@ -14,6 +14,8 @@ import { isAddressBookIncludedInBirthdays, resolveBirthdayLogin } from '@/lib/bi
 import { withLoginChoice } from '@/lib/login-choices';
 import { toast } from '@/stores/toast-store';
 import { SettingsSection, SettingItem, Select, ToggleSwitch } from './settings-section';
+import { KitoCalendarSettings } from './kito-calendar-settings';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { cn } from '@/lib/cn';
 import { formatDisplayHour } from '@/lib/calendar-display-range';
 import { FreeBusyShareSetting } from './free-busy-share-setting';
@@ -28,6 +30,10 @@ const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 const DAY_SHORT_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 export function CalendarSettings() {
+  return KITOMAIL_FEATURES.fewSettings ? <KitoCalendarSettings /> : <AllCalendarSettings />;
+}
+
+function AllCalendarSettings() {
   const t = useTranslations('calendar.settings');
   const tViews = useTranslations('calendar.views');
   const tDays = useTranslations('calendar.days');

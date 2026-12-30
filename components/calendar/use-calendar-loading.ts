@@ -23,11 +23,12 @@ export function useCalendarLoading(
   { dateRange }: ReturnType<typeof useCalendarWindow>,
 ) {
   // Fetch tasks when tasks view is active or when tasks are shown on calendar grid
+  // kitomail (r8a): once, not with every change of view - the server has no query for tasks, so
+  // each time every entry of the account was read. Changes come by push, and Refresh reads them too.
+  const needsTasks = enableCalendarTasks && (normalizedViewMode === "tasks" || showTasksOnCalendar);
   useEffect(() => {
-    if (client && enableCalendarTasks && (normalizedViewMode === "tasks" || showTasksOnCalendar)) {
-      fetchTasksFn(client);
-    }
-  }, [client, enableCalendarTasks, normalizedViewMode, showTasksOnCalendar, fetchTasksFn]);
+    if (client && needsTasks) fetchTasksFn(client);
+  }, [client, needsTasks, fetchTasksFn]);
 
   useEffect(() => {
     if (isEmbedded || proInterfaceActive) return;
@@ -131,7 +132,7 @@ export function useCalendarAccess(
 }
 
 export function useCalendarRefresh(
-  { isEmbedded, proInterfaceActive, client, isAuthenticated, activeAccountId }: ReturnType<typeof useCalendarShell>,
+  { isEmbedded, proInterfaceActive, client, isAuthenticated, activeAccountId, isMobile }: ReturnType<typeof useCalendarShell>,
   { supportsCalendar, fetchCalendars, fetchEvents, refreshAllSubscriptions, enableCalendarTasks,
     showTasksOnCalendar, fetchTasksFn }: ReturnType<typeof useCalendarData>,
   { normalizedViewMode }: ReturnType<typeof useCalendarViewMode>,
@@ -150,6 +151,7 @@ export function useCalendarRefresh(
     else await fetchEvents(client, currentRange.start, currentRange.end);
   }, [client, fetchEvents, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsEventsFn]);
 
+  const needsTasks = enableCalendarTasks && (normalizedViewMode === "tasks" || showTasksOnCalendar);
   // Intercept browser refresh gestures (F5, Ctrl/Cmd+R, pull-to-refresh)
   // and refresh calendar data via JMAP instead of reloading the page.
   const refreshCalendar = useCallback(async () => {
@@ -161,10 +163,13 @@ export function useCalendarRefresh(
       calendarRefresh,
       refetchCurrentRange(),
       refreshAllSubscriptions(client),
+      needsTasks ? fetchTasksFn(client) : undefined,
     ]);
-  }, [client, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsCalendarsFn, fetchCalendars, refetchCurrentRange, refreshAllSubscriptions]);
+  }, [client, multiAccountEnabled, accountClients, activeAccountId, fetchAllAccountsCalendarsFn, fetchCalendars, refetchCurrentRange, refreshAllSubscriptions, needsTasks, fetchTasksFn]);
   const { indicator: refreshIndicator } = useRefreshGesture({
-    enabled: isAuthenticated && !!client,
+    // kitomail (12.12.2026): no pull to refresh in the phone's calendar; the
+    // content bounces there instead, and push keeps it up to date.
+    enabled: isAuthenticated && !!client && !isMobile,
     onRefresh: refreshCalendar,
   });
 

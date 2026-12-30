@@ -1,5 +1,6 @@
 "use client";
 
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
@@ -193,7 +194,8 @@ export type AttendeeAvailabilityView =
  */
 export function useAttendeeAvailability(attendees: Attendee[], start: Date | null, end: Date | null): AttendeeAvailabilityView {
   const client = useAuthStore((s) => s.client);
-  const supported = !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
+  // kitomail (30.12.2026): no availability of other people; it goes by the sharing switch.
+  const supported = KITOMAIL_FEATURES.sharing && !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
   const [statuses, setStatuses] = useState<Record<string, AttendeeAvailability>>({});
   const [access, setAccess] = useState<{ client: IJMAPClient; allowed: boolean } | null>(null);
   const requestSeq = useRef(0);

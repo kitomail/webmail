@@ -24,6 +24,12 @@ import { JMAPClient } from '@/lib/jmap/client';
 import { useAuthStore } from '@/stores/auth-store';
 import type { BusyPeriod } from '@/lib/jmap/types';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, sharing: true } };
+});
+
 const period = (utcStart: string, utcEnd: string, busyStatus: BusyPeriod['busyStatus'] = 'confirmed'): BusyPeriod => ({
   utcStart,
   utcEnd,

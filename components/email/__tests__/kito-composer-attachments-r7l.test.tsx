@@ -1,4 +1,4 @@
-import { render, screen, act, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { EmailComposer } from '../email-composer';
@@ -180,16 +180,10 @@ vi.mock('@/lib/reply-identity', () => ({
 vi.mock('@/lib/email-threading', () => ({
   computeReplyThreadingHeaders: () => ({ inReplyTo: [], references: [] }),
 }));
-vi.mock('@/lib/signature-utils', () => ({
-  appendPlainTextSignature: (body: string) => body,
-  getPlainTextSignature: () => '',
-}));
+vi.mock('@/lib/signature-utils', async (original) => (await import('./helpers/composer-mocks')).noTextSignature(await original()));
 vi.mock('@/lib/sub-addressing', () => ({ generateSubAddress: () => '' }));
 vi.mock('@/lib/debug', () => ({ debug: () => {} }));
-vi.mock('@/components/email/quoted-html', () => ({
-  buildQuotedHtmlBlock: () => '',
-  serializeEditorContent: () => '',
-}));
+vi.mock('@/components/email/quoted-html', async () => (await import('./helpers/composer-mocks')).noQuotedHtml());
 vi.mock('@/lib/template-utils', () => ({ substitutePlaceholders: (s: string) => s }));
 
 const BASE_DATA = {
@@ -257,7 +251,7 @@ describe('kitomail: attachments on the phone with Mizu stand under the subject a
       expect(files.className).toContain('overflow-y-auto');
       expect(files.className).toContain('max-h-[');
       expect(files.parentElement!.className).toContain('border-t');
-      expect(files.parentElement!.nextElementSibling?.hasAttribute('data-composer-footer')).toBe(true);
+      // Bulwark 1.26 has its bar on top there.
       expect(document.querySelector('[data-composer-writing]')!.compareDocumentPosition(files) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       unmount();
     }

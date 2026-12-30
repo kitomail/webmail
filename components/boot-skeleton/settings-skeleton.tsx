@@ -1,4 +1,5 @@
 import { ArrowLeft, LogOut, MoreVertical, Search } from "@/components/icons";
+import { KITO_PHONE_TAB_ICONS } from "@/components/settings/kito-phone-tab-icons";
 import { SETTINGS_NAV_GROUPS, SETTINGS_TAB_ICONS } from "@/components/settings/settings-tab-icons";
 import type { SettingsSearchTab } from "@/lib/settings-search";
 import { cn } from "@/lib/cn";
@@ -69,7 +70,7 @@ function PageRows({ phone }: { phone?: boolean }) {
       {tabs.map((tab) => (
         <SidebarRowSkeleton
           key={tab}
-          icon={SETTINGS_TAB_ICONS[tab]}
+          icon={(phone ? KITO_PHONE_TAB_ICONS : SETTINGS_TAB_ICONS)[tab]}
           // The open page, from data-boot-settings-tab (app/boot-skeleton.css).
           tab={phone ? undefined : tab}
           className={cn("text-muted-foreground", !phone && "boot-settings-active:bg-primary/12 boot-settings-active:text-foreground", OPTIONAL[tab])}

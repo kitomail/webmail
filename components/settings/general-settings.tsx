@@ -13,6 +13,10 @@ import { useTour } from '@/components/tour/tour-provider';
 import { Button } from '@/components/ui/button';
 import { Play } from '@/components/icons';
 import { IS_LITE } from '@/lib/lite';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useConfig } from '@/hooks/use-config';
+import { KitoCard, KitoHint } from '@/components/kitomail/kito-rows';
+import { KitoSwitchRow } from '@/components/kitomail/kito-choice';
 
 /**
  * The General page: language and time, the app that opens at start (#2164),
@@ -27,12 +31,36 @@ import { IS_LITE } from '@/lib/lite';
 export function GeneralSettings({ supportsCalendar }: { supportsCalendar: boolean }) {
   const tTour = useTranslations('tour');
   const tStart = useTranslations('settings.start_app');
-  const { showOnboardingOnNewDevices, startApp, updateSetting } = useSettingsStore();
+  const tSync = useTranslations('settings.advanced.settings_sync');
+  const { showOnboardingOnNewDevices, startApp, settingsSyncDisabled, updateSetting } = useSettingsStore();
+  const { settingsSyncEnabled } = useConfig();
   const appsShown = useBuiltInAppsShown();
   // The Pro interface opens its own tabs at start.
   const proActive = useProInterfaceActive();
   const { isSettingLocked, isSettingHidden } = usePolicyStore();
   const { startTour, resetTourCompletion } = useTour();
+  const phone = useKitoPhone();
+
+  if (phone) {
+    // kitomail (decided 08.12.2026): on the phone only language, region and time. Safari
+    // can't hand mailto/webcal links to a website, and the tour isn't designed for it.
+    return (
+      <div data-kito-sec="" data-testid="kito-general">
+        <LanguageSettings phone />
+        {/* kitomail (decided 28.12.2026): Backup & import isn't on the phone, so settings sync
+            could not be switched off there. Bulwark's words, in a card of its own. */}
+        {settingsSyncEnabled && (
+          <>
+            <KitoCard>
+              <KitoSwitchRow label={tSync('label')} checked={!settingsSyncDisabled}
+                onChange={(checked) => updateSetting('settingsSyncDisabled', !checked)} testId="kito-general-sync" />
+            </KitoCard>
+            <KitoHint>{tSync('description')}</KitoHint>
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

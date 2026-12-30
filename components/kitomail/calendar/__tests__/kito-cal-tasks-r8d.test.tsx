@@ -45,6 +45,7 @@ const line = (id: string) => document.querySelector<HTMLElement>(`[data-kito-kal
 
 let slot: HTMLElement;
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 12, 10, 24) });
   phone.value = true;
   design.value = 'mizu';
   slot = document.body.appendChild(document.createElement('div'));
@@ -60,7 +61,7 @@ afterEach(() => {
 describe('the tasks\' filters (kitomail r8d)', () => {
   const filters = (extra = {}) => {
     const onFilterChange = vi.fn();
-    return { onFilterChange, ...render(<KitoCalTaskToolbar filter="pending" onFilterChange={onFilterChange} onCreateTask={vi.fn()} compact {...extra} />) };
+    return { onFilterChange, ...render(<KitoCalTaskToolbar filter="pending" onFilterChange={onFilterChange} compact {...extra} />) };
   };
 
   it('stand in the head, the one that is on is marked, and there is no second "New task"', () => {

@@ -18,6 +18,7 @@ import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/dee
 import { useDeepLinkUrl } from "@/hooks/use-deep-link-url";
 import { onOpenEvent } from "@/lib/plugin-sandbox/open-event";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData, useCalendarIdentity } from "@/components/calendar/use-calendar-data";
 import type { useCalendarViewMode } from "@/components/calendar/use-calendar-view-mode";
@@ -139,7 +140,9 @@ export function useCalendarLinks(
   // The phone's full-screen task editor: Tab stays in it and the focus goes
   // back to the button that opened it. Escape is the editor's own (it asks
   // about unsaved changes).
-  const mobileTaskEditorRef = useFocusTrap({ isActive: showTaskModal && isMobile, restoreFocus: true });
+  // kitomail: on the phone the task editor is a Style Guide sheet with its own focus handling.
+  const kitoTaskSheet = useKitoPhone() && !isPaneScoped;
+  const mobileTaskEditorRef = useFocusTrap({ isActive: showTaskModal && isMobile && !kitoTaskSheet, restoreFocus: true });
   const calendarLinkPath = appPath(tasksSurface ? "/tasks" : buildCalendarPath({
     view: normalizedViewMode,
     date: selectedDate,
@@ -152,7 +155,7 @@ export function useCalendarLinks(
       : proInterfaceActive ? null : linkPathShown,
   );
 
-  return { isFocusedProTab, isPaneScoped, inFront, mobileTaskEditorRef };
+  return { isFocusedProTab, isPaneScoped, inFront, mobileTaskEditorRef, kitoTaskSheet };
 }
 
 export function useCalendarWebcal(

@@ -6,6 +6,12 @@ import { useAccountStore } from '@/stores/account-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { clearAllLiteSessions, saveLiteRefreshToken } from '@/lib/auth/lite-tokens';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, serverDetails: true } };
+});
+
 // Every Lite sign-in ends as a token session, so Settings > Account read
 // "Sign-in page of your organisation" after a password sign-in.
 

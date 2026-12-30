@@ -12,7 +12,7 @@ vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
 }));
 
 const { useMessageActionList } = await import('../message-actions');
-const { ViewSourceDialog } = await import('../view-source-dialog');
+const { KitoSourceSheet } = await import('../kito-source-sheet');
 
 const email = {
   id: 'e1', threadId: 't1', mailboxIds: { inbox: true }, keywords: { $seen: true },
@@ -33,7 +33,7 @@ describe('phone: no export, Copy in the header', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     const fetchBlob = vi.fn().mockResolvedValue(new Blob(['Subject: Hi\r\n\r\nBody']));
-    render(<ViewSourceDialog isOpen onClose={vi.fn()} blobId="b1" client={{ fetchBlob } as unknown as IJMAPClient} onDownload={vi.fn()} />);
+    render(<KitoSourceSheet email={email} source={{ client: { fetchBlob } as unknown as IJMAPClient, accountId: undefined }} onClose={vi.fn()} />);
     await screen.findByTestId('email-source');
     const copy = screen.getByTestId('kito-source-copy');
     expect(copy.hasAttribute('data-kito-sheet-more')).toBe(true);

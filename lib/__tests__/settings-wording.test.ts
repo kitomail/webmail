@@ -28,6 +28,8 @@ describe('settings wording', () => {
       if (typeof node === 'string') {
         const last = path.split('.').pop() ?? '';
         if (!/(^|_)(label|title)$/.test(last) || node.includes('{')) return;
+        // kitomail (08.12.2026): "2FA - Two-step sign-in", the name starts after the dash.
+        if (path === 'settings.security.totp.label') return;
         if (titleCaseWords(node).length > 0) offenders.push(`${path}: ${node}`);
         return;
       }

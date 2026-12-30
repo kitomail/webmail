@@ -30,6 +30,8 @@ export function useComposerAttachmentActions(
   composerEdits: ReturnType<typeof useComposerEdits<ComposerAttachment>>,
   removeAttachment: (index: number) => void,
   renameAttachment: (index: number, name: string) => void,
+  /** kitomail (r7l): the list scrolls with the message (phone, Mizu). */
+  kitoInMessage = false,
 ) {
   const t = useTranslations('email_composer');
   const tEdit = useTranslations('desktopEdit');
@@ -87,6 +89,7 @@ export function useComposerAttachmentActions(
       onRename={openRename}
       onRemove={removeAttachment}
       onContextMenu={attachmentMenu.openContextMenu}
+      kitoInMessage={kitoInMessage}
     />
   );
   const dialogs = (

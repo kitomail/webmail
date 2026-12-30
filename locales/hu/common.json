@@ -583,7 +583,9 @@
       "previous": "Előző oldal",
       "next": "Következő oldal",
       "position": "{more, select, yes {{page}. oldal, összesen {pages} vagy több} other {{page}. oldal, összesen {pages}}}"
-    }
+    },
+    "no_more_emails": "Nincs több betölthető e-mail",
+    "group_by_date": "Csoportosítás dátum szerint"
   },
   "category_tab_strip": {
     "earlier": "Előző kategóriák",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Áthelyezve a kukába",
     "moved_to": "Áthelyezve ide: {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail áthelyezve ide: {mailbox}} other {# e-mail áthelyezve ide: {mailbox}}}",
-    "new_folder_title": "Új mappa"
+    "new_folder_title": "Új mappa",
+    "new_subfolder_title": "Új almappa"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# beszélgetés archiválva} other {# beszélgetés archiválva}}",
@@ -1757,7 +1760,9 @@
     "hours_ago": "{count} órája",
     "hours_ago_plural": "{count} órája",
     "days_ago": "{count} napja",
-    "days_ago_plural": "{count} napja"
+    "days_ago_plural": "{count} napja",
+    "this_month": "Ebben a hónapban",
+    "this_week": "Ezen a héten"
   },
   "language": {
     "title": "Nyelv",
@@ -4435,7 +4440,9 @@
     "mark_all_confirm": "Minden olvasatlan üzenetet olvasottnak jelölsz a személyes fiókodban? Ez nem vonható vissza.",
     "name_in": "Új mappa itt: {parent}",
     "name_rename": "{name} új neve",
-    "name_taken": "Már van ilyen nevű mappa."
+    "name_taken": "Már van ilyen nevű mappa.",
+    "prompt_new_subfolder": "Add meg az új almappa nevét.",
+    "prompt_rename": "Add meg a mappa új nevét."
   },
   "mail_p2_folders": {
     "all_folders": "Összes mappa",
@@ -5025,7 +5032,13 @@
       "online_service_url": "Cím",
       "anniversary_date": "Dátum",
       "anniversary_kind": "Alkalom",
-      "personal_info_kind": "Fajta"
+      "personal_info_kind": "Fajta",
+      "discard_title": "Elveti a változtatásokat?",
+      "discard_message": "A változtatásai nincsenek mentve.",
+      "discard": "Elvetés",
+      "keep_editing": "Szerkesztés folytatása",
+      "addresses": "Címek",
+      "section_address_book": "Címjegyzék"
     },
     "groups": {
       "create": "Új csoport",
@@ -5049,7 +5062,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "A benne lévő névjegyek megmaradnak."
+      "contacts_kept": "A benne lévő névjegyek megmaradnak.",
+      "delete_message": "A csoport törlődik. A benne lévő névjegyek megmaradnak."
     },
     "import": {
       "title": "Névjegyek importálása",
@@ -5084,7 +5098,8 @@
       "adding_contacts": "{count, plural, one {1 névjegy} other {# névjegy}} hozzáadása",
       "moving_contacts": "{count, plural, one {1 névjegy} other {# névjegy}} áthelyezése",
       "added_to_group": "Névjegyek hozzáadva a csoporthoz",
-      "clear": "Kijelölés megszüntetése"
+      "clear": "Kijelölés megszüntetése",
+      "delete": "Törlés"
     },
     "toast": {
       "created": "Névjegy létrehozva",
@@ -5143,7 +5158,8 @@
       "open": "Névjegy megnyitása",
       "menu": "Névjegy menüjének megnyitása"
     },
-    "category_taken": "Már van ilyen nevű kategória."
+    "category_taken": "Már van ilyen nevű kategória.",
+    "delete_details_message": "Az e-mail-címek, telefonszámok, jegyzetek és minden más adat törlődik. Ez nem vonható vissza."
   },
   "ux_pim_contact": {
     "context_private": "Otthoni",
@@ -5286,7 +5302,8 @@
       "expand": "Nagyítás",
       "restore_size": "Eredeti méret",
       "find_a_time": "Időpont keresése",
-      "description_example": "Napirend, linkek, jegyzetek"
+      "description_example": "Napirend, linkek, jegyzetek",
+      "all_day_event": "Egész napos esemény"
     },
     "participants": {
       "availability": {
@@ -5324,7 +5341,8 @@
       "limit_warning": "Több mint {max, plural, one {# résztvevő} other {# résztvevő}}, a szervezőt is beleértve: a szerver elutasíthatja az esemény mentését. A rendszergazda megemelheti a korlátot.",
       "count": "{count, plural, one {# résztvevő} other {# résztvevő}}",
       "optional": "Nem kötelező",
-      "optional_role": "nem kötelező"
+      "optional_role": "nem kötelező",
+      "respond_below": "Válaszolj az alábbi gombok segítségével"
     },
     "recurrence": {
       "title": "Ismétlődés",
@@ -5408,7 +5426,11 @@
       "delete_all_tasks": "Összes feladat törlése"
     },
     "discard": {
-      "done": "Változtatások elvetve"
+      "done": "Változtatások elvetve",
+      "title": "Elveti a változtatásokat?",
+      "message": "A változtatásai nincsenek mentve.",
+      "keep": "Szerkesztés folytatása",
+      "confirm": "Elvetés"
     },
     "delete_dialog": {
       "event_title": "Törli az eseményt?",
@@ -5417,7 +5439,8 @@
       "task_message": "A(z) \"{title}\" törlődik. Ez nem vonható vissza.",
       "subscription_title": "Leiratkozik a naptárról?",
       "confirm": "Törlés",
-      "others_cancellation": "{count, plural, one {A másik résztvevő lemondást kap.} other {A többi {count} résztvevő lemondást kap.}}"
+      "others_cancellation": "{count, plural, one {A másik résztvevő lemondást kap.} other {A többi {count} résztvevő lemondást kap.}}",
+      "task_title": "Törli a feladatot?"
     },
     "attachments": {
       "title": "Csatolmányok",
@@ -5852,7 +5875,8 @@
     "caldav_title": "Cím más alkalmazásokhoz (CalDAV)",
     "caldav_hint": "Adja meg ezt a címet a Thunderbirdben, az Apple Naptárban vagy a DAVx⁵-ben a naptárak szinkronizálásához.",
     "caldav_shared_by": "Megosztotta: {name}",
-    "freebusy_description": "Akivel megoszt, látja, mikor foglalt, de az eseményeit nem. Az Időpont keresése ezt használja."
+    "freebusy_description": "Akivel megoszt, látja, mikor foglalt, de az eseményeit nem. Az Időpont keresése ezt használja.",
+    "rename_confirm": "Átnevezés"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lista",
@@ -6545,7 +6569,10 @@
     "fit_width": "Szélességhez igazítás",
     "pdf_password": "Ez a PDF jelszóval védett.",
     "pdf_damaged": "Ez a PDF sérült, ezért nem jeleníthető meg.",
-    "always_open_account": "Mindig ezt a fiókot nyissa meg"
+    "always_open_account": "Mindig ezt a fiókot nyissa meg",
+    "rename_title": "Átnevezés",
+    "sidebar_hint": "Csillagozz meg mappákat és nyiss meg fájlokat, hogy itt megtaláld őket.",
+    "selection_actions": "Műveletek a kijelölt elemekkel"
   },
   "ux_pim_files": {
     "conflict_title": "{name} már létezik.",
@@ -8319,7 +8346,8 @@
       "edit": "Cím szerkesztése",
       "modal_title": "Az Ön e-mail-címei",
       "offer_new_mail": "Felajánlás új levelekhez. Ki: csak az erre a címre küldött levelek megválaszolására.",
-      "offer_new_mail_named": "{address} felajánlása új levelekhez"
+      "offer_new_mail_named": "{address} felajánlása új levelekhez",
+      "label": "Az Ön címei"
     },
     "signatures": {
       "title": "Aláírások",

@@ -20,6 +20,8 @@ import { PluginPanelEntries } from "./reader-plugin-surfaces";
 import { ReaderPanelPhoneEntries, useReaderPanelPhoneProps } from "./plugin-detail-panel";
 import { RulesPanel } from "./rules-menu";
 import type { QuickRuleTarget } from "@/lib/filters/quick-rule-target";
+import { kitoPhoneIcon } from "@/lib/kito-phone-icons";
+import { useNewFolderForMove } from "./kito-new-folder";
 
 interface ReaderMoreMenuProps {
   menu: UseContextMenuReturn<null>;
@@ -94,6 +96,24 @@ export function ReaderMoreMenu({ menu, asRow = false, options, label, mailboxes,
 
 const PANEL_ROW_CLASS = "w-full px-4 py-3 min-h-[44px] text-sm text-start hover:bg-muted text-foreground flex items-center gap-3 disabled:opacity-50";
 
+/**
+ * kitomail: the phone's ⋯ sheet in four cards - answer; file and mark; act on it;
+ * link, save and source. What the floating bar shows is already left out (omit).
+ * A key not named here (a host's or plugin's entry) goes into the last card.
+ */
+const KITO_READER_CARDS: string[][] = [
+  ['edit_draft', 'reschedule', 'cancel_and_edit', 'cancel_send', 'edit_as_new', 'reply', 'reply_all', 'forward', 'forward_as_attachment'],
+  ['restore', 'archive', 'delete', 'delete_conversation', 'read', 'move', 'remove_from_folder', 'tag', 'star', 'pin', 'copy_to_account', 'spam', 'report_phishing'],
+  ['create_event', 'rules', 'find_from_sender'],
+  ['copy_message_link', 'copy_conversation_link', 'open_window', 'export', 'print', 'view_source'],
+];
+
+function kitoReaderCardOf(key: string): number {
+  if (key.startsWith('extra:')) return 2;
+  const at = KITO_READER_CARDS.findIndex((card) => card.includes(key));
+  return at >= 0 ? at : KITO_READER_CARDS.length - 1;
+}
+
 interface ReaderMorePanelBodyProps {
   options: MessageActionOptions;
   sub: MessageSubmenuKey | null;
@@ -112,6 +132,10 @@ interface ReaderMorePanelBodyProps {
   pluginContext: Record<string, unknown>;
   /** The message the plugin entries are about (useMessageActionTarget). */
   pluginTarget: MessageActionTarget;
+  /** kitomail: the phone's sheet shows the list as cards (KITO_READER_CARDS). */
+  cards?: boolean;
+  /** kitomail: how many messages the open conversation has (link to the conversation from 2 on). */
+  conversationSize?: number;
 }
 
 /**
@@ -133,11 +157,14 @@ export function ReaderMorePanelBody({
   rulesTarget,
   pluginContext,
   pluginTarget,
+  cards = false,
+  conversationSize,
 }: ReaderMorePanelBodyProps) {
   const { email } = options;
   const locale = useLocale();
   const { tagColor } = useKeywordFormat(tagScope);
   const readerPanelProps = useReaderPanelPhoneProps();
+  const newFolderForMove = useNewFolderForMove();
   const { ownTarget, copyTargets, copyToAccount } = useCopyToAccount(email, true);
   // A copy into the message's own login: the folders Move offers (#1888).
   const ownCopy = ownTarget && !moveMenuIsEmpty(moveModel) ? ownTarget : null;
@@ -153,6 +180,9 @@ export function ReaderMorePanelBody({
         variant="panel"
         model={moveModel}
         onPick={(mailboxId) => { onMoveToMailbox(mailboxId); close(); }}
+        onNewFolder={newFolderForMove && !moveModel.heading
+          ? () => { close(); newFolderForMove(onMoveToMailbox); }
+          : undefined}
       />
     ) : null;
   }
@@ -198,11 +228,64 @@ export function ReaderMorePanelBody({
     return rulesTarget ? <RulesPanel email={email} target={rulesTarget} variant="mobile" onDone={close} /> : null;
   }
 
+  if (cards) {
+    const grouped: Array<typeof entries> = KITO_READER_CARDS.map(() => []);
+    for (const entry of entries) {
+      if (entry.kind === 'separator') continue;
+      if (entry.key === 'copy_conversation_link' && (conversationSize ?? 0) < 2) continue;
+      grouped[kitoReaderCardOf(entry.key)].push(entry);
+    }
+    // Inside a card the approved order, not the list's.
+    grouped.forEach((card, at) => {
+      const order = KITO_READER_CARDS[at];
+      card.sort((a, b) => {
+        const ia = a.kind === 'separator' ? 99 : order.indexOf(a.key);
+        const ib = b.kind === 'separator' ? 99 : order.indexOf(b.key);
+        return (ia < 0 ? 98 : ia) - (ib < 0 ? 98 : ib);
+      });
+    });
+    return (
+      <>
+        {grouped.filter((card) => card.length > 0).map((card, at) => (
+          <div key={`card-${at}`} data-kito-sheet-card="">
+            {card.map((entry) => renderPanelEntry(entry))}
+          </div>
+        ))}
+        <div data-kito-sheet-card="" data-kito-plugin-card="">
+          <PluginPanelEntries
+            surface="reader-actions"
+            context={pluginContext}
+            target={pluginTarget}
+            mailboxRole={options.currentMailboxRole ?? null}
+            onRan={close}
+          />
+          {readerPanelProps && <ReaderPanelPhoneEntries props={readerPanelProps} onRan={close} />}
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       {entries.map((entry, index) => {
         if (entry.kind === 'separator') return <div key={`sep-${index}`} className="h-px bg-border my-1" role="separator" />;
-        const Icon = entry.icon;
+        return renderPanelEntry(entry);
+      })}
+      <PluginPanelEntries
+        surface="reader-actions"
+        context={pluginContext}
+        target={pluginTarget}
+        mailboxRole={options.currentMailboxRole ?? null}
+        onRan={close}
+      />
+      {/* Plugins' panels beside the message, which open over the screen here. */}
+      {readerPanelProps && <ReaderPanelPhoneEntries props={readerPanelProps} onRan={close} />}
+    </>
+  );
+
+  function renderPanelEntry(entry: (typeof entries)[number]) {
+        if (entry.kind === 'separator') return null;
+        const Icon = cards ? kitoPhoneIcon(entry.icon) : entry.icon;
         if (entry.kind === 'submenu') {
           return (
             <button
@@ -244,16 +327,5 @@ export function ReaderMorePanelBody({
             {entry.label}
           </button>
         );
-      })}
-      <PluginPanelEntries
-        surface="reader-actions"
-        context={pluginContext}
-        target={pluginTarget}
-        mailboxRole={options.currentMailboxRole ?? null}
-        onRan={close}
-      />
-      {/* Plugins' panels beside the message, which open over the screen here. */}
-      {readerPanelProps && <ReaderPanelPhoneEntries props={readerPanelProps} onRan={close} />}
-    </>
-  );
+  }
 }

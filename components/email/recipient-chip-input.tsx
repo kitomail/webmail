@@ -41,7 +41,7 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
     // avatar plus gap, each name starts under the typed text: 72px into the
     // row on a phone, 88px with the wider label on larger screens. It ends
     // where the Cc/Bcc buttons end.
-    <div ref={ref} id={id} role="listbox" className="absolute top-full left-[27px] md:left-[43px] right-4 z-50 mt-1 bg-background border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
+    <div ref={ref} id={id} role="listbox" data-kito-autocomplete="" className="absolute top-full left-[27px] md:left-[43px] right-4 z-50 mt-1 bg-background border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
       {results.map((r, i) => (
         <button
           key={i}
@@ -49,6 +49,7 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
           type="button"
           role="option"
           aria-selected={i === selectedIndex}
+          data-kito-ac-option=""
           className={cn(
             "w-full px-3 py-2 text-start text-sm flex items-center gap-2",
             i === selectedIndex ? "bg-accent text-accent-foreground" : "hover:bg-muted"
@@ -74,7 +75,10 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
                 {tContacts('groups.member_count', { count: r.group.memberCount })}
               </span>
             ) : r.name && (
-              <span className="text-muted-foreground truncate">&lt;{r.email}&gt;</span>
+              <span className="text-muted-foreground truncate" data-kito-ac-email="">
+                {/* kitomail: under the name on a phone the address needs no angle brackets. */}
+                <span data-kito-ac-bracket="">&lt;</span>{r.email}<span data-kito-ac-bracket="">&gt;</span>
+              </span>
             )}
           </span>
         </button>

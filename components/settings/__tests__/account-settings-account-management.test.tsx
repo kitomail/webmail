@@ -4,6 +4,12 @@ import { AccountSettings } from '../account-settings';
 import { useAccountStore } from '@/stores/account-store';
 import { useAuthStore } from '@/stores/auth-store';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, serverDetails: true } };
+});
+
 // #1570: Lite has no Security tab, so a host can link Settings > Account to
 // the mail server's own page for 2FA and app passwords.
 

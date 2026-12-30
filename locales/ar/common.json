@@ -583,7 +583,9 @@
       "previous": "الصفحة السابقة",
       "next": "الصفحة التالية",
       "position": "{more, select, yes {الصفحة {page} من {pages} أو أكثر} other {الصفحة {page} من {pages}}}"
-    }
+    },
+    "no_more_emails": "لا مزيد من الرسائل للتحميل",
+    "group_by_date": "التجميع حسب التاريخ"
   },
   "category_tab_strip": {
     "earlier": "الفئات السابقة",
@@ -597,7 +599,8 @@
     "moved_to_trash": "تم النقل إلى المهملات",
     "moved_to": "تم النقل إلى {mailbox}",
     "moved_count_to": "{count, plural, one {تم نقل رسالة واحدة إلى {mailbox}} other {تم نقل # رسالة إلى {mailbox}}}",
-    "new_folder_title": "مجلد جديد"
+    "new_folder_title": "مجلد جديد",
+    "new_subfolder_title": "مجلد فرعي جديد"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {تمت أرشفة محادثة واحدة} two {تمت أرشفة محادثتين} few {تمت أرشفة # محادثات} many {تمت أرشفة # محادثة} other {تمت أرشفة # محادثة}}",
@@ -1756,7 +1759,9 @@
     "hours_ago": "قبل {count} ساعة",
     "hours_ago_plural": "قبل {count} ساعات",
     "days_ago": "قبل {count} يوم",
-    "days_ago_plural": "قبل {count} أيام"
+    "days_ago_plural": "قبل {count} أيام",
+    "this_month": "هذا الشهر",
+    "this_week": "هذا الأسبوع"
   },
   "language": {
     "title": "اللغة",
@@ -4434,7 +4439,9 @@
     "mark_all_confirm": "هل تريد تمييز كل رسالة غير مقروءة في حسابك الشخصي كمقروءة؟ لا يمكن التراجع عن ذلك.",
     "name_in": "مجلد جديد في {parent}",
     "name_rename": "اسم جديد لـ {name}",
-    "name_taken": "يوجد مجلد بهذا الاسم بالفعل."
+    "name_taken": "يوجد مجلد بهذا الاسم بالفعل.",
+    "prompt_new_subfolder": "أدخل اسمًا للمجلد الفرعي الجديد.",
+    "prompt_rename": "أدخل اسمًا جديدًا لهذا المجلد."
   },
   "mail_p2_folders": {
     "all_folders": "كل المجلدات",
@@ -5024,7 +5031,13 @@
       "online_service_url": "العنوان",
       "anniversary_date": "التاريخ",
       "anniversary_kind": "المناسبة",
-      "personal_info_kind": "النوع"
+      "personal_info_kind": "النوع",
+      "discard_title": "تجاهل التغييرات؟",
+      "discard_message": "لم يتم حفظ تغييراتك.",
+      "discard": "تجاهل",
+      "keep_editing": "متابعة التعديل",
+      "addresses": "العناوين",
+      "section_address_book": "دفتر العناوين"
     },
     "groups": {
       "create": "مجموعة جديدة",
@@ -5048,7 +5061,8 @@
       "send_email_cc": "نسخة",
       "send_email_bcc": "نسخة مخفية",
       "no_member_emails": "لا يحتوي هذا الفريق على أعضاء لديهم عنوان بريد إلكتروني.",
-      "contacts_kept": "تبقى جهات الاتصال التي فيها."
+      "contacts_kept": "تبقى جهات الاتصال التي فيها.",
+      "delete_message": "ستُحذف المجموعة. تبقى جهات الاتصال التي فيها."
     },
     "import": {
       "title": "استيراد جهات الاتصال",
@@ -5083,7 +5097,8 @@
       "adding_contacts": "جارٍ إضافة {count, plural, one {جهة اتصال واحدة} other {# جهة اتصال}}",
       "moving_contacts": "جارٍ نقل {count, plural, one {جهة اتصال واحدة} other {# جهة اتصال}}",
       "added_to_group": "تمت إضافة جهات الاتصال إلى المجموعة",
-      "clear": "إلغاء التحديد"
+      "clear": "إلغاء التحديد",
+      "delete": "حذف"
     },
     "toast": {
       "created": "تم إنشاء جهة الاتصال",
@@ -5142,7 +5157,8 @@
       "open": "فتح جهة الاتصال",
       "menu": "فتح قائمة جهة الاتصال"
     },
-    "category_taken": "توجد فئة بهذا الاسم بالفعل."
+    "category_taken": "توجد فئة بهذا الاسم بالفعل.",
+    "delete_details_message": "ستُحذف عناوين البريد الإلكتروني وأرقام الهواتف والملاحظات وكل التفاصيل الأخرى. لا يمكنك التراجع عن ذلك."
   },
   "ux_pim_contact": {
     "context_private": "المنزل",
@@ -5285,7 +5301,8 @@
       "expand": "توسيع",
       "restore_size": "استعادة الحجم",
       "find_a_time": "ابحث عن وقت",
-      "description_example": "جدول الأعمال، الروابط، الملاحظات"
+      "description_example": "جدول الأعمال، الروابط، الملاحظات",
+      "all_day_event": "حدث طوال اليوم"
     },
     "participants": {
       "availability": {
@@ -5323,7 +5340,8 @@
       "limit_warning": "أكثر من {max, plural, zero {# مشارك} one {مشارك واحد} two {مشاركَين} few {# مشاركين} many {# مشاركًا} other {# مشارك}}، بمن فيهم المنظّم: قد يرفض الخادم حفظ هذا الحدث. يمكن للمسؤول رفع هذا الحد.",
       "count": "{count, plural, one {# مشارك} other {# مشاركين}}",
       "optional": "اختياري",
-      "optional_role": "اختياري"
+      "optional_role": "اختياري",
+      "respond_below": "أجب باستخدام الأزرار أدناه"
     },
     "recurrence": {
       "title": "التكرار",
@@ -5407,7 +5425,11 @@
       "delete_all_tasks": "حذف جميع المهام"
     },
     "discard": {
-      "done": "تم تجاهل التغييرات"
+      "done": "تم تجاهل التغييرات",
+      "title": "تجاهل التغييرات؟",
+      "message": "لم يتم حفظ تغييراتك.",
+      "keep": "متابعة التعديل",
+      "confirm": "تجاهل"
     },
     "delete_dialog": {
       "event_title": "حذف الحدث؟",
@@ -5416,7 +5438,8 @@
       "task_message": "سيتم حذف \"{title}\". لا يمكن التراجع عن ذلك.",
       "subscription_title": "إلغاء الاشتراك في التقويم؟",
       "confirm": "حذف",
-      "others_cancellation": "{count, plural, one {سيتلقى المشارك الآخر إشعارًا بالإلغاء.} other {سيتلقى المشاركون الآخرون ({count}) إشعارًا بالإلغاء.}}"
+      "others_cancellation": "{count, plural, one {سيتلقى المشارك الآخر إشعارًا بالإلغاء.} other {سيتلقى المشاركون الآخرون ({count}) إشعارًا بالإلغاء.}}",
+      "task_title": "حذف المهمة؟"
     },
     "attachments": {
       "title": "المرفقات",
@@ -5851,7 +5874,8 @@
     "caldav_title": "عنوان للتطبيقات الأخرى (CalDAV)",
     "caldav_hint": "أضف هذا العنوان في Thunderbird أو تقويم Apple أو DAVx⁵ لمزامنة تقويماتك.",
     "caldav_shared_by": "مشارَك من {name}:",
-    "freebusy_description": "من تشارك معه يرى متى تكون مشغولًا، لا تفاصيل أحداثك. تستخدمه ميزة «ابحث عن وقت»."
+    "freebusy_description": "من تشارك معه يرى متى تكون مشغولًا، لا تفاصيل أحداثك. تستخدمه ميزة «ابحث عن وقت».",
+    "rename_confirm": "إعادة تسمية"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "القائمة",
@@ -6544,7 +6568,10 @@
     "fit_width": "ملاءمة العرض",
     "pdf_password": "ملف PDF هذا محمي بكلمة مرور.",
     "pdf_damaged": "ملف PDF هذا تالف ولا يمكن عرضه.",
-    "always_open_account": "فتح هذا الحساب دائمًا"
+    "always_open_account": "فتح هذا الحساب دائمًا",
+    "rename_title": "إعادة تسمية",
+    "sidebar_hint": "تظهر هنا المجلدات المفضّلة والملفات التي فتحتها.",
+    "selection_actions": "إجراءات العناصر المحددة"
   },
   "ux_pim_files": {
     "conflict_title": "{name} موجود بالفعل.",
@@ -8318,7 +8345,8 @@
       "edit": "تعديل العنوان",
       "modal_title": "عناوين بريدك الإلكتروني",
       "offer_new_mail": "عرضه للرسائل الجديدة. عند الإيقاف: يُستخدم فقط للرد على الرسائل المرسلة إلى هذا العنوان.",
-      "offer_new_mail_named": "عرض {address} للرسائل الجديدة"
+      "offer_new_mail_named": "عرض {address} للرسائل الجديدة",
+      "label": "عناوينك"
     },
     "signatures": {
       "title": "التوقيعات",

@@ -15,6 +15,8 @@ import { SettingsSection, SettingItem, Select, ToggleSwitch, RadioGroup } from '
 import { HoverActionOrder } from './hover-action-order';
 import { MessageListOrderSettings, refetchCurrentList } from './message-list-order-settings';
 import { OrgLockedNote } from './org-locked-note';
+import { KitoMessageListSettings } from './kito-message-list-settings';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
 import { PrivacyLinkRow } from './settings-link-row';
 import { AlertTriangle, Check, Loader2, Archive } from '@/components/icons';
 import { usePolicyStore } from '@/stores/policy-store';
@@ -30,6 +32,11 @@ import { UNREAD_SECTION_SIZES, unreadSectionSize } from '@/lib/unread-first';
  * Privacy, with a link here.
  */
 export function MessageListSettings() {
+  // kitomail: the phone has a shorter page of its own.
+  return useKitoPhone() ? <KitoMessageListSettings /> : <BulwarkMessageListSettings />;
+}
+
+function BulwarkMessageListSettings() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.message_list');
   const tAppearance = useTranslations('settings.appearance');

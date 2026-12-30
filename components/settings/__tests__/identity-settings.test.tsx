@@ -3,6 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en/common.json';
 import { EmailAddressesSection } from '../identity-settings';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, subAddressing: true } };
+});
+
 // The Account page's "Addresses and signatures": the addresses with their
 // signatures in place (addresses-section.test.tsx), no dialog behind a
 // button, and sub-addressing explained in the same section.

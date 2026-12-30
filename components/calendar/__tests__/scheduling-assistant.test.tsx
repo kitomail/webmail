@@ -9,6 +9,12 @@ import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import type { BusyPeriod, Principal } from '@/lib/jmap/types';
 import { availabilityWindow } from '@/lib/jmap/free-busy';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, sharing: true, scheduling: true } };
+});
+
 vi.mock('../free-busy-share-button', () => ({ FreeBusyShareButton: () => createElement('div', { 'data-testid': 'share-button' }) }));
 // Messages as their key and values, and rich text with its tags filled in.
 vi.mock('next-intl', () => {

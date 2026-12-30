@@ -583,7 +583,9 @@
       "previous": "Forrige side",
       "next": "Neste side",
       "position": "{more, select, yes {Side {page} av {pages} eller flere} other {Side {page} av {pages}}}"
-    }
+    },
+    "no_more_emails": "Ingen flere e-poster å laste inn",
+    "group_by_date": "Grupper etter dato"
   },
   "category_tab_strip": {
     "earlier": "Forrige kategorier",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Flyttet til papirkurven",
     "moved_to": "Flyttet til {mailbox}",
     "moved_count_to": "{count, plural, one {# e-post flyttet til {mailbox}} other {# e-poster flyttet til {mailbox}}}",
-    "new_folder_title": "Ny mappe"
+    "new_folder_title": "Ny mappe",
+    "new_subfolder_title": "Ny undermappe"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# samtale arkivert} other {# samtaler arkivert}}",
@@ -1758,7 +1761,9 @@
     "hours_ago": "{count} time siden",
     "hours_ago_plural": "{count} timer siden",
     "days_ago": "{count} dag siden",
-    "days_ago_plural": "{count} dager siden"
+    "days_ago_plural": "{count} dager siden",
+    "this_month": "Denne måneden",
+    "this_week": "Denne uken"
   },
   "language": {
     "title": "Språk",
@@ -4436,7 +4441,9 @@
     "mark_all_confirm": "Vil du merke alle uleste meldinger på den personlige kontoen din som lest? Dette kan ikke angres.",
     "name_in": "Ny mappe i {parent}",
     "name_rename": "Nytt navn på {name}",
-    "name_taken": "Det finnes allerede en mappe med dette navnet."
+    "name_taken": "Det finnes allerede en mappe med dette navnet.",
+    "prompt_new_subfolder": "Skriv inn et navn for den nye undermappen.",
+    "prompt_rename": "Skriv inn et nytt navn for denne mappen."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mapper",
@@ -5026,7 +5033,13 @@
       "online_service_url": "Adresse",
       "anniversary_date": "Dato",
       "anniversary_kind": "Anledning",
-      "personal_info_kind": "Type"
+      "personal_info_kind": "Type",
+      "discard_title": "Vil du forkaste endringene?",
+      "discard_message": "Endringene dine er ikke lagret.",
+      "discard": "Forkast",
+      "keep_editing": "Fortsett å redigere",
+      "addresses": "Adresser",
+      "section_address_book": "Adressebok"
     },
     "groups": {
       "create": "Ny gruppe",
@@ -5050,7 +5063,8 @@
       "send_email_cc": "Kopi",
       "send_email_bcc": "Blindkopi",
       "no_member_emails": "Denne gruppen har ingen medlemmer med en e-postadresse.",
-      "contacts_kept": "Kontaktene i den beholdes."
+      "contacts_kept": "Kontaktene i den beholdes.",
+      "delete_message": "Gruppen blir slettet. Kontaktene i den beholdes."
     },
     "import": {
       "title": "Importer kontakter",
@@ -5085,7 +5099,8 @@
       "adding_contacts": "Legger til {count, plural, one {1 kontakt} other {# kontakter}}",
       "moving_contacts": "Flytter {count, plural, one {1 kontakt} other {# kontakter}}",
       "added_to_group": "Kontaktene er lagt til i gruppen",
-      "clear": "Fjern valg"
+      "clear": "Fjern valg",
+      "delete": "Slett"
     },
     "toast": {
       "created": "Kontakten er opprettet",
@@ -5144,7 +5159,8 @@
       "open": "Åpne kontakten",
       "menu": "Åpne kontaktens meny"
     },
-    "category_taken": "Det finnes allerede en kategori med dette navnet."
+    "category_taken": "Det finnes allerede en kategori med dette navnet.",
+    "delete_details_message": "E-postadresser, telefonnumre, notater og alle andre opplysninger blir slettet. Dette kan ikke angres."
   },
   "ux_pim_contact": {
     "context_private": "Hjem",
@@ -5287,7 +5303,8 @@
       "expand": "Utvid",
       "restore_size": "Gjenopprett størrelse",
       "find_a_time": "Finn et tidspunkt",
-      "description_example": "Agenda, lenker, notater"
+      "description_example": "Agenda, lenker, notater",
+      "all_day_event": "Heldagshendelse"
     },
     "participants": {
       "availability": {
@@ -5325,7 +5342,8 @@
       "limit_warning": "Mer enn {max, plural, one {# deltaker} other {# deltakere}}, arrangøren medregnet: serveren kan nekte å lagre denne hendelsen. En administrator kan øke grensen.",
       "count": "{count, plural, one {# deltaker} other {# deltakere}}",
       "optional": "Valgfri",
-      "optional_role": "valgfri"
+      "optional_role": "valgfri",
+      "respond_below": "Bruk knappene nedenfor til å svare"
     },
     "recurrence": {
       "title": "Gjentakelse",
@@ -5409,7 +5427,11 @@
       "delete_all_tasks": "Slett alle oppgaver"
     },
     "discard": {
-      "done": "Endringer forkastet"
+      "done": "Endringer forkastet",
+      "title": "Vil du forkaste endringene?",
+      "message": "Endringene dine er ikke lagret.",
+      "keep": "Fortsett å redigere",
+      "confirm": "Forkast"
     },
     "delete_dialog": {
       "event_title": "Vil du slette hendelsen?",
@@ -5418,7 +5440,8 @@
       "task_message": "«{title}» blir slettet. Dette kan ikke angres.",
       "subscription_title": "Vil du fjerne abonnementet på kalenderen?",
       "confirm": "Slett",
-      "others_cancellation": "{count, plural, one {Den andre deltakeren får en avlysning.} other {De {count} andre deltakerne får en avlysning.}}"
+      "others_cancellation": "{count, plural, one {Den andre deltakeren får en avlysning.} other {De {count} andre deltakerne får en avlysning.}}",
+      "task_title": "Vil du slette oppgaven?"
     },
     "attachments": {
       "title": "Vedlegg",
@@ -5853,7 +5876,8 @@
     "caldav_title": "Adresse for andre apper (CalDAV)",
     "caldav_hint": "Legg til denne adressen i Thunderbird, Apple Kalender eller DAVx⁵ for å synkronisere kalenderne dine.",
     "caldav_shared_by": "Delt av {name}:",
-    "freebusy_description": "De du deler med, ser når du er opptatt, ikke hva hendelsene dine er. Finn et tidspunkt bruker det."
+    "freebusy_description": "De du deler med, ser når du er opptatt, ikke hva hendelsene dine er. Finn et tidspunkt bruker det.",
+    "rename_confirm": "Gi nytt navn"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6546,7 +6570,10 @@
     "fit_width": "Tilpass til bredden",
     "pdf_password": "Denne PDF-en er beskyttet med et passord.",
     "pdf_damaged": "Denne PDF-en er skadet og kan ikke vises.",
-    "always_open_account": "Åpne alltid denne kontoen"
+    "always_open_account": "Åpne alltid denne kontoen",
+    "rename_title": "Gi nytt navn",
+    "sidebar_hint": "Stjernemerk mapper og åpne filer for å finne dem her.",
+    "selection_actions": "Handlinger for valgte elementer"
   },
   "ux_pim_files": {
     "conflict_title": "{name} finnes allerede.",
@@ -8320,7 +8347,8 @@
       "edit": "Rediger adresse",
       "modal_title": "E-postadressene dine",
       "offer_new_mail": "Tilby for ny e-post. Av: brukes bare til å svare på e-post sendt til denne adressen.",
-      "offer_new_mail_named": "Tilby {address} for ny e-post"
+      "offer_new_mail_named": "Tilby {address} for ny e-post",
+      "label": "Adressene dine"
     },
     "signatures": {
       "title": "Signaturer",

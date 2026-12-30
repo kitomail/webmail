@@ -9,6 +9,7 @@ import type { ContactCard } from '@/lib/jmap/types';
 vi.mock('@/hooks/use-kito-phone', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/use-kito-phone')>()),
   useKitoPhone: () => true,
+  isKitoPhone: () => true,
 }));
 
 const { ContactForm } = await import('../contact-form');

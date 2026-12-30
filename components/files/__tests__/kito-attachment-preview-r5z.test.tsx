@@ -14,7 +14,7 @@ vi.mock('@/hooks/use-device-policy', () => ({
 vi.mock('@/hooks/use-kito-phone', async (o) => {
   const real = await o<typeof import('@/hooks/use-kito-phone')>();
   const { useKitoQuer } = await import('@/hooks/use-kito-quer');
-  return { ...real, useKitoPhone: () => h.phone || useKitoQuer() };
+  return { ...real, useKitoPhone: () => { const quer = useKitoQuer(); return h.phone || quer; } };
 });
 vi.mock('@/hooks/use-kito-quer', async (o) => ({ ...(await o<typeof import('@/hooks/use-kito-quer')>()), useKitoQuerScreen: () => h.quer }));
 vi.mock('@/lib/kito-pdf-pages', () => ({ openKitoPdf: () => new Promise(() => {}) }));
@@ -61,7 +61,7 @@ describe('mail attachment preview (r5z)', () => {
   });
 
   it('both places in Mail that preview an attachment use it', () => {
-    for (const f of ['components/mail/mail-app.tsx', 'components/email/email-viewer.tsx']) {
+    for (const f of ['components/mail/mail-dialogs.tsx', 'components/email/in-app-blob-preview.tsx']) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).toMatch(/@\/components\/files\/kito-attachment-preview/);
       expect(src, f).not.toMatch(/import\("@\/components\/files\/file-preview-modal"\)|from "@\/components\/files\/file-preview-modal"/);

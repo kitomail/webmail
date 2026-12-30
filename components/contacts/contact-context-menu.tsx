@@ -17,16 +17,21 @@ import {
   Trash2,
   Merge,
   Printer,
-  FolderInput,
-  CheckSquare, Copy, CopyPlus, UsersPlus,
+  CheckSquare, ClipboardCopy, Copy, CopyPlus, Users, UsersPlus,
 } from "@/components/icons";
 import type { ContactCard } from "@/lib/jmap/types";
 import { copyWithToast } from "@/lib/clipboard";
+import { kitoIcon, MoveIcon } from "@/components/kitomail/phone-icon";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { getContactPrimaryEmail, getContactPrimaryPhone } from "@/stores/contact-store";
 import { exportContact, useContactExportBusy } from "./contact-export";
 import { printContact } from "./contact-print";
 import { useStrictestDevices } from "@/hooks/use-device-policy";
 import { toast } from "@/stores/toast-store";
+
+// kitomail: the phone keeps the icons it had before Bulwark 1.26.
+const GroupIcon = kitoIcon(Users, UsersPlus);
+const CopyIcon = kitoIcon(ClipboardCopy, Copy);
 
 interface Position {
   x: number;
@@ -99,6 +104,7 @@ export function ContactContextMenu({
 }: ContactContextMenuProps) {
   const t = useTranslations("contacts");
   const tMerge = useTranslations("ux_pim_cimport");
+  const kitoPhone = useKitoPhone();
   const tMenu = useTranslations("menuAudit");
   const printOff = useStrictestDevices().noPrint;
   const email = getContactPrimaryEmail(contact);
@@ -144,12 +150,12 @@ export function ContactContextMenu({
           </>
         )}
         <ContextMenuItem
-          icon={UsersPlus}
+          icon={GroupIcon}
           label={tMenu("contacts_bulk_add_to_group")}
           onClick={handle(() => onBatchAddToGroup?.())}
         />
         {onBatchMoveTo && (
-          <ContextMenuItem icon={FolderInput} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
+          <ContextMenuItem icon={MoveIcon} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
         )}
         {onBatchMerge && (
           <ContextMenuItem icon={Merge} label={tMerge("merge_selected")} onClick={handle(onBatchMerge)} />
@@ -174,7 +180,8 @@ export function ContactContextMenu({
 
   const rest = [
     onMergeWith && !readOnly && <ContextMenuItem key="merge" icon={Merge} label={tMerge("merge_with")} onClick={handle(onMergeWith)} />,
-    onCopyToNew && <ContextMenuItem key="copy-to-new" icon={CopyPlus} label={t("context_menu.copy_to_new")} onClick={handle(onCopyToNew)} />,
+    // kitomail: new in Bulwark 1.26, not offered on the phone (yet).
+    onCopyToNew && !kitoPhone && <ContextMenuItem key="copy-to-new" icon={CopyPlus} label={t("context_menu.copy_to_new")} onClick={handle(onCopyToNew)} />,
   ];
   const files = [
     <ContextMenuItem key="export" icon={Download} label={t("context_menu.export_vcard")} onClick={handle(handleExport)} disabled={exporting} />,
@@ -196,12 +203,15 @@ export function ContactContextMenu({
             onEdit && !readOnly && <ContextMenuItem key="edit" icon={Pencil} label={t("context_menu.edit")} onClick={handle(onEdit)} />,
           ],
           [
-            onAddToGroup && <ContextMenuItem key="group" icon={UsersPlus} label={tMenu("contacts_add_to_group")} onClick={handle(onAddToGroup)} />,
-            onMoveTo && !readOnly && <ContextMenuItem key="move" icon={FolderInput} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />,
-            email && <ContextMenuItem key="copy-email" icon={Copy} label={t("detail.copy_email")} onClick={handle(() => handleCopy(email))} />,
-            phone && <ContextMenuItem key="copy-phone" icon={Copy} label={t("detail.copy_phone")} onClick={handle(() => handleCopy(phone))} />,
+            onAddToGroup && <ContextMenuItem key="group" icon={GroupIcon} label={tMenu("contacts_add_to_group")} onClick={handle(onAddToGroup)} />,
+            ...(kitoPhone ? rest : []),
+            onMoveTo && !readOnly && <ContextMenuItem key="move" icon={MoveIcon} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />,
+            email && <ContextMenuItem key="copy-email" icon={CopyIcon} label={t("detail.copy_email")} onClick={handle(() => handleCopy(email))} />,
+            phone && <ContextMenuItem key="copy-phone" icon={CopyIcon} label={t("detail.copy_phone")} onClick={handle(() => handleCopy(phone))} />,
+            ...(kitoPhone ? files : []),
           ],
-          ...(inDetail
+          // kitomail: the phone's menu has no second level, and one list of all but Delete.
+          ...(kitoPhone ? [] : inDetail
             ? [rest, files]
             : [[<MoreActionsSubMenu key="more"><MenuGroups groups={[rest, files]} /></MoreActionsSubMenu>]]),
           [

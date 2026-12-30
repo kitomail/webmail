@@ -320,7 +320,7 @@ function MonthDay({ grid, row, dayIndex, fit }: {
                 key={`task-${task.id}-${task.due ?? dayIndex}`}
                 data-calendar-task={task.id}
                 className={cn("w-1.5 h-1.5 rounded-full border", task.progress === "completed" && "opacity-40")}
-                style={{ borderColor: paint((calId && calendarMap.get(calId)?.color) || "#3b82f6") }}
+                style={{ borderColor: paint((calId && calendarMap.get(calId)?.color) || "#9B59EE") }}
               />
             );
           })}
@@ -330,7 +330,7 @@ function MonthDay({ grid, row, dayIndex, fit }: {
           {pendingPreview && checkIsSameDay(pendingPreview.start, day) && (
             <span
               className="w-1.5 h-1.5 rounded-full border border-dashed"
-              style={{ borderColor: paint(calendarMap.get(pendingPreview.calendarId)?.color || "#3b82f6") }}
+              style={{ borderColor: paint(calendarMap.get(pendingPreview.calendarId)?.color || "#9B59EE") }}
             />
           )}
         </div>
@@ -538,7 +538,7 @@ function MonthCellEntries({
         let busiest = 0;
         for (let d = dayIndex; d < dayIndex + previewSpan; d++) busiest = Math.max(busiest, dayEventRows[d] + dayTasks[d].length);
         const previewRow = Math.min(lastRow, Math.max(rowCount, busiest));
-        const color = paint(calendarMap.get(preview.calendarId)?.color || "#3b82f6");
+        const color = paint(calendarMap.get(preview.calendarId)?.color || "#9B59EE");
         return (
           <div className="absolute z-20 px-0.5 pointer-events-none" style={place(previewRow, previewSpan)}>
             <div

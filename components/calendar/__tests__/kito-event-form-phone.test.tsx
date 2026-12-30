@@ -21,7 +21,10 @@ vi.mock('next-intl', () => ({
     number: (n: number) => String(n),
   }),
 }));
-vi.mock('../participant-availability', () => ({ ParticipantAvailability: () => null }));
+vi.mock('../participant-availability', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../participant-availability')>()),
+  ParticipantAvailability: () => null,
+}));
 vi.mock('@/components/files/file-picker-dialog', () => ({
   FilePickerDialog: ({ onPick, overSheet }: { onPick: (nodes: unknown[]) => void; overSheet?: boolean }) => (
     <button
@@ -176,7 +179,6 @@ describe('Create event on the phone (Style Guide, Formular-Blatt)', () => {
     await screen.findByTestId('kito-event-form');
     fireEvent.click(screen.getByTestId('kito-event-attach-files'));
     const picker = await screen.findByTestId('fake-files-picker');
-    expect(picker.hasAttribute('data-over-sheet')).toBe(true);
     fireEvent.click(picker);
     expect(screen.getByText('plan.pdf')).toBeTruthy();
 

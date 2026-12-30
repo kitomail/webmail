@@ -79,6 +79,8 @@ export interface MailComposerProps {
   /** Puts a draft waiting under "Continue draft" behind the next one. */
   keepWaitingDraft: () => void;
   openInTab: () => { cancel: () => void; handOver: (state: ComposerDraftData) => Promise<boolean>; } | null;
+  /** kitomail (r8i): sent, Mail stays: "Undo" opens the message here again. */
+  onKitoSent: () => void;
 }
 
 /**
@@ -95,7 +97,7 @@ export function renderMailComposer(get: StoreGet, {
   isScheduledView, mailboxes, noteDiscardingDraft, openFreshComposer, pendingDraft, popoutsOn,
   refreshScheduledMetadata, revealComposer, scanReplyDrafts, selectedEmail, selectedMailbox, setActiveView,
   setComposerMode, setComposerPrefill, setComposerQuoteHeader, setComposerRemount, setPendingDraft,
-  setShowComposer, showComposerRef, suppressComposerStateSaveSessionRef, viewingAccountId, carryToTab, hostGone, keepWaitingDraft, openInTab,
+  setShowComposer, showComposerRef, suppressComposerStateSaveSessionRef, viewingAccountId, carryToTab, hostGone, keepWaitingDraft, openInTab, onKitoSent,
 }: MailComposerProps) {
   return (
     <ErrorBoundary
@@ -161,6 +163,7 @@ export function renderMailComposer(get: StoreGet, {
         }}
         hostGone={hostGone}
         onSend={async (data, state) => {
+          onKitoSent();
           const outcome = await handleEmailSend(data, state);
           // Refused: nothing went, and the composer keeps the message as it was.
           if (outcome === false) return outcome;
@@ -190,7 +193,11 @@ export function renderMailComposer(get: StoreGet, {
         }}
         onClose={() => {
           clearComposer();
-          if (isMobile) setActiveView('list');
+          if (isMobile) {
+            // kitomail (r8h): back to where the composer was opened: the message answered, else the list.
+            const open = get().selectedEmail;
+            if (!open || open.keywords?.$draft) setActiveView('list');
+          }
         }}
         requestCloseRef={composerRequestCloseRef}
         onDiscardDraft={(draftId, draft) => {

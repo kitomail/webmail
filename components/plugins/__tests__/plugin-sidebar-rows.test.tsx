@@ -190,7 +190,8 @@ describe('sidebar rows: calendar colours, group headings, tooltips', () => {
     useCalendarStore.setState({ calendars: [] } as never);
   });
 
-  it('draws the dot of a calendar without a colour in the blue the calendar shows it in', async () => {
+  // kitomail: #9B59EE.
+  it('draws the dot of a calendar without a colour in the colour the calendar shows it in', async () => {
     const { useCalendarStore } = await import('@/stores/calendar-store');
     useCalendarStore.setState({ calendars: [{ id: 'cal-plain', name: 'Calendar' }] } as never);
     const p = plugin('agenda-plain');
@@ -198,7 +199,7 @@ describe('sidebar rows: calendar colours, group headings, tooltips', () => {
     await dispatchApiCall(p, 'ui.setSidebarSection', [{ rows: [{ id: 'a', label: 'Standup', calendarId: 'cal-plain' }] }]);
     render(<PluginSidebarSections mailboxId={null} />);
     const dots = [...document.querySelectorAll('[data-plugin-sidebar-dot] > span')].map((el) => (el as HTMLElement).style.backgroundColor);
-    expect(dots).toEqual(['rgb(59, 130, 246)']);
+    expect(dots).toEqual(['rgb(155, 89, 238)']);
     useCalendarStore.setState({ calendars: [] } as never);
   });
 

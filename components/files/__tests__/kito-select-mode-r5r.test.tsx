@@ -15,7 +15,7 @@ vi.mock('@/hooks/use-media-query', async (importOriginal) => ({
 }));
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
-const { FilesHeader } = await import('../files-header');
+const { KitoFilesHead } = await import('../kito-files-head');
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -32,14 +32,14 @@ const props = () => {
 describe('Select in ⋮ on the phone', () => {
   it('starts the selection mode', () => {
     const onKitoSelect = vi.fn();
-    render(<FilesHeader {...props()} selection={null} onKitoSelect={onKitoSelect} />);
+    render(<KitoFilesHead {...props()} selection={null} onSelect={onKitoSelect} />);
     fireEvent.click(screen.getAllByRole('button').find((b) => b.getAttribute('aria-haspopup') === 'menu')!);
     fireEvent.click(screen.getByText('filters.select'));
     expect(onKitoSelect).toHaveBeenCalled();
   });
 
   it('is not there without something to select', () => {
-    render(<FilesHeader {...props()} selection={null} />);
+    render(<KitoFilesHead {...props()} selection={null} />);
     fireEvent.click(screen.getAllByRole('button').find((b) => b.getAttribute('aria-haspopup') === 'menu')!);
     expect(screen.queryByText('filters.select')).toBeNull();
   });

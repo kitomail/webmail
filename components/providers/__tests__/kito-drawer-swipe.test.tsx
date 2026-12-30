@@ -99,12 +99,12 @@ describe('kitomail: swiping the sidebar shut (r6n) - on the phone', () => {
     touch('touchstart', row, 250);
     touch('touchmove', row, 220);
     touch('touchmove', row, 150);
-    expect(shift(panel)).toBe('-70px 0');
+    expect(shift(panel)).toBe('-70px');
     expect(scrim.style.getPropertyValue('opacity')).toBe('0.767');
     touch('touchmove', row, 100);
     act(() => { vi.advanceTimersByTime(200); });
     touch('touchend', row, 100);
-    expect(shift(panel)).toBe('-300px 0');
+    expect(shift(panel)).toBe('-300px');
     act(() => { vi.advanceTimersByTime(400); });
     expect(closed).toBe(1);
     expect(shift(panel)).toBe('');
@@ -122,7 +122,7 @@ describe('kitomail: swiping the sidebar shut (r6n) - on the phone', () => {
     render(<KitoDrawerSwipe />);
     const { panel, row } = drawer();
     swipe(row, -60, 200);
-    expect(shift(panel)).toBe('0px 0');
+    expect(shift(panel)).toBe('0px');
     act(() => { vi.advanceTimersByTime(KITO_SWIPE_BACK_MS + 40); });
     expect(closed).toBe(0);
     expect(shift(panel)).toBe('');

@@ -30,6 +30,7 @@ afterEach(() => {
 
 describe('event address link', () => {
   it('opens Google Maps with third-party traffic allowed', () => {
+    useSettingsStore.setState({ mapsProvider: 'google' });
     expect(renderPopover().getAttribute('href')).toMatch(/^https:\/\/www\.google\.com\/maps\//);
   });
 

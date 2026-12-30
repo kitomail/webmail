@@ -50,6 +50,7 @@ import { useEmailStore } from "@/stores/email-store";
 import { toast } from "@/stores/toast-store";
 import { AccountSwitcher } from "./account-switcher";
 import { isAllAccountsMailbox, useAllAccountsReachable } from "@/hooks/use-all-accounts";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
 import { usePaneId } from "@/hooks/use-pane-context";
 import { FolderTabMenuContext, openFolderInTab, type FolderRef } from "@/components/layout/sidebar/folder-tabs";
@@ -336,7 +337,9 @@ function SidebarImpl({
   // of the account's own, and they are no longer a block above the account's.
   // Mountain View has its own merged inbox in its account popover, and the
   // Pro panes list every account side by side.
-  const allAccountsChoice = useAllAccountsReachable() && !mvShell && !multiAccountMode;
+  // kitomail: on the phone the merged folders stay a block of their own above the account's.
+  const kitoPhone = useKitoPhone();
+  const allAccountsChoice = useAllAccountsReachable() && !mvShell && !multiAccountMode && !kitoPhone;
   const allAccountsView = allAccountsChoice && !selectedKeyword && isAllAccountsMailbox(selectedMailbox);
   // While the other logins are still reconnecting after a load, the unified
   // counts cover only the ones already back: say how many, so a partial total
@@ -1289,6 +1292,7 @@ function SidebarImpl({
               <InlineNameField
                 key={search.id}
                 label={tSaved("rename")}
+                sheet={{ title: tSaved("rename"), confirmText: tSaved("rename") }}
                 placeholder={tSaved("name")}
                 defaultValue={search.name}
                 onSave={(name) => onRenameSavedSearch?.(search, name)}

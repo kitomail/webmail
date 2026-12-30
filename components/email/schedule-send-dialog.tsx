@@ -5,10 +5,16 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { DateTimeField } from "@/components/ui/date-time-field";
+import { Input } from "@/components/ui/input";
 import { AnchoredPopover, useIsPhoneViewport, type PopoverAnchorRect } from "@/components/ui/anchored-popover";
 import { Clock } from "@/components/icons";
+import { KitoCard, KitoRowButton } from "@/components/kitomail/kito-rows";
+import { KitoWhenSheet } from "@/components/kitomail/kito-wheels";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import { useSettingsStore } from "@/stores/settings-store";
 import { schedulePresets } from "@/lib/schedule-presets";
+import { fromWallClock, getEffectiveTimeZone, parseLocalDateTime } from "@/lib/timezone";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/date-format";
 
@@ -16,6 +22,13 @@ import { formatDateTime } from "@/lib/date-format";
 export function formatLocalDateTimeInput(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** kitomail (r8p): the field's time as it stands there, written like the presets above it. */
+function fieldText(value: string, timeFormat: "12h" | "24h"): string {
+  const wall = parseLocalDateTime(value);
+  if (!wall) return "";
+  return formatDateTime(fromWallClock(wall, getEffectiveTimeZone()), timeFormat, { weekday: "short", month: "short", day: "numeric" });
 }
 
 function defaultScheduleValue(): string {
@@ -73,6 +86,10 @@ export function ScheduleSendDialog({
   const [error, setError] = useState("");
   const fieldRef = useRef<HTMLInputElement>(null);
   const initialTime = initialDate?.getTime();
+  // kitomail (r8p): on Android the field is a row, and day and time are picked in a sheet of kitomail's own.
+  const wheels = useKitoWheels();
+  const kitoPhone = useKitoPhone();
+  const [picking, setPicking] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,6 +97,7 @@ export function ScheduleSendDialog({
       ? formatLocalDateTimeInput(new Date(initialTime))
       : defaultScheduleValue());
     setError("");
+    setPicking(false);
   }, [isOpen, initialTime]);
 
   const validate = (candidate: string): string | null => {
@@ -172,6 +190,8 @@ export function ScheduleSendDialog({
       title={heading}
       description={t("schedule_send_description")}
       initialFocus={fieldRef}
+      // kitomail: on a phone a sheet with ✕ and the check mark, which schedules for the field's time (Style Guide).
+      sheetSave={{ disabled, label: confirmLabel ?? heading }}
       onSubmit={(e) => {
         e.preventDefault();
         scheduleAt(value);
@@ -184,7 +204,7 @@ export function ScheduleSendDialog({
       }
     >
       {/* One click for the usual times; the field below takes any other. */}
-      <div className="mb-4 flex flex-col">
+      <div className="mb-4 flex flex-col" data-kito-schedule-presets="">
         {schedulePresets().map((preset) => (
           <button
             key={preset.key}
@@ -192,6 +212,7 @@ export function ScheduleSendDialog({
             onClick={() => scheduleAt(formatLocalDateTimeInput(preset.date))}
             disabled={disabled}
             className="flex items-center justify-between gap-3 rounded-md px-3 py-2 max-md:min-h-11 text-start text-sm hover:bg-muted focus-visible:outline-hidden disabled:opacity-50"
+            data-kito-schedule-preset=""
           >
             <span>{t(`schedule_preset.${preset.key}`)}</span>
             <span className="text-muted-foreground">
@@ -200,20 +221,56 @@ export function ScheduleSendDialog({
           </button>
         ))}
       </div>
-      <DateTimeField
-        ref={fieldRef}
-        aria-label={heading}
-        aria-invalid={!!error}
-        value={value}
-        defaultTime="08:00"
-        onChange={(next) => {
-          setValue(next);
-          setError("");
-        }}
-        dateClassName={cn(error && "border-destructive")}
-        timeClassName={cn(error && "border-destructive")}
-      />
-      {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+      {wheels ? (
+        <>
+          <KitoCard testId="kito-schedule-when">
+            <KitoRowButton label={fieldText(value, timeFormat)} onClick={() => setPicking(true)} />
+          </KitoCard>
+          <KitoWhenSheet
+            isOpen={isOpen && picking}
+            title={heading}
+            value={value}
+            back={0}
+            ahead={maxDelayedSend > 0 ? Math.ceil(maxDelayedSend / 86_400) : undefined}
+            onClose={() => setPicking(false)}
+            onPick={(when) => {
+              setPicking(false);
+              setValue(when);
+              setError("");
+            }}
+          />
+        </>
+      ) : kitoPhone ? (
+        // kitomail: on the iPhone the system's own picker for day and time, in one field.
+        <Input
+          ref={fieldRef}
+          type="datetime-local"
+          aria-label={heading}
+          aria-invalid={!!error}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError("");
+          }}
+          className={cn(error && "border-destructive")}
+          data-kito-schedule-field=""
+        />
+      ) : (
+        <DateTimeField
+          ref={fieldRef}
+          aria-label={heading}
+          aria-invalid={!!error}
+          value={value}
+          defaultTime="08:00"
+          onChange={(next) => {
+            setValue(next);
+            setError("");
+          }}
+          dateClassName={cn(error && "border-destructive")}
+          timeClassName={cn(error && "border-destructive")}
+        />
+      )}
+      {error && <p role="alert" className="mt-2 text-sm text-destructive" data-kito-schedule-error="">{error}</p>}
     </Dialog>
   );
 }

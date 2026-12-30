@@ -18,7 +18,10 @@ vi.mock('next-intl', () => ({
   useLocale: () => 'en',
   useFormatter: () => ({ dateTime: (d: Date | string) => String(d), relativeTime: (d: Date | string) => String(d), number: (n: number) => String(n) }),
 }));
-vi.mock('../participant-availability', () => ({ ParticipantAvailability: () => null }));
+vi.mock('../participant-availability', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../participant-availability')>()),
+  ParticipantAvailability: () => null,
+}));
 
 const calendars = [
   { id: 'cal-1', name: 'Calendar', color: '#9B59EE', isDefault: true, myRights: { mayWriteAll: true, mayWriteOwn: true, mayUpdatePrivate: true, mayDelete: true } },

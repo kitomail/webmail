@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddressBook, ContactCard } from '@/lib/jmap/types';
 import { useOfflineStore } from '@/lib/offline/state';
-import { ContactImportDialog } from '../contact-import-dialog';
+import { CONTACT_IMPORT_MAX_BYTES, ContactImportDialog } from '../contact-import-dialog';
 
 afterEach(() => {
   useOfflineStore.setState({ browserOffline: false, downServers: [] });
@@ -31,9 +31,11 @@ describe('ContactImportDialog with an initial file', () => {
   });
 
   it('applies the size limit to it', async () => {
-    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.vcf');
+    // kitomail r4s: 50 MB.
+    const big = new File(['x'], 'big.vcf');
+    Object.defineProperty(big, 'size', { value: CONTACT_IMPORT_MAX_BYTES + 1 });
     render(<ContactImportDialog existingContacts={[]} onImport={vi.fn()} onClose={vi.fn()} initialFile={big} />);
-    expect(await screen.findByText('import.file_too_large')).toBeInTheDocument();
+    expect(await screen.findByText('import.file_too_large_size')).toBeInTheDocument();
   });
 
   it('shows a file input that takes .csv without one', () => {
@@ -233,7 +235,7 @@ describe('ContactImportDialog, pass 3 (pim-p3-15)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'import.import_button' }));
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(1, undefined));
     expect(onImport).not.toHaveBeenCalled();
-    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })]);
+    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })], expect.any(Function), expect.any(AbortSignal));
     const card = onUpdateExisting.mock.calls[0][0][0].card;
     expect(Object.values(card.phones ?? {})[0]?.number).toBe('+49 170 1234567');
   });

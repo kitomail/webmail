@@ -1,5 +1,6 @@
 "use client";
 
+import { kitoServerIsOver, kitoWaitForServer } from "@/lib/contacts/kito-contact-import";
 import { useCallback, useMemo, useEffect } from "react";
 import { flushSync } from "react-dom";
 import { useTranslations } from "next-intl";
@@ -206,27 +207,43 @@ export function useContactsCategories(shell: ContactsShell, { discard }: Contact
     }
   };
 
-  const handleImportContacts = useCallback(async (importedContacts: ContactCard[], addressBookId?: string) => {
+  const handleImportContacts = useCallback(async (importedContacts: ContactCard[], addressBookId?: string, onProgress?: (done: number) => void, signal?: AbortSignal) => {
     return importContacts(
       supportsSync && client ? client : null,
       importedContacts,
       addressBookId,
+      onProgress,
+      signal,
     );
   }, [supportsSync, client, importContacts]);
   // "Update the existing contacts" in the import (pim-p3-15): what the file has is merged
   // into the card it matched, as Merge does, so nothing on that card is lost.
-  const handleUpdateFromImport = useCallback(async (pairs: Array<{ existingId: string; card: ContactCard }>) => {
+  const handleUpdateFromImport = useCallback(async (pairs: Array<{ existingId: string; card: ContactCard }>, onProgress?: (done: number) => void, signal?: AbortSignal) => {
     let updated = 0;
+    let done = 0;
     for (const { existingId, card } of pairs) {
+      // kitomail (r4u): stopped by hand; the cards already merged stay.
+      if (signal?.aborted) break;
+      // kitomail (r4t): each card counts once it is through, merged or not.
+      if (done > 0) onProgress?.(done);
+      done++;
       const existing = useContactStore.getState().contacts.find((c) => c.id === existingId);
       if (!existing || isContactReadOnly(existing)) continue;
       const { patch } = planMerge([existing, { ...card, updated: undefined } as ContactCard]);
       if (Object.keys(patch).length === 0) { updated++; continue; }
-      const ok = supportsSync && client
-        ? await updateContact(client, existingId, patch)
-        : await updateLocalContact(existingId, patch);
-      if (ok) updated++;
+      // kitomail (r8f): waits when the server asks to, and one card it refuses does not end the import.
+      try {
+        const ok = supportsSync && client
+          ? await kitoWaitForServer(() => updateContact(client, existingId, patch), signal)
+          : await updateLocalContact(existingId, patch);
+        if (ok === null) break;
+        if (ok) updated++;
+      } catch (error) {
+        console.error('Failed to update a contact from the import:', error);
+        if (kitoServerIsOver(error)) break;
+      }
     }
+    onProgress?.(done);
     return updated;
   }, [isContactReadOnly, supportsSync, client, updateContact, updateLocalContact]);
 

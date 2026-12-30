@@ -385,7 +385,7 @@ function WeekAllDayRow({ layout }: { layout: WeekGridLayout }) {
           const picked = isInMonthRange(day, allDayHighlight);
           const showPreview = pendingPreview?.allDay && isSameDay(pendingPreview.start, day);
           const previewColor = showPreview
-            ? paint(calendars.find((c) => c.id === pendingPreview!.calendarId)?.color || "#3b82f6")
+            ? paint(calendars.find((c) => c.id === pendingPreview!.calendarId)?.color || "#9B59EE")
             : "";
           return (
             <div

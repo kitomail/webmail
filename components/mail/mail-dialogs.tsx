@@ -16,7 +16,7 @@ import type { StoreGet } from "@/stores/email/types";
 
 // What only opens on request (an attachment preview, the dialogs) stays out of
 // the first script; the preview is warmed with the viewer.
-const FilePreviewModal = lazyComponent(() => import("@/components/files/file-preview-modal").then((m) => m.FilePreviewModal));
+const FilePreviewModal = lazyComponent(() => import("@/components/files/kito-attachment-preview").then((m) => m.KitoAttachmentPreview));
 const SidebarAppsModal = lazyComponent(() => import("@/components/layout/sidebar-apps-modal").then((m) => m.SidebarAppsModal));
 const ProtocolAccountPicker = lazyComponent(() => import("@/components/protocol/protocol-account-picker").then((m) => m.ProtocolAccountPicker));
 const ScheduleSendDialog = lazyComponent(() => import("@/components/email/schedule-send-dialog").then((m) => m.ScheduleSendDialog));

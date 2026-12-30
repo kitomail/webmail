@@ -68,7 +68,7 @@ describe('PDF pages in the phone preview', () => {
     swipe(img, 2, -100);
     expect(page().style.transform).toBe(`translateY(${-(window.innerHeight + 20)}px)`);
     expect(document.querySelector<HTMLElement>('[data-kito-page="next"]')!.style.transform)
-      .toBe(`translateY(calc(100% + 20px + ${-(window.innerHeight + 20)}px))`);
+      .toBe(`translateY(calc(100% - ${window.innerHeight}px))`);
     fireEvent.transitionEnd(page(), { propertyName: 'transform' });
     await waitFor(() => expect(screen.getByAltText('doc.pdf')).toHaveAttribute('src', 'blob:doc.pdf/2'));
     expect(count()!.dataset.page).toBe('2');

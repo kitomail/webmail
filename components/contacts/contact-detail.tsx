@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useMemo, type ReactNode } from "react";
+import { useEffect, useRef, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { contactDateParts, formatContactDate } from "@/lib/contact-dates";
-import { Mail, Phone, Building, MapPin, StickyNote, Pencil, Users, UsersGroup, Copy, Globe, Cake, KeyRound, Briefcase, Heart, Languages, Calendar, UserCircle, MoreVertical, Printer, X } from "@/components/icons";
+import { Mail, Phone, Building, MapPin, StickyNote, Pencil, Users, UsersGroup, Copy, Globe, Cake, KeyRound, Briefcase, Heart, Languages, Calendar, UserCircle, MoreVertical, Printer, X, ArrowLeft, Check, ChevronRight } from "@/components/icons";
 import { copyWithToast } from "@/lib/clipboard";
 import { Avatar } from "@/components/ui/avatar";
 import { MailtoLink } from "@/components/ui/mailto-link";
@@ -16,7 +17,9 @@ import { findRelatedContact, looksLikeCardUid } from "@/lib/contact-related";
 import { ContactActivity } from "./contact-activity";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ContactContextMenu } from "./contact-context-menu";
+import { ContextMenu, ContextMenuItem } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
+import { useKitoNavMenuPlace } from "@/hooks/use-kito-nav-menu";
 import { ToolbarButton } from "@/components/ui/toolbar";
 import { usePluginSlotOffers } from "@/hooks/use-plugin-slot-offers";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
@@ -27,6 +30,9 @@ import { parseHttpUrl } from "@/lib/http-url";
 import { contactKeywordNames } from "@/lib/contacts/keywords";
 import { genderText } from "@/lib/contacts/gender";
 import { groupsOfContact } from "@/lib/contacts/merge";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoCard, KitoGroupLabel } from "@/components/kitomail/kito-rows";
+import { KitoContactNote, useKitoNoteInline, type KitoContactNoteHandle } from "./kito-contact-note";
 
 interface ContactDetailProps {
   contact: ContactCard | null;
@@ -54,6 +60,19 @@ interface ContactDetailProps {
   isMobile?: boolean;
   /** In an address book shared read-only: no Edit, Move or Delete. */
   readOnly?: boolean;
+  /** kitomail: write to this one of the contact's addresses (phone view, Nachtrag Kontakte). */
+  onComposeAddress?: (address: string) => void;
+  /** kitomail: the phone view's ← and its name ("Back to contacts"). */
+  onBack?: () => void;
+  backLabel?: string;
+  /** kitomail: more buttons for the phone view's head, before ✏ (a plugin's side panel). */
+  headExtra?: ReactNode;
+  /** kitomail (r7s): save the contact's note, typed right in the phone view. */
+  onSaveNote?: (contactId: string, text: string) => Promise<boolean>;
+  /** kitomail (r7t): the phone view's note was tapped: the form, open at the notes. */
+  onEditNote?: () => void;
+  /** kitomail (r7t): the form stands over the phone view as a sheet; the head behind it goes. */
+  covered?: boolean;
 }
 
 // Contexts and phone features the contact form offers, shown with the same
@@ -96,7 +115,7 @@ function getCompletedYears(dateInput: AnniversaryDate): number | null {
 }
 
 
-export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (buttons) => buttons, onAddToGroup, onMergeWith, onCopyToNew, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, readOnly = false }: ContactDetailProps) {
+export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (buttons) => buttons, onAddToGroup, onMergeWith, onCopyToNew, onMoveTo, onCompose, onPrint, onOpenContact, onOpenGroup, onRemoveRelated, isMobile, readOnly = false, onComposeAddress, onBack, backLabel, headExtra, onSaveNote, onEditNote, covered = false }: ContactDetailProps) {
   // Related contacts are stored by uid and shown by name (#1578).
   const loadedContacts = useContactStore((s) => s.contacts);
   // Until the list is in, a uid no loaded card has may still be a contact.
@@ -108,6 +127,13 @@ export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (butt
   const dateLocale = useSettingsStore((s) => s.dateLocale);
   // The ⋮ shows the contact's menu, the one right-click shows in the list (R6).
   const moreMenu = useContextMenu<ContactCard>();
+  // kitomail (r7u): which of several addresses or numbers, asked by the buttons above the data.
+  const kitoPick = useContextMenu<"mail" | "phone">();
+  const kitoNavPlace = useKitoNavMenuPlace();
+  const kitoPhone = useKitoPhone();
+  // kitomail (r7s): the note typed in the phone view, saved before the form opens.
+  const kitoNote = useRef<KitoContactNoteHandle>(null);
+  const kitoNoteInline = useKitoNoteInline();
   const label = (labelKey: string) => (labelKey.startsWith("ux_pim_contact.") ? tRoot(labelKey) : t(labelKey));
   const contextLabel = (key: string) => (CONTEXT_LABEL_KEYS[key] ? label(CONTEXT_LABEL_KEYS[key]) : key);
   const featureLabel = (key: string) => (PHONE_FEATURE_LABEL_KEYS[key] ? label(PHONE_FEATURE_LABEL_KEYS[key]) : key);
@@ -169,6 +195,288 @@ export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (butt
   const hasWork = titles.length > 0 || orgs.length > 0;
   const hasGender = !!(contact.speakToAs && (contact.speakToAs.grammaticalGender || contact.speakToAs.pronouns));
   const hasPersonal = anniversaries.length > 0 || personalInfo.length > 0 || hasGender || preferredLanguages.length > 0;
+
+  if (kitoPhone) {
+    const emailLabel = (e: (typeof emails)[number]) => e.label || formatContexts(e.contexts, contextLabel) || t("detail.email_default_label");
+    const phoneLabel = (p: (typeof phones)[number]) => {
+      const parts = [p.label, formatContexts(p.contexts, contextLabel), formatPhoneFeatures(p.features, featureLabel)].filter(Boolean) as string[];
+      return parts.length ? parts.join(" · ") : t("detail.phone_default_label");
+    };
+    const writeTo = (address: string) => {
+      if (onComposeAddress) onComposeAddress(address);
+      else onCompose?.();
+    };
+    const call = (number: string) => { window.location.href = `tel:${number.replace(/\s+/g, "")}`; };
+    const canWrite = emails.length > 0 && (!!onComposeAddress || !!onCompose);
+    // kitomail (r7u, 24.12.2026, variant B): "Send email" and "Call" above the data, each only
+    // when there is an address or a number for it (one alone takes the whole width). With more
+    // than one the button asks which, in a sheet; the rows below still go to their own directly.
+    const kitoMails = canWrite ? emails.filter((e) => e.address?.trim()) : [];
+    const kitoPhones = phones.filter((p) => p.number?.trim());
+    // kitomail (13.12.2026): the company under the name; "Online" and the birthday as rows
+    // among the contact data, only when filled in.
+    const kitoOrg = orgName && orgName !== name ? orgName : undefined;
+    const kitoBirthdays = anniversaries.filter((a) => a.kind === "birth");
+    const kitoSaveNote = readOnly || !kitoNoteInline ? undefined : onSaveNote;
+    const kitoEditNote = readOnly ? undefined : onEditNote;
+    // kitomail (r7v, 24.12.2026): behind any sheet over the contact its head is hidden - the form
+    // (r7t), "which address", "which number" and the ⋮. ‹ and ✏ stuck out above the sheet, next to
+    // its own X. An exception: other pages stay as they are behind their sheets.
+    const kitoCovered = covered || kitoPick.contextMenu.isOpen || moreMenu.contextMenu.isOpen;
+    const kitoEdit = () => {
+      if (kitoNote.current) void kitoNote.current.flush().then(onEdit);
+      else onEdit();
+    };
+    // kitomail (Mizu, r7d): the contact's ⋮ stands at the end of the navigation, like every
+    // page's; ← and the pencil stay up here. Without that navigation it stays here too.
+    const kitoMore = (
+      <button
+        type="button"
+        data-kito-cv-btn={kitoNavPlace ? undefined : ""}
+        className={kitoNavPlace ? "flex items-center justify-center touch-manipulation" : undefined}
+        aria-label={t("detail.more_actions")}
+        title={t("detail.more_actions")}
+        aria-haspopup="menu"
+        aria-expanded={moreMenu.contextMenu.isOpen}
+        onClick={(e) => moreMenu.openContextMenuFrom(e.currentTarget, contact, "end")}
+      >
+        <MoreVertical aria-hidden="true" />
+      </button>
+    );
+    return (
+      <div data-kito-contact-view="" data-kito-cv-covered={kitoCovered ? "" : undefined} className="flex flex-col h-full" data-testid="kito-contact-view">
+        {kitoNavPlace && createPortal(kitoMore, kitoNavPlace)}
+        <div data-kito-cv-head="" data-kito-cv-menu-below={kitoNavPlace ? "" : undefined}>
+          {onBack && (
+            <button type="button" data-kito-cv-btn="" onClick={onBack} aria-label={backLabel} title={backLabel}>
+              <ArrowLeft aria-hidden="true" />
+            </button>
+          )}
+          <span data-kito-cv-spacer="" />
+          {headExtra}
+          {!readOnly && (
+            <button type="button" data-kito-cv-btn="" onClick={kitoEdit} aria-label={t("form.edit_title")} title={t("form.edit_title")} data-testid="kito-contact-edit">
+              <Pencil aria-hidden="true" />
+            </button>
+          )}
+          {!kitoNavPlace && kitoMore}
+        </div>
+
+        {/* r7s (24.12.2026): photo, name and company stand in the head, like the head of a menu
+            sheet; the cards scroll through below it. Nothing moves or is measured while scrolling. */}
+        <div data-kito-cv-band="">
+          <div data-kito-cv-photo=""><Avatar name={name} email={email} contactPhoto={photo} size="lg" /></div>
+          <div data-kito-cv-who="">
+            <h2 title={name || undefined}>{name || "-"}</h2>
+            {kitoOrg && <p data-testid="kito-contact-org">{kitoOrg}</p>}
+          </div>
+        </div>
+
+        <div data-kito-cv-page="">
+        <div data-kito-cv-body="">
+
+        {(kitoMails.length > 0 || kitoPhones.length > 0) && (
+          <div data-kito-cv-actions="">
+            {kitoMails.length > 0 && (
+              <button
+                type="button"
+                data-kito-cv-action="mail"
+                data-testid="kito-contact-write"
+                aria-haspopup={kitoMails.length > 1 ? "menu" : undefined}
+                onClick={(e) => {
+                  if (kitoMails.length > 1) kitoPick.openContextMenuFrom(e.currentTarget, "mail");
+                  else writeTo(kitoMails[0].address);
+                }}
+              >
+                <Mail aria-hidden="true" />
+                <span>{t("detail.compose_email")}</span>
+              </button>
+            )}
+            {kitoPhones.length > 0 && (
+              <button
+                type="button"
+                data-kito-cv-action="phone"
+                data-testid="kito-contact-call"
+                aria-haspopup={kitoPhones.length > 1 ? "menu" : undefined}
+                onClick={(e) => {
+                  if (kitoPhones.length > 1) kitoPick.openContextMenuFrom(e.currentTarget, "phone");
+                  else call(kitoPhones[0].number);
+                }}
+              >
+                <Phone aria-hidden="true" />
+                <span>{t("context_menu.call")}</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {(emails.length > 0 || phones.length > 0 || addresses.length > 0 || onlineServices.length > 0 || kitoBirthdays.length > 0) && (
+          <>
+            <KitoGroupLabel>{t("detail.section_contact")}</KitoGroupLabel>
+            <KitoCard testId="kito-contact-data">
+              {emails.map((e, i) => (
+                <KitoContactRow
+                  key={`em${i}`}
+                  label={emailLabel(e)}
+                  value={e.address}
+                  onTap={canWrite ? () => writeTo(e.address) : undefined}
+                  copyLabel={t("detail.copy_email")}
+                />
+              ))}
+              {phones.map((p, i) => (
+                <KitoContactRow key={`ph${i}`} label={phoneLabel(p)} value={p.number} onTap={() => call(p.number)} copyLabel={t("detail.copy_phone")} />
+              ))}
+              {addresses.map((a, i) => {
+                const lines = formatAddressLines(a, locale);
+                return (
+                  <KitoContactRow
+                    key={`ad${i}`}
+                    label={formatContexts(a.contexts, contextLabel) || t("detail.address_default_label")}
+                    value={lines.join("\n")}
+                    plain
+                    copyLabel={t("detail.address_default_label")}
+                  />
+                );
+              })}
+              {onlineServices.map((svc, i) => {
+                const value = svc.user || String(svc.uri ?? "");
+                return (
+                  <KitoContactRow
+                    key={`os${i}`}
+                    label={svc.service || t("detail.online_service_default_label")}
+                    value={value}
+                    href={typeof svc.uri === "string" && svc.uri.startsWith("http") ? svc.uri : undefined}
+                    plain={!(typeof svc.uri === "string" && svc.uri.startsWith("http"))}
+                    copyLabel={t("detail.copy_url")}
+                  />
+                );
+              })}
+              {kitoBirthdays.map((ann, i) => (
+                <KitoContactRow
+                  key={`bd${i}`}
+                  label={t("detail.anniversary_birth")}
+                  value={formatContactDate(ann.date, locale, dateLocale)}
+                  plain
+                  noCopy
+                  copyLabel={t("detail.anniversary_birth")}
+                />
+              ))}
+            </KitoCard>
+          </>
+        )}
+
+        {kitoSaveNote ? (
+          <>
+            <KitoGroupLabel>{t("detail.notes")}</KitoGroupLabel>
+            <KitoCard testId="kito-contact-notes">
+              <div data-kito-row="" data-kito-row-static="" data-kito-cv-note="inline">
+                {/* Like the form, this writes the first note; further ones stay as they are. */}
+                <KitoContactNote
+                  key={contact.id}
+                  ref={kitoNote}
+                  note={notes[0]?.note ?? ""}
+                  label={t("detail.notes")}
+                  placeholder={t("form.note_placeholder")}
+                  onSave={(text) => kitoSaveNote(contact.id, text)}
+                />
+                {notes.slice(1).map((n, i) => <p key={i}>{n.note}</p>)}
+              </div>
+            </KitoCard>
+          </>
+        ) : notes.length > 0 && (
+          <>
+            <KitoGroupLabel>{t("detail.notes")}</KitoGroupLabel>
+            <KitoCard testId="kito-contact-notes">
+              {/* r7t (24.12.2026): a tap opens the form at the notes. Not a button element, so a
+                  long press still marks and copies the text. */}
+              <div
+                data-kito-row=""
+                data-kito-row-static=""
+                data-kito-cv-note=""
+                {...(kitoEditNote ? {
+                  role: "button",
+                  tabIndex: 0,
+                  title: t("form.edit_title"),
+                  onClick: () => { if (document.getSelection()?.isCollapsed !== false) kitoEditNote(); },
+                  onKeyDown: (e: KeyboardEvent) => {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    kitoEditNote();
+                  },
+                } : {})}
+              >
+                {notes.map((n, i) => <p key={i}>{n.note}</p>)}
+              </div>
+            </KitoCard>
+          </>
+        )}
+
+        {memberOf.length > 0 && (
+          <>
+            <KitoGroupLabel>{t("detail.groups")}</KitoGroupLabel>
+            <KitoCard testId="kito-contact-groups">
+              {memberOf.map((group) => (
+                <button key={group.id} type="button" data-kito-row="" disabled={!onOpenGroup} onClick={() => onOpenGroup?.(group.id)}>
+                  <span data-kito-row-label="">{getContactDisplayName(group)}</span>
+                  {onOpenGroup && <ChevronRight aria-hidden="true" data-kito-row-chevron="" />}
+                </button>
+              ))}
+            </KitoCard>
+          </>
+        )}
+
+        </div>
+        </div>
+        {kitoPick.contextMenu.data && (
+          <ContextMenu
+            ref={kitoPick.menuRef}
+            isOpen={kitoPick.contextMenu.isOpen}
+            position={kitoPick.contextMenu.position}
+            onClose={kitoPick.closeContextMenu}
+            label={kitoPick.contextMenu.data === "mail" ? t("detail.compose_email") : t("context_menu.call")}
+          >
+            {kitoPick.contextMenu.data === "mail"
+              ? kitoMails.map((e, i) => (
+                <ContextMenuItem
+                  key={`pm${i}`}
+                  icon={Mail}
+                  testId="kito-contact-pick"
+                  label={e.address}
+                  hint={emailLabel(e)}
+                  onClick={() => { kitoPick.closeContextMenu(); writeTo(e.address); }}
+                />
+              ))
+              : kitoPhones.map((p, i) => (
+                <ContextMenuItem
+                  key={`pp${i}`}
+                  icon={Phone}
+                  testId="kito-contact-pick"
+                  label={p.number}
+                  hint={phoneLabel(p)}
+                  onClick={() => { kitoPick.closeContextMenu(); call(p.number); }}
+                />
+              ))}
+          </ContextMenu>
+        )}
+        {moreMenu.contextMenu.data && (
+          <ContactContextMenu
+            contact={moreMenu.contextMenu.data}
+            position={moreMenu.contextMenu.position}
+            isOpen={moreMenu.contextMenu.isOpen}
+            onClose={moreMenu.closeContextMenu}
+            menuRef={moreMenu.menuRef}
+            inDetail
+            readOnly={readOnly}
+            onCompose={onCompose}
+            onDelete={onDelete}
+            onAddToGroup={onAddToGroup}
+            onMergeWith={onMergeWith}
+            onMoveTo={onMoveTo}
+          />
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={"flex flex-col h-full overflow-y-auto"}>
@@ -640,5 +948,58 @@ function CopyButton({ value, label, successMsg, failMsg }: { value: string; labe
     >
       <Copy className="w-3.5 h-3.5 text-muted-foreground" />
     </button>
+  );
+}
+
+/**
+ * kitomail (Nachtrag Kontakte 12.12.2026): a line of the contact's data on the phone - the type
+ * small and grey on top, the value under it in #534474; a tap writes to the address or calls the
+ * number - a button, not a link, so "Underline links" doesn't mark the whole card. The copy
+ * symbol on the right copies and shows a check mark for 2 s (an exception to the Style Guide's
+ * Kopieren, where a tap on the row copies). An address (`plain`) is text.
+ */
+function KitoContactRow({ label, value, onTap, href, plain, noCopy, copyLabel }: {
+  label: string;
+  value: string;
+  onTap?: () => void;
+  /** kitomail: a web address opens as a link (through the plugin link gate, as in Bulwark). */
+  href?: string;
+  plain?: boolean;
+  /** kitomail: a birthday needs no copy button. */
+  noCopy?: boolean;
+  copyLabel: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) window.clearTimeout(timer.current); }, []);
+  const copy = () => {
+    void navigator.clipboard?.writeText(value).then(() => {
+      setCopied(true);
+      if (timer.current) window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  const text = (
+    <>
+      <span data-kito-copy-label="">{label}</span>
+      <span data-kito-copy-value="" data-kito-cv-link={plain ? undefined : ""} dir="ltr">{value}</span>
+    </>
+  );
+  return (
+    <div data-kito-row="" data-kito-row-static="" data-kito-cv-row="">
+      {href ? (
+        // role="link": no underline from the "Underline links" setting - the row is the link.
+        <a href={href} target="_blank" rel="noopener noreferrer" role="link" data-kito-copy-text="" onClick={gateLinkClick} onAuxClick={gateLinkClick}>{text}</a>
+      ) : onTap ? (
+        <button type="button" data-kito-copy-text="" onClick={onTap}>{text}</button>
+      ) : (
+        <span data-kito-copy-text="">{text}</span>
+      )}
+      {!noCopy && (
+        <button type="button" data-kito-cv-copy="" data-copied={copied ? "" : undefined} aria-label={copyLabel} title={copyLabel} onClick={copy}>
+          {copied ? <Check aria-hidden="true" data-kito-copy-icon="" /> : <Copy aria-hidden="true" data-kito-copy-icon="" />}
+        </button>
+      )}
+    </div>
   );
 }

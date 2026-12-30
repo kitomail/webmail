@@ -6,7 +6,7 @@ import { addressLimitKey } from '@/lib/security/ip-ranges';
 import { rejectCrossOriginRequest } from '@/lib/security/same-origin';
 import { getStore } from '@/lib/shared-store';
 import { getLiveStalwartCredentials } from '@/lib/stalwart/credentials';
-import { storedName } from '@/lib/auth/stored-name';
+import { settingsAccountOf } from '@/lib/kito-settings-account';
 import { isInstanceServer } from '@/lib/auth/instance-details';
 import { isStoreUnavailable } from '@/lib/stored-data-errors';
 import { internalServerError, notAuthenticated } from '@/lib/api/responses';
@@ -67,19 +67,22 @@ export const POST = noStore(async function POST(request: NextRequest) {
     if (!creds) return notAuthenticated();
     // The list is of the organisation's devices: none for an account at a server the user typed.
     if (!creds.trusted && !(await isInstanceServer(creds.serverUrl))) return NextResponse.json({ wipe: null });
-    const stored = await storedName(creds, request);
-    if (stored === 'unavailable') {
+    // kitomail (28.12.2026): under the account's main address, like its settings
+    // file. The row holds the name in the clear and went under the login as
+    // typed, so it was not found when the account was deleted.
+    const owner = await settingsAccountOf(creds, request);
+    if (owner === 'unreachable') {
       return NextResponse.json({ error: 'Temporarily unavailable' }, { status: 503, headers: { 'Retry-After': '30' } });
     }
-    if (!stored) return NextResponse.json({ wipe: null });
+    if (!owner) return notAuthenticated();
     // Per account, not per address: one hour-long counter per signed-in
     // account, so nobody can fill the counter store by changing addresses.
-    const account = createHash('sha256').update(`${creds.serverUrl}\n${stored.name}`).digest('base64url');
+    const account = createHash('sha256').update(`${owner.serverUrl}\n${owner.account}`).digest('base64url');
     const newRows = await getStore().counters.reserve([
       { key: `device-register:${account}`, max: REGISTER_PER_HOUR, windowMs: 60 * 60 * 1000 },
     ]).catch(() => ({ ok: true }));
     if (!newRows.ok) return NextResponse.json({ error: 'rate limited' }, { status: 429 });
-    const created = await registerDevice(stored.name, creds.serverUrl, info);
+    const created = await registerDevice(owner.account, owner.serverUrl, info);
     // The device checks the row is for the account it asked for, by the name it signed in with.
     return NextResponse.json({ ...created, user: creds.username, wipe: null });
   } catch (error) {

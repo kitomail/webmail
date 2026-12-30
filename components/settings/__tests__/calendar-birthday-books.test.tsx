@@ -1,10 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { CalendarSettings } from '@/components/settings/calendar-settings';
 import { useSettingsStore } from '@/stores/settings-store';
 import { useContactStore } from '@/stores/contact-store';
 import { useAccountStore } from '@/stores/account-store';
 import type { AddressBook } from '@/lib/jmap/types';
+
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
 
 const book = (id: string, name: string, isSubscribed: boolean): AddressBook =>
   ({

@@ -528,7 +528,9 @@
       "previous": "העמוד הקודם",
       "next": "העמוד הבא",
       "position": "{more, select, yes {עמוד {page} מתוך {pages} או יותר} other {עמוד {page} מתוך {pages}}}"
-    }
+    },
+    "no_more_emails": "אין יותר מיילים לטעינה",
+    "group_by_date": "קיבוץ לפי תאריך"
   },
   "category_tab_strip": {
     "earlier": "קטגוריות קודמות",
@@ -542,7 +544,8 @@
     "moved_to_trash": "הועבר לאשפה",
     "moved_to": "הועבר אל {mailbox}",
     "moved_count_to": "{count, plural, one {הודעה אחת הועברה אל {mailbox}} other {# הודעות הועברו אל {mailbox}}}",
-    "new_folder_title": "תיקייה חדשה"
+    "new_folder_title": "תיקייה חדשה",
+    "new_subfolder_title": "תת־תיקייה חדשה"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {שיחה אחת הועברה לארכיון} two {שתי שיחות הועברו לארכיון} other {# שיחות הועברו לארכיון}}",
@@ -1704,7 +1707,9 @@
     "hours_ago": "{count}לפני שעה",
     "hours_ago_plural": "{count}לפני שעות",
     "days_ago": "{count}לפני יום",
-    "days_ago_plural": "{count}לפני ימים"
+    "days_ago_plural": "{count}לפני ימים",
+    "this_month": "החודש הזה",
+    "this_week": "השבוע"
   },
   "language": {
     "title": "שפה",
@@ -4874,7 +4879,13 @@
       "online_service_url": "כתובת",
       "anniversary_date": "תאריך",
       "anniversary_kind": "אירוע",
-      "personal_info_kind": "סוג"
+      "personal_info_kind": "סוג",
+      "discard_title": "לבטל את השינויים?",
+      "discard_message": "השינויים שלך לא נשמרו.",
+      "discard": "לבטל שינויים",
+      "keep_editing": "להמשיך לערוך",
+      "addresses": "כתובות",
+      "section_address_book": "ספר כתובות"
     },
     "groups": {
       "create": "קבוצה חדשה",
@@ -4898,7 +4909,8 @@
       "send_email_cc": "עותק",
       "send_email_bcc": "עותק נסתר",
       "no_member_emails": "לקבוצה זו אין חברים עם כתובת דוא״ל.",
-      "contacts_kept": "אנשי הקשר שבה יישמרו."
+      "contacts_kept": "אנשי הקשר שבה יישמרו.",
+      "delete_message": "הקבוצה תימחק. אנשי הקשר שבה יישמרו."
     },
     "import": {
       "title": "ייבוא אנשי קשר",
@@ -4933,7 +4945,8 @@
       "adding_contacts": "מוסיף {count, plural, one {איש קשר אחד} other {# אנשי קשר}}",
       "moving_contacts": "מעביר {count, plural, one {איש קשר אחד} other {# אנשי קשר}}",
       "added_to_group": "אנשי קשר נוספו לקבוצה",
-      "clear": "נקה בחירה"
+      "clear": "נקה בחירה",
+      "delete": "לִמְחוֹק"
     },
     "toast": {
       "created": "איש קשר נוצר",
@@ -5008,7 +5021,8 @@
       "open": "פתח את איש הקשר",
       "menu": "פתח את התפריט של איש הקשר"
     },
-    "category_taken": "כבר קיימת קטגוריה בשם הזה."
+    "category_taken": "כבר קיימת קטגוריה בשם הזה.",
+    "delete_details_message": "כתובות הדוא״ל, מספרי הטלפון, ההערות וכל שאר הפרטים יימחקו. לא ניתן לבטל פעולה זו."
   },
   "ux_pim_contact": {
     "context_private": "בית",
@@ -5151,7 +5165,8 @@
       "expand": "הרחבה",
       "restore_size": "שחזור גודל",
       "find_a_time": "מציאת זמן",
-      "description_example": "סדר יום, קישורים, הערות"
+      "description_example": "סדר יום, קישורים, הערות",
+      "all_day_event": "אירוע כל היום"
     },
     "participants": {
       "availability": {
@@ -5189,7 +5204,8 @@
       "count": "{count, plural, one {משתתף אחד} other {# משתתפים}}",
       "edit": "ערוך",
       "optional": "אופציונלי",
-      "optional_role": "אופציונלי"
+      "optional_role": "אופציונלי",
+      "respond_below": "השב באמצעות הכפתורים למטה"
     },
     "recurrence": {
       "title": "הישנות",
@@ -5273,7 +5289,11 @@
       "delete_all_tasks": "מחק את כל המשימות"
     },
     "discard": {
-      "done": "השינויים בוטלו"
+      "done": "השינויים בוטלו",
+      "title": "לבטל את השינויים?",
+      "message": "השינויים שלך לא נשמרו.",
+      "keep": "להמשיך לערוך",
+      "confirm": "לבטל שינויים"
     },
     "delete_dialog": {
       "event_title": "למחוק את האירוע?",
@@ -5282,7 +5302,8 @@
       "task_message": "\"{title}\" תימחק. לא ניתן לבטל פעולה זו.",
       "subscription_title": "לבטל את המנוי ללוח השנה?",
       "confirm": "מחיקה",
-      "others_cancellation": "{count, plural, one {המשתתף השני יקבל הודעת ביטול.} other {{count} המשתתפים האחרים יקבלו הודעת ביטול.}}"
+      "others_cancellation": "{count, plural, one {המשתתף השני יקבל הודעת ביטול.} other {{count} המשתתפים האחרים יקבלו הודעת ביטול.}}",
+      "task_title": "למחוק את המשימה?"
     },
     "attachments": {
       "title": "קבצים מצורפים",
@@ -5717,7 +5738,8 @@
     "caldav_title": "כתובת לאפליקציות אחרות (CalDAV)",
     "caldav_hint": "הוסף את הכתובת הזו ב-Thunderbird, ביומן של Apple או ב-DAVx⁵ כדי לסנכרן את לוחות השנה.",
     "caldav_shared_by": "משותף על ידי {name}:",
-    "freebusy_description": "מי שאתה משתף איתו רואה מתי אתה תפוס, לא מה האירועים שלך. \"מציאת זמן\" משתמשת בזה."
+    "freebusy_description": "מי שאתה משתף איתו רואה מתי אתה תפוס, לא מה האירועים שלך. \"מציאת זמן\" משתמשת בזה.",
+    "rename_confirm": "שינוי שם"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "רשימה",
@@ -6053,7 +6075,10 @@
     "fit_width": "התאמה לרוחב",
     "pdf_password": "קובץ PDF זה מוגן בסיסמה.",
     "pdf_damaged": "קובץ ה-PDF הזה פגום ואי אפשר להציג אותו.",
-    "always_open_account": "לפתוח תמיד את החשבון הזה"
+    "always_open_account": "לפתוח תמיד את החשבון הזה",
+    "rename_title": "שנה שם",
+    "sidebar_hint": "סמן תיקיות בכוכב ופתח קבצים כדי למצוא אותם כאן.",
+    "selection_actions": "פעולות לפריטים שנבחרו"
   },
   "ux_pim_files": {
     "conflict_title": "{name} כבר קיים.",
@@ -6280,7 +6305,9 @@
     "mark_all_confirm": "סמן כל הודעה שלא קרויה בחשבון האישי שלך כקרויה? אי אפשר לבטל את זה.",
     "name_in": "תיקייה חדשה בתוך {parent}",
     "name_rename": "שם חדש עבור {name}",
-    "name_taken": "כבר קיימת תיקייה בשם הזה."
+    "name_taken": "כבר קיימת תיקייה בשם הזה.",
+    "prompt_new_subfolder": "הזן שם לתת־תיקייה החדשה.",
+    "prompt_rename": "הזן שם חדש לתיקייה זו."
   },
   "mail_p2_folders": {
     "all_folders": "כל התיקיות",
@@ -8321,7 +8348,8 @@
       "edit": "עריכת כתובת",
       "modal_title": "כתובות הדואר שלכם",
       "offer_new_mail": "להציע להודעות חדשות. כבוי: רק לתשובה להודעות שנשלחו לכתובת הזו.",
-      "offer_new_mail_named": "להציע את {address} להודעות חדשות"
+      "offer_new_mail_named": "להציע את {address} להודעות חדשות",
+      "label": "הכתובות שלכם"
     },
     "signatures": {
       "title": "חתימות",

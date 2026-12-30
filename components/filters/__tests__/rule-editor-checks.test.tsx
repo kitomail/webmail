@@ -3,6 +3,11 @@ import { describe, it, expect, vi } from 'vitest';
 import type { FilterRule } from '@/lib/jmap/sieve-types';
 import { RuleEditor } from '../rule-editor';
 
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
 function headerRule(headerName: string): FilterRule {
   return {
     id: 'rule-1',

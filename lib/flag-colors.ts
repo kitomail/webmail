@@ -4,6 +4,7 @@
  * Stalwart returns keywords in lowercase, so they are compared that way.
  */
 import type { Email } from "@/lib/jmap/types";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { KEYWORD_FLAGGED, keywordPointer } from "@/lib/jmap/patch-pointer";
 
 /** `$mailflagbit0` to `$mailflagbit2`: bit 0, 1 and 2 of the color. */
@@ -74,5 +75,6 @@ export const FLAG_COLOR_STAR_CLASS: Record<FlagColor, string> = {
  * amber star.
  */
 export function flagStarClass(color: FlagColor | undefined): string {
-  return color && color !== "red" ? FLAG_COLOR_STAR_CLASS[color] : "fill-amber-400 text-amber-400";
+  // kitomail: one colour on the phone, as before (Style Guide, Nachrichtenliste).
+  return color && color !== "red" && !isKitoPhone() ? FLAG_COLOR_STAR_CLASS[color] : "fill-amber-400 text-amber-400";
 }

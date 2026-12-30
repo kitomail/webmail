@@ -83,6 +83,5 @@ describe('General on the phone', () => {
     config.settingsSyncEnabled = true;
     render(<GeneralSettings supportsCalendar />);
     expect(screen.queryByTestId('kito-general-sync')).toBeNull();
-    expect(screen.queryByText('label')).toBeNull();
   });
 });

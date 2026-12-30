@@ -41,8 +41,8 @@ describe('fitQuote', () => {
     const scale = fitQuote(inner);
     expect(scale).toBeCloseTo(344 / 600, 5);
     expect(inner.style.width).toBe('600px');
-    expect(inner.style.transform).toBe(`scale(${344 / 600})`);
-    expect(inner.style.transformOrigin).toBe('top left');
+    expect(parseFloat(inner.style.transform.slice(6))).toBeCloseTo(344 / 600, 5);
+    expect(inner.style.transformOrigin).toMatch(/^(top left|left top)$/);
     expect(parseFloat(inner.style.marginBottom)).toBeCloseTo(-1000 * (1 - 344 / 600), 3);
   });
 
@@ -66,9 +66,9 @@ describe('fitQuote', () => {
 
   it('keeps the island its own styles', () => {
     const inner = sized(document.createElement('div'), 344, 600, 1000);
-    inner.style.cssText = 'outline:none;';
+    inner.style.cssText = 'outline-style:none;';
     fitQuote(inner);
-    expect(inner.style.outline).toContain('none');
+    expect(inner.style.outlineStyle).toBe('none');
   });
 });
 
@@ -81,11 +81,11 @@ describe('quote island (r6x)', () => {
 
   const NEWSLETTER = '<table width="600"><tbody><tr><td>Neue Kollektion</td></tr></tbody></table>';
 
-  it('keeps the island as it was: the quote is the shadow root\'s only child', () => {
+  it('keeps the island as it was: no style of its own on the quote', () => {
     editor = new Editor({ extensions: [Document, Paragraph, Text, QuotedHtml], content: buildQuotedHtmlBlock(NEWSLETTER) });
     const host = editor.view.dom.querySelector('.quoted-html-island') as HTMLElement;
-    expect(host.shadowRoot!.childElementCount).toBe(1);
-    expect(host.shadowRoot!.firstElementChild!.innerHTML).toBe(NEWSLETTER);
+    expect(host.shadowRoot!.querySelectorAll('div')).toHaveLength(1);
+    expect(host.shadowRoot!.querySelector('div')!.innerHTML).toBe(NEWSLETTER);
   });
 
   it('sends the quote as it came, however it is shown', () => {

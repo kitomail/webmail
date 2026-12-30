@@ -69,10 +69,11 @@ describe('the place of an event', () => {
     expect(links()).toContain('https://raum.example.org/3');
   });
 
-  it('opens the maps as before with third-party traffic allowed', () => {
+  it('opens OpenStreetMap, not Google, with third-party traffic allowed', () => {
     setNoThirdPartyTraffic(false);
     show('Hauptstrasse 1, Berlin');
-    expect(links().some((href) => /maps/.test(href))).toBe(true);
+    expect(links().some((href) => href.startsWith('https://www.openstreetmap.org/'))).toBe(true);
+    expect(links().some((href) => /google/.test(href))).toBe(false);
   });
 });
 

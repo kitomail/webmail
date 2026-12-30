@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { X, History } from "@/components/icons";
+import { Clock, History, Search, X } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { Avatar } from "@/components/ui/avatar";
 import { splitHighlight, type ContactSuggestion, type SearchSuggestion } from "@/lib/search-suggestions";
@@ -36,6 +36,17 @@ interface SearchSuggestionsProps {
   /** Run a `to:` search for the contact instead of the default `from:`. */
   onSelectContactTo: (contact: ContactSuggestion) => void;
   onRemoveRecent: (query: string) => void;
+  /**
+   * kitomail (Style Guide, Mail-Suche am Handy, 10.12.2026): a list under the head pill
+   * on the page's own background instead of a dropdown - a grey label over each group, rows
+   * of 52 px (recent) and 64 px (people, name over address, „Von“ grey on the right).
+   */
+  kito?: boolean;
+  /**
+   * kitomail (r7j, 22.12.2026, variant B): runs the mail search for the typed text, as Enter does.
+   * With it the phone's list starts with a row that says so, also when nothing else matches.
+   */
+  onSearch?: () => void;
 }
 
 /**
@@ -52,8 +63,11 @@ export function SearchSuggestions({
   onSelect,
   onSelectContactTo,
   onRemoveRecent,
+  kito = false,
+  onSearch,
 }: SearchSuggestionsProps) {
   const t = useTranslations("advanced_search");
+  const tPalette = useTranslations("command_palette");
 
   // Keep the keyboard-highlighted row visible when the list overflows.
   useEffect(() => {
@@ -64,8 +78,72 @@ export function SearchSuggestions({
     }
   }, [id, selectedIndex]);
 
+
   const firstContactIndex = suggestions.findIndex((s) => s.kind === "contact");
   const hasRecent = suggestions.some((s) => s.kind === "recent");
+
+  if (kito) {
+    const recent = suggestions.map((s, i) => ({ s, i })).filter(({ s }) => s.kind === "recent");
+    const people = suggestions.map((s, i) => ({ s, i })).filter(({ s }) => s.kind === "contact");
+    return (
+      <div id={id} role="listbox" data-kito-suggestions="">
+        {onSearch && (
+          <div
+            role="option"
+            aria-selected={false}
+            data-kito-suggest-row=""
+            data-testid="kito-suggest-search"
+            onMouseDown={(e) => { e.preventDefault(); onSearch(); }}
+          >
+            <Search aria-hidden data-kito-suggest-icon="" />
+            <span className="flex-1 truncate">{tPalette("search")}</span>
+          </div>
+        )}
+        {recent.length > 0 && (
+          <>
+            <p data-kito-suggest-label="">{t("suggestions_recent")}</p>
+            {recent.map(({ s, i }) => s.kind === "recent" && (
+              <div
+                key={`recent-${s.query}`}
+                id={suggestionOptionId(id, i)}
+                role="option"
+                aria-selected={i === selectedIndex}
+                data-kito-suggest-row=""
+                onMouseDown={(e) => { e.preventDefault(); onSelect(s); }}
+              >
+                <Clock aria-hidden data-kito-suggest-icon="" />
+                <HighlightedText text={s.query} query={query} className="flex-1 truncate" />
+              </div>
+            ))}
+          </>
+        )}
+        {people.length > 0 && (
+          <>
+            <p data-kito-suggest-label="">{t("suggestions_people")}</p>
+            {people.map(({ s, i }) => s.kind === "contact" && (
+              <div
+                key={`contact-${s.email}`}
+                id={suggestionOptionId(id, i)}
+                role="option"
+                aria-selected={i === selectedIndex}
+                aria-label={t("suggestions_from", { address: s.email })}
+                data-kito-suggest-row=""
+                data-kito-suggest-person=""
+                onMouseDown={(e) => { e.preventDefault(); onSelect(s); }}
+              >
+                <Avatar name={s.name} email={s.email} size="sm" className="shrink-0" />
+                <span data-kito-suggest-text="">
+                  <HighlightedText text={s.name || s.email} query={query} className="block truncate" />
+                  {s.name && <HighlightedText text={s.email} query={query} className="block truncate" />}
+                </span>
+                <span data-kito-suggest-value="">{t("from")}</span>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

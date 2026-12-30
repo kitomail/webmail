@@ -10,6 +10,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { MailtoLink } from "@/components/ui/mailto-link";
 import { useContactStore, findContactByAddress, getContactNameOnly } from "@/stores/contact-store";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { useOwnDomainAddress } from "@/hooks/use-own-domain-address";
 import type { ContactCard } from "@/lib/jmap/types";
 import { useAddressContextMenu } from "./address-context-menu";
@@ -190,6 +192,9 @@ export function RecipientCardPopover({ anchor, onClose, ignoreRef, ...card }: Re
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: kitoPhone ? 1 : 0, onBack: onClose });
 
   useLayoutEffect(() => {
     setPosition(placeCard(anchor, popoverRef.current?.offsetHeight ?? 250));

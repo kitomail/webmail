@@ -6,14 +6,12 @@ import type { useTranslations } from "next-intl";
 import type { ContactCard, Email, EmailAddress, Identity } from "@/lib/jmap/types";
 import type { ResolvedSender } from "@/lib/plugin-sandbox/sender-resolve";
 import type { EmailBlobContext } from "@/stores/email/types";
-import type { extractListHeaders } from "@/lib/email-headers";
 import { Avatar } from "@/components/ui/avatar";
 import { IconButton } from "@/components/ui/icon-button";
 import { breakableAddress } from "@/components/ui/breakable-address";
 import { BrandVerifiedBadge } from "@/components/email/brand-verified-badge";
 import { cn } from "@/lib/cn";
 import { flagColorOf, flagStarClass } from "@/lib/flag-colors";
-import { emailKeyFor } from "@/lib/thread-utils";
 import { formatDate, formatDateTime } from "@/lib/date-format";
 import { emailListDate } from "@/lib/email-date";
 import { Star } from "@/components/icons";
@@ -22,13 +20,13 @@ import { ConversationMessageMenu } from "./conversation-message-menu";
 import { EmailIdentityBadge } from "./email-identity-badge";
 import { ExternalSenderChip } from "./external-sender-chip";
 import { ImportanceChip } from "./importance-chip";
+import { KitoPhoneSenderHeader } from "./kito-phone-sender-header";
 import { MessageRecipientsLine } from "./message-details";
 import { ConversationDate, ignoreConversationHeaderClick } from "./mv-conversation";
 import type { ReaderBarAction, ReaderBarActions } from "./reader-bar-actions";
 import { ReceivedLabelChip } from "./received-label-chip";
 import { RecipientPopover } from "./recipient-popover";
 import { SenderNameLine } from "./sender-name-line";
-import { UnsubscribeBanner } from "./unsubscribe-banner";
 
 type Translate = ReturnType<typeof useTranslations>;
 
@@ -69,10 +67,6 @@ export interface ReaderSenderHeaderProps {
   setMvOpenFolded: (folded: boolean) => void;
   showFullHeaders: boolean;
   setShowFullHeaders: (open: boolean) => void;
-  listHeaders: ReturnType<typeof extractListHeaders> | null;
-  shouldShowUnsubBanner: string | boolean | undefined;
-  handleSendMailtoUnsubscribe: (fields: { to: string[]; subject?: string; body?: string }) => Promise<void>;
-  dismissUnsubBanner: () => void;
   blobSource?: EmailBlobContext;
   headerDrag?: ReturnType<typeof useConversationDrag>;
   devices: { noPrint: boolean };
@@ -81,12 +75,14 @@ export interface ReaderSenderHeaderProps {
   onDelete?: () => void;
   /** The toolbar's buttons, when they sit at the end of the sender's line: in place of the line's own. */
   headerActions?: ReactNode;
+  /** kitomail: the phone keeps its one header line (kito-phone-sender-header.tsx). */
+  kitoPhone: boolean;
   /** The header stands above the subject, with the date on the recipients' line and the star after the buttons. */
   aboveSubject?: boolean;
 }
 
 /** A round icon button on the sender's line: answering from the top of the message. */
-function senderLineButton({ icon: Icon, label, title, run }: ReaderBarAction) {
+export function senderLineButton({ icon: Icon, label, title, run }: ReaderBarAction) {
   return (
     <button
       type="button"
@@ -101,6 +97,9 @@ function senderLineButton({ icon: Icon, label, title, run }: ReaderBarAction) {
 }
 
 /**
+ * kitomail: a mailing list's Unsubscribe is a card among the notices (email-viewer.tsx), not a
+ * link on this line.
+ *
  * The open message's sender, recipients and the chips about them: one header
  * for desktops, one for phones and tablets, CSS showing the one that fits. In
  * a conversation a click on either folds the message. A function rather than
@@ -112,8 +111,7 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
     t, email, sender, shownSenderTitle, senderVerification, senderVerificationLabel, brandDomain, brandExact, identities, timeFormat,
     currentUserEmail, viewContact, barActions, onReplyAll, onForward, onToggleStar, isStarred, isDraft, isScheduled,
     savedFile, mvViewer, mvMobileViewer, inConversation, conversationPane, mvOpenIndex, mvBefore, mvAfter, setMvOpenFolded,
-    showFullHeaders, setShowFullHeaders, listHeaders, shouldShowUnsubBanner, handleSendMailtoUnsubscribe,
-    dismissUnsubBanner, blobSource, devices, handlePrint, onDelete, headerActions, aboveSubject,
+    showFullHeaders, setShowFullHeaders, blobSource, devices, handlePrint, onDelete, headerActions, aboveSubject,
   } = p;
   const [reply, replyAll, forward] = barActions.replies;
   // In a conversation, a click on the sender line folds the open
@@ -147,17 +145,6 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
       <ImportanceChip email={email} />
       <EmailIdentityBadge email={email} identities={identities} />
     </>
-  );
-  const unsubscribe = (phone?: true) => shouldShowUnsubBanner && listHeaders?.listUnsubscribe && (
-    // Keyed by the message: the reader stays mounted from one to the next,
-    // and the banner's "unsubscribed" state belongs to this one.
-    <UnsubscribeBanner
-      key={emailKeyFor(email)}
-      phone={phone}
-      listUnsubscribe={listHeaders.listUnsubscribe}
-      onSendMailtoUnsubscribe={handleSendMailtoUnsubscribe}
-      onDismiss={dismissUnsubBanner}
-    />
   );
   const recipients = (phone?: true) => (
     <MessageRecipientsLine
@@ -198,7 +185,6 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
                 )}
                 <BrandVerifiedBadge domain={brandDomain} exact={brandExact} />
                 {chips}
-                {unsubscribe()}
               </div>
               {sender?.email && sender.name && sender.name !== sender.email && (
                 <div className="text-sm text-muted-foreground break-words" data-sender-address=""><AddressText name={sender.name} email={sender.email} onViewContact={viewContact} /></div>
@@ -285,8 +271,7 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
                       <span className="font-semibold text-foreground">{t('unknown_sender')}</span>
                     )}
                     {chips}
-                    {unsubscribe()}
-                    {(mvViewer || inConversation) && !headerActions && (
+                        {(mvViewer || inConversation) && !headerActions && (
                       <span className="ms-auto ps-2 flex items-center gap-1 -my-2 -me-2" data-mv-sender-actions="">
                         <span className="me-1" data-mv-sender-date="">
                           <ConversationDate date={emailListDate(email)} timeFormat={timeFormat} variant={mvViewer ? 'mv' : 'short'} className="" />
@@ -334,7 +319,7 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
       </div>
 
       {/* Mobile/Tablet Sender Info - scrolls with content */}
-      <div
+      {p.kitoPhone ? <KitoPhoneSenderHeader p={p} avatar={avatar} chips={chips} onFold={foldOnClick} /> : <div
         className={cn("desk:hidden bg-background border-b border-border px-4", mvOpenIndex >= 0 && "cursor-pointer", mvOpenIndex >= 0 && mvBefore.length > 0 && "border-t")}
         style={{ paddingBlock: 'var(--density-header-py)' }}
         data-mv-open-header-mobile={mvOpenIndex >= 0 ? "" : undefined}
@@ -394,16 +379,9 @@ export function renderReaderSenderHeaders(p: ReaderSenderHeaderProps): ReactNode
             {/* To and CC: a line each, never wrapped, with the full list
                 behind the chevron. */}
             {recipients(true)}
-            {/* The unsubscribe offer sits on its own quiet line, where it
-                can't push the sender's name or the date around. */}
-            {shouldShowUnsubBanner && listHeaders?.listUnsubscribe && (
-              <div className="mt-1 text-xs text-muted-foreground" data-mobile-unsubscribe="">
-                {unsubscribe(true)}
-              </div>
-            )}
           </div>
         </div>
-      </div>
+      </div>}
     </>
   );
 }

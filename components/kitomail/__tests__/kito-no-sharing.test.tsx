@@ -16,9 +16,9 @@ describe('sharing', () => {
   // Each list offers "Share…" only when its app hands it the way to.
   it.each([
     ['mail folders', 'components/mail/mail-app.tsx', /onShareFolder: KITOMAIL_FEATURES\.sharing && /, /onShareFolder: (?!KITOMAIL_FEATURES\.sharing && )/],
-    ['calendars', 'components/calendar/calendar-app.tsx', /onShareCalendar=\{KITOMAIL_FEATURES\.sharing && /, /onShareCalendar=\{(?!KITOMAIL_FEATURES\.sharing && )/],
+    ['calendars', 'components/calendar/calendar-page-sidebar.tsx', /onShareCalendar=\{KITOMAIL_FEATURES\.sharing && /, /onShareCalendar=\{(?!KITOMAIL_FEATURES\.sharing && )/],
     ['address books', 'components/contacts/contacts-app.tsx', /onShareAddressBook=\{KITOMAIL_FEATURES\.sharing && /, /onShareAddressBook=\{(?!KITOMAIL_FEATURES\.sharing && )/],
-    ['files', 'components/files/files-app.tsx', /const sharingEnabled = KITOMAIL_FEATURES\.sharing && /, /const sharingEnabled = (?!KITOMAIL_FEATURES\.sharing && )/],
+    ['files', 'components/files/use-files-sharing.ts', /const sharingEnabled = KITOMAIL_FEATURES\.sharing && /, /const sharingEnabled = (?!KITOMAIL_FEATURES\.sharing && )/],
   ])('of %s goes by that switch', (_what, file, gated, open) => {
     const text = readFileSync(file, 'utf8');
     expect(text).toMatch(gated);

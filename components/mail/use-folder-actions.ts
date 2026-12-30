@@ -320,6 +320,12 @@ export function useFolderActions({
     placeholder: t('mailbox_context_menu.placeholder_folder_name'),
     validate: (name) => (folderNameTaken(name, naming.request, mailboxes) ? t('mailbox_context_menu.name_taken') : null),
     placed: naming.placed,
+    // kitomail: the sheet's words on the phone.
+    sheet: naming.request.kind === 'rename'
+      ? { title: t('mailbox_context_menu.rename'), message: t('mailbox_context_menu.prompt_rename'), confirmText: t('mailbox_context_menu.rename_confirm') }
+      : naming.request.parentId
+        ? { title: t('mail_list_extra.new_subfolder_title'), message: t('mailbox_context_menu.prompt_new_subfolder'), confirmText: t('mailbox_context_menu.create') }
+        : { title: t('mail_list_extra.new_folder_title'), message: t('mailbox_context_menu.prompt_new_folder'), confirmText: t('mailbox_context_menu.create') },
   } : null), [naming, activeAccountId, mailboxes, save, t]);
 
   // Folder sharing (mail:share): the dialog loads the folder's shareWith on

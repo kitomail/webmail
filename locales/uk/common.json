@@ -583,7 +583,9 @@
       "previous": "Попередня сторінка",
       "next": "Наступна сторінка",
       "position": "{more, select, yes {Сторінка {page} з {pages} або більше} other {Сторінка {page} з {pages}}}"
-    }
+    },
+    "no_more_emails": "Більше не потрібно завантажувати електронні листи",
+    "group_by_date": "Групувати за датою"
   },
   "category_tab_strip": {
     "earlier": "Попередні категорії",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Переміщено до кошика",
     "moved_to": "Переміщено до {mailbox}",
     "moved_count_to": "{count, plural, one {# лист переміщено до {mailbox}} few {# листи переміщено до {mailbox}} many {# листів переміщено до {mailbox}} other {# листа переміщено до {mailbox}}}",
-    "new_folder_title": "Нова папка"
+    "new_folder_title": "Нова папка",
+    "new_subfolder_title": "Нова вкладена папка"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# розмову заархівовано} few {# розмови заархівовано} many {# розмов заархівовано} other {# розмови заархівовано}}",
@@ -1763,7 +1766,9 @@
     "hours_ago": "{count} годин тому",
     "hours_ago_plural": "{count} годин тому",
     "days_ago": "{count} день тому",
-    "days_ago_plural": "{count} днів тому"
+    "days_ago_plural": "{count} днів тому",
+    "this_month": "Цей місяць",
+    "this_week": "Цього тижня"
   },
   "language": {
     "title": "мова",
@@ -4441,7 +4446,9 @@
     "mark_all_confirm": "Позначити всі непрочитані повідомлення у вашому особистому акаунті як прочитані? Це не можна скасувати.",
     "name_in": "Нова папка в «{parent}»",
     "name_rename": "Нове ім’я для «{name}»",
-    "name_taken": "Папка з такою назвою вже є."
+    "name_taken": "Папка з такою назвою вже є.",
+    "prompt_new_subfolder": "Введіть ім'я для нової вкладеної папки.",
+    "prompt_rename": "Введіть нове ім'я для цієї папки."
   },
   "mail_p2_folders": {
     "all_folders": "Усі папки",
@@ -5029,7 +5036,13 @@
       "online_service_url": "Адреса",
       "anniversary_date": "Дата",
       "anniversary_kind": "Привід",
-      "personal_info_kind": "Вид"
+      "personal_info_kind": "Вид",
+      "discard_title": "Відкинути зміни?",
+      "discard_message": "Ваші зміни не збережено.",
+      "discard": "Відкинути",
+      "keep_editing": "Продовжити редагування",
+      "addresses": "Адреси",
+      "section_address_book": "Адресна книга"
     },
     "groups": {
       "create": "Нова група",
@@ -5053,7 +5066,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "Контакти в ній збережуться."
+      "contacts_kept": "Контакти в ній збережуться.",
+      "delete_message": "Групу буде видалено. Контакти в ній збережуться."
     },
     "import": {
       "title": "Імпортувати контакти",
@@ -5088,7 +5102,8 @@
       "adding_contacts": "Додавання {count, plural, one {# контакту} other {# контактів}}",
       "moving_contacts": "Переміщення {count, plural, one {# контакту} other {# контактів}}",
       "added_to_group": "Контакти додано до групи",
-      "clear": "Очистити вибір"
+      "clear": "Очистити вибір",
+      "delete": "Видалити"
     },
     "toast": {
       "created": "Контакт створено",
@@ -5149,7 +5164,8 @@
     },
     "open_categories": "Відкрити категорії",
     "row_actions": "Дії для {name}",
-    "category_taken": "Категорія з такою назвою вже є."
+    "category_taken": "Категорія з такою назвою вже є.",
+    "delete_details_message": "Адреси електронної пошти, номери телефонів, нотатки та всі інші дані буде видалено. Цю дію не можна скасувати."
   },
   "ux_pim_contact": {
     "context_private": "Домашній",
@@ -5292,7 +5308,8 @@
       "expand": "Розгорнути",
       "restore_size": "Згорнути",
       "find_a_time": "Підібрати час",
-      "description_example": "Порядок денний, посилання, нотатки"
+      "description_example": "Порядок денний, посилання, нотатки",
+      "all_day_event": "Подія на весь день"
     },
     "participants": {
       "availability": {
@@ -5330,7 +5347,8 @@
       "limit_warning": "Понад {max, plural, one {# учасника} few {# учасників} many {# учасників} other {# учасника}}, включно з організатором: сервер може відмовитися зберегти цю подію. Адміністратор може збільшити ліміт.",
       "count": "{count, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасників}}",
       "optional": "Необов’язково",
-      "optional_role": "необов’язково"
+      "optional_role": "необов’язково",
+      "respond_below": "Відповісти за допомогою кнопок нижче"
     },
     "recurrence": {
       "title": "Повторюваність",
@@ -5414,7 +5432,11 @@
       "delete_all_tasks": "Видалити всі завдання"
     },
     "discard": {
-      "done": "Зміни відкинуто"
+      "done": "Зміни відкинуто",
+      "title": "Відкинути зміни?",
+      "message": "Ваші зміни не збережено.",
+      "keep": "Продовжити редагування",
+      "confirm": "Відкинути"
     },
     "delete_dialog": {
       "event_title": "Видалити подію?",
@@ -5423,7 +5445,8 @@
       "task_message": "«{title}» буде видалено. Цю дію не можна скасувати.",
       "subscription_title": "Відписатися від календаря?",
       "confirm": "Видалити",
-      "others_cancellation": "{count, plural, =1 {Інший учасник отримає скасування.} one {Ще {count} учасник отримає скасування.} few {Інші {count} учасники отримають скасування.} many {Інші {count} учасників отримають скасування.} other {Інші {count} учасника отримають скасування.}}"
+      "others_cancellation": "{count, plural, =1 {Інший учасник отримає скасування.} one {Ще {count} учасник отримає скасування.} few {Інші {count} учасники отримають скасування.} many {Інші {count} учасників отримають скасування.} other {Інші {count} учасника отримають скасування.}}",
+      "task_title": "Видалити завдання?"
     },
     "attachments": {
       "title": "Додатки",
@@ -5858,7 +5881,8 @@
     "caldav_title": "Адреса для інших застосунків (CalDAV)",
     "caldav_hint": "Додайте цю адресу в Thunderbird, Календар Apple або DAVx⁵, щоб синхронізувати календарі.",
     "caldav_shared_by": "Поділився {name}:",
-    "freebusy_description": "Ті, з ким ви поділилися, бачать, коли ви зайняті, але не бачать ваших подій. Цим користується «Підібрати час»."
+    "freebusy_description": "Ті, з ким ви поділилися, бачать, коли ви зайняті, але не бачать ваших подій. Цим користується «Підібрати час».",
+    "rename_confirm": "Перейменувати"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Список",
@@ -6194,7 +6218,10 @@
     "fit_width": "За шириною",
     "pdf_password": "Цей PDF захищено паролем.",
     "pdf_damaged": "Цей PDF пошкоджено, показати його не можна.",
-    "always_open_account": "Завжди відкривати цей обліковий запис"
+    "always_open_account": "Завжди відкривати цей обліковий запис",
+    "rename_title": "Перейменувати",
+    "sidebar_hint": "Додавайте папки до вибраного й відкривайте файли, щоб знаходити їх тут.",
+    "selection_actions": "Дії з вибраними елементами"
   },
   "ux_pim_files": {
     "conflict_title": "{name} уже існує.",
@@ -8325,7 +8352,8 @@
       "edit": "Змінити адресу",
       "modal_title": "Ваші адреси електронної пошти",
       "offer_new_mail": "Пропонувати для нових листів. Вимк.: лише для відповідей на листи, надіслані на цю адресу.",
-      "offer_new_mail_named": "Пропонувати {address} для нових листів"
+      "offer_new_mail_named": "Пропонувати {address} для нових листів",
+      "label": "Ваші адреси"
     },
     "signatures": {
       "title": "Підписи",

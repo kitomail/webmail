@@ -27,6 +27,7 @@ export function buildAlertsPatch(
     if (offset === null) continue;
     const { source } = row;
     if (source && row.value === source.value && row.unit === source.unit && row.action === source.action
+      && !row.nine === !source.nine
       && original[source.alertId]) {
       kept[source.alertId] = original[source.alertId];
       continue;

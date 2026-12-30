@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { AlertCircle, CursorText, Loader2, Pencil, X } from "@/components/icons";
+import { kitoIcon } from "@/components/kitomail/phone-icon";
 import { TOUCH_HIT_AREA } from "@/components/ui/button";
 import { attachmentIcon } from "@/components/email/attachment-chips";
 import type { ComposerAttachment } from "@/components/email/composer-attachments";
@@ -9,6 +10,8 @@ import type { useComposerEdits } from "@/hooks/use-composer-edits";
 import { attachmentsForDisplay } from "@/lib/compose/attachment-order";
 import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/file-size";
+
+const RenameIcon = kitoIcon(Pencil, CursorText);
 
 type ComposerEdits = ReturnType<typeof useComposerEdits<ComposerAttachment>>;
 
@@ -26,6 +29,7 @@ export function ComposerAttachmentList({
   onRename,
   onRemove,
   onContextMenu,
+  kitoInMessage = false,
 }: {
   attachments: ComposerAttachment[];
   canPreview: (att: ComposerAttachment) => boolean;
@@ -36,6 +40,7 @@ export function ComposerAttachmentList({
   onRename: (index: number, trigger?: HTMLElement | null) => void;
   onRemove: (index: number) => void;
   onContextMenu: (event: React.MouseEvent, index: number) => void;
+  kitoInMessage?: boolean;
 }) {
   const t = useTranslations('email_composer');
   const tUx = useTranslations('compose_ux');
@@ -43,7 +48,7 @@ export function ComposerAttachmentList({
   const tRename = useTranslations('attachment_rename');
   if (attachments.length === 0) return null;
   return (
-      <div className="px-4 py-2 border-t shrink-0">
+      <div className={kitoInMessage ? "px-4 py-3" : "px-4 py-2 border-t shrink-0"}>
         {attachments.length > 1 && (
           <p className="mb-1.5 text-xs text-muted-foreground tabular-nums" data-testid="composer-attachments-summary">
             {tUx('attachments_summary', {
@@ -59,7 +64,9 @@ export function ComposerAttachmentList({
           // Send off the bottom. The height is whole rows of 2rem chips
           // with 0.5rem gaps, so no chip is cut in half (compose-p2-11);
           // the line above says how many there are. Failed files first.
-          className="flex flex-wrap gap-2 max-h-[4.5rem] [@media(min-height:700px)]:max-h-[9.5rem] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]"
+          // kitomail (r7l): on the phone with Mizu it scrolls with the message instead - no list in
+          // the list, so a swipe on a card moves the message, also with the keyboard open.
+          className={cn("flex flex-wrap gap-2", !kitoInMessage && "max-h-[4.5rem] [@media(min-height:700px)]:max-h-[9.5rem] overflow-y-auto overscroll-contain [scrollbar-gutter:stable]")}
           data-testid="composer-attachments"
         >
           {attachmentsForDisplay(attachments).map(({ att, index }) => {
@@ -155,7 +162,7 @@ export function ComposerAttachmentList({
                     aria-label={tRename('rename_named', { name: att.name })}
                     data-testid="composer-rename"
                   >
-                    <CursorText className="w-3 h-3" />
+                    <RenameIcon className="w-3 h-3" />
                   </button>
                 )}
                 {!att.uploading && !att.error && edits.canEditChip(att) && (

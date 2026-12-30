@@ -256,9 +256,10 @@ export function useAskInPlace(): AskInPlace {
     }, 0);
   }, [settle]);
 
-  const place = (at: string, children: ReactNode, className?: string) => (
+  // On the phone nothing stands around the row either: it is drawn as if there were no questions.
+  const place = (at: string, children: ReactNode, className?: string) => phone ? children : (
     <Place
-      question={!phone && request?.at === at ? request : null}
+      question={request?.at === at ? request : null}
       className={className}
       onAnswer={settle}
       onGone={withdraw}

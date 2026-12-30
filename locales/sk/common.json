@@ -583,7 +583,9 @@
       "previous": "Predchádzajúca strana",
       "next": "Ďalšia strana",
       "position": "{more, select, yes {Strana {page} z {pages} alebo viac} other {Strana {page} z {pages}}}"
-    }
+    },
+    "no_more_emails": "Žiadne ďalšie e-maily na načítanie",
+    "group_by_date": "Zoskupiť podľa dátumu"
   },
   "category_tab_strip": {
     "earlier": "Predchádzajúce kategórie",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Presunuté do koša",
     "moved_to": "Presunuté do {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail presunutý do {mailbox}} few {# e-maily presunuté do {mailbox}} many {# e-mailov presunutých do {mailbox}} other {# e-mailov presunutých do {mailbox}}}",
-    "new_folder_title": "Nový priečinok"
+    "new_folder_title": "Nový priečinok",
+    "new_subfolder_title": "Nový podpriečinok"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# konverzácia archivovaná} few {# konverzácie archivované} many {# konverzácií archivovaných} other {# konverzácií archivovaných}}",
@@ -1760,7 +1763,9 @@
     "hours_ago": "pred {count} hodinou",
     "hours_ago_plural": "pred {count} hodinami",
     "days_ago": "pred {count} dňom",
-    "days_ago_plural": "pred {count} dňami"
+    "days_ago_plural": "pred {count} dňami",
+    "this_month": "Tento mesiac",
+    "this_week": "Tento týždeň"
   },
   "language": {
     "title": "Jazyk",
@@ -4438,7 +4443,9 @@
     "mark_all_confirm": "Označiť každú neprečítanú správu vo vašom osobnom účte ako prečítanú? Nedá sa to vrátiť späť.",
     "name_in": "Nový priečinok v {parent}",
     "name_rename": "Nový názov pre {name}",
-    "name_taken": "Priečinok s týmto názvom už existuje."
+    "name_taken": "Priečinok s týmto názvom už existuje.",
+    "prompt_new_subfolder": "Zadajte názov nového podpriečinka.",
+    "prompt_rename": "Zadajte nový názov tohto priečinka."
   },
   "mail_p2_folders": {
     "all_folders": "Všetky priečinky",
@@ -5028,7 +5035,13 @@
       "online_service_url": "Adresa",
       "anniversary_date": "Dátum",
       "anniversary_kind": "Príležitosť",
-      "personal_info_kind": "Druh"
+      "personal_info_kind": "Druh",
+      "discard_title": "Zahodiť zmeny?",
+      "discard_message": "Vaše zmeny neboli uložené.",
+      "discard": "Zahodiť",
+      "keep_editing": "Pokračovať v úprave",
+      "addresses": "Adresy",
+      "section_address_book": "Adresár"
     },
     "groups": {
       "create": "Nová skupina",
@@ -5052,7 +5065,8 @@
       "send_email_cc": "Kópia",
       "send_email_bcc": "Skrytá kópia",
       "no_member_emails": "Táto skupina nemá žiadnych členov s e-mailovou adresou.",
-      "contacts_kept": "Kontakty v nej zostanú zachované."
+      "contacts_kept": "Kontakty v nej zostanú zachované.",
+      "delete_message": "Skupina sa odstráni. Kontakty v nej zostanú zachované."
     },
     "import": {
       "title": "Importovať kontakty",
@@ -5087,7 +5101,8 @@
       "adding_contacts": "Pridávanie {count, plural, one {1 kontaktu} other {# kontaktov}}",
       "moving_contacts": "Presúvanie {count, plural, one {1 kontaktu} other {# kontaktov}}",
       "added_to_group": "Kontakty boli pridané do skupiny",
-      "clear": "Zrušiť výber"
+      "clear": "Zrušiť výber",
+      "delete": "Odstrániť"
     },
     "toast": {
       "created": "Kontakt bol vytvorený",
@@ -5146,7 +5161,8 @@
       "open": "Otvoriť kontakt",
       "menu": "Otvoriť ponuku kontaktu"
     },
-    "category_taken": "Kategória s týmto názvom už existuje."
+    "category_taken": "Kategória s týmto názvom už existuje.",
+    "delete_details_message": "Odstránia sa e-mailové adresy, telefónne čísla, poznámky a všetky ďalšie údaje. Túto akciu nie je možné vrátiť."
   },
   "ux_pim_contact": {
     "context_private": "Domov",
@@ -5289,7 +5305,8 @@
       "expand": "Zväčšiť",
       "restore_size": "Obnoviť veľkosť",
       "find_a_time": "Nájsť čas",
-      "description_example": "Program, odkazy, poznámky"
+      "description_example": "Program, odkazy, poznámky",
+      "all_day_event": "Celodenná udalosť"
     },
     "participants": {
       "availability": {
@@ -5327,7 +5344,8 @@
       "limit_warning": "Viac ako {max, plural, one {# účastník} few {# účastníci} many {# účastníka} other {# účastníkov}} vrátane organizátora: server môže odmietnuť uloženie tejto udalosti. Správca môže limit zvýšiť.",
       "count": "{count, plural, one {# účastník} other {# účastníkov}}",
       "optional": "Nepovinný",
-      "optional_role": "nepovinný"
+      "optional_role": "nepovinný",
+      "respond_below": "Odpovedzte pomocou tlačidiel nižšie"
     },
     "recurrence": {
       "title": "Opakovanie",
@@ -5411,7 +5429,11 @@
       "delete_all_tasks": "Odstrániť všetky úlohy"
     },
     "discard": {
-      "done": "Zmeny zahodené"
+      "done": "Zmeny zahodené",
+      "title": "Zahodiť zmeny?",
+      "message": "Vaše zmeny neboli uložené.",
+      "keep": "Pokračovať v úprave",
+      "confirm": "Zahodiť"
     },
     "delete_dialog": {
       "event_title": "Odstrániť udalosť?",
@@ -5420,7 +5442,8 @@
       "task_message": "Úloha \"{title}\" bude odstránená. Túto akciu nemožno vrátiť.",
       "subscription_title": "Zrušiť odber kalendára?",
       "confirm": "Odstrániť",
-      "others_cancellation": "{count, plural, one {Druhý účastník dostane zrušenie.} few {Ostatní {count} účastníci dostanú zrušenie.} other {Ostatných {count} účastníkov dostane zrušenie.}}"
+      "others_cancellation": "{count, plural, one {Druhý účastník dostane zrušenie.} few {Ostatní {count} účastníci dostanú zrušenie.} other {Ostatných {count} účastníkov dostane zrušenie.}}",
+      "task_title": "Odstrániť úlohu?"
     },
     "attachments": {
       "title": "Prílohy",
@@ -5855,7 +5878,8 @@
     "caldav_title": "Adresa pre iné aplikácie (CalDAV)",
     "caldav_hint": "Pridajte túto adresu do Thunderbirdu, Kalendára Apple alebo DAVx⁵ a kalendáre sa budú synchronizovať.",
     "caldav_shared_by": "Zdieľa {name}:",
-    "freebusy_description": "Ten, s kým zdieľate, vidí, kedy ste obsadení, nie aké máte udalosti. Používa to funkcia Nájsť čas."
+    "freebusy_description": "Ten, s kým zdieľate, vidí, kedy ste obsadení, nie aké máte udalosti. Používa to funkcia Nájsť čas.",
+    "rename_confirm": "Premenovať"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Zoznam",
@@ -6548,7 +6572,10 @@
     "fit_width": "Prispôsobiť šírke",
     "pdf_password": "Toto PDF je chránené heslom.",
     "pdf_damaged": "Tento súbor PDF je poškodený a nedá sa zobraziť.",
-    "always_open_account": "Vždy otvoriť tento účet"
+    "always_open_account": "Vždy otvoriť tento účet",
+    "rename_title": "Premenovať",
+    "sidebar_hint": "Pridajte priečinky do obľúbených a otvárajte súbory, aby ste ich našli tu.",
+    "selection_actions": "Akcie pre vybrané položky"
   },
   "ux_pim_files": {
     "conflict_title": "{name} už existuje.",
@@ -8322,7 +8349,8 @@
       "edit": "Upraviť adresu",
       "modal_title": "Vaše e-mailové adresy",
       "offer_new_mail": "Ponúkať pre nové e-maily. Vypnuté: len na odpovede na poštu poslanú na túto adresu.",
-      "offer_new_mail_named": "Ponúkať {address} pre nové e-maily"
+      "offer_new_mail_named": "Ponúkať {address} pre nové e-maily",
+      "label": "Vaše adresy"
     },
     "signatures": {
       "title": "Podpisy",

@@ -4,6 +4,7 @@ import { answerInvitation, attendeeOf, joinAddress, joinedInvitation } from '@/l
 import { uninvitedReplier } from '@/lib/calendar-forward';
 
 import {
+  Calendar,
   CalendarX,
   ChevronDown,
   ChevronUp,
@@ -39,8 +40,10 @@ import { useCollectionNames } from "@/hooks/use-collection-names";
 
 import { buildRecurrenceSummary } from '@/components/calendar/recurrence-editor';
 import { emailKeyFor } from '@/lib/thread-utils';
-import { getActorMessage, getBannerInfo, getBannerTitle, getParticipationLabel, getTrustMessage, getViewActionLabel } from './invitation-banner-labels';
+import { getActorMessage, getBannerInfo, getBannerTitle, getParticipationLabel, getTrustMessage, getViewActionLabel, kitoInvitationTone } from './invitation-banner-labels';
 import { ReaderNotice } from './reader-banners';
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { loadOwnInvitationCopy, loadSharedInvitationCopy } from './invitation-copies';
 import { renderInvitationActions, renderInvitationDetails, renderInvitationError, renderInvitationLoading } from './invitation-banner-parts';
 import { buildInvitationChangeItems, buildProposalPatch, cancellationTargets, counterTarget } from './invitation-proposal';
@@ -91,6 +94,9 @@ function MessageInvitationBanner({ email, onForward }: CalendarInvitationBannerP
     email, activeLocalAccountId, allCalendars, blobAccountId, calendarInvitationParsingEnabled, client,
     loadSharedCopyRef, otherLogin, parseClient, sharedMailAccount, storeSupportsCalendar,
   });
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: showCalendarPicker && kitoPhone ? 1 : 0, onBack: () => setShowCalendarPicker(false) });
 
   if (!attachment || !calendarInvitationParsingEnabled) return null;
 
@@ -493,6 +499,8 @@ function MessageInvitationBanner({ email, onForward }: CalendarInvitationBannerP
   return (
     <ReaderNotice
       icon={isCancellation ? CalendarX : CalendarEventIcon}
+      kitoIcon={isCancellation ? CalendarX : Calendar}
+      kitoCard={kitoInvitationTone(method, actorSummary?.participationStatus)}
       tone={isCancellation ? 'muted' : 'foreground'}
       label={summary?.title ? `${bannerTitle}: ${summary.title}` : bannerTitle}
       rootProps={{ className: cn('rounded-md transition-colors', isCollapsed && 'cursor-pointer hover:bg-muted/50'), ...collapsedRow }}
@@ -516,14 +524,16 @@ function MessageInvitationBanner({ email, onForward }: CalendarInvitationBannerP
         {/* Title + collapse. Without a title the banner's own title is the line. */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <h3 className={cn(
+            {/* kitomail: above the title on the phone. */}
+            {kitoPhone && <div className="text-[0.6875rem] font-semibold text-muted-foreground">{bannerTitle}</div>}
+            {(!kitoPhone || summary?.title) && <h3 className={cn(
               "text-sm font-semibold leading-snug break-words",
               isCancellation ? "line-through text-muted-foreground" : "text-foreground",
             )}>
               {summary?.title || bannerTitle}
-            </h3>
+            </h3>}
             {/* What kind of message it is, folded away too. */}
-            {summary?.title && <div className="text-xs text-muted-foreground">{bannerTitle}</div>}
+            {summary?.title && !kitoPhone && <div className="text-xs text-muted-foreground">{bannerTitle}</div>}
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">

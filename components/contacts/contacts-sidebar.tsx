@@ -6,7 +6,7 @@ import { isDraggedItem } from "@/lib/drag-origin";
 import { useCollectionDefaults, writableCollection } from '@/stores/collection-defaults';
 import { Fragment, useMemo, useState, useCallback, useRef, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Users, UsersGroup, Building2, User, Plus, Book, UserPlus, Upload, Tag, Pencil, Trash2, Settings, Mail, Star, UsersPlus, Share, CursorText } from "@/components/icons";
+import { Users, UsersGroup, UsersRound, Building2, User, Plus, Book, BookPlus, BookUser, UserPlus, Upload, Tag, Pencil, Trash2, Settings, Mail, Star, UsersPlus, Share, CursorText } from "@/components/icons";
 import { splitOwnedAndShared, type OwnedAndShared } from "@/lib/owned-and-shared";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { accountDisplayLabel } from "@/lib/account-utils";
@@ -23,8 +23,11 @@ import { useCollectionNames } from "@/hooks/use-collection-names";
 import { contactKeywordNames, countContactKeywords } from "@/lib/contacts/keywords";
 import { membersOfGroup } from "@/lib/contacts/merge";
 import { SidebarHead } from "@/components/layout/sidebar/sidebar-head";
+import { KitoDrawerHead, KitoDrawerFoot } from "@/components/layout/kito-drawer-head";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { sidebarIconStart } from "@/components/layout/sidebar/sidebar-look";
 import { SidebarHeading, SidebarItem, type SidebarItemMenu } from "@/components/layout/sidebar/sidebar-parts";
+import { KitoSidebarHeading, KitoSidebarItem } from "@/components/layout/sidebar/kito-sidebar-parts";
 
 export type ContactCategory = "all" | "directory" | { groupId: string } | { addressBookId: string } | { keyword: string } | "uncategorized";
 
@@ -68,6 +71,8 @@ interface ContactsSidebarProps {
   multiAccountMode?: boolean;
   /** Closes the drawer the sidebar is in, below the full desktop. */
   onClose?: () => void;
+  /** kitomail (r6q): the phone's drawer, with its own head and foot. */
+  kitoDrawer?: { onClose: () => void; onOpenAbout: () => void };
 }
 
 const COLLAPSED_KEY = "contacts-sidebar-collapsed";
@@ -107,7 +112,9 @@ export function ContactsSidebar({
   directoryCount,
   multiAccountMode,
   onClose,
+  kitoDrawer,
 }: ContactsSidebarProps) {
+  const kitoPhone = useKitoPhone();
   const shownName = useCollectionNames();
   const t = useTranslations("contacts");
   const tx = useTranslations("ux_pim_contact");
@@ -141,9 +148,9 @@ export function ContactsSidebar({
   const createItems = (close: () => void) => (
     <>
       <ContextMenuItem icon={UserPlus} label={t("create_new")} onClick={() => { close(); onCreateContact(); }} />
-      <ContextMenuItem icon={UsersPlus} label={t("groups.create")} onClick={() => { close(); onCreateGroup(); }} />
+      <ContextMenuItem icon={kitoPhone ? UsersRound : UsersPlus} label={t("groups.create")} onClick={() => { close(); onCreateGroup(); }} />
       {onCreateAddressBook && (
-        <ContextMenuItem icon={Book} label={tx("new_address_book_menu")} onClick={() => { close(); onCreateAddressBook(); }} />
+        <ContextMenuItem icon={kitoPhone ? BookPlus : Book} label={tx("new_address_book_menu")} onClick={() => { close(); onCreateAddressBook(); }} />
       )}
       {onImport && (
         <>
@@ -265,6 +272,7 @@ export function ContactsSidebar({
           label={t("address_books.rename")}
           placeholder={t("address_books.name_label")}
           defaultValue={shownName.addressBook(book)}
+          sheet={{ title: t("address_books.rename"), confirmText: t("form.save") }}
           onSave={(name) => onRenameAddressBook(book, name)}
           onClose={() => setRenaming(null)}
           returnFocusTo={() => rowButton("data-book-id", book.id)}
@@ -284,6 +292,7 @@ export function ContactsSidebar({
             onSelect={() => onSelectCategory({ addressBookId: book.id })}
             onDropContacts={onDropContacts}
             menu={bookMenu(book)}
+            kitoDrawer={!!kitoDrawer}
           />
         ))}
       </Fragment>
@@ -295,6 +304,7 @@ export function ContactsSidebar({
     <InlineNameField
       label={t("address_books.create")}
       placeholder={t("address_books.name_label")}
+      sheet={{ title: t("address_books.create"), confirmText: t("address_books.create_confirm") }}
       onSave={newAddressBook.onSave}
       onClose={newAddressBook.onClose}
       icon={<Book className="w-4 h-4" />}
@@ -308,8 +318,19 @@ export function ContactsSidebar({
   const newBookInAccount = localAccountGroups.some((group) => group.key === activeLocalAccountId);
 
   return (
-    <div data-side-pane="" className="flex flex-col h-full bg-secondary">
-      <SidebarHead
+    <div data-side-pane="" className="flex flex-col h-full bg-secondary" data-kito-drawer={kitoDrawer ? "" : undefined}>
+      {kitoDrawer ? (
+        <KitoDrawerHead
+          login={t("title")}
+          onClose={kitoDrawer.onClose}
+          createLabel={t("new")}
+          createExpanded={newMenu.contextMenu.isOpen}
+          onCreate={(button) => {
+            if (newMenu.contextMenu.isOpen) newMenu.closeContextMenu();
+            else newMenu.openContextMenuFrom(button, null, "end");
+          }}
+        />
+      ) : <SidebarHead
         title={t("title")}
         onClose={onClose}
         accountScope={{}}
@@ -326,13 +347,16 @@ export function ContactsSidebar({
             <Plus />
           </IconButton>
         )}
-      />
+      />}
       <ContextMenu ref={newMenu.menuRef} isOpen={newMenu.contextMenu.isOpen} position={newMenu.contextMenu.position} onClose={newMenu.closeContextMenu}>
         {createItems(newMenu.closeContextMenu)}
       </ContextMenu>
 
       {/* Navigation */}
-      <div ref={listRef} className="flex-1 overflow-y-auto py-1" {...place.area(null)}>
+      <div ref={listRef} className="flex-1 overflow-y-auto py-1" data-kito-drawer-body={kitoDrawer ? "" : undefined} {...place.area(null)}>
+        {kitoDrawer ? (
+          <KitoSidebarItem kind="plain" icon={<BookUser />} label={t("tabs.all")} count={individuals.length} isSelected={activeCategory === "all"} current="true" onSelect={() => onSelectCategory("all")} />
+        ) : (
         <SidebarItem
           icon={<Users />}
           label={t("tabs.all")}
@@ -342,9 +366,13 @@ export function ContactsSidebar({
           onSelect={() => onSelectCategory("all")}
           reserveMenuSpace
         />
+        )}
 
         {/* Company directory (server principals), read-only */}
-        {directoryCount !== undefined && (
+        {directoryCount !== undefined && kitoDrawer && (
+          <KitoSidebarItem kind="plain" icon={<Building2 />} label={t("directory.title")} count={directoryCount || undefined} isSelected={activeCategory === "directory"} current="true" onSelect={() => onSelectCategory("directory")} buttonProps={{ "data-testid": "contacts-directory-entry" }} />
+        )}
+        {directoryCount !== undefined && !kitoDrawer && (
           <SidebarItem
             icon={<Building2 />}
             label={t("directory.title")}
@@ -367,8 +395,8 @@ export function ContactsSidebar({
             const expanded = !collapsed[sectionKey] || !!newBookHere;
             const { owned, sharedGroups } = group.split;
             return (
-              <div key={group.key}>
-                <SidebarHeading
+              <div key={group.key} className={kitoDrawer ? "mt-2" : undefined}>
+                {kitoDrawer ? <KitoSidebarHeading strong label={group.label} icon={<User className="w-3 h-3 text-muted-foreground" />} expanded={expanded} onToggle={() => toggleSection(sectionKey)} /> : <SidebarHeading
                   label={group.label}
                   icon={<User className="w-3.5 h-3.5 text-muted-foreground" />}
                   expanded={expanded}
@@ -377,7 +405,7 @@ export function ContactsSidebar({
                   addTitle={t("address_books.create")}
                   onSettings={isActiveLogin ? openBookSettings : undefined}
                   settingsTitle={t("address_books.manage")}
-                />
+                />}
                 {expanded && (
                   <>
                     {(owned.length > 0 || newBookHere) && (
@@ -400,8 +428,8 @@ export function ContactsSidebar({
           })
         ) : (
           (personalBooks.length > 0 || newBookField) && (
-            <div>
-              <SidebarHeading
+            <div className={kitoDrawer ? "mt-2" : undefined}>
+              {kitoDrawer ? <KitoSidebarHeading label={t("address_books.title")} expanded={!booksFolded} onToggle={() => toggleSection("addressBooks")} onSettings={openBookSettings} settingsTitle={t("address_books.manage")} /> : <SidebarHeading
                 label={t("address_books.title")}
                 expanded={!booksFolded}
                 onToggle={() => toggleSection("addressBooks")}
@@ -409,7 +437,7 @@ export function ContactsSidebar({
                 addTitle={t("address_books.create")}
                 onSettings={openBookSettings}
                 settingsTitle={t("address_books.manage")}
-              />
+              />}
               {!booksFolded && personalBooks.map(renderBook)}
               {newBookField}
             </div>
@@ -419,32 +447,36 @@ export function ContactsSidebar({
 
         {/* Groups section */}
         {sortedGroups.length > 0 && (
-          <div>
-            <SidebarHeading
+          <div className={kitoDrawer ? "mt-2" : undefined}>
+            {kitoDrawer ? <KitoSidebarHeading label={t("tabs.groups")} expanded={!collapsed.groups} onToggle={() => toggleSection("groups")} /> : <SidebarHeading
               label={t("tabs.groups")}
               expanded={!collapsed.groups}
               onToggle={() => toggleSection("groups")}
               onAdd={onCreateGroup}
               addTitle={t("groups.create")}
-            />
+            />}
             {!collapsed.groups && sortedGroups.map((group) => {
               const groupName = getContactDisplayName(group);
+              const groupMenu: SidebarItemMenu = {
+                label: t("row_actions", { name: groupName }),
+                isOpen: groupContextMenu.isOpen && groupContextMenu.data?.id === group.id,
+                onOpen: (anchor) => openGroupMenuFrom(anchor, group, "end"),
+                onContextMenu: (e) => openGroupContextMenu(e, group),
+              };
+              const groupSelected = typeof activeCategory === "object" && "groupId" in activeCategory && activeCategory.groupId === group.id;
               return (
                 <Fragment key={group.id}>
-                {placeQuestion({ groupId: group.id }, (
+                {placeQuestion({ groupId: group.id }, kitoDrawer ? (
+                  <KitoSidebarItem kind="menu" icon={<Users />} label={groupName} count={memberCountByGroup[group.id] || 0} isSelected={groupSelected} current="true" onSelect={() => onSelectCategory({ groupId: group.id })} menu={groupMenu} />
+                ) : (
                   <SidebarItem
                     icon={<UsersGroup />}
                     label={groupName}
                     count={memberCountByGroup[group.id] || 0}
-                    isSelected={typeof activeCategory === "object" && "groupId" in activeCategory && activeCategory.groupId === group.id}
+                    isSelected={groupSelected}
                     current="true"
                     onSelect={() => onSelectCategory({ groupId: group.id })}
-                    menu={{
-                      label: t("row_actions", { name: groupName }),
-                      isOpen: groupContextMenu.isOpen && groupContextMenu.data?.id === group.id,
-                      onOpen: (anchor) => openGroupMenuFrom(anchor, group, "end"),
-                      onContextMenu: (e) => openGroupContextMenu(e, group),
-                    }}
+                    menu={groupMenu}
                   />
                 ))}
                 </Fragment>
@@ -455,7 +487,8 @@ export function ContactsSidebar({
 
         {/* Categories section (from contact keywords), only once a contact has
             one: a lone "No category" row holding every contact says nothing. */}
-        {allKeywords.length > 0 && (
+        {/* kitomail (12.12.2026): no categories on the phone; the form has none there. */}
+        {allKeywords.length > 0 && !kitoPhone && (
         <div>
           <SidebarHeading label={t("detail.categories")} expanded={!collapsed.categories} onToggle={() => toggleSection("categories")} />
           {!collapsed.categories && (
@@ -516,14 +549,14 @@ export function ContactsSidebar({
         {/* Shared accounts with address books - only when not already split
             into per-account groups above (multi-account Pro mode). */}
         {!multiAccountMode && sharedBookGroups.map((group) => (
-          <div key={group.accountId}>
-            <SidebarHeading
+          <div key={group.accountId} className={kitoDrawer ? "mt-2" : undefined}>
+            {kitoDrawer ? <KitoSidebarHeading label={t("address_books.shared_prefix", { name: group.accountName })} expanded={!collapsed[`shared-${group.accountId}`]} onToggle={() => toggleSection(`shared-${group.accountId}`)} onSettings={openBookSettings} settingsTitle={t("address_books.manage")} /> : <SidebarHeading
               label={t("address_books.shared_prefix", { name: group.accountName })}
               expanded={!collapsed[`shared-${group.accountId}`]}
               onToggle={() => toggleSection(`shared-${group.accountId}`)}
               onSettings={openBookSettings}
               settingsTitle={t("address_books.manage")}
-            />
+            />}
             {!collapsed[`shared-${group.accountId}`] && group.books.map(renderBook)}
           </div>
         ))}
@@ -562,7 +595,7 @@ export function ContactsSidebar({
             )}
             {canRename && (
               <ContextMenuItem
-                icon={CursorText}
+                icon={kitoPhone ? Pencil : CursorText}
                 label={t("address_books.rename")}
                 onClick={() => {
                   closeBookContextMenu();
@@ -686,6 +719,7 @@ export function ContactsSidebar({
           />
         </ContextMenu>
       )}
+      {kitoDrawer && <KitoDrawerFoot onOpenAbout={kitoDrawer.onOpenAbout} />}
     </div>
   );
 }
@@ -763,8 +797,11 @@ function AddressBookItem({
   onSelect,
   onDropContacts,
   menu,
+  kitoDrawer,
 }: {
   menu?: SidebarItemMenu;
+  /** kitomail: the phone's drawer, with its own rows. */
+  kitoDrawer?: boolean;
   book: AddressBook;
   isActive: boolean;
   contactCount: number;
@@ -795,6 +832,22 @@ function AddressBookItem({
   }, [book, onDropContacts, t]);
 
   const sharedOut = !book.isShared && Object.keys(book.shareWith || {}).length > 0;
+  if (kitoDrawer) {
+    return (
+      <KitoSidebarItem
+        kind="menu"
+        isSelected={isActive}
+        current="true"
+        icon={<Book />}
+        label={shownName.addressBook(book)}
+        count={contactCount}
+        marks={sharedOut ? <Users className="w-3 h-3 text-muted-foreground flex-shrink-0" /> : undefined}
+        onSelect={onSelect}
+        menu={menu}
+        rowProps={{ "data-testid": "address-book-item", "data-book-id": book.id, "data-book-name": book.name, "data-account": book.accountName ?? "" }}
+      />
+    );
+  }
   return (
     <SidebarItem
       isSelected={isActive}

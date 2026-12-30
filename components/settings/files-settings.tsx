@@ -7,6 +7,8 @@ import { documentWindowsAvailable } from "@/lib/popout/support";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Folder, FileText, FileCode, ImageIcon, FileAudio, File } from "@/components/icons";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { KitoFilesSettings } from "./kito-files-settings";
 import { SettingsSection, SettingItem, ToggleSwitch, RadioGroup, Select } from "./settings-section";
 import { useFilesSettings, type FilesSettings } from "@/components/files/files-settings";
 import { cn } from "@/lib/cn";
@@ -184,6 +186,11 @@ function useDocumentPlaceChoices(): { value: FilesSettings["openDocumentsIn"]; l
 }
 
 export function FilesSettingsComponent() {
+  // kitomail: only the sorting (kito-files-settings.tsx).
+  return KITOMAIL_FEATURES.fewSettings ? <KitoFilesSettings /> : <BulwarkFilesSettings />;
+}
+
+function BulwarkFilesSettings() {
   const t = useTranslations("settings.files");
   const tDocuments = useTranslations("documents");
   const [settings, update] = useFilesSettings();

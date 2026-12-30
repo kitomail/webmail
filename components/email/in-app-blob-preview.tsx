@@ -3,7 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { Email } from "@/lib/jmap/types";
 import { saveBlobAs } from "@/lib/download-guard";
-import { FilePreviewModal } from "@/components/files/file-preview-modal";
+// kitomail (r5z): attachments previewed like files in Files (components/files/kito-attachment-preview.tsx).
+import { KitoAttachmentPreview as FilePreviewModal } from "@/components/files/kito-attachment-preview";
 
 /** A part the browser holds as a Blob (decrypted, TNEF, a cid: part), shown in the app. */
 export interface InAppBlob {

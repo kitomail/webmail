@@ -450,10 +450,11 @@ describe('date groups', () => {
       expect(headers(container)).toEqual([
         'date_groups.today',
         'date_groups.yesterday',
-        'Monday',
+        // kitomail (r8l): this week, last week, then the months.
+        'this_week',
         'date_groups.last_week',
-        'date_groups.last_month',
-        'date_groups.older',
+        'October 2026',
+        'September 2026',
       ]);
       expect(rowKeys()).toEqual(['T1', 'T2', 'Y1', 'M1', 'W1', 'L1', 'O1']);
       // Headers are not options of the list.
@@ -464,7 +465,7 @@ describe('date groups', () => {
       const oldest = [...EMAILS].reverse();
       useEmailStore.setState({ emails: oldest, listOrder: [{ criterion: 'receivedAt', direction: 'asc' }] });
       const { container } = render(<EmailList emails={oldest} />);
-      expect(headers(container)[0]).toBe('date_groups.older');
+      expect(headers(container)[0]).toBe('September 2026');
       expect(headers(container).at(-1)).toBe('date_groups.today');
     });
 
@@ -487,12 +488,13 @@ describe('date groups', () => {
       expect(headers(container)[0]).toBe('date_groups.today');
     });
 
-    it('leaves the "Unread first" sections alone', () => {
+    // kitomail (r8l, 28.12.2026): the rest of the "Unread first" inbox has its dates as well.
+    it('keeps the "Unread first" section on top of the dates', () => {
       useSettingsStore.setState({ interfaceLayout: 'mountain-view', mvInboxType: 'unread-first' });
       useEmailStore.setState({ unreadSection: { mailboxId: 'inbox', ids: new Set(['Y1']), total: 1 } });
       const { container } = render(<EmailList emails={EMAILS} />);
-      expect(headers(container)).toEqual([]);
-      expect(container.querySelectorAll('[data-mv-list-section]')).toHaveLength(2);
+      expect(headers(container)).toEqual(['date_groups.today', 'this_week', 'date_groups.last_week', 'October 2026', 'September 2026']);
+      expect(container.querySelectorAll('[data-mv-list-section]')).toHaveLength(1);
     });
 
     it('shows no headers in the Scheduled view', () => {

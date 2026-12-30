@@ -70,6 +70,7 @@ export { withLinkScheme };
 import { useSettingsStore } from "@/stores/settings-store";
 import { createTextCheckExtension, type TextCheckOptions } from "@/components/email/proofreading/text-check-extension";
 import { useTranslations } from "next-intl";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   Bold,
   Italic,
@@ -96,7 +97,7 @@ import {
   Rows3,
   ChevronRight,
   ImageIcon,
-  TextDirectionRtl, RowInsertTop, RowInsertBottom, ColumnInsertLeft, ColumnInsertRight, RowRemove, ColumnRemove, TableOff, MoreVertical,
+  TextDirectionRtl, RowInsertTop, RowInsertBottom, ColumnInsertLeft, ColumnInsertRight, RowRemove, ColumnRemove, TableOff, MoreHorizontal, MoreVertical,
 } from "@/components/icons";
 
 /** A button added to the formatting toolbar from outside (a plugin's). */
@@ -883,6 +884,7 @@ export function RichTextEditor({
   }, [hasEditor, rtlEditingSupport, extraCount]);
 
   useOutsidePress(moreOpen, [moreWrapperRef], () => setMoreOpen(false));
+  const kitoPhone = useKitoPhone();
   useOutsidePress(fontSizeMenuOpen, [fontSizeWrapperRef], () => setFontSizeMenuOpen(false));
   useOutsidePress(fontMenuOpen, [fontWrapperRef], () => setFontMenuOpen(false));
   useOutsidePress(colorMenuOpen, [colorWrapperRef], () => setColorMenuOpen(false));
@@ -912,6 +914,8 @@ export function RichTextEditor({
 
   // A group that doesn't fit renders in the "More formatting" panel instead, in row order.
   const folded = new Set<FoldableGroup>(FOLDABLE_GROUPS.slice(0, foldCount).map((group) => group.id));
+  // kitomail: on the phone underline and strikethrough stay in the row (it may wrap), as before.
+  if (kitoPhone) folded.delete("marks");
   const overflow: React.ReactNode[] = [];
   const short = toolbar === 'short';
   const place = (group: FoldableGroup, node: React.ReactNode) => {
@@ -1111,7 +1115,8 @@ export function RichTextEditor({
           )}
         </div>
 
-        {place("font", <div ref={fontWrapperRef} className="relative">
+        {/* kitomail: choosing a font is new in Bulwark 1.26 and not offered on the phone (yet). */}
+        {!kitoPhone && place("font", <div ref={fontWrapperRef} className="relative">
           <ToolbarButton
             ref={fontButtonRef}
             item="font"
@@ -1602,7 +1607,7 @@ export function RichTextEditor({
               onClick={() => setMoreOpen((v) => !v)}
               title={tWindows("more_formatting")}
             >
-              <MoreVertical className="w-4 h-4" />
+              {kitoPhone ? <MoreHorizontal className="w-4 h-4" /> : <MoreVertical className="w-4 h-4" />}
             </ToolbarButton>
             {moreOpen && (
               <ToolbarPopover

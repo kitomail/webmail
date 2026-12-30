@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import {
   File, Folder, FolderOpen, Star, StarOff,
   Upload, FolderUp, FolderPlus, Trash2, TrashX, Download, Eye, X, FolderInput, Share, CursorText,
+  Clock, FolderSearch, HardDrive, MoveTo, Pencil,
 } from "@/components/icons";
 import { isTrashLocation } from "@/lib/files-trash";
 import { usePersistedState } from "@/hooks/use-persisted-state";
@@ -12,6 +13,8 @@ import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components
 import { MenuGroups, MoreActionsSubMenu } from "@/components/ui/more-actions-submenu";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useMenuTarget } from "@/hooks/use-menu-target";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoDrawerHead, KitoDrawerFoot } from "@/components/layout/kito-drawer-head";
 import { sharedFilePages, type FileResource } from "@/stores/file-store";
 import { getFileIconByName } from "@/components/files/file-icons";
 import { isInternalDrag, readDraggedNames } from "@/components/files/file-item-parts";
@@ -20,6 +23,8 @@ import type { TreeNameField } from "@/components/files/use-files-naming";
 import { SidebarHead } from "@/components/layout/sidebar/sidebar-head";
 import { sidebarIconStart } from "@/components/layout/sidebar/sidebar-look";
 import { SidebarHeading, SidebarItem, SidebarRule, type SidebarItemMenu } from "@/components/layout/sidebar/sidebar-parts";
+import { KitoSidebarHeading, KitoSidebarItem } from "@/components/layout/sidebar/kito-sidebar-parts";
+import { cn } from "@/lib/cn";
 
 const COLLAPSED_KEY = "files-sidebar-collapsed";
 const RECENT_LIMIT = 8;
@@ -40,6 +45,12 @@ const sameTarget = (a: MenuTarget | null, b: MenuTarget) => !!a && targetKey(a) 
 export type CreateKind = "folder" | "text" | "files" | "dir";
 
 export interface FilesSidebarProps {
+  /**
+   * kitomail (r6s, 20.12.2026): the phone's drawer, built like Mail's - Mail's head (logo,
+   * "Files", the + with the New menu, X) and foot (the build, to Settings > About);
+   * marked data-kito-drawer for kitomail.css.
+   */
+  kitoDrawer?: { onClose: () => void; onOpenAbout: () => void; newMenu: (close: () => void) => React.ReactNode };
   /** Closes the drawer the sidebar is in, below the full desktop. */
   onClose?: () => void;
   /** The login whose files these are, and choosing another, where that is done here (the tabs layout). */
@@ -90,6 +101,7 @@ export interface FilesSidebarProps {
 }
 
 export function FilesSidebar({
+  kitoDrawer,
   onClose,
   accountId,
   onSelectAccount,
@@ -125,6 +137,8 @@ export function FilesSidebar({
   const t = useTranslations("files");
   const tMenu = useTranslations("menuAudit");
   const itemMenu = useContextMenu<MenuTarget>();
+  const newMenu = useContextMenu();
+  const kitoPhone = useKitoPhone();
   const target = useMenuTarget(itemMenu);
   const menuFor = (data: MenuTarget, name: string): SidebarItemMenu => ({
     label: t("more_actions", { name }),
@@ -210,7 +224,21 @@ export function FilesSidebar({
       : question?.(folder);
     return (
       <div key={folder.id} role="listitem">
-        {instead || (
+        {instead || (kitoDrawer ? (
+          <KitoSidebarItem
+            kind="tree"
+            icon={<Icon className={cn(folder.isShared ? "text-primary" : "text-muted-foreground", active && "text-current")} />}
+            label={folder.name}
+            title={folder.ownerName ? t("shared_by", { name: folder.ownerName }) : folder.name}
+            depth={depth}
+            expanded={children.length > 0 ? isOpen : undefined}
+            onExpandToggle={() => toggleExpanded(folder.id)}
+            expandLabel={isOpen ? t("collapse_folder", { name: folder.name }) : t("expand_folder", { name: folder.name })}
+            isSelected={active}
+            onSelect={() => onNavigate(path, folder.id)}
+            menu={menuFor({ kind: "folder", folder, path }, folder.name)}
+          />
+        ) : (
           <SidebarItem
             icon={<Icon className={folder.isShared ? "text-primary" : undefined} />}
             label={folder.name}
@@ -226,7 +254,7 @@ export function FilesSidebar({
             rowProps={{ "data-folder-id": folder.id, ...dropProps(folder.id, folder.id) }}
             buttonProps={{ "data-folder-open": "" }}
           />
-        )}
+        ))}
         {isOpen && children.length > 0 && (
           <div role="list">{children.map((child) => renderFolder(child, path, depth + 1))}</div>
         )}
@@ -234,7 +262,9 @@ export function FilesSidebar({
     );
   };
 
-  const sectionHeader = (key: string, label: string) => (
+  const sectionHeader = (key: string, label: string) => kitoDrawer ? (
+    <KitoSidebarHeading label={label} expanded={!collapsed[key]} onToggle={() => toggleSection(key)} />
+  ) : (
     <SidebarHeading label={label} expanded={!collapsed[key]} onToggle={() => toggleSection(key)} />
   );
 
@@ -263,14 +293,38 @@ export function FilesSidebar({
   ];
 
   return (
-    <div data-side-pane="" className="flex flex-col h-full bg-secondary">
-      <SidebarHead
+    <div data-side-pane="" className="flex flex-col h-full bg-secondary" data-kito-drawer={kitoDrawer ? "" : undefined}>
+      {kitoDrawer ? (
+        <KitoDrawerHead
+          login={t("title")}
+          onClose={kitoDrawer.onClose}
+          createLabel={canCreate ? t("new") : undefined}
+          createExpanded={canCreate ? newMenu.contextMenu.isOpen : undefined}
+          onCreate={canCreate ? (button) => {
+            if (newMenu.contextMenu.isOpen) newMenu.closeContextMenu();
+            else newMenu.openContextMenuFrom(button, null, "end");
+          } : undefined}
+        />
+      ) : <SidebarHead
         title={t("title")}
         onClose={onClose}
         accountScope={{ accountId, onSelect: accountId ? onSelectAccount : undefined }}
-      />
+      />}
 
-      <nav className="flex-1 overflow-y-auto py-1" aria-label={t("folders")} {...target.area({ kind: "root" })}>
+      <nav className="flex-1 overflow-y-auto py-1" aria-label={t("folders")} data-kito-drawer-body={kitoDrawer ? "" : undefined} {...target.area({ kind: "root" })}>
+        {kitoDrawer ? (
+          <KitoSidebarItem
+            kind="tree"
+            icon={<HardDrive />}
+            label={t("my_files")}
+            expanded={rootFolders.length > 0 ? !collapsed.tree : undefined}
+            onExpandToggle={() => toggleSection("tree")}
+            expandLabel={collapsed.tree ? t("expand_folder", { name: t("my_files") }) : t("collapse_folder", { name: t("my_files") })}
+            isSelected={atRoot}
+            onSelect={() => onNavigate("/", null)}
+            menu={menuFor({ kind: "root" }, t("my_files"))}
+          />
+        ) : (
         <SidebarItem
           icon={<Folder />}
           label={t("my_files")}
@@ -283,15 +337,19 @@ export function FilesSidebar({
           menu={menuFor({ kind: "root" }, t("my_files"))}
           rowProps={dropProps("__root__", null)}
         />
+        )}
         {!collapsed.tree && rootFolders.length > 0 && (
           <div role="list" aria-label={t("my_files")}>{rootFolders.map((folder) => renderFolder(folder, "/", 1))}</div>
         )}
 
         {favorites.length > 0 && (
-          <div>
+          <div className={kitoDrawer ? "mt-3" : undefined}>
             {sectionHeader("starred", t("favorites"))}
             {!collapsed.starred && favorites.map((path) => {
               const name = path === "/" ? t("my_files") : path.split("/").pop() ?? path;
+              if (kitoDrawer) {
+                return <KitoSidebarItem key={path} kind="list" icon={<Star className="text-amber-400 fill-amber-400" />} label={name} title={path} isSelected={currentPath === path} onSelect={() => onNavigate(path)} menu={menuFor({ kind: "favorite", path }, name)} />;
+              }
               return (
                 <SidebarItem
                   key={path}
@@ -308,9 +366,19 @@ export function FilesSidebar({
         )}
 
         {recent.length > 0 && (
-          <div>
+          <div className={kitoDrawer ? "mt-3" : undefined}>
             {sectionHeader("recent", t("recent"))}
-            {!collapsed.recent && recent.map((entry) => (
+            {!collapsed.recent && recent.map((entry) => kitoDrawer ? (
+              <KitoSidebarItem
+                key={entry.id}
+                kind="list"
+                icon={<span className="w-4 h-4 shrink-0 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4">{getFileIconByName(entry.name, "sm")}</span>}
+                label={entry.name}
+                title={entry.name}
+                onSelect={() => onOpenRecent(entry.id)}
+                menu={menuFor({ kind: "recent", id: entry.id }, entry.name)}
+              />
+            ) : (
               <SidebarItem
                 key={entry.id}
                 icon={getFileIconByName(entry.name, "sm")}
@@ -323,7 +391,7 @@ export function FilesSidebar({
         )}
 
         {(sharedFolders.length > 0 || sharedPages.length > 0) && (
-          <div>
+          <div className={kitoDrawer ? "mt-3" : undefined}>
             {sectionHeader("shared", t("shared_with_me"))}
             {!collapsed.shared && (
             <div role="list" aria-label={t("shared_with_me")}>
@@ -347,7 +415,12 @@ export function FilesSidebar({
           </div>
         )}
 
-        {onOpenTrash && (
+        {onOpenTrash && kitoDrawer && (
+          <div className="mt-3">
+            <KitoSidebarItem kind="plain" lead icon={<Trash2 />} label={t("trash")} count={trashCount || undefined} isSelected={inTrash} onSelect={onOpenTrash} />
+          </div>
+        )}
+        {onOpenTrash && !kitoDrawer && (
           <>
             <SidebarRule />
             <SidebarItem
@@ -377,7 +450,19 @@ export function FilesSidebar({
             />
           </>
         )}
+        {kitoPhone && recent.length === 0 && favorites.length === 0 && (
+          <p className="px-4 pt-4 text-xs text-muted-foreground flex items-start gap-1.5">
+            <Clock className="w-3.5 h-3.5 shrink-0 mt-px" />
+            <span>{t("sidebar_hint")}</span>
+          </p>
+        )}
       </nav>
+
+      {kitoDrawer && (
+        <ContextMenu ref={newMenu.menuRef} isOpen={newMenu.contextMenu.isOpen} position={newMenu.contextMenu.position} onClose={newMenu.closeContextMenu}>
+          {kitoDrawer.newMenu(newMenu.closeContextMenu)}
+        </ContextMenu>
+      )}
 
       <ContextMenu ref={itemMenu.menuRef} isOpen={itemMenu.contextMenu.isOpen} position={itemMenu.contextMenu.position} onClose={itemMenu.closeContextMenu}>
         {menuTarget?.kind === "root" && (
@@ -406,6 +491,31 @@ export function FilesSidebar({
           const isSharedRoot = !!folder.isShared && sharedRoots.some((r) => r.id === folder.id);
           const mayRename = !isSharedRoot && (folder.myRights?.mayRename ?? true);
           const mayDelete = !isSharedRoot && (folder.myRights?.mayDelete ?? true);
+          // kitomail: one flat list on the phone, as before.
+          if (kitoPhone) {
+            return (
+              <MenuGroups
+                groups={[
+                  [<ContextMenuItem key="open" icon={FolderOpen} label={t("open")} onClick={() => run(() => onNavigate(path, folder.id))} />],
+                  writable ? [newFolderItem(path, folder.id), ...addItems(path, folder.id)] : [],
+                  [
+                    canShare(folder) && <ContextMenuItem key="share" icon={Share} label={tMenu("files_share")} onClick={() => run(() => onShare(folder))} />,
+                    !folder.isShared && (
+                      <ContextMenuItem key="star" icon={starred ? StarOff : Star} label={starred ? t("unstar") : t("star")} onClick={() => run(() => onToggleFavorite(path))} />
+                    ),
+                  ],
+                  [
+                    mayRename && <ContextMenuItem key="rename" icon={Pencil} label={t("rename")} onClick={() => run(() => onRenameFolder(folder))} />,
+                    onMoveFolder && !folder.isShared && mayRename && (
+                      <ContextMenuItem key="move" icon={MoveTo} label={t("move_to")} onClick={() => run(() => onMoveFolder(folder))} />
+                    ),
+                    onDownloadFolder && <ContextMenuItem key="download" icon={Download} label={t("download_zip")} onClick={() => run(() => onDownloadFolder(folder))} />,
+                  ],
+                  [mayDelete && <ContextMenuItem key="delete" icon={Trash2} label={t("delete")} destructive onClick={() => run(() => onDeleteFolder(folder))} />],
+                ]}
+              />
+            );
+          }
           return (
             // The list's folder menu in the same order; Cut, Copy and Details act
             // on the list and are left out here (R6).
@@ -440,7 +550,7 @@ export function FilesSidebar({
         {menuTarget?.kind === "recent" && (
           <>
             <ContextMenuItem icon={Eye} label={t("open")} onClick={() => run(() => onOpenRecent(menuTarget.id))} />
-            <ContextMenuItem icon={FolderOpen} label={t("show_in_folder")} onClick={() => run(() => onRevealRecent(menuTarget.id))} />
+            <ContextMenuItem icon={kitoPhone ? FolderSearch : FolderOpen} label={t("show_in_folder")} onClick={() => run(() => onRevealRecent(menuTarget.id))} />
             {onDownloadRecent && (
               <ContextMenuItem icon={Download} label={t("download")} onClick={() => run(() => onDownloadRecent(menuTarget.id))} />
             )}
@@ -449,6 +559,7 @@ export function FilesSidebar({
           </>
         )}
       </ContextMenu>
+      {kitoDrawer && <KitoDrawerFoot onOpenAbout={kitoDrawer.onOpenAbout} />}
     </div>
   );
 }

@@ -2,11 +2,22 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle } from "@/components/icons";
+import { AlertTriangle, ShieldAlert } from "@/components/icons";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { cn } from "@/lib/cn";
 import type { Email } from "@/lib/jmap/types";
 import { senderCheckText } from "./message-details";
 import { ReaderNotice } from "./reader-banners";
+
+/** kitomail: on the phone in the notice's own weight, under its bold name. */
+function SenderCheckText({ children }: { children: ReactNode }) {
+  return <span className={useKitoPhone() ? "block" : "block font-medium"}>{children}</span>;
+}
+
+/** kitomail: on the phone the caution is quieter than what the check says. */
+function SenderCheckCaution({ children }: { children: ReactNode }) {
+  return <span className={useKitoPhone() ? "block font-normal text-muted-foreground" : "block"}>{children}</span>;
+}
 
 /**
  * The sender check in words, under a message's header: the receiving
@@ -25,12 +36,13 @@ export function renderSenderCheckNotice(
       <div className={cn(padding, "py-1.5")}>
         <ReaderNotice
           icon={AlertTriangle}
+          kitoIcon={ShieldAlert}
           tone={verification.status === "failed" ? "destructive" : "warning"}
           label={label}
           testId="sender-check-warning"
         >
-          <span className="block font-medium">{message}</span>
-          <span className="block">{t("sender_check.caution")}</span>
+          <SenderCheckText>{message}</SenderCheckText>
+          <SenderCheckCaution>{t("sender_check.caution")}</SenderCheckCaution>
         </ReaderNotice>
       </div>
     </div>

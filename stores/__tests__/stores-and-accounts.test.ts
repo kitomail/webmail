@@ -62,6 +62,7 @@ const NAMED: Record<string, string> = {
 
 const APART: Record<string, string> = {
   'components/admin/org/use-org-policy-draft.ts': 'the admin console',
+  'components/email/kito-new-folder.ts': 'kitomail: how Mail makes a folder; set while Mail is on screen',
   'components/layout/side-panel-toggle.tsx': 'layout',
   'lib/activity.ts': 'counts',
   'lib/desktop/edit-attachments.ts': 'what the desktop app reports for all logins; a sign-out ends its own',
@@ -83,7 +84,7 @@ const APART: Record<string, string> = {
   'stores/message-list-tabs-store.ts': 'tabs plugins register; the counts are of the folder on screen',
   'stores/notification-center-store.ts': 'messages of the app and plugins; a full sign-out clears them',
   'stores/print-store.ts': 'only while the browser prints',
-  'stores/search-history-store.ts': 'one list for the global search; a full sign-out clears it',
+  'stores/search-history-store.ts': 'kitomail (r8v): a list for each login; a sign-out takes its own',
   'stores/settings-metadata-sync.ts': 'stopped and started with the settings sync at a switch',
   'stores/settings-store.ts': 'moved between logins by its sync (stores/settings-sync.ts)',
   'stores/sidebar-app-frames-store.ts': 'apps of this browser; they end with the last sign-out',

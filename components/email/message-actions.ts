@@ -18,6 +18,7 @@ import { useIdentityStore } from "@/stores/identity-store";
 import { attachedFiles } from "./composer-attachments";
 import { nativeSaveAvailable } from "@/lib/desktop/save-as";
 import { shownSender } from "@/lib/sender-name";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   Reply,
   ReplyAll,
@@ -194,6 +195,11 @@ export interface MessageActionOptions {
 
 const SEPARATOR: MessageActionEntry = { kind: "separator" };
 
+/** kitomail (30.12.2026): actions new in Bulwark 1.26 that kitomail's phone menus do not offer (yet). */
+export const KITO_PHONE_LATER: ReadonlySet<MessageActionKey> = new Set<MessageActionKey>([
+  "reply_with_attachments", "reply_all_with_attachments", "move_conversation", "open_tab", "open_side",
+]);
+
 /** Whether the message has files a reply could take along. A list row whose parts aren't loaded goes by the server's flag. */
 function hasAttachedFiles(email: Email): boolean {
   if (!email.attachments) return !!email.hasAttachment;
@@ -241,6 +247,8 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
   const copyLink = useCopyLink();
   const archiveEnabled = useArchiveActionEnabled();
   const mountainView = useSettingsStore((state) => state.interfaceLayout === "mountain-view");
+  // kitomail (12.12.2026): no "Export as .eml" on a phone.
+  const phone = useKitoPhone();
   const { email } = o;
   // Report phishing (enterprise pack): while the admin set an address for
   // the message's account. It sends mail, so it opens a confirm first.
@@ -415,7 +423,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
     const views = o.views ?? [];
     const file = [
       // The desktop app saves through the OS's Save dialog (lib/desktop/save-as.ts): Save as…, as File > Save as….
-      ...(o.onExport ? [nativeSaveAvailable()
+      ...(o.onExport && !phone ? [nativeSaveAvailable()
         ? item("export", Save, tSave("menu_save_as"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })
         : item("export", Download, tViewer("export_email"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })] : []),
       ...(o.onPrint ? [item("print", Printer, tViewer("print"), o.onPrint, { testId: "ctx-print" })] : []),
@@ -442,6 +450,8 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
         ];
   }
 
+  // "Edit as new" stays with sent mail there, as before.
+  if (phone) list = list.filter((entry) => entry.kind === "separator" || !(KITO_PHONE_LATER.has(entry.key) || (entry.key === "edit_as_new" && o.currentMailboxRole !== "sent")));
   if (o.omit && o.omit.size > 0) {
     const omit = o.omit;
     list = list.filter((entry) => entry.kind === "separator" || !omit.has(entry.key));

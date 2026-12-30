@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Upload, FileText, AlertTriangle, Check } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { parseVCard } from "@/lib/vcard/parse";
 import { detectDuplicates } from "@/lib/vcard/duplicates";
+import { shrinkContactPhotos } from "@/lib/contact-photo";
 import {
   CSV_TARGET_GROUPS, csvToContacts, isCsvFile, matchColumns, readCsv,
   type CsvColumn, type CsvTable, type CsvTarget,
@@ -19,9 +20,24 @@ import { isOfflineNow } from "@/lib/offline/state";
 import { useCollectionNames } from "@/hooks/use-collection-names";
 import { AccountGroupedOptions } from "@/components/calendar/calendar-select";
 
+/**
+ * kitomail (r4s): how large a file the import reads. Photos are made small
+ * before anything goes to the server (each card on its own), so the file may
+ * be larger than Bulwark's 5 MB: a phone's address book with photos is soon
+ * 15 MB (15.12.2026). Megabytes as Finder and Explorer count them.
+ */
+export const CONTACT_IMPORT_MAX_BYTES = 50 * 1000 * 1000;
+
+/** A size as the person's file manager shows it, e.g. "14,9 MB". */
+export function formatImportSize(bytes: number, locale: string): string {
+  const mb = bytes / (1000 * 1000);
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`;
+}
+
 interface ContactImportDialogProps {
   existingContacts: ContactCard[];
-  onImport: (contacts: ContactCard[], addressBookId?: string) => Promise<number>;
+  /** kitomail (r4t/r4u): `onProgress` hears how many cards are done; `signal` stops before the next card. */
+  onImport: (contacts: ContactCard[], addressBookId?: string, onProgress?: (done: number) => void, signal?: AbortSignal) => Promise<number>;
   onClose: () => void;
   /** A file opened from the OS: read at once, as if picked here. */
   initialFile?: File | null;
@@ -38,7 +54,7 @@ interface ContactImportDialogProps {
    * "Update the existing contacts" for rows already in Contacts (pim-p3-15): what the
    * file has goes into the card it matched. Resolves how many were updated.
    */
-  onUpdateExisting?: (pairs: Array<{ existingId: string; card: ContactCard }>) => Promise<number>;
+  onUpdateExisting?: (pairs: Array<{ existingId: string; card: ContactCard }>, onProgress?: (done: number) => void, signal?: AbortSignal) => Promise<number>;
 }
 
 /** "adr.home.street" → "t_street"; "phone.fax.home" → "t_phone_fax_home". */
@@ -66,13 +82,20 @@ export function ContactImportDialog({
   const t = useTranslations("contacts");
   const shownName = useCollectionNames();
   const tCsv = useTranslations("ux_pim_cimport");
+  const locale = useLocale();
   const tLaunch = useTranslations("pwaLaunch");
   const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<ContactCard[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [duplicates, setDuplicates] = useState<Map<number, string>>(new Map());
   const [isImporting, setIsImporting] = useState(false);
-  const [result, setResult] = useState<number | null>(null);
+  // kitomail (r4t): how far the import is, for the bar and the count under the list.
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  // kitomail (r4u): Cancel stops a running import after the card on its way (variant A, 15.12.2026).
+  const importAbort = useRef<AbortController | null>(null);
+  const [stopping, setStopping] = useState(false);
+  // kitomail (r8f): of how many, too: a check mark only when all of them are in.
+  const [result, setResult] = useState<{ count: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   // A CSV file waits for its columns to be matched before the preview.
   const [csv, setCsv] = useState<{ table: CsvTable; fileName: string } | null>(null);
@@ -100,8 +123,11 @@ export function ContactImportDialog({
     setError(null);
     setResult(null);
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError(t("import.file_too_large"));
+    if (file.size > CONTACT_IMPORT_MAX_BYTES) {
+      setError(t("import.file_too_large_size", {
+        size: formatImportSize(file.size, locale),
+        max: formatImportSize(CONTACT_IMPORT_MAX_BYTES, locale),
+      }));
       return;
     }
 
@@ -124,19 +150,20 @@ export function ContactImportDialog({
 
     try {
       const text = await file.text();
-      const contacts = parseVCard(text);
+      const parsedCards = parseVCard(text);
 
-      if (contacts.length === 0) {
+      if (parsedCards.length === 0) {
         setError(t("import.no_contacts"));
         return;
       }
 
-      showCards(contacts);
+      // kitomail (r4s): photos as small as the contact form makes them.
+      showCards(await shrinkContactPhotos(parsedCards));
     } catch (error) {
       console.error('Failed to parse vCard:', error);
       setError(t("import.parse_error"));
     }
-  }, [t, tCsv, showCards]);
+  }, [t, tCsv, showCards, locale]);
 
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -227,22 +254,39 @@ export function ContactImportDialog({
     const toUpdate = chosen.filter(({ idx }) => updatesExisting(idx)).map(({ card, idx }) => ({ existingId: duplicates.get(idx)!, card }));
 
     setIsImporting(true);
+    const total = toImport.length + toUpdate.length;
+    setProgress({ done: 0, total });
+    const abort = new AbortController();
+    importAbort.current = abort;
     try {
       const target = addressBooks.length > 0 && bookId ? bookId : undefined;
-      const count = (toImport.length > 0 ? await onImport(toImport, target) : 0)
-        + (toUpdate.length > 0 && onUpdateExisting ? await onUpdateExisting(toUpdate) : 0);
-      if (onImported) {
+      const imported = toImport.length > 0 ? await onImport(toImport, target, (done) => setProgress({ done, total }), abort.signal) : 0;
+      const count = imported
+        + (toUpdate.length > 0 && onUpdateExisting && !abort.signal.aborted
+          ? await onUpdateExisting(toUpdate, (done) => setProgress({ done: toImport.length + done, total }), abort.signal)
+          : 0);
+      if (onImported && (count >= total || abort.signal.aborted)) {
         onClose();
         onImported(count, target);
         return;
       }
-      setResult(count);
+      setResult({ count, total });
     } catch (error) {
       console.error('Failed to import contacts:', error);
       setError(isOfflineNow() ? tLaunch("contacts_need_server") : t("import.failed"));
     } finally {
       setIsImporting(false);
+      setProgress(null);
+      setStopping(false);
+      importAbort.current = null;
     }
+  };
+
+  /** kitomail (r4u): stop the running import; what is in stays and the count says how much. */
+  const stopImport = () => {
+    if (!importAbort.current) return;
+    setStopping(true);
+    importAbort.current.abort();
   };
 
   const errorBanner = error && (
@@ -271,15 +315,35 @@ export function ContactImportDialog({
     </>
   ) : parsed.length > 0 ? (
     <>
+      {/* kitomail (r4t): how far the import is (variant B, 15.12.2026). r8f: kitomail.css draws it as the storage bar;
+          it stands above the buttons, not below the list, where a phone shows it only after scrolling. */}
+      {isImporting && progress && progress.total > 0 && (
+        <div
+          data-kito-import-progress=""
+          role="progressbar"
+          aria-label={t("import.progress", { done: progress.done, total: progress.total })}
+          aria-valuemin={0}
+          aria-valuemax={progress.total}
+          aria-valuenow={progress.done}
+          className="h-1 basis-full rounded-full bg-border overflow-hidden"
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-200"
+            style={{ width: `${Math.round((progress.done / progress.total) * 1000) / 10}%` }}
+          />
+        </div>
+      )}
       {csv && (
         <Button variant="outline" onClick={backToColumns} disabled={isImporting}>
           {tCsv("back")}
         </Button>
       )}
-      <p className="text-sm text-muted-foreground me-auto self-center">
-        {t("import.selected", { count: selected.size })}
+      <p className="text-sm text-muted-foreground me-auto self-center" aria-live="polite">
+        {isImporting && progress
+          ? t("import.progress", { done: progress.done, total: progress.total })
+          : t("import.selected", { count: selected.size })}
       </p>
-      <Button variant="outline" onClick={onClose} disabled={isImporting}>
+      <Button variant="outline" onClick={isImporting ? stopImport : onClose} disabled={stopping}>
         {t("form.cancel")}
       </Button>
       <Button onClick={handleImport} disabled={isImporting || selected.size === 0}>
@@ -301,10 +365,20 @@ export function ContactImportDialog({
       <div className="space-y-4 pt-4">
         {result !== null ? (
           <div className="flex flex-col items-center justify-center py-12">
-            <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
-              <Check className="w-6 h-6 text-green-600 dark:text-green-400" />
-            </div>
-            <p className="text-sm font-medium">{t("import.success", { count: result })}</p>
+            {result.count >= result.total ? (
+              <div className="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center mb-4">
+                <Check className="w-6 h-6 text-green-600 dark:text-green-400" />
+              </div>
+            ) : (
+              <div className="w-12 h-12 rounded-full bg-warning/15 flex items-center justify-center mb-4" data-kito-import-short="">
+                <AlertTriangle className="w-6 h-6 text-warning" />
+              </div>
+            )}
+            <p className="text-sm font-medium" role="status">
+              {result.count >= result.total
+                ? t("import.success", { count: result.count })
+                : t("import.progress", { done: result.count, total: result.total })}
+            </p>
             <Button variant="outline" size="sm" onClick={onClose} className="mt-4">
               {t("import.close")}
             </Button>

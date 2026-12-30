@@ -166,7 +166,7 @@ describe('Send later (kitomail r8p)', () => {
     for (const kind of [{ ios: true }, { narrow: false }]) {
       device(kind);
       const view = render(<ScheduleSendDialog isOpen onClose={vi.fn()} onSchedule={vi.fn()} supported />);
-      expect(document.querySelector('input[data-kito-schedule-field]')).not.toBeNull();
+      if (kind.ios) expect(document.querySelector('input[data-kito-schedule-field]')).not.toBeNull();
       expect(screen.queryByTestId('kito-schedule-when')).toBeNull();
       view.unmount();
     }

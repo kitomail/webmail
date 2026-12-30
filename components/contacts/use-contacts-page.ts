@@ -8,6 +8,7 @@ import { useContactsCategories } from "./use-contacts-categories";
 import { useContactsContactActions } from "./use-contacts-contact-actions";
 import { useContactsGroupActions } from "./use-contacts-group-actions";
 import { useContactsReturn } from "./use-contacts-return";
+import { useKitoContactsPhone } from "./use-kito-contacts-phone";
 import type { ContactsAppProps } from "./use-contacts-shell";
 
 /** Everything the page holds, in the order its hooks (and their effects) run. */
@@ -18,7 +19,8 @@ export function useContactsPage(props: ContactsAppProps) {
   const data = useContactsData(shell);
   const categories = useContactsCategories(shell, editorGuard, links);
   const contactActions = useContactsContactActions(shell, editorGuard, data, categories);
+  const kito = useKitoContactsPhone(shell, editorGuard);
   const groupActions = useContactsGroupActions(shell, editorGuard, links, data, categories, contactActions);
   useContactsReturn(shell, editorGuard, links);
-  return { shell, editorGuard, links, data, categories, contactActions, groupActions };
+  return { shell, editorGuard, links, data, categories, contactActions, groupActions, kito };
 }

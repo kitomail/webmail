@@ -36,3 +36,11 @@ export function markDarkLinks(root: HTMLElement): void {
 
 /** kitomail: goes into the signature's shadow root, which the page's stylesheet cannot reach. */
 export const KITO_DARK_LINK_CSS = `[${KITO_DARK_LINK}]{color:var(--kito-sig-link,var(--kito-sig-own))!important}`;
+
+/**
+ * kitomail (30.12.2026): since 1.26 the signature stands in a box of its own (nothing in it can
+ * reach the page around it), so the space above and below its first and last paragraph no longer
+ * runs into that of the lines next to it (0.25rem). Taken off here, so that the distance stays.
+ */
+export const KITO_SIGNATURE_EDGE_CSS =
+  ":host>div>p:first-child{margin-top:calc(1em - .25rem)}:host>div>p:last-child{margin-bottom:calc(1em - .25rem)}";

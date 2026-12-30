@@ -583,7 +583,9 @@
       "previous": "صفحه قبلی",
       "next": "صفحه بعدی",
       "position": "{more, select, yes {صفحه {page} از {pages} یا بیشتر} other {صفحه {page} از {pages}}}"
-    }
+    },
+    "no_more_emails": "ایمیل بیشتری برای بارگذاری نیست",
+    "group_by_date": "گروه‌بندی بر اساس تاریخ"
   },
   "category_tab_strip": {
     "earlier": "دسته‌های قبلی",
@@ -597,7 +599,8 @@
     "moved_to_trash": "به زباله‌دان منتقل شد",
     "moved_to": "منتقل شد به {mailbox}",
     "moved_count_to": "{count, plural, one {# ایمیل به {mailbox} منتقل شد} other {# ایمیل به {mailbox} منتقل شد}}",
-    "new_folder_title": "پوشه جدید"
+    "new_folder_title": "پوشه جدید",
+    "new_subfolder_title": "زیرپوشه جدید"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# مکالمه بایگانی شد} other {# مکالمه بایگانی شد}}",
@@ -1755,7 +1758,9 @@
     "hours_ago": "{count} ساعت پیش",
     "hours_ago_plural": "{count} ساعت پیش",
     "days_ago": "{count} روز پیش",
-    "days_ago_plural": "{count} روز پیش"
+    "days_ago_plural": "{count} روز پیش",
+    "this_month": "این ماه",
+    "this_week": "این هفته"
   },
   "language": {
     "title": "زبان",
@@ -4433,7 +4438,9 @@
     "mark_all_confirm": "همه پیام‌های خوانده نشده علامت‌گذاری شوند؟ این کار برگشت‌پذیر نیست.",
     "name_in": "پوشه جدید در {parent}",
     "name_rename": "نام جدید برای {name}",
-    "name_taken": "پوشه‌ای با این نام از قبل وجود دارد."
+    "name_taken": "پوشه‌ای با این نام از قبل وجود دارد.",
+    "prompt_new_subfolder": "نام زیرپوشه جدید",
+    "prompt_rename": "نام جدید پوشه"
   },
   "mail_p2_folders": {
     "all_folders": "همه پوشه‌ها",
@@ -5023,7 +5030,13 @@
       "online_service_url": "نشانی",
       "anniversary_date": "تاریخ",
       "anniversary_kind": "مناسبت",
-      "personal_info_kind": "نوع"
+      "personal_info_kind": "نوع",
+      "discard_title": "تغییرات دور انداخته شود؟",
+      "discard_message": "تغییرات شما ذخیره نشده است.",
+      "discard": "دور انداختن",
+      "keep_editing": "ادامه ویرایش",
+      "addresses": "آدرس‌ها",
+      "section_address_book": "دفترچه آدرس"
     },
     "groups": {
       "create": "گروه جدید",
@@ -5047,7 +5060,8 @@
       "send_email_cc": "رونوشت",
       "send_email_bcc": "رونوشت مخفی",
       "no_member_emails": "این گروه عضوی با آدرس ایمیل ندارد.",
-      "contacts_kept": "مخاطبان داخل آن باقی می‌مانند."
+      "contacts_kept": "مخاطبان داخل آن باقی می‌مانند.",
+      "delete_message": "گروه حذف می‌شود. مخاطبان داخل آن باقی می‌مانند."
     },
     "import": {
       "title": "وارد کردن مخاطبین",
@@ -5082,7 +5096,8 @@
       "adding_contacts": "افزودن {count, plural, one {۱ مخاطب} other {# مخاطب}}",
       "moving_contacts": "انتقال {count, plural, one {۱ مخاطب} other {# مخاطب}}",
       "added_to_group": "مخاطبین به گروه اضافه شدند",
-      "clear": "پاک کردن انتخاب"
+      "clear": "پاک کردن انتخاب",
+      "delete": "حذف"
     },
     "toast": {
       "created": "مخاطب ایجاد شد",
@@ -5141,7 +5156,8 @@
       "open": "باز کردن مخاطب",
       "menu": "باز کردن منوی مخاطب"
     },
-    "category_taken": "دسته‌ای با این نام از قبل وجود دارد."
+    "category_taken": "دسته‌ای با این نام از قبل وجود دارد.",
+    "delete_details_message": "نشانی‌های ایمیل، شماره‌تلفن‌ها، یادداشت‌ها و همهٔ جزئیات دیگر حذف می‌شوند. این کار قابل بازگشت نیست."
   },
   "ux_pim_contact": {
     "context_private": "منزل",
@@ -5284,7 +5300,8 @@
       "expand": "بزرگ‌کردن",
       "restore_size": "بازگرداندن اندازه",
       "find_a_time": "یافتن زمان",
-      "description_example": "دستور جلسه، پیوندها، یادداشت‌ها"
+      "description_example": "دستور جلسه، پیوندها، یادداشت‌ها",
+      "all_day_event": "رویداد تمام روز"
     },
     "participants": {
       "availability": {
@@ -5322,7 +5339,8 @@
       "limit_warning": "بیش از {max, plural, one {# شرکت‌کننده} other {# شرکت‌کننده}}، با احتساب برگزارکننده: ممکن است سرور ذخیره این رویداد را رد کند. مدیر سیستم می‌تواند این محدودیت را افزایش دهد.",
       "count": "{count, plural, one {# شرکت‌کننده} other {# شرکت‌کننده}}",
       "optional": "اختیاری",
-      "optional_role": "اختیاری"
+      "optional_role": "اختیاری",
+      "respond_below": "با دکمه‌های زیر پاسخ دهید"
     },
     "recurrence": {
       "title": "تکرار",
@@ -5406,7 +5424,11 @@
       "delete_all_tasks": "حذف همه وظایف"
     },
     "discard": {
-      "done": "تغییرات دور انداخته شد"
+      "done": "تغییرات دور انداخته شد",
+      "title": "تغییرات دور انداخته شود؟",
+      "message": "تغییرات شما ذخیره نشده است.",
+      "keep": "ادامه ویرایش",
+      "confirm": "دور انداختن"
     },
     "delete_dialog": {
       "event_title": "رویداد حذف شود؟",
@@ -5415,7 +5437,8 @@
       "task_message": "\"{title}\" حذف خواهد شد. این کار قابل بازگشت نیست.",
       "subscription_title": "اشتراک تقویم لغو شود؟",
       "confirm": "حذف",
-      "others_cancellation": "{count, plural, =1 {شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کند.} one {{count} شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کنند.} other {{count} شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کنند.}}"
+      "others_cancellation": "{count, plural, =1 {شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کند.} one {{count} شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کنند.} other {{count} شرکت‌کننده دیگر اطلاعیه لغو دریافت می‌کنند.}}",
+      "task_title": "وظیفه حذف شود؟"
     },
     "attachments": {
       "title": "پیوست‌ها",
@@ -5850,7 +5873,8 @@
     "caldav_title": "نشانی برای برنامه‌های دیگر (CalDAV)",
     "caldav_hint": "این نشانی را در Thunderbird، تقویم Apple یا DAVx⁵ وارد کنید تا تقویم‌هایتان همگام شوند.",
     "caldav_shared_by": "به اشتراک گذاشته‌شده توسط {name}:",
-    "freebusy_description": "کسی که با او به اشتراک می‌گذارید می‌بیند چه زمانی مشغول هستید، نه اینکه رویدادهایتان چیست. «یافتن زمان» از آن استفاده می‌کند."
+    "freebusy_description": "کسی که با او به اشتراک می‌گذارید می‌بیند چه زمانی مشغول هستید، نه اینکه رویدادهایتان چیست. «یافتن زمان» از آن استفاده می‌کند.",
+    "rename_confirm": "تغییر نام"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "فهرست",
@@ -6543,7 +6567,10 @@
     "fit_width": "اندازهٔ عرض",
     "pdf_password": "این PDF با گذرواژه محافظت شده است.",
     "pdf_damaged": "این PDF خراب است و نمایش داده نمی‌شود.",
-    "always_open_account": "همیشه این حساب باز شود"
+    "always_open_account": "همیشه این حساب باز شود",
+    "rename_title": "تغییر نام",
+    "sidebar_hint": "پوشه‌های مورد علاقه و فایل‌هایی که باز کرده‌اید اینجا نمایش داده می‌شوند.",
+    "selection_actions": "عملیات برای موارد انتخاب‌شده"
   },
   "ux_pim_files": {
     "conflict_title": "{name} از قبل وجود دارد.",
@@ -8317,7 +8344,8 @@
       "edit": "ویرایش نشانی",
       "modal_title": "نشانی‌های ایمیل شما",
       "offer_new_mail": "برای ایمیل جدید پیشنهاد شود. خاموش: فقط برای پاسخ به ایمیل‌هایی که به این نشانی فرستاده شده‌اند.",
-      "offer_new_mail_named": "پیشنهاد {address} برای ایمیل جدید"
+      "offer_new_mail_named": "پیشنهاد {address} برای ایمیل جدید",
+      "label": "نشانی‌های شما"
     },
     "signatures": {
       "title": "امضاها",

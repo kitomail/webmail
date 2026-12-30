@@ -160,13 +160,13 @@ export function useEventDiscard(
     onClose();
   }, [onDraftChange, onClose]);
 
-  return { initialForm, series, backToView, closeSaved };
+  return { initialForm, isDirty, series, backToView, closeSaved };
 }
 
 export function useEventKeyboard(
   { event, calendars, onDuplicate, onRsvp, onClose, currentUserEmails, isMobile, expanded,
     onToggleExpand, question }: ReturnType<typeof editorProps>,
-  { isEdit, mode }: ReturnType<typeof useEventDisplay>,
+  { isEdit, mode, kitoSheet }: ReturnType<typeof useEventDisplay>,
   { canEditBody, canRsvp, userParticipantId }: ReturnType<typeof useEventPermissions>,
   { backToView, series: { seen } }: ReturnType<typeof useEventDiscard>,
   handleSave: () => Promise<void>,
@@ -199,7 +199,7 @@ export function useEventKeyboard(
   // Full screen on the phone, or expanded on a wide screen: a modal that
   // holds the focus.
   const isModal = !!isMobile || expanded;
-  const modalRef = useFocusTrap({ isActive: isModal, initialFocus: initialFocusTarget });
+  const modalRef = useFocusTrap({ isActive: isModal && !kitoSheet, initialFocus: initialFocusTarget });
 
   // Beside the grid on wide screens: the focus moves in on open and with
   // each switch between summary and form, and goes back on close.
@@ -222,7 +222,8 @@ export function useEventKeyboard(
   });
   const ownsKeyboard = useOwnsKeyboard();
   useEffect(() => {
-    if (!ownsKeyboard) return;
+    // kitomail: the phone's sheet closes and saves itself (kito-event-sheet.tsx).
+    if (!ownsKeyboard || kitoSheet) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // Expanded first goes back to the sheet, as the composer's full screen does.
@@ -248,7 +249,7 @@ export function useEventKeyboard(
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [ownsKeyboard, onClose, backToView, canEditBody, mode, isEdit, expanded, onToggleExpand, question, seen]);
+  }, [ownsKeyboard, onClose, backToView, canEditBody, mode, isEdit, expanded, onToggleExpand, question, seen, kitoSheet]);
 
   return {
     answerView, handleAnswer, handleDuplicate, titleRef, primaryRef, isModal, modalRef,

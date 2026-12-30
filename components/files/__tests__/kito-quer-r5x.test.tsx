@@ -47,7 +47,7 @@ describe('preview on its side (r5x)', () => {
 
   it('a file without neighbours (PDF, text, video) is shown alone, without the bar', () => {
     render(quer(
-      <PreviewShell name="a.pdf" onClose={vi.fn()} onDownload={vi.fn()} actions={<button type="button" aria-label="print">P</button>}>
+      <PreviewShell name="a.pdf" onClose={vi.fn()} onDownload={vi.fn()}>
         <pre>text</pre>
       </PreviewShell>,
     ));

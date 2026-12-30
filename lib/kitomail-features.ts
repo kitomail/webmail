@@ -21,6 +21,7 @@ export const KITOMAIL_FEATURES: {
   linkMobileApp: boolean; recipientServerSearch: boolean; fewSettings: boolean; signatureSources: boolean;
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
   adminProbe: boolean; settingsInMailbox: boolean; remindersPerCalendar: boolean;
+  eventColor: boolean; scheduling: boolean; bulkDeleteAsks: boolean; unifiedAcrossAccounts: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -73,4 +74,15 @@ export const KITOMAIL_FEATURES: {
   // kitomail (29.12.2026, r8w): one default reminder for all calendars, in Settings > Calendar
   // (components/kitomail/kito-default-reminder.tsx). Bulwark sets it in each calendar's form.
   remindersPerCalendar: false,
+  // kitomail (28.12.2026, r8k): an event is shown in its calendar's colour, always
+  // (lib/calendar-event-color.ts), so its form offers none.
+  eventColor: false,
+  // kitomail (30.12.2026): no booking pages and no meeting polls, also not as an admin's way to
+  // the switch. Both are public pages that take entries from people who are not signed in.
+  scheduling: false,
+  // kitomail (30.12.2026): what Bulwark turned round with 1.23 and 1.24 stays as it was here until
+  // someone picks otherwise: deleting several messages asks first (the phone's notices have no
+  // Undo), and the "All ..." views show the account on screen, not every login's mail together.
+  bulkDeleteAsks: true,
+  unifiedAcrossAccounts: false,
 };

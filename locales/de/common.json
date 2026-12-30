@@ -583,7 +583,9 @@
       "previous": "Vorherige Seite",
       "next": "Nächste Seite",
       "position": "{more, select, yes {Seite {page} von {pages} oder mehr} other {Seite {page} von {pages}}}"
-    }
+    },
+    "no_more_emails": "Keine weiteren E-Mails zum Laden",
+    "group_by_date": "Nach Datum gruppieren"
   },
   "category_tab_strip": {
     "earlier": "Vorherige Kategorien",
@@ -597,7 +599,8 @@
     "moved_to_trash": "In den Papierkorb verschoben",
     "moved_to": "Nach {mailbox} verschoben",
     "moved_count_to": "{count, plural, one {# E-Mail nach {mailbox} verschoben} other {# E-Mails nach {mailbox} verschoben}}",
-    "new_folder_title": "Neuer Ordner"
+    "new_folder_title": "Neuer Ordner",
+    "new_subfolder_title": "Neuer Unterordner"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# Unterhaltung archiviert} other {# Unterhaltungen archiviert}}",
@@ -1762,7 +1765,9 @@
     "hours_ago": "Vor {count} Stunde",
     "hours_ago_plural": "Vor {count} Stunden",
     "days_ago": "Vor {count} Tag",
-    "days_ago_plural": "Vor {count} Tagen"
+    "days_ago_plural": "Vor {count} Tagen",
+    "this_month": "Dieser Monat",
+    "this_week": "Diese Woche"
   },
   "language": {
     "title": "Sprache",
@@ -4450,7 +4455,9 @@
     "mark_all_confirm": "Jede ungelesene Nachricht in deinem persönlichen Konto als gelesen markieren? Das lässt sich nicht rückgängig machen.",
     "name_in": "Neuer Ordner in {parent}",
     "name_rename": "Neuer Name für {name}",
-    "name_taken": "Es gibt schon einen Ordner mit diesem Namen."
+    "name_taken": "Es gibt schon einen Ordner mit diesem Namen.",
+    "prompt_new_subfolder": "Gib einen Namen für den neuen Unterordner ein.",
+    "prompt_rename": "Gib einen neuen Namen für diesen Ordner ein."
   },
   "mail_p2_folders": {
     "all_folders": "Alle Ordner",
@@ -5039,7 +5046,13 @@
       "anniversary_date": "Datum",
       "anniversary_kind": "Anlass",
       "personal_info_kind": "Art",
-      "kito_online": "Online"
+      "kito_online": "Online",
+      "discard_title": "Änderungen verwerfen?",
+      "discard_message": "Deine Änderungen wurden noch nicht gespeichert.",
+      "discard": "Verwerfen",
+      "keep_editing": "Weiter bearbeiten",
+      "addresses": "Adressen",
+      "section_address_book": "Adressbuch"
     },
     "groups": {
       "create": "Neue Gruppe",
@@ -5063,7 +5076,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Diese Gruppe hat keine Mitglieder mit einer E-Mail-Adresse.",
-      "contacts_kept": "Die Kontakte darin bleiben erhalten."
+      "contacts_kept": "Die Kontakte darin bleiben erhalten.",
+      "delete_message": "Die Gruppe wird gelöscht. Die Kontakte darin bleiben erhalten."
     },
     "import": {
       "title": "Kontakte importieren",
@@ -5100,7 +5114,8 @@
       "adding_contacts": "{count, plural, one {1 Kontakt} other {# Kontakte}} hinzufügen",
       "moving_contacts": "{count, plural, one {1 Kontakt} other {# Kontakte}} verschieben",
       "added_to_group": "Kontakte zur Gruppe hinzugefügt",
-      "clear": "Auswahl aufheben"
+      "clear": "Auswahl aufheben",
+      "delete": "Löschen"
     },
     "toast": {
       "created": "Kontakt erstellt",
@@ -5161,7 +5176,8 @@
     },
     "open_categories": "Kategorien öffnen",
     "row_actions": "Aktionen für {name}",
-    "category_taken": "Es gibt schon eine Kategorie mit diesem Namen."
+    "category_taken": "Es gibt schon eine Kategorie mit diesem Namen.",
+    "delete_details_message": "E-Mail-Adressen, Telefonnummern, Notizen und alle weiteren Angaben werden gelöscht. Das lässt sich nicht rückgängig machen."
   },
   "ux_pim_contact": {
     "context_private": "Privat",
@@ -5307,7 +5323,8 @@
       "expand": "Vergrößern",
       "restore_size": "Ursprüngliche Größe",
       "find_a_time": "Zeit finden",
-      "description_example": "Tagesordnung, Links, Notizen"
+      "description_example": "Tagesordnung, Links, Notizen",
+      "all_day_event": "Ganztägiger Termin"
     },
     "participants": {
       "availability": {
@@ -5345,7 +5362,8 @@
       "limit_warning": "Mehr als {max, plural, one {# Teilnehmer} other {# Teilnehmer}}, den Organisator mitgezählt: Der Server lehnt das Speichern dieses Termins möglicherweise ab. Die Administratoren können das Limit erhöhen.",
       "count": "{count, plural, one {# Teilnehmer} other {# Teilnehmer}}",
       "optional": "Optional",
-      "optional_role": "optional"
+      "optional_role": "optional",
+      "respond_below": "Antworte mit den Schaltflächen unten"
     },
     "recurrence": {
       "title": "Wiederholung",
@@ -5429,7 +5447,11 @@
       "delete_all_tasks": "Alle Aufgaben löschen"
     },
     "discard": {
-      "done": "Änderungen verworfen"
+      "done": "Änderungen verworfen",
+      "title": "Änderungen verwerfen?",
+      "message": "Deine Änderungen wurden noch nicht gespeichert.",
+      "keep": "Weiter bearbeiten",
+      "confirm": "Verwerfen"
     },
     "delete_dialog": {
       "event_title": "Termin löschen?",
@@ -5438,7 +5460,8 @@
       "task_message": "„{title}“ wird gelöscht. Das kann nicht rückgängig gemacht werden.",
       "subscription_title": "Kalender abbestellen?",
       "confirm": "Löschen",
-      "others_cancellation": "{count, plural, one {Der andere Teilnehmer erhält eine Absage.} other {Die {count} anderen Teilnehmer erhalten eine Absage.}}"
+      "others_cancellation": "{count, plural, one {Der andere Teilnehmer erhält eine Absage.} other {Die {count} anderen Teilnehmer erhalten eine Absage.}}",
+      "task_title": "Aufgabe löschen?"
     },
     "attachments": {
       "title": "Anhänge",
@@ -5876,7 +5899,8 @@
     "caldav_title": "Adresse für andere Apps (CalDAV)",
     "caldav_hint": "Trag diese Adresse in Thunderbird, Apple Kalender oder DAVx⁵ ein, um deine Kalender abzugleichen.",
     "caldav_shared_by": "Freigegeben von {name}:",
-    "freebusy_description": "Wer die Freigabe erhält, sieht, wann du belegt bist, aber nicht, welche Termine du hast. „Zeit finden“ nutzt das."
+    "freebusy_description": "Wer die Freigabe erhält, sieht, wann du belegt bist, aber nicht, welche Termine du hast. „Zeit finden“ nutzt das.",
+    "rename_confirm": "Umbenennen"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6213,7 +6237,10 @@
     "fit_width": "An Breite anpassen",
     "pdf_password": "Dieses PDF ist mit einem Passwort geschützt.",
     "pdf_damaged": "Diese PDF ist beschädigt und kann nicht angezeigt werden.",
-    "always_open_account": "Dieses Konto immer öffnen"
+    "always_open_account": "Dieses Konto immer öffnen",
+    "rename_title": "Umbenennen",
+    "sidebar_hint": "Favorisierte Ordner und geöffnete Dateien erscheinen hier.",
+    "selection_actions": "Aktionen für ausgewählte Elemente"
   },
   "ux_pim_files": {
     "conflict_title": "{name} ist schon vorhanden.",
@@ -8344,7 +8371,8 @@
       "edit": "Adresse bearbeiten",
       "modal_title": "Deine E-Mail-Adressen",
       "offer_new_mail": "Für neue E-Mails anbieten. Aus: nur für Antworten auf E-Mails an diese Adresse.",
-      "offer_new_mail_named": "{address} für neue E-Mails anbieten"
+      "offer_new_mail_named": "{address} für neue E-Mails anbieten",
+      "label": "Deine Adressen"
     },
     "signatures": {
       "title": "Signaturen",

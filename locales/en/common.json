@@ -583,7 +583,9 @@
       "previous": "Previous page",
       "next": "Next page",
       "position": "{more, select, yes {Page {page} of {pages} or more} other {Page {page} of {pages}}}"
-    }
+    },
+    "no_more_emails": "No more emails to load",
+    "group_by_date": "Group by date"
   },
   "category_tab_strip": {
     "earlier": "Previous categories",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Moved to Trash",
     "moved_to": "Moved to {mailbox}",
     "moved_count_to": "{count, plural, one {# email moved to {mailbox}} other {# emails moved to {mailbox}}}",
-    "new_folder_title": "New folder"
+    "new_folder_title": "New folder",
+    "new_subfolder_title": "New subfolder"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversation archived} other {# conversations archived}}",
@@ -1763,7 +1766,9 @@
     "hours_ago": "{count} hour ago",
     "hours_ago_plural": "{count} hours ago",
     "days_ago": "{count} day ago",
-    "days_ago_plural": "{count} days ago"
+    "days_ago_plural": "{count} days ago",
+    "this_month": "This month",
+    "this_week": "This week"
   },
   "language": {
     "title": "Language",
@@ -4451,7 +4456,9 @@
     "mark_all_confirm": "Mark every unread message in your personal account as read? You can't undo this.",
     "name_in": "New folder in {parent}",
     "name_rename": "New name for {name}",
-    "name_taken": "There is already a folder with this name."
+    "name_taken": "There is already a folder with this name.",
+    "prompt_new_subfolder": "Enter a name for the new subfolder.",
+    "prompt_rename": "Enter a new name for this folder."
   },
   "mail_p2_folders": {
     "all_folders": "All folders",
@@ -5042,7 +5049,13 @@
       "anniversary_date": "Date",
       "anniversary_kind": "Occasion",
       "personal_info_kind": "Kind",
-      "kito_online": "Online"
+      "kito_online": "Online",
+      "discard_title": "Discard changes?",
+      "discard_message": "Your changes haven't been saved.",
+      "discard": "Discard",
+      "keep_editing": "Keep editing",
+      "addresses": "Addresses",
+      "section_address_book": "Address book"
     },
     "groups": {
       "create": "New group",
@@ -5066,7 +5079,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "The contacts in it are kept."
+      "contacts_kept": "The contacts in it are kept.",
+      "delete_message": "The group will be deleted. The contacts in it are kept."
     },
     "import": {
       "title": "Import contacts",
@@ -5103,7 +5117,8 @@
       "adding_contacts": "Adding {count, plural, one {1 contact} other {# contacts}}",
       "moving_contacts": "Moving {count, plural, one {1 contact} other {# contacts}}",
       "added_to_group": "Contacts added to group",
-      "clear": "Clear selection"
+      "clear": "Clear selection",
+      "delete": "Delete"
     },
     "toast": {
       "created": "Contact created",
@@ -5162,7 +5177,8 @@
       "open": "Open the contact",
       "menu": "Open the contact's menu"
     },
-    "category_taken": "There is already a category with this name."
+    "category_taken": "There is already a category with this name.",
+    "delete_details_message": "Email addresses, phone numbers, notes and all other details will be deleted. You can't undo this."
   },
   "ux_pim_contact": {
     "context_private": "Home",
@@ -5308,7 +5324,8 @@
       "expand": "Expand",
       "restore_size": "Restore",
       "find_a_time": "Find a time",
-      "description_example": "Agenda, links, notes"
+      "description_example": "Agenda, links, notes",
+      "all_day_event": "All-day event"
     },
     "participants": {
       "availability": {
@@ -5346,7 +5363,8 @@
       "limit_warning": "More than {max, plural, one {# participant} other {# participants}}, including the organizer: the server may refuse to save this event. An administrator can raise the limit.",
       "count": "{count, plural, one {# participant} other {# participants}}",
       "optional": "Optional",
-      "optional_role": "optional"
+      "optional_role": "optional",
+      "respond_below": "Respond using the buttons below"
     },
     "recurrence": {
       "title": "Recurrence",
@@ -5430,7 +5448,11 @@
       "delete_all_tasks": "Delete all tasks"
     },
     "discard": {
-      "done": "Changes discarded"
+      "done": "Changes discarded",
+      "title": "Discard changes?",
+      "message": "Your changes haven't been saved.",
+      "keep": "Keep editing",
+      "confirm": "Discard"
     },
     "delete_dialog": {
       "event_title": "Delete event?",
@@ -5439,7 +5461,8 @@
       "task_message": "\"{title}\" will be deleted. This can't be undone.",
       "subscription_title": "Unsubscribe from calendar?",
       "confirm": "Delete",
-      "others_cancellation": "{count, plural, one {The other participant gets a cancellation.} other {The {count} other participants get a cancellation.}}"
+      "others_cancellation": "{count, plural, one {The other participant gets a cancellation.} other {The {count} other participants get a cancellation.}}",
+      "task_title": "Delete task?"
     },
     "attachments": {
       "title": "Attachments",
@@ -5877,7 +5900,8 @@
     "caldav_title": "Address for other apps (CalDAV)",
     "caldav_hint": "Add this address in Thunderbird, Apple Calendar or DAVx⁵ to sync your calendars.",
     "caldav_shared_by": "Shared by {name}:",
-    "freebusy_description": "Whoever you share with sees when you’re busy, not what your events are. Find a time uses it."
+    "freebusy_description": "Whoever you share with sees when you’re busy, not what your events are. Find a time uses it.",
+    "rename_confirm": "Rename"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "List",
@@ -6571,7 +6595,10 @@
     "fit_width": "Fit width",
     "pdf_password": "This PDF is protected with a password.",
     "pdf_damaged": "This PDF is damaged and can't be shown.",
-    "always_open_account": "Always open this account"
+    "always_open_account": "Always open this account",
+    "rename_title": "Rename",
+    "sidebar_hint": "Star folders and open files to find them here.",
+    "selection_actions": "Actions for selected items"
   },
   "ux_pim_files": {
     "conflict_title": "{name} already exists.",
@@ -8345,7 +8372,8 @@
       "edit": "Edit address",
       "modal_title": "Your email addresses",
       "offer_new_mail": "Offer for new mail. Off: only used to reply to mail sent to this address.",
-      "offer_new_mail_named": "Offer {address} for new mail"
+      "offer_new_mail_named": "Offer {address} for new mail",
+      "label": "Your addresses"
     },
     "signatures": {
       "title": "Signatures",

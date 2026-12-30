@@ -285,8 +285,9 @@ describe('settings search index', () => {
         // Rows that name the app show the stock name, as the index does.
         const text = withAppName(getByPath(en, entry.label), 'Bulwark') as string;
         // The desktop app's rows are all drawn in the Windows variant; a Mac row there is the Dock's.
-        const variantName = entry.when?.startsWith('desktop') ? 'desktop' : entry.when === 'browser' || entry.when === 'notMountainView' || entry.when === 'calendar' || entry.when === 'requireTls' ? 'base' : (entry.when ?? 'base');
-        if (entry.when === 'desktopMac') continue;
+        const variantName = entry.when?.startsWith('desktop') ? 'desktop' : entry.when === 'browser' || entry.when === 'notMountainView' || entry.when === 'notKitoPhone' || entry.when === 'calendar' || entry.when === 'requireTls' ? 'base' : (entry.when ?? 'base');
+        // Rows of the phone's own pages: kito-general-phone.test.tsx, kito-account-phone.test.tsx.
+        if (entry.when === 'desktopMac' || entry.when === 'kitoSync' || entry.when === 'kitoPhone') continue;
         const variant = out[variantName];
         const parts = TAB_PAGES[tab].map((page) => variant[page]);
         const errors = parts.filter((part) => part.error).map((part) => part.error);

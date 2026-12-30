@@ -87,7 +87,8 @@ describe('SETTINGS_SCHEMA', () => {
     }
     // The questions before a delete are off by default; a plugin may turn them on, not off.
     // Sender favicons are on by default; a plugin may only switch them off.
-    expect(refused.sort()).toEqual(['confirmBulkDelete=false', 'confirmDelete=false', 'senderFavicons=true']);
+    // kitomail: the question before several messages are deleted is on.
+    expect(refused.sort()).toEqual(['confirmDelete=false', 'senderFavicons=true']);
   });
 
   it('marks presets, third-party rows and the inverted switch', () => {

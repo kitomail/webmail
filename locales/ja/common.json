@@ -583,7 +583,9 @@
       "previous": "前のページ",
       "next": "次のページ",
       "position": "{more, select, yes {{pages} ページ以上中 {page} ページ目} other {{pages} ページ中 {page} ページ目}}"
-    }
+    },
+    "no_more_emails": "読み込むメールがありません",
+    "group_by_date": "日付でグループ化"
   },
   "category_tab_strip": {
     "earlier": "前のカテゴリ",
@@ -597,7 +599,8 @@
     "moved_to_trash": "ゴミ箱に移動しました",
     "moved_to": "{mailbox}に移動しました",
     "moved_count_to": "{count, plural, other {#件のメールを{mailbox}に移動しました}}",
-    "new_folder_title": "新しいフォルダー"
+    "new_folder_title": "新しいフォルダー",
+    "new_subfolder_title": "新しいサブフォルダー"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {#件の会話をアーカイブしました}}",
@@ -1761,7 +1764,9 @@
     "hours_ago": "{count}時間前",
     "hours_ago_plural": "{count}時間前",
     "days_ago": "{count}日前",
-    "days_ago_plural": "{count}日前"
+    "days_ago_plural": "{count}日前",
+    "this_month": "今月",
+    "this_week": "今週"
   },
   "language": {
     "title": "言語",
@@ -4439,7 +4444,9 @@
     "mark_all_confirm": "個人アカウントのすべての未読メッセージを既読にしますか？元に戻せません。",
     "name_in": "{parent} の新しいフォルダー",
     "name_rename": "{name} の新しい名前",
-    "name_taken": "この名前のフォルダーは既にあります。"
+    "name_taken": "この名前のフォルダーは既にあります。",
+    "prompt_new_subfolder": "新しいサブフォルダーの名前を入力してください。",
+    "prompt_rename": "このフォルダーの新しい名前を入力してください。"
   },
   "mail_p2_folders": {
     "all_folders": "すべてのフォルダー",
@@ -5027,7 +5034,13 @@
       "online_service_url": "アドレス",
       "anniversary_date": "日付",
       "anniversary_kind": "種類",
-      "personal_info_kind": "種類"
+      "personal_info_kind": "種類",
+      "discard_title": "変更を破棄しますか？",
+      "discard_message": "変更はまだ保存されていません。",
+      "discard": "破棄",
+      "keep_editing": "編集を続ける",
+      "addresses": "住所",
+      "section_address_book": "アドレス帳"
     },
     "groups": {
       "create": "新しいグループ",
@@ -5051,7 +5064,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "グループ内の連絡先は残ります。"
+      "contacts_kept": "グループ内の連絡先は残ります。",
+      "delete_message": "グループは削除されます。グループ内の連絡先は残ります。"
     },
     "import": {
       "title": "連絡先をインポート",
@@ -5086,7 +5100,8 @@
       "adding_contacts": "{count, plural, other {#件の連絡先}}を追加",
       "moving_contacts": "{count, plural, other {#件の連絡先}}を移動",
       "added_to_group": "連絡先をグループに追加しました",
-      "clear": "選択を解除"
+      "clear": "選択を解除",
+      "delete": "削除"
     },
     "toast": {
       "created": "連絡先を作成しました",
@@ -5147,7 +5162,8 @@
     },
     "open_categories": "カテゴリを開く",
     "row_actions": "{name} の操作",
-    "category_taken": "この名前のカテゴリは既にあります。"
+    "category_taken": "この名前のカテゴリは既にあります。",
+    "delete_details_message": "メールアドレス、電話番号、メモなど、すべての情報が削除されます。この操作は元に戻せません。"
   },
   "ux_pim_contact": {
     "context_private": "自宅",
@@ -5290,7 +5306,8 @@
       "expand": "拡大",
       "restore_size": "元のサイズに戻す",
       "find_a_time": "時間を探す",
-      "description_example": "議題、リンク、メモ"
+      "description_example": "議題、リンク、メモ",
+      "all_day_event": "終日の予定"
     },
     "participants": {
       "availability": {
@@ -5328,7 +5345,8 @@
       "limit_warning": "参加者が主催者を含めて{max, plural, other {#人}}を超えています。サーバーがこの予定の保存を拒否する可能性があります。管理者が上限を引き上げることができます。",
       "count": "{count}人の参加者",
       "optional": "任意",
-      "optional_role": "任意"
+      "optional_role": "任意",
+      "respond_below": "以下のボタンで返答してください"
     },
     "recurrence": {
       "title": "繰り返し",
@@ -5412,7 +5430,11 @@
       "delete_all_tasks": "すべてのタスクを削除"
     },
     "discard": {
-      "done": "変更を破棄しました"
+      "done": "変更を破棄しました",
+      "title": "変更を破棄しますか？",
+      "message": "変更はまだ保存されていません。",
+      "keep": "編集を続ける",
+      "confirm": "破棄"
     },
     "delete_dialog": {
       "event_title": "予定を削除しますか？",
@@ -5421,7 +5443,8 @@
       "task_message": "「{title}」を削除します。元に戻すことはできません。",
       "subscription_title": "カレンダーの購読を解除しますか？",
       "confirm": "削除",
-      "others_cancellation": "{count, plural, other {他の参加者{count}人にキャンセルが通知されます。}}"
+      "others_cancellation": "{count, plural, other {他の参加者{count}人にキャンセルが通知されます。}}",
+      "task_title": "タスクを削除しますか？"
     },
     "attachments": {
       "title": "添付ファイル",
@@ -5856,7 +5879,8 @@
     "caldav_title": "他のアプリ用のアドレス (CalDAV)",
     "caldav_hint": "このアドレスを Thunderbird、Apple カレンダー、DAVx⁵ に追加すると、カレンダーが同期されます。",
     "caldav_shared_by": "{name} が共有:",
-    "freebusy_description": "共有した相手には予定がある時間だけが見え、予定の内容は見えません。「時間を探す」で使われます。"
+    "freebusy_description": "共有した相手には予定がある時間だけが見え、予定の内容は見えません。「時間を探す」で使われます。",
+    "rename_confirm": "名前を変更"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "リスト",
@@ -6192,7 +6216,10 @@
     "fit_width": "幅に合わせる",
     "pdf_password": "この PDF はパスワードで保護されています。",
     "pdf_damaged": "このPDFは破損しているため表示できません。",
-    "always_open_account": "常にこのアカウントを開く"
+    "always_open_account": "常にこのアカウントを開く",
+    "rename_title": "名前を変更",
+    "sidebar_hint": "フォルダーにスターを付けたりファイルを開いたりすると、ここに表示されます。",
+    "selection_actions": "選択したアイテムの操作"
   },
   "ux_pim_files": {
     "conflict_title": "{name} は既に存在します。",
@@ -8323,7 +8350,8 @@
       "edit": "アドレスを編集",
       "modal_title": "あなたのメールアドレス",
       "offer_new_mail": "新規メールで選択肢に表示。オフ: このアドレス宛てのメールへの返信にのみ使います。",
-      "offer_new_mail_named": "{address} を新規メールで選択肢に表示"
+      "offer_new_mail_named": "{address} を新規メールで選択肢に表示",
+      "label": "あなたのアドレス"
     },
     "signatures": {
       "title": "署名",

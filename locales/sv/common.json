@@ -583,7 +583,9 @@
       "previous": "Föregående sida",
       "next": "Nästa sida",
       "position": "{more, select, yes {Sida {page} av {pages} eller fler} other {Sida {page} av {pages}}}"
-    }
+    },
+    "no_more_emails": "Inga fler e-postmeddelanden att läsa in",
+    "group_by_date": "Gruppera efter datum"
   },
   "category_tab_strip": {
     "earlier": "Föregående kategorier",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Flyttat till papperskorgen",
     "moved_to": "Flyttat till {mailbox}",
     "moved_count_to": "{count, plural, one {# e-postmeddelande flyttat till {mailbox}} other {# e-postmeddelanden flyttade till {mailbox}}}",
-    "new_folder_title": "Ny mapp"
+    "new_folder_title": "Ny mapp",
+    "new_subfolder_title": "Ny undermapp"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# konversation arkiverad} other {# konversationer arkiverade}}",
@@ -1766,7 +1769,9 @@
     "hours_ago": "{count} timme sedan",
     "hours_ago_plural": "{count} timmar sedan",
     "days_ago": "{count} dag sedan",
-    "days_ago_plural": "{count} dagar sedan"
+    "days_ago_plural": "{count} dagar sedan",
+    "this_month": "Den här månaden",
+    "this_week": "Den här veckan"
   },
   "language": {
     "title": "Språk",
@@ -4444,7 +4449,9 @@
     "mark_all_confirm": "Markera alla olästa meddelanden i ditt personliga konto som lästa? Det går inte att ångra.",
     "name_in": "Ny mapp i {parent}",
     "name_rename": "Nytt namn på {name}",
-    "name_taken": "Det finns redan en mapp med det namnet."
+    "name_taken": "Det finns redan en mapp med det namnet.",
+    "prompt_new_subfolder": "Ange ett namn för den nya undermappen.",
+    "prompt_rename": "Ange ett nytt namn för mappen."
   },
   "mail_p2_folders": {
     "all_folders": "Alla mappar",
@@ -5034,7 +5041,13 @@
       "online_service_url": "Adress",
       "anniversary_date": "Datum",
       "anniversary_kind": "Tillfälle",
-      "personal_info_kind": "Typ"
+      "personal_info_kind": "Typ",
+      "discard_title": "Ignorera ändringarna?",
+      "discard_message": "Dina ändringar har inte sparats.",
+      "discard": "Ignorera",
+      "keep_editing": "Fortsätt redigera",
+      "addresses": "Adresser",
+      "section_address_book": "Adressbok"
     },
     "groups": {
       "create": "Ny grupp",
@@ -5058,7 +5071,8 @@
       "send_email_cc": "Kopia",
       "send_email_bcc": "Hemlig kopia",
       "no_member_emails": "Den här gruppen har inga medlemmar med en e-postadress.",
-      "contacts_kept": "Kontakterna i den behålls."
+      "contacts_kept": "Kontakterna i den behålls.",
+      "delete_message": "Gruppen tas bort. Kontakterna i den behålls."
     },
     "import": {
       "title": "Importera kontakter",
@@ -5093,7 +5107,8 @@
       "adding_contacts": "Lägger till {count, plural, one {1 kontakt} other {# kontakter}}",
       "moving_contacts": "Flyttar {count, plural, one {1 kontakt} other {# kontakter}}",
       "added_to_group": "Kontakter lades till i gruppen",
-      "clear": "Rensa markeringen"
+      "clear": "Rensa markeringen",
+      "delete": "Ta bort"
     },
     "toast": {
       "created": "Kontakten skapades",
@@ -5152,7 +5167,8 @@
       "open": "Öppna kontakten",
       "menu": "Öppna kontaktens meny"
     },
-    "category_taken": "Det finns redan en kategori med det namnet."
+    "category_taken": "Det finns redan en kategori med det namnet.",
+    "delete_details_message": "E-postadresser, telefonnummer, anteckningar och alla andra uppgifter tas bort. Det går inte att ångra."
   },
   "ux_pim_contact": {
     "context_private": "Hem",
@@ -5295,7 +5311,8 @@
       "expand": "Expandera",
       "restore_size": "Återställ",
       "find_a_time": "Hitta en tid",
-      "description_example": "Dagordning, länkar, anteckningar"
+      "description_example": "Dagordning, länkar, anteckningar",
+      "all_day_event": "Heldagshändelse"
     },
     "participants": {
       "availability": {
@@ -5333,7 +5350,8 @@
       "limit_warning": "Fler än {max, plural, one {# deltagare} other {# deltagare}}, inklusive organisatören: servern kan vägra att spara händelsen. En administratör kan höja gränsen.",
       "count": "{count, plural, one {# deltagare} other {# deltagare}}",
       "optional": "Valfri",
-      "optional_role": "valfri"
+      "optional_role": "valfri",
+      "respond_below": "Svara med knapparna nedan"
     },
     "recurrence": {
       "title": "Upprepning",
@@ -5417,7 +5435,11 @@
       "delete_all_tasks": "Ta bort alla uppgifter"
     },
     "discard": {
-      "done": "Ändringarna ignorerades"
+      "done": "Ändringarna ignorerades",
+      "title": "Ignorera ändringarna?",
+      "message": "Dina ändringar har inte sparats.",
+      "keep": "Fortsätt redigera",
+      "confirm": "Ignorera"
     },
     "delete_dialog": {
       "event_title": "Ta bort händelse?",
@@ -5426,7 +5448,8 @@
       "task_message": "”{title}” tas bort. Det går inte att ångra.",
       "subscription_title": "Avsluta prenumeration på kalender?",
       "confirm": "Ta bort",
-      "others_cancellation": "{count, plural, one {Den andra deltagaren får en avbokning.} other {De {count} andra deltagarna får en avbokning.}}"
+      "others_cancellation": "{count, plural, one {Den andra deltagaren får en avbokning.} other {De {count} andra deltagarna får en avbokning.}}",
+      "task_title": "Ta bort uppgift?"
     },
     "attachments": {
       "title": "Bilagor",
@@ -5861,7 +5884,8 @@
     "caldav_title": "Adress för andra appar (CalDAV)",
     "caldav_hint": "Lägg till den här adressen i Thunderbird, Apple Kalender eller DAVx⁵ för att synkronisera dina kalendrar.",
     "caldav_shared_by": "Delad av {name}:",
-    "freebusy_description": "Den du delar med ser när du är upptagen, inte vad dina händelser är. Hitta en tid använder det."
+    "freebusy_description": "Den du delar med ser när du är upptagen, inte vad dina händelser är. Hitta en tid använder det.",
+    "rename_confirm": "Byt namn"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lista",
@@ -6554,7 +6578,10 @@
     "fit_width": "Anpassa till bredden",
     "pdf_password": "Den här PDF-filen är skyddad med ett lösenord.",
     "pdf_damaged": "Den här PDF-filen är skadad och kan inte visas.",
-    "always_open_account": "Öppna alltid det här kontot"
+    "always_open_account": "Öppna alltid det här kontot",
+    "rename_title": "Byt namn",
+    "sidebar_hint": "Stjärnmärk mappar och öppna filer för att hitta dem här.",
+    "selection_actions": "Åtgärder för markerade objekt"
   },
   "ux_pim_files": {
     "conflict_title": "{name} finns redan.",
@@ -8328,7 +8355,8 @@
       "edit": "Redigera adress",
       "modal_title": "Dina e-postadresser",
       "offer_new_mail": "Erbjud för ny e-post. Av: används bara för att svara på e-post som skickats till den här adressen.",
-      "offer_new_mail_named": "Erbjud {address} för ny e-post"
+      "offer_new_mail_named": "Erbjud {address} för ny e-post",
+      "label": "Dina adresser"
     },
     "signatures": {
       "title": "Signaturer",

@@ -99,7 +99,7 @@ describe('gestures with the motion building block (kitomail r5l, 17.12.2026)', (
     expect(img.style.transition).toBe('');
     fireEvent.pointerUp(box, { pointerId: 1, button: 0, clientX: 400, clientY: 100, pointerType: 'mouse' });
     expect(x()).toBe(100);
-    expect(img.style.transition).toBe('transform 350ms cubic-bezier(.32,.72,0,1)');
+    expect(img.style.transition).toBe('transform 350ms cubic-bezier(0.32, 0.72, 0, 1)');
     raf.mockRestore(); w.mockRestore(); h.mockRestore();
   });
 });

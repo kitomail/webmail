@@ -9,7 +9,7 @@ import {
   ContextMenuSeparator,
   ContextMenuSubMenu,
 } from "@/components/ui/context-menu";
-import { Calendar as CalendarIcon, CalendarDue, CalendarX, Check, Eye, FolderInput, RotateCcw, Subtask, Sun, Trash2, CalendarDot, CalendarWeek } from "@/components/icons";
+import { Calendar as CalendarIcon, CalendarDue, CalendarX, Check, Eye, RotateCcw, Subtask, Sun, Trash2, CalendarDot, CalendarWeek } from "@/components/icons";
 import {
   displayNow,
   getEffectiveTimeZone,
@@ -20,6 +20,7 @@ import { taskDueDisplayDate } from "@/lib/calendar-tasks";
 import { isRecurringTask } from "@/lib/calendar-task-scope";
 import type { Calendar, CalendarTask } from "@/lib/jmap/types";
 import { useCollectionNames } from "@/hooks/use-collection-names";
+import { MoveIcon } from "@/components/kitomail/phone-icon";
 
 /** What the menu's Due date items set: a day, or no date. */
 export type TaskDueChoice = "today" | "tomorrow" | "next-week" | "none";
@@ -98,7 +99,7 @@ export function TaskContextMenu({ task, position, isOpen, onClose, menuRef, onOp
         </ContextMenuSubMenu>
       )}
       {onMoveTo && moveTargets.length > 1 && (
-        <ContextMenuSubMenu icon={FolderInput} label={tPc("move_to_list")} testId="task-menu-move">
+        <ContextMenuSubMenu icon={MoveIcon} label={tPc("move_to_list")} testId="task-menu-move">
           {moveTargets.map((list) => (
             <ContextMenuCheckItem
               key={list.id}

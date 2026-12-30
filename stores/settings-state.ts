@@ -1,3 +1,4 @@
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import type { OwnLayout, ThemeLayout } from '@/lib/theme-layout';
 import { DEFAULT_TABLE_COLUMNS, type TableColumn } from '@/lib/table-columns';
 import type { Density } from '@/lib/density';
@@ -745,7 +746,7 @@ export const DEFAULT_SETTINGS = {
   markReadOnReply: true,
   deleteAction: 'trash' as DeleteAction,
   permanentlyDeleteJunk: false,
-  confirmBulkDelete: false,
+  confirmBulkDelete: KITOMAIL_FEATURES.bulkDeleteAsks,
   messageDoubleClick: 'reading-pane' as MessageDoubleClick,
   returnToListAfterAction: true,
   clearSearchOnFolderChange: false,
@@ -814,7 +815,8 @@ export const DEFAULT_SETTINGS = {
   showWeekNumbers: false,
   calendarFreeScroll: true,
   calendarHoverPreview: 'delay-500ms' as CalendarHoverPreview,
-  mapsProvider: 'google' as MapsProvider,
+  // kitomail (30.12.2026): OpenStreetMap, not Google. Shown only where third-party traffic is on.
+  mapsProvider: 'openstreetmap' as MapsProvider,
   defaultEventLength: DEFAULT_EVENT_LENGTH as EventLength,
   calendarLimitHours: true,
   calendarDayStartHour: 8,
@@ -902,7 +904,7 @@ export const DEFAULT_SETTINGS = {
   // Unified Mailbox
   enableUnifiedMailbox: false,
   includeGroupInUnified: true,
-  unifiedCrossAccount: true,
+  unifiedCrossAccount: KITOMAIL_FEATURES.unifiedAcrossAccounts,
 
   customUnifiedFolders: {},
   allMailFolderIds: {} as Record<string, string[]>,

@@ -19,6 +19,8 @@ import { useEmailStore } from '@/stores/email-store';
 import { hiddenSharedMailIds, setSharedMailAccountHidden } from '@/lib/shared-mail-visibility';
 import { sharedMailOrderIds, sortSharedMailAccounts } from '@/lib/shared-mail-order';
 import { localizeMailboxName } from '@/lib/mailbox-label';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoSelectValue } from '@/components/kitomail/kito-choice';
 
 /**
  * The Appearance page's Layout section: where the interface, the reading
@@ -137,13 +139,13 @@ export function LayoutSection() {
 export function SidebarSection() {
   const t = useTranslations('settings.appearance');
   const tP3 = useTranslations('mail_p3_conv');
-  const { sidebarAccountSwitcher, showRailAccountList, colorfulSidebarIcons, showFolderTotalCount, interfaceLayout, updateSetting } = useSettingsStore();
+  const { sidebarAccountSwitcher, showRailAccountList, showFolderTotalCount, interfaceLayout, updateSetting } = useSettingsStore();
   const accounts = useAccountStore(s => s.accounts);
   const multiAccount = accounts.length > 1;
   const { isSettingLocked, isSettingHidden } = usePolicyStore();
 
   // With each of its rows hidden by the admin, the section has nothing to show.
-  if (isSettingHidden('sidebarAccountSwitcher') && isSettingHidden('colorfulSidebarIcons') &&
+  if (isSettingHidden('sidebarAccountSwitcher') &&
     (interfaceLayout === 'mountain-view' || isSettingHidden('showFolderTotalCount')) &&
     (!multiAccount || isSettingHidden('showRailAccountList'))) return null;
   return (
@@ -157,14 +159,7 @@ export function SidebarSection() {
       </SettingItem>
       )}
 
-      {!isSettingHidden('colorfulSidebarIcons') && (
-      <SettingItem label={t('colorful_sidebar_icons.label')} description={t('colorful_sidebar_icons.description')} locked={isSettingLocked('colorfulSidebarIcons')}>
-        <ToggleSwitch
-          checked={colorfulSidebarIcons}
-          onChange={(checked) => updateSetting('colorfulSidebarIcons', checked)}
-        />
-      </SettingItem>
-      )}
+      {/* kitomail: no coloured sidebar icons (decided 08.12.2026), so no switch for them. */}
 
       {/* Mountain View shows one count per folder, whatever this says (#1692):
           the unread count, or the total where the folder's own counter is set to it. */}
@@ -221,6 +216,17 @@ export function MultipleAccountsSection() {
       .map(n => ({ id: n.accountId!, name: n.name }));
   }, [mailboxes, sharedMailAccountOrder, activeAccountId]);
   const connectedAccountCount = useMemo(() => accounts.filter(a => a.isConnected).length, [accounts]);
+  const phone = useKitoPhone();
+  const accountMarker = tintListRowsByAccount ? 'tint' : showAccountDot ? 'dot' : 'none';
+  const setAccountMarker = (value: string) => {
+    updateSetting('tintListRowsByAccount', value === 'tint');
+    updateSetting('showAccountDot', value === 'dot');
+  };
+  const accountMarkerOptions = [
+    { value: 'dot', label: t('account_marker.dot') },
+    { value: 'tint', label: t('account_marker.tint') },
+    { value: 'none', label: t('account_marker.none') },
+  ];
   const unifiedCrossAccountAllowed = isFeatureEnabled('unifiedCrossAccountEnabled');
   // Unified Mailbox entries (All mail / Unread / Starred), each gated independently
   // by the admin. Scope (single account vs. cross-account) is governed by
@@ -276,7 +282,9 @@ export function MultipleAccountsSection() {
     <SettingsSection id="accounts" title={t('sections.accounts')} description={t('sections.accounts_description')}>
       {!isSettingHidden('enableUnifiedMailbox') && (
         <SettingItem
-          label={t('unified_mailbox.label')}
+          // kitomail (09.12.2026, variant A): "Alle Konten" - Bulwark's own name for this view in the
+          // sidebar; "Gemeinsames Postfach" read like a shared mailbox.
+          label={tSidebar('all_accounts')}
           description={t('unified_mailbox.description')}
           locked={isSettingLocked('enableUnifiedMailbox')}
         >
@@ -402,18 +410,19 @@ export function MultipleAccountsSection() {
           toggles that override each other. */}
       {connectedAccountCount > 1 && !accountMarkerHidden && (
         <SettingItem label={t('account_marker.label')} description={t('account_marker.description')} locked={accountMarkerLocked}>
-          <RadioGroup
-            value={tintListRowsByAccount ? 'tint' : showAccountDot ? 'dot' : 'none'}
-            onChange={(value) => {
-              updateSetting('tintListRowsByAccount', value === 'tint');
-              updateSetting('showAccountDot', value === 'dot');
-            }}
-            options={[
-              { value: 'dot', label: t('account_marker.dot') },
-              { value: 'tint', label: t('account_marker.tint') },
-              { value: 'none', label: t('account_marker.none') },
-            ]}
-          />
+          {/* kitomail (Style Guide, Auswahl, 21.12.2026): on a phone a choice row like General -
+              the chosen option grey with a chevron, the phone's own menu - not three buttons. */}
+          {phone ? (
+            <KitoSelectValue
+              value={accountMarker}
+              onChange={setAccountMarker}
+              options={accountMarkerOptions}
+              ariaLabel={t('account_marker.label')}
+              testId="kito-account-marker"
+            />
+          ) : (
+            <RadioGroup value={accountMarker} onChange={setAccountMarker} options={accountMarkerOptions} />
+          )}
         </SettingItem>
       )}
 

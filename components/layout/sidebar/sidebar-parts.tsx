@@ -134,6 +134,7 @@ export function renderSidebarHeading({
   return (
     <div
       {...rowProps}
+      data-kito-section=""
       className={cn(
         "group",
         SIDEBAR_HEADING,
@@ -265,6 +266,7 @@ export function SidebarItem({
       data-nav-row=""
       data-folder-row=""
       data-mv-nav-row=""
+      data-kito-row=""
       data-depth={depth}
       data-selected={isSelected ? "true" : undefined}
       style={SIDEBAR_ROW_STYLE}

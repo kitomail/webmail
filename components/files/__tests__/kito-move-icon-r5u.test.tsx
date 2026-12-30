@@ -9,7 +9,7 @@ vi.mock('@/hooks/use-media-query', async (o) => ({ ...(await o<typeof import('@/
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
 const { MoveTo } = await import('@/components/icons');
-const { FilesHeader } = await import('../files-header');
+const { KitoFilesHead } = await import('../kito-files-head');
 
 afterEach(() => cleanup());
 
@@ -21,9 +21,9 @@ describe('the Move to icon', () => {
 
   it('is used by the bar in Files on the phone, next to Download', () => {
     const noop = vi.fn();
-    render(<FilesHeader crumbs={[{ id: null, name: 'my_files', path: '/' }]} onNavigateCrumb={noop} onDropOnCrumb={noop} onMenuClick={noop}
+    render(<KitoFilesHead crumbs={[{ id: null, name: 'my_files', path: '/' }]} onNavigateCrumb={noop} onMenuClick={noop}
       searchQuery="" onSearchChange={noop} searchInputRef={{ current: null }} sortKey="name" sortDir="asc" onSortChange={noop} viewMode="grid"
-      onViewModeChange={noop} showDetails={false} onToggleDetails={noop} clipboardCount={0} onPaste={noop} onRefresh={noop} isLoading={false} compact
+      onViewModeChange={noop} clipboardCount={0} onPaste={noop} onRefresh={noop} isLoading={false}
       selection={{ count: 1, fileCount: 1, canOpen: true, canRename: true, canShare: true, onOpen: noop, onDownload: noop, onShare: noop, onRename: noop, onMoveTo: noop, onCut: noop, onCopy: noop, onDelete: noop, onClear: noop, onSelectAll: noop, pluginFiles: [] } as never} />);
     const move = screen.getByRole('button', { name: 'move_to' });
     expect(move.querySelector('svg')!.getAttribute('class')).toContain('tabler-icon-file-arrow-right');

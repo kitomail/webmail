@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, GripVertical, Plus, Star, ChevronRight, ChevronUp, ChevronDown, X, ExternalLink, AlertTriangle } from '@/components/icons';
 import { useListReorder, type ListRowDragProps } from '@/hooks/use-list-reorder';
@@ -31,6 +31,19 @@ import { useConfig } from '@/hooks/use-config';
 import { passSignOutGates } from '@/lib/sign-out-cleanup';
 import { goToSettings } from './settings-link-row';
 import { moveItem } from '@/lib/move-item';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCard, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { IdentityManagerModal } from '@/components/identity/identity-manager-modal';
+import { SignatureDetailsSection } from './signature-details-section';
+import { useIdentityStore } from '@/stores/identity-store';
+
+/** kitomail: an address may break only after the @ (Style Guide „Konto“), never inside a word. */
+function atBreak(address: string) {
+  const at = address.indexOf('@');
+  if (at < 0) return address;
+  return <><span data-kito-nobreak="">{address.slice(0, at + 1)}</span><wbr /><span data-kito-nobreak="">{address.slice(at + 1)}</span></>;
+}
 
 function hostnameOf(serverUrl: string): string {
   try { return toUnicodeDomain(new URL(serverUrl).hostname); } catch { return serverUrl; }
@@ -59,6 +72,10 @@ export function AccountSettings() {
   const switchAccount = useAuthStore((s) => s.switchAccount);
   const setManagedAccount = useManagedAccountStore((s) => s.setManagedAccount);
   const archiveEnabled = usePolicyStore((s) => s.isFeatureEnabled('accountArchiveEnabled')) && !IS_LITE && !isDemoMode;
+  const phone = useKitoPhone();
+  const tAddr = useTranslations('uxs2_ident.addresses');
+  const identityCount = useIdentityStore((s) => s.identities.length);
+  const [addressesOpen, setAddressesOpen] = useState(false);
 
   // Shared/group accounts delegated to this session (excludes the user's own
   // primary account). These can be drilled into for scoped settings editing.
@@ -105,7 +122,8 @@ export function AccountSettings() {
   };
 
   const handleAddAccount = () => {
-    router.push(`/login?mode=add-account` as never);
+    // kitomail: Cancel on the sign-in page comes back here, not to the mail.
+    router.push(`/login?mode=add-account&return=settings` as never);
   };
 
   // Enter scoped settings mode for a shared/group account: set the managed
@@ -117,8 +135,49 @@ export function AccountSettings() {
     goToSettings(tab);
   };
 
+  // kitomail (Style Guide „Account“ + „Konto“, 09.12.2026, variant C): on the phone one card -
+  // a head row with the own avatar, name and address, then Your name (typed in the row),
+  // Email address (two lines, never cut), Storage usage and Your addresses ›. Logged-in
+  // accounts and Multiple accounts below stay as they are.
+  const kitoProfile = (
+    <div data-kito-sec="" data-kito-account="">
+      <KitoCard testId="kito-account-card">
+        <div data-kito-row="" data-kito-row-static="" data-kito-account-head="">
+          <span data-kito-account-avatar="" aria-hidden="true">
+            <Avatar name={displayName || email || ''} email={email || undefined} size="lg" disableFavicon />
+          </span>
+          <span data-kito-row-label="">
+            <span data-kito-account-name="">{displayName || (email ? toUnicodeEmail(email) : tCommon('unknown'))}</span>
+            {email && <span data-kito-row-sub="" dir="ltr" data-kito-account-email="">{atBreak(toUnicodeEmail(email))}</span>}
+          </span>
+        </div>
+        <YourNameRow fallbackName={displayName} kito />
+        <div data-kito-row="" data-kito-row-static="" data-kito-row-two="" data-search-label={t('email.label')}>
+          <span data-kito-row-label="">
+            <span>{t('email.label')}</span>
+            <span data-kito-row-sub="" dir="ltr" data-kito-account-email="">{email ? atBreak(toUnicodeEmail(email)) : tCommon('unknown')}</span>
+          </span>
+        </div>
+        {quota && quota.total > 0 && (
+          <div data-kito-row="" data-kito-row-static="" data-kito-row-two="" data-search-label={t('storage.label')} data-testid="kito-account-storage">
+            <span data-kito-row-label="">
+              <span>{t('storage.label')}</span>
+              <span data-kito-row-sub="">{t('storage.used', { used: formatFileSize(quota.used), total: formatFileSize(quota.total) })}</span>
+            </span>
+            <span data-kito-row-value="">{t('storage.percentage', { percent: quotaPercentage })}</span>
+          </div>
+        )}
+        <KitoRowButton label={tAddr('label')} value={tAddr('count', { count: identityCount })} searchLabel={tAddr('label')}
+          onClick={() => setAddressesOpen(true)} testId="kito-account-addresses" />
+      </KitoCard>
+      <SignatureDetailsSection />
+      <IdentityManagerModal isOpen={addressesOpen} onClose={() => setAddressesOpen(false)} />
+    </div>
+  );
+
   return (
     <div className="space-y-8">
+      {phone ? kitoProfile : (<>
       <SettingsSection id="profile" title={t('title')} description={t('description')}>
         {/* One name: the primary address's, what recipients see (settings-p2-2).
             Stalwart's principal description is an admin's field and isn't shown. */}
@@ -136,6 +195,9 @@ export function AccountSettings() {
           </SettingItem>
         )}
 
+        {/* kitomail: password sign-in on one server for everyone, so the
+            sign-in method and server address rows stay hidden. */}
+        {KITOMAIL_FEATURES.serverDetails && (<>
         {/* Authentication Method */}
         <SettingItem label={t('auth_method_label')}>
           <div className="flex flex-col items-end gap-1 text-end">
@@ -165,6 +227,7 @@ export function AccountSettings() {
             {serverUrl || tCommon('unknown')}
           </span>
         </SettingItem>
+        </>)}
 
         {/* Storage */}
         {quota && quota.total > 0 && (
@@ -203,6 +266,7 @@ export function AccountSettings() {
       </SettingsSection>
 
       <EmailAddressesSection />
+      </>)}
 
       {/* Logged-in accounts list */}
       {accounts.length > 0 && (
@@ -330,6 +394,7 @@ function AccountRow({
   onSetDefault,
   onRemove,
 }: AccountRowProps) {
+  const phone = useKitoPhone();
   const t = useTranslations('settings.account');
   const tSidebar = useTranslations('sidebar');
   return (
@@ -385,7 +450,7 @@ function AccountRow({
             {toUnicodeEmail(text.title)}
           </span>
           {account.isDefault && (
-            <Star className="w-3 h-3 flex-shrink-0 fill-current text-muted-foreground" aria-label={t('accounts.default_badge')} />
+            <Star className={phone ? "w-3 h-3 text-amber-500 flex-shrink-0 fill-amber-500" : "w-3 h-3 flex-shrink-0 fill-current text-muted-foreground"} aria-label={t('accounts.default_badge')} />
           )}
         </div>
         {text.subtitle && (

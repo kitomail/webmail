@@ -12,6 +12,7 @@ import { isDesktopApp } from "@/lib/desktop/bridge";
 import { IconButton } from "@/components/ui/icon-button";
 import { getAttachmentDisplayName, splitFileName } from "@/lib/attachment-name";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { formatFileSize } from "@/lib/file-size";
 import { noMediaSavingProps } from "@/lib/device-frame";
 import { ROW_ITEM_ATTR, ROW_MORE_ATTR, useFirstRowLimit } from "@/hooks/use-first-row-limit";
@@ -140,6 +141,9 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
   const tDesktop = useTranslations("desktopUi.attachment");
   const tEdit = useTranslations("desktopEdit");
   const tRename = useTranslations("attachment_rename");
+  // kitomail: on the phone the cards of the Style Guide - the line above also over one file, no menu on a long press.
+  const kitoPhone = useKitoPhone();
+  const RenameIcon = kitoPhone ? Pencil : CursorText;
   const menu = useContextMenu<T>();
   const target = useMenuTarget(menu);
   const [desktopMenu, setDesktopMenu] = useState(false);
@@ -210,7 +214,7 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
             )}
             {!downloadsOff && onRename && shows("rename") && (
               <IconButton label={tRename("rename_named", { name })} title={tRename("rename")} className="text-muted-foreground hover:text-foreground" onClick={() => onRename(attachment)}>
-                <CursorText className="h-4 w-4" />
+                <RenameIcon className="h-4 w-4" />
               </IconButton>
             )}
             {pluginMenu?.(attachment)}
@@ -251,7 +255,7 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
     >
       {/* One file: its tile already shows its name and size, so a summary
           line saying "1 attachment" with the same size adds nothing. */}
-      {(bar || attachments.length > 1 || downloadsOff) && (
+      {(bar || kitoPhone || attachments.length > 1 || downloadsOff) && (
       <div className="flex min-h-8 shrink-0 items-center gap-3" data-attachment-bar-line={bar ? "" : undefined}>
         {bar ? (
           <button
@@ -314,7 +318,7 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
       {(!bar || expanded) && (
       <div ref={row.ref} id={bar ? listId : undefined} className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2", bar && "min-h-0 overflow-y-auto pb-1.5 pt-1.5")} data-testid="reader-attachments-row" data-attachment-bar-files={bar ? "" : undefined}>
         {shown.map((attachment) => (
-          <div key={attachment.id} {...{ [ROW_ITEM_ATTR]: "" }} className="flex min-w-0 flex-col gap-1" {...(locked(attachment) ? {} : target(attachment))}>
+          <div key={attachment.id} {...{ [ROW_ITEM_ATTR]: "" }} className="flex min-w-0 flex-col gap-1" {...(locked(attachment) || kitoPhone ? {} : target(attachment))}>
             {renderItem
               ? renderItem(attachment, (drag) => tile(attachment, drag))
               : tile(attachment, NO_DRAG)}

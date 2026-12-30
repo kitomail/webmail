@@ -30,6 +30,7 @@ import type { CalendarEvent } from '@/lib/jmap/types';
 import type { CalendarAlertView } from '@/lib/plugin-types';
 import { calendarHooks } from '@/lib/plugin-hooks';
 import { changesAnyType, subscribePushStateChanges } from '@/lib/push-events';
+import { useKitoFarReminders } from './use-kito-far-reminders';
 
 const CHECK_INTERVAL_MS = 60 * 1000;
 const PROACTIVE_FETCH_HOURS = 24;
@@ -103,6 +104,9 @@ export function useCalendarAlerts() {
 
   const lastProactiveFetchRef = useRef<number>(0);
   const proactiveEventsRef = useRef<CalendarEvent[]>([]);
+  // kitomail: reminders more than a day ahead; and none of the previous account's events.
+  const farEventsRef = useKitoFarReminders(client, isAuthenticated && supportsCalendar && calendarNotificationsEnabled);
+  useEffect(() => () => { proactiveEventsRef.current = []; lastProactiveFetchRef.current = 0; }, [client]);
   const shownKeysRef = useRef<Set<string>>(new Set());
   // Wakes the check at the next reminder's fire time (#1349).
   const wakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -141,7 +145,7 @@ export function useCalendarAlerts() {
     try {
       const now = Date.now();
       const acknowledgedKeys = new Set(Object.keys(acknowledgedAlerts));
-      const allEvents = [...events, ...proactiveEventsRef.current];
+      const allEvents = [...events, ...proactiveEventsRef.current, ...farEventsRef.current];
       // A minute-tick alone showed reminders up to a minute late.
       const nextFire = getNextAlertFireTime(allEvents, enableCalendarTasks ? storeTasks : [], calendars, now, floatingZone);
       if (nextFire !== null) {
@@ -241,7 +245,7 @@ export function useCalendarAlerts() {
   }, [
     calendarNotificationsEnabled, calendarNotificationSound,
     isAuthenticated, activeAccountId, events, calendars, acknowledgedAlerts,
-    acknowledgeAlert, addToast, t, locale, enableCalendarTasks, storeTasks, tellOutsideTheWindow, floatingZone,
+    acknowledgeAlert, addToast, t, locale, enableCalendarTasks, storeTasks, tellOutsideTheWindow, floatingZone, farEventsRef,
   ]);
   checkAlertsRef.current = checkAlerts;
 

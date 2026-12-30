@@ -18,7 +18,10 @@ vi.mock('next-intl', () => {
     useFormatter: () => ({ dateTime: (d: Date | string) => String(d), relativeTime: (d: Date | string) => String(d), number: (n: number) => String(n) }),
   };
 });
-vi.mock('../participant-availability', () => ({ ParticipantAvailability: () => null }));
+vi.mock('../participant-availability', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../participant-availability')>()),
+  ParticipantAvailability: () => null,
+}));
 
 const alert = (offset: string, action: 'display' | 'email' = 'display'): CalendarEventAlert =>
   ({ '@type': 'Alert', trigger: { '@type': 'OffsetTrigger', offset, relativeTo: 'start' }, action, acknowledged: null, relatedTo: null });

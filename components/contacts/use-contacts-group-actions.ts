@@ -1,5 +1,7 @@
 "use client";
 
+import { isKitoPhone } from "@/hooks/use-kito-phone";
+import { askKitoComposeBack } from "@/lib/kito-steps";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { savePendingMailto } from "@/lib/protocol-handlers/session";
 import { useContactStore, getContactDisplayName, type DirectoryEntry, getContactPrimaryEmail } from "@/stores/contact-store";
@@ -22,7 +24,7 @@ import { groupPlace, groupRowPlace, selectionPlace, type ContactsContactActions 
 
 /** Groups, writing to contacts, actions on a selection, and the page's commands. */
 export function useContactsGroupActions(shell: ContactsShell, editorGuard: ContactsEditorGuard, links: ContactsLinks, data: ContactsData, { startCreateAddressBook }: ContactsCategories, contactActions: ContactsContactActions) {
-  const { addMembersToGroup, bulkAddToGroup, bulkDeleteContacts, clearSelection, client, contacts, contactsEnabled, createGroup, deleteGroup, removeMembersFromGroup, router, selectedContactIds, setActiveCategory, setCreatePrefill, setDefaultBookIdForCreate, setNewGroupMemberIds, setSelectedContact, setSelectedGroupId, setShowImportDialog, setView, supportsSync, t, tMerge, tPc, tRouting, tSidebar, updateGroup, view, viewRef } = shell;
+  const { addMembersToGroup, bulkAddToGroup, bulkDeleteContacts, clearSelection, client, contacts, contactsEnabled, createGroup, deleteGroup, isEmbedded, removeMembersFromGroup, router, selectedContactIds, setActiveCategory, setCreatePrefill, setDefaultBookIdForCreate, setNewGroupMemberIds, setSelectedContact, setSelectedGroupId, setShowImportDialog, setView, supportsSync, t, tMerge, tPc, tRouting, tSidebar, updateGroup, view, viewRef } = shell;
   const { discard, guard, handleCancelRef, saveStarted } = editorGuard;
   const { multiAccountEnabled } = links;
   const { groups, selectedGroup, selectedGroupMembers } = data;
@@ -72,8 +74,9 @@ export function useContactsGroupActions(shell: ContactsShell, editorGuard: Conta
       body: "",
       inApp: true,
     });
+    if (isKitoPhone() && !isEmbedded) askKitoComposeBack();
     router.push("/");
-  }, [router]);
+  }, [router, isEmbedded]);
 
   const handleComposeGroupFromSidebar = useCallback((groupId: string, field: "to" | "cc" | "bcc") => {
     // Hand the composer a single group chip (RFC 5322 group syntax survives

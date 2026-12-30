@@ -11,6 +11,9 @@ import { getContactDisplayName, getContactPhotoRef, getContactPrimaryEmail } fro
 import { SelectBox } from "@/components/ui/select-box";
 import { densityShowsAvatar, type Density } from "@/lib/density";
 import { setTextDragImage } from "@/lib/drag-image";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { SelectableAvatar } from "@/components/email/selectable-avatar";
+import type { KitoContactRowPlace } from "./kito-contact-window";
 
 interface ContactListItemProps {
   contact: ContactCard;
@@ -31,14 +34,24 @@ interface ContactListItemProps {
   onLongPress?: (row: HTMLElement) => void;
   /** The row's menu is open: it keeps the hover colour, so it's clear whose menu it is. */
   isMenuTarget?: boolean;
+  /** kitomail (r7s): the row's place in a list that draws only part of its rows. */
+  place?: KitoContactRowPlace;
 }
 
-export function ContactListItem({ contact, isSelected, isChecked, hasSelection, density, selectedContactIds, onClick, onCheckboxToggle, touch = false, onContextMenu, isFocused = false, onFocus, onLongPress, isMenuTarget = false }: ContactListItemProps) {
+export function ContactListItem({ contact, isSelected, isChecked, hasSelection, density, selectedContactIds, onClick, onCheckboxToggle, touch = false, onContextMenu, isFocused = false, onFocus, onLongPress, isMenuTarget = false, place }: ContactListItemProps) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const measureRef = place?.measureRef;
+  const setRow = useCallback((row: HTMLDivElement | null) => {
+    rowRef.current = row;
+    measureRef?.(row);
+  }, [measureRef]);
   const longPress = useLongPress(() => {
     if (rowRef.current) onLongPress?.(rowRef.current);
   }, !!onLongPress);
   const t = useTranslations("contacts");
+  // kitomail (12.12.2026): selecting on the phone looks as in Mail - the avatar turns
+  // into a check mark, the row is tinted; no checkbox in front.
+  const kitoPhone = useKitoPhone();
   const name = getContactDisplayName(contact);
   const email = getContactPrimaryEmail(contact);
   const org = contact.organizations
@@ -61,13 +74,21 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
 
   return (
     <div
-      ref={rowRef}
+      ref={setRow}
       {...(onLongPress ? longPress.handlers : {})}
       role="option"
       aria-selected={isSelected || isChecked}
       tabIndex={isFocused ? 0 : -1}
       data-contact-id={contact.id}
+      data-index={place?.index}
+      aria-posinset={place ? place.index + 1 : undefined}
+      aria-setsize={place?.count}
       data-menu-open={isMenuTarget || undefined}
+      data-checked={isChecked ? "" : undefined}
+      // kitomail (13.12.2026): on the phone the open contact shows only by its avatar.
+      data-kito-contact-row={kitoPhone ? "" : undefined}
+      data-kito-line={place?.line ? "" : undefined}
+      data-kito-active={kitoPhone && isSelected ? "" : undefined}
       onFocus={onFocus}
       draggable
       onDragStart={handleDragStart}
@@ -75,16 +96,19 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
       onContextMenu={onContextMenu ? (e) => onContextMenu(e, contact) : undefined}
       className={cn(
         "group w-full flex items-center cursor-pointer select-none transition-all duration-200 border-b border-border outline-none focus-inset",
-        isSelected
-          ? "bg-selection shadow-sm"
-          : isMenuTarget ? "bg-muted shadow-sm" : "bg-background hover:bg-muted hover:shadow-sm",
-        isChecked && !isSelected && "bg-selection",
+        kitoPhone
+          ? "bg-background"
+          : isSelected
+            ? "bg-selection shadow-sm"
+            : isMenuTarget ? "bg-muted shadow-sm" : "bg-background hover:bg-muted hover:shadow-sm",
+        isChecked && !isSelected && (kitoPhone ? "ring-2 ring-primary/20 bg-accent/40" : "bg-selection"),
       )}
       style={{ gap: 'var(--density-item-gap)', paddingInline: '16px', paddingBlock: 'var(--density-item-py)' }}
     >
       {/* The row's one selection control. With a mouse it keeps its place and
-          shows on hover, so names never move; on touch it comes with a selection. */}
-      {(hasSelection || !touch) && (
+          shows on hover, so names never move; on touch it comes with a selection.
+          kitomail: on the phone the picture is the control. */}
+      {(hasSelection || !touch) && !(kitoPhone && densityShowsAvatar(density)) && (
         <SelectBox
           inOption
           checked={isChecked}
@@ -94,9 +118,19 @@ export function ContactListItem({ contact, isSelected, isChecked, hasSelection, 
         />
       )}
 
-      {densityShowsAvatar(density) && (
+      {densityShowsAvatar(density) && (kitoPhone ? (
+        <SelectableAvatar
+          name={name}
+          email={email}
+          contactPhoto={getContactPhotoRef(contact) ?? null}
+          size="sm"
+          checked={isChecked}
+          onToggle={onCheckboxToggle}
+          selectLabel={t("select_contact", { name: name || email || "-" })}
+        />
+      ) : (
         <Avatar name={name} email={email} contactPhoto={getContactPhotoRef(contact) ?? null} size="sm" className="flex-shrink-0" />
-      )}
+      ))}
 
       <div className="flex-1 min-w-0">
         <div className="text-sm font-medium truncate">

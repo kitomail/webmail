@@ -4,6 +4,7 @@ import './settings-search.css';
 import { ReactNode, createContext, isValidElement, useContext, useEffect, useId, useState, useCallback, useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { OrgLockedNote } from './org-locked-note';
+import { useKitoTitleRepeat } from '@/components/kitomail/kito-page-title';
 import { Check } from '@/components/icons';
 import { cn } from '@/lib/cn';
 import { TOUCH_HIT_AREA } from '@/components/ui/button';
@@ -285,10 +286,16 @@ interface SettingsSectionProps {
 
 export function SettingsSection({ title, description, children, advanced, id, term, action }: SettingsSectionProps) {
   const { visible, marker } = useAdvancedVisibility(advanced);
+  // kitomail: on a phone settings page, a section title that repeats the page title keeps its space but is not shown.
+  const titleRepeat = useKitoTitleRepeat(title);
   if (!visible) return null;
   return (
     <div data-search-label={title} data-settings-section={id} {...marker} className="space-y-4 scroll-mt-4">
-      <div className={action ? "flex flex-wrap items-start justify-between gap-x-4 gap-y-3" : undefined}>
+      <div
+        className={action ? "flex flex-wrap items-start justify-between gap-x-4 gap-y-3" : undefined}
+        data-kito-title-repeat={titleRepeat && !action ? '' : undefined}
+        aria-hidden={(titleRepeat && !action) || undefined}
+      >
         <div className={action ? "min-w-[min(100%,20rem)] flex-1" : undefined}>
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-medium text-foreground flex items-center gap-2">

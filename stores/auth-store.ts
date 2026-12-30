@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { dropSendersOfOtherLogin } from './contact-store';
 import { setActiveClientLookup, setClientLookup } from './client-registry';
 import { useAccountStore } from './account-store';
 import { usePolicyStore } from './policy-store';
@@ -105,6 +106,12 @@ export const useAuthStore = create<AuthState>()(
 // shared registry - see [[stores/client-registry]] for rationale.
 setClientLookup((accountId) => useAuthStore.getState().getClientForAccount(accountId));
 setActiveClientLookup(() => useAuthStore.getState().client);
+
+// kitomail (r8u): while a login is added or switched to, the page still loads with the client of
+// the one before. What came in that way goes before the next login shows.
+useAuthStore.subscribe((state, prev) => {
+  if (state.client !== prev.client) dropSendersOfOtherLogin(state.client);
+});
 
 // kitomail (r8v): the search offers the last terms of the account on screen.
 useAuthStore.subscribe((state, prev) => {

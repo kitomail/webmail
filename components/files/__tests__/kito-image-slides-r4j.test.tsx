@@ -73,8 +73,8 @@ describe('image slides on the phone', () => {
   it('keeps a gap of 20 px between the pictures while they slide (r5m)', async () => {
     setup();
     await waitFor(() => expect(document.querySelector('[data-kito-slide="next"]')).not.toBeNull());
-    expect(document.querySelector<HTMLElement>('[data-kito-slide="next"]')!.style.transform).toBe('translateX(calc(100% + 20px + 0px))');
-    expect(document.querySelector<HTMLElement>('[data-kito-slide="previous"]')!.style.transform).toBe('translateX(calc(-100% + -20px + 0px))');
+    expect(document.querySelector<HTMLElement>('[data-kito-slide="next"]')!.style.transform).toBe('translateX(calc(100% + 20px))');
+    expect(document.querySelector<HTMLElement>('[data-kito-slide="previous"]')!.style.transform).toBe('translateX(calc(-100% - 20px))');
   });
 
   it('a slow swipe finishes gently, ‹ › at the usual pace (r5m: the rest at the finger\'s speed, 0.35 s to 0.5 s)', async () => {
@@ -83,7 +83,7 @@ describe('image slides on the phone', () => {
     const bar = screen.getByTestId('kito-preview-bar');
     fireEvent.click(within(bar).getByRole('button', { name: 'next_file' }));
     const current = () => document.querySelector<HTMLElement>('[data-kito-slide="current"]')!;
-    expect(current().style.transition).toBe('transform 350ms cubic-bezier(.32,.72,0,1)');
+    expect(current().style.transition).toBe('transform 350ms cubic-bezier(0.32, 0.72, 0, 1)');
     cleanup();
 
     setup();
@@ -97,7 +97,7 @@ describe('image slides on the phone', () => {
       fireEvent.pointerMove(box, { pointerId: 1, clientX: 300 - i * 10, clientY: 100, pointerType: 'touch' }); // 0.25 px/ms
     }
     fireEvent.pointerUp(box, { pointerId: 1, clientX: 220, clientY: 100, pointerType: 'touch' });
-    expect(current().style.transition).toBe('transform 500ms cubic-bezier(.32,.72,0,1)');
+    expect(current().style.transition).toBe('transform 500ms cubic-bezier(0.32, 0.72, 0, 1)');
   });
 
   it('lets go of pictures that are no longer neighbours', async () => {

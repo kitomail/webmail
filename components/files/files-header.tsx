@@ -14,6 +14,8 @@ import { useFoldLevel } from "@/hooks/use-fold-level";
 import { foldPath } from "@/lib/fold-path";
 import { PhoneHeaderActions } from "@/components/layout/phone-header-actions";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoFilesHead, type KitoFilesHeadProps } from "./kito-files-head";
 import { isInternalDrag, readDraggedNames } from "@/components/files/file-item-parts";
 import { useShowFolderOnScreen } from "@/components/files-sync/files-sync-item";
 import { useFileStore } from "@/stores/file-store";
@@ -41,7 +43,9 @@ interface HeaderCreate {
   newMenu: (close: () => void) => ReactNode;
 }
 
-interface FilesHeaderProps {
+export interface FilesHeaderProps {
+  /** kitomail: the phone's head, with its own selection mode. */
+  kito?: Pick<KitoFilesHeadProps, "onSelect" | "selection" | "emptyTrash">;
   crumbs: Crumb[];
   /** Pro shell: a label between the root and the account's folders. */
   accountLabel?: string | null;
@@ -101,7 +105,11 @@ interface PathPart {
   open: () => void;
 }
 
-export function FilesHeader({
+export function FilesHeader({ kito, ...props }: FilesHeaderProps) {
+  return useKitoPhone() && kito && props.compact && !props.toolsHidden ? <KitoFilesHead {...props} emptyTrash={undefined} {...kito} /> : <BulwarkFilesHeader {...props} />;
+}
+
+function BulwarkFilesHeader({
   crumbs,
   accountLabel,
   onNavigateCrumb,

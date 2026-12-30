@@ -44,6 +44,7 @@ import { RecurrenceSelect, selectedRecurrenceRule } from "@/components/calendar/
 import type { EventForm } from "@/components/calendar/event-modal";
 import { CategoryComboBox } from "@/components/contacts/category-combo-box";
 import { useTranslations } from "next-intl";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 /**
  * One line of the editor: the field's icon in the gutter, the field beside
@@ -369,6 +370,7 @@ function EventLocationFields({ form }: { form: EventForm }) {
 
 function EventReminderFields({ form }: { form: EventForm }) {
   const { t } = form.display;
+  const { allDay } = form.when;
   const {
     useDefaultAlerts, setUseDefaultAlerts, preservedAlerts, alertRows, setAlertRows,
     setRefreshDefaults, defaultAlerts, customizeAlerts,
@@ -379,7 +381,7 @@ function EventReminderFields({ form }: { form: EventForm }) {
       {useDefaultAlerts ? (
         <div className="flex min-h-10 items-start justify-between gap-3 pt-2">
           <div className="min-w-0">
-            <AlertSummary alerts={defaultAlerts} />
+            <AlertSummary alerts={defaultAlerts} allDay={allDay} />
             <p className="mt-0.5 text-xs text-muted-foreground">{t("alerts.calendar_defaults")}</p>
           </div>
           <button type="button" onClick={customizeAlerts} className={cn(linkClass, "shrink-0")}>
@@ -390,6 +392,7 @@ function EventReminderFields({ form }: { form: EventForm }) {
         <AlertListEditor
           rows={alertRows}
           onChange={setAlertRows}
+          allDay={allDay}
           keptCount={Object.keys(preservedAlerts).length}
           extraAction={
             <button
@@ -542,8 +545,8 @@ function EventMoreOptions({ form }: { form: EventForm }) {
             )}
           </div>
 
-          {/* The event's own colour, or its calendar's (#1668). */}
-          <div>
+          {/* The event's own colour, or its calendar's (#1668). kitomail: always its calendar's (lib/calendar-event-color.ts). */}
+          {KITOMAIL_FEATURES.eventColor && <div>
             <span id={labelFor("color")} className="text-sm font-medium mb-1 block">{t("form.color")}</span>
             <div role="group" aria-labelledby={labelFor("color")} className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <button
@@ -565,7 +568,7 @@ function EventMoreOptions({ form }: { form: EventForm }) {
               </button>
               <CalendarColorPicker value={color ?? ""} onChange={setColor} allowCustom />
             </div>
-          </div>
+          </div>}
 
           {/* The event's categories (#1820), a series' for all its occurrences. */}
           <div>

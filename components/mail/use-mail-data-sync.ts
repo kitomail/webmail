@@ -17,6 +17,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { debug } from "@/lib/debug";
 import { isFilterEmpty } from "@/lib/jmap/search-utils";
 import { preloadEmailViewer } from "@/components/mail/mail-reader";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { useEmailStoreApi, useIsFolderTab } from "@/hooks/use-email-store-api";
 import { mailboxesInView } from "@/stores/email/routing";
 
@@ -222,6 +223,12 @@ export function useMailDataSync(page: UseMailDataSyncOptions) {
     if (!isAuthenticated) return;
     const warm = () => {
       preloadEmailViewer().catch(() => { /* tried again when the reader mounts */ });
+      // kitomail: on the phone also what a tap opens over the list, as before Bulwark 1.26.
+      if (!isKitoPhone()) return;
+      const later = () => { /* tried again when it opens */ };
+      import("@/components/email/email-composer").catch(later);
+      import("@/components/email/thread-conversation-view").catch(later);
+      import("@/components/files/kito-attachment-preview").catch(later);
     };
     if (!hasRows) {
       const id = setTimeout(warm, 5000);

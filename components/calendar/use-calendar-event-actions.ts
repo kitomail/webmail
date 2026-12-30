@@ -21,6 +21,7 @@ import type { Calendar, CalendarEvent, CalendarParticipant } from "@/lib/jmap/ty
 import { getUserParticipantId } from "@/lib/calendar-participants";
 import type { AnswerTarget } from "@/lib/calendar-delegate";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import type { useCalendarData, useCalendarIdentity } from "@/components/calendar/use-calendar-data";
 import type { useCalendarEditors, useCalendarOpenEditors } from "@/components/calendar/use-calendar-editors";
 import type { useCalendarWindow } from "@/components/calendar/use-calendar-navigation";
@@ -56,6 +57,11 @@ export function useCalendarEventActions(
       detailPinnedRef.current = true;
       setDetailPinned(true);
       setDeleteAsk({ ...ask, at: "card" });
+      return;
+    }
+    // kitomail: on the phone a sheet asks, over the calendar as it is (calendar-dialogs.tsx).
+    if (isMobile && isKitoPhone()) {
+      setDeleteAsk({ ...ask, at: "dialog" });
       return;
     }
     if (isMobile) {
@@ -181,7 +187,7 @@ export function useCalendarEventActions(
         ),
       },
     });
-  }, [copyEventInto, tP2Cal, activeAccountId]);
+  }, [copyEventInto, t, tP2Cal, activeAccountId]);
 
   // "Copy to calendar…" (#1513): a subscription's event, or another one the
   // user can't change, kept as their own in a calendar they pick. Refreshing

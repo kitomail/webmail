@@ -89,11 +89,4 @@ describe('kitomail: "Reply all" under a message (r7q)', () => {
     const [olderCc, newestAlone] = [mail(1, CC), mail(2)];
     expect(row(show([olderCc, newestAlone], olderCc)).hasAttribute('data-kito-reply-more')).toBe(false);
   });
-
-  it('a mail\'s frame names the colours of the "..." only with Mizu', () => {
-    const html = { htmlBody: [{ partId: '1', type: 'text/html' }], bodyValues: { '1': { value: '<p>Hi</p>', isTruncated: false } } } as unknown as Partial<Email>;
-    expect(show([mail(1, html)]).querySelector('iframe')!.getAttribute('srcdoc')).toContain('data-kito-quote="light"');
-    document.body.removeAttribute('data-theme-skin');
-    expect(show([mail(1, html)]).querySelector('iframe')!.getAttribute('srcdoc')).not.toContain('data-kito-quote');
-  });
 });

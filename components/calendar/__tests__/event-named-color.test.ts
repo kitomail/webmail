@@ -31,8 +31,9 @@ describe('an event colour in a shared calendar with a local colour', () => {
   const owned = { ...calendar, isShared: true, accountId: 'owner' } as Calendar;
   const [shared] = withSharedCalendarColors([owned], { [sharedCalendarColorKey(owned)]: '#9333ea' });
 
-  it('wins over the calendar colour', () => {
-    expect(getEventColor(event('#ff8800'), shared)).toBe('#ff8800');
+  // kitomail (r8k): the calendar's colour here too, the viewer's local one.
+  it('does not win over the local calendar colour', () => {
+    expect(getEventColor(event('#ff8800'), shared)).toBe('#9333ea');
   });
 
   it('leaves events without one in the local colour', () => {

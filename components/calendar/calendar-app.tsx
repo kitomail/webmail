@@ -378,13 +378,16 @@ function taskEditor(page: CalendarPage) {
 function MobileEditors({ page }: { page: CalendarPage }) {
   const { t } = page.shell;
   const { showEventModal, showTaskModal, editTask } = page.editors;
-  const { isPaneScoped, mobileTaskEditorRef } = page.links;
+  const { isPaneScoped, mobileTaskEditorRef, kitoTaskSheet } = page.links;
   const { taskEditorKey, taskEditorProps } = taskEditor(page);
   return (
     <>
       {showEventModal && <EventEditor page={page} />}
+      {/* kitomail: on the phone the task editor is a sheet of its own (TaskModal draws it). Its key
+          leaves out the revision: a change from elsewhere would slide the sheet in again. */}
+      {showTaskModal && kitoTaskSheet && <TaskModal key={editTask?.id ?? taskEditorKey} {...taskEditorProps} />}
       {/* Mobile task editor: full screen, like the event editor. */}
-      {showTaskModal && (
+      {showTaskModal && !kitoTaskSheet && (
         <div
           ref={mobileTaskEditorRef}
           role="dialog"

@@ -589,6 +589,8 @@ describe('closing the composer', () => {
     for (const isMobile of [false, true]) {
       device.current = { isMobile, isCompact: false };
       useUIStore.setState({ activeView: 'list' });
+      // kitomail (r8h): with a message open it goes back to that.
+      useEmailStore.setState({ selectedEmail: null });
       const { unmount } = render(<MailApp />);
       fireEvent.click(screen.getByRole('button', { name: 'stub compose' }));
       await composer();

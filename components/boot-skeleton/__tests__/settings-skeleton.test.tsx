@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { SettingsSkeleton, SettingsSkeletonBody } from '../settings-skeleton';
-import { SETTINGS_TAB_IDS } from '@/lib/settings-tabs';
+import { SETTINGS_TAB_IDS as ALL_TAB_IDS } from '@/lib/settings-tabs';
+
+// kitomail: no Delegates page without sharing.
+const SETTINGS_TAB_IDS = ALL_TAB_IDS.filter((tab) => tab !== 'sharing');
 
 /**
  * The settings skeleton marks the open page and hides the pages the last

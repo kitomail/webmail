@@ -4,6 +4,8 @@ import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
 import { ExternalLink, FitWidth, Printer, Search, ZoomIn, ZoomOut } from "@/components/icons";
 import { Spinner } from "@/components/ui/spinner";
+import { useKitoSwipe } from "@/components/files/kito-preview-swipe";
+import { useKitoQuer } from "@/hooks/use-kito-quer";
 import { PreviewShell, useBackdropClose, type PreviewAction, type PreviewLayer, type PreviewNeighbours } from "@/components/files/preview-shell";
 import { PdfController } from "@/components/files/pdf-controller";
 import { PdfPageField, PdfSearch, PdfView, usePdfState } from "@/components/files/pdf-view";
@@ -235,6 +237,18 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
   // Back closes the preview instead of leaving Files.
   useCloseOnBack({ onBack: onClose, active: layer !== "pane" || nested === true });
   const closeFromBackdrop = useBackdropClose(layer === "pane" ? noClose : onClose);
+  // kitomail (r5o, 17.12.2026): on the phone sideways to the folder's other files, like the photos.
+  const swipe = useKitoSwipe(name, neighbours);
+  // kitomail (r5x, 18.12.2026): held on its side a file fills the width and a tap brings the bars.
+  const kitoQuer = useKitoQuer();
+  // kitomail (r5y, 18.12.2026): the file is loaded once per name. Callers hand in a fresh
+  // `getFileContent` on every render (files-app.tsx: `() => getFileContent(name)`), so any
+  // re-render of the page under the preview loaded it again: a text being read went blank and
+  // came back at its top.
+  const getFileContentRef = useRef(getFileContent);
+  useEffect(() => {
+    getFileContentRef.current = getFileContent;
+  });
 
   const fileType = resolvedFileType;
   // The browser's own tab for it has no watermark, prints, and has its links on.
@@ -271,7 +285,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
 
     async function load() {
       try {
-        const { blob, contentType } = await getFileContent();
+        const { blob, contentType } = await getFileContentRef.current();
 
         if (cancelled) return;
 
@@ -337,7 +351,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         URL.revokeObjectURL(revokeUrl);
       }
     };
-  }, [getFileContent, name, blockRemote, linksOffText]);
+  }, [name, blockRemote, linksOffText]);
 
   const openEmlAttachment = (att: EmlAttachment) => {
     if (!att.content) return;
@@ -467,7 +481,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
       name={emlSubject ?? name}
       onClose={onClose}
       onDownload={downloadsOff ? undefined : download}
-      neighbours={neighbours}
+      neighbours={swipe.neighbours}
       source={source}
       layer={layer}
       nested={nested}
@@ -486,7 +500,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
       menuActions={menuActions}
       search={pdfReady && pdfState.searchOpen ? <PdfSearch pdf={pdf} /> : undefined}
     >
-      <div
+      {swipe.render(<div
         className={cn(
           "relative flex-1 min-h-0 flex items-center justify-center overflow-auto",
           !inPane && !showsPdf && "p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))]",
@@ -503,7 +517,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         {!loading && !error && (fileType === "text") && content !== null && (
           <pre
             className={cn(sheet, "text-sm font-mono whitespace-pre-wrap break-words")}
-            onClick={(e) => e.stopPropagation()}
+            data-kito-quer-text={kitoQuer ? "" : undefined}
+            onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}
           >
             {content}
           </pre>
@@ -519,7 +534,8 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
         {!loading && !error && fileType === "markdown" && content !== null && (
           <div
             className={cn(sheet, "text-sm")}
-            onClick={(e) => e.stopPropagation()}
+            data-kito-quer-text={kitoQuer ? "" : undefined}
+            onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}
           >
             <SimpleMarkdown content={content} containerRef={markdownRef} />
           </div>
@@ -531,7 +547,15 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
 
         {!loading && !error && fileType === "image" && objectUrl && (
           <div className="absolute inset-0" {...noMediaSavingProps(downloadsOff)}>
-            <ZoomableImage src={objectUrl} alt={name} onBackgroundClick={closeFromBackdrop} />
+            <ZoomableImage
+              src={objectUrl}
+              alt={name}
+              onBackgroundClick={closeFromBackdrop}
+              onSwipe={neighbours ? (dir) => {
+                const target = dir === "next" ? neighbours.next : neighbours.previous;
+                if (target) neighbours.onGo(target);
+              } : undefined}
+            />
           </div>
         )}
 
@@ -551,6 +575,7 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
             blob={pdfBlob}
             name={name}
             linksOff={linksOff}
+            kitoQuer={kitoQuer}
             subject={policyAccount}
             downloadsOff={downloadsOff}
             instead={[
@@ -573,12 +598,13 @@ export function FilePreviewModal({ name, onClose, onDownload, getFileContent, fi
             {...mediaControls}
             disablePictureInPicture={downloadsOff || undefined}
             className={cn("max-h-full", inPane ? "h-full w-full bg-black" : "max-w-4xl rounded-lg")}
+            data-kito-quer-video={kitoQuer ? "" : undefined}
             src={objectUrl}
             onClick={(e) => e.stopPropagation()}
           />
         )}
         {loaded && <Watermark text={watermark} />}
-      </div>
+      </div>)}
       <FilePreviewPluginSection file={file} />
     </PreviewShell>
   );

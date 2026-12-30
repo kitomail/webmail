@@ -583,7 +583,9 @@
       "previous": "Eelmine leht",
       "next": "Järgmine leht",
       "position": "{more, select, yes {Leht {page} / {pages} või rohkem} other {Leht {page} / {pages}}}"
-    }
+    },
+    "no_more_emails": "Rohkem kirju pole laadida",
+    "group_by_date": "Rühmita kuupäeva järgi"
   },
   "category_tab_strip": {
     "earlier": "Eelmised kategooriad",
@@ -597,7 +599,8 @@
     "moved_to_trash": "Liigutatud prügikasti",
     "moved_to": "Liigutatud kausta {mailbox}",
     "moved_count_to": "{count, plural, one {# e-kiri liigutati kausta {mailbox}} other {# e-kirja liigutati kausta {mailbox}}}",
-    "new_folder_title": "Uus kaust"
+    "new_folder_title": "Uus kaust",
+    "new_subfolder_title": "Uus alamkaust"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# vestlus arhiveeritud} other {# vestlust arhiveeritud}}",
@@ -1758,7 +1761,9 @@
     "hours_ago": "{count} tund tagasi",
     "hours_ago_plural": "{count} tundi tagasi",
     "days_ago": "{count} päev tagasi",
-    "days_ago_plural": "{count} päeva tagasi"
+    "days_ago_plural": "{count} päeva tagasi",
+    "this_month": "Sel kuul",
+    "this_week": "Sel nädalal"
   },
   "language": {
     "title": "Keel",
@@ -4436,7 +4441,9 @@
     "mark_all_confirm": "Kas märkida kõik lugemata sõnumid sinu isiklikus kontos loetuks? Seda ei saa tagasi võtta.",
     "name_in": "Uus kaust: {parent}",
     "name_rename": "Uus nimi: {name}",
-    "name_taken": "Selle nimega kaust on juba olemas."
+    "name_taken": "Selle nimega kaust on juba olemas.",
+    "prompt_new_subfolder": "Sisesta uue alamkausta nimi.",
+    "prompt_rename": "Sisesta selle kausta uus nimi."
   },
   "mail_p2_folders": {
     "all_folders": "Kõik kaustad",
@@ -5026,7 +5033,13 @@
       "online_service_url": "Aadress",
       "anniversary_date": "Kuupäev",
       "anniversary_kind": "Sündmus",
-      "personal_info_kind": "Liik"
+      "personal_info_kind": "Liik",
+      "discard_title": "Kas loobuda muudatustest?",
+      "discard_message": "Teie muudatusi pole salvestatud.",
+      "discard": "Loobu",
+      "keep_editing": "Jätka muutmist",
+      "addresses": "Aadressid",
+      "section_address_book": "Aadressiraamat"
     },
     "groups": {
       "create": "Uus grupp",
@@ -5050,7 +5063,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Selles grupis pole ühtegi e-posti aadressiga liiget.",
-      "contacts_kept": "Selles olevad kontaktid jäävad alles."
+      "contacts_kept": "Selles olevad kontaktid jäävad alles.",
+      "delete_message": "Grupp kustutatakse. Selles olevad kontaktid jäävad alles."
     },
     "import": {
       "title": "Impordi kontaktid",
@@ -5085,7 +5099,8 @@
       "adding_contacts": "Lisamine: {count, plural, one {1 kontakt} other {# kontakti}}",
       "moving_contacts": "Teisaldamine: {count, plural, one {1 kontakt} other {# kontakti}}",
       "added_to_group": "Kontaktid lisati gruppi",
-      "clear": "Tühista valik"
+      "clear": "Tühista valik",
+      "delete": "Kustuta"
     },
     "toast": {
       "created": "Kontakt loodud",
@@ -5144,7 +5159,8 @@
       "open": "Ava kontakt",
       "menu": "Ava kontakti menüü"
     },
-    "category_taken": "Selle nimega kategooria on juba olemas."
+    "category_taken": "Selle nimega kategooria on juba olemas.",
+    "delete_details_message": "E-posti aadressid, telefoninumbrid, märkmed ja kõik muud andmed kustutatakse. Seda ei saa tagasi võtta."
   },
   "ux_pim_contact": {
     "context_private": "Kodu",
@@ -5287,7 +5303,8 @@
       "expand": "Suurenda",
       "restore_size": "Taasta suurus",
       "find_a_time": "Leia aeg",
-      "description_example": "Päevakord, lingid, märkmed"
+      "description_example": "Päevakord, lingid, märkmed",
+      "all_day_event": "Kogu päeva sündmus"
     },
     "participants": {
       "availability": {
@@ -5325,7 +5342,8 @@
       "limit_warning": "Rohkem kui {max, plural, one {# osaleja} other {# osalejat}}, korraldaja kaasa arvatud: server võib keelduda seda sündmust salvestamast. Administraator saab piirangut tõsta.",
       "count": "{count, plural, one {# osaleja} other {# osalejat}}",
       "optional": "Valikuline",
-      "optional_role": "valikuline"
+      "optional_role": "valikuline",
+      "respond_below": "Vasta allolevate nuppudega"
     },
     "recurrence": {
       "title": "Kordumine",
@@ -5409,7 +5427,11 @@
       "delete_all_tasks": "Kustuta kõik ülesanded"
     },
     "discard": {
-      "done": "Muudatustest loobuti"
+      "done": "Muudatustest loobuti",
+      "title": "Kas loobuda muudatustest?",
+      "message": "Teie muudatusi pole salvestatud.",
+      "keep": "Jätka muutmist",
+      "confirm": "Loobu"
     },
     "delete_dialog": {
       "event_title": "Kas kustutada sündmus?",
@@ -5418,7 +5440,8 @@
       "task_message": "\"{title}\" kustutatakse. Seda ei saa tagasi võtta.",
       "subscription_title": "Kas lõpetada kalendri tellimus?",
       "confirm": "Kustuta",
-      "others_cancellation": "{count, plural, one {Teine osaleja saab tühistamisteate.} other {Ülejäänud {count} osalejat saavad tühistamisteate.}}"
+      "others_cancellation": "{count, plural, one {Teine osaleja saab tühistamisteate.} other {Ülejäänud {count} osalejat saavad tühistamisteate.}}",
+      "task_title": "Kas kustutada ülesanne?"
     },
     "attachments": {
       "title": "Manused",
@@ -5853,7 +5876,8 @@
     "caldav_title": "Aadress teistele rakendustele (CalDAV)",
     "caldav_hint": "Lisa see aadress Thunderbirdi, Apple’i kalendrisse või DAVx⁵-sse, et kalendreid sünkroonida.",
     "caldav_shared_by": "Jagas {name}:",
-    "freebusy_description": "Kellega jagad, näeb, millal oled hõivatud, aga mitte sinu sündmusi. Seda kasutab „Leia aeg“."
+    "freebusy_description": "Kellega jagad, näeb, millal oled hõivatud, aga mitte sinu sündmusi. Seda kasutab „Leia aeg“.",
+    "rename_confirm": "Nimeta ümber"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Loend",
@@ -6546,7 +6570,10 @@
     "fit_width": "Sobita laiusega",
     "pdf_password": "See PDF on kaitstud parooliga.",
     "pdf_damaged": "See PDF on rikutud ja seda ei saa kuvada.",
-    "always_open_account": "Ava alati see konto"
+    "always_open_account": "Ava alati see konto",
+    "rename_title": "Nimeta ümber",
+    "sidebar_hint": "Tähista kaustu ja ava faile, et neid siit leida.",
+    "selection_actions": "Valitud üksuste toimingud"
   },
   "ux_pim_files": {
     "conflict_title": "{name} on juba olemas.",
@@ -8320,7 +8347,8 @@
       "edit": "Muuda aadressi",
       "modal_title": "Teie e-posti aadressid",
       "offer_new_mail": "Paku uute kirjade jaoks. Väljas: ainult vastamiseks sellele aadressile saadetud kirjadele.",
-      "offer_new_mail_named": "Paku aadressi {address} uute kirjade jaoks"
+      "offer_new_mail_named": "Paku aadressi {address} uute kirjade jaoks",
+      "label": "Teie aadressid"
     },
     "signatures": {
       "title": "Allkirjad",

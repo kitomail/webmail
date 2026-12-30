@@ -5,6 +5,7 @@ import type { Email } from "@/lib/jmap/types";
 import { useContextMenu } from "@/hooks/use-context-menu";
 import { useMenuTarget } from "@/hooks/use-menu-target";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
+import { useKitoReaderSheet, useKitoSheetClose } from "./kito-reader-sheet";
 import type { MessageActionKey, MessageSubmenuKey } from "./message-actions";
 import { useRulesAvailability } from "./rules-menu";
 
@@ -63,7 +64,8 @@ export function useReaderMenus({ email, isMobile, moreMenuOpen, setMoreMenuOpen 
   // per-instance for aria-controls to point at the right one.
   const moreMenuId = useId();
   const toolbarRef = useRef<HTMLDivElement>(null);
-  const closeMoreMenu = useCallback(() => { setMoreMenuOpen(false); setMoreMenuSub(null); }, [setMoreMenuOpen]);
+  const closeMoreMenuNow = useCallback(() => { setMoreMenuOpen(false); setMoreMenuSub(null); }, [setMoreMenuOpen]);
+  const { closing: sheetClosing, close: closeMoreMenu, closeAtOnce } = useKitoSheetClose(closeMoreMenuNow);
   // The phone panel renders away from its trigger (an off-canvas panel), so
   // focus has to be driven explicitly (#720).
   const { menuRef: mobileMoreRef, onKeyDown: onMobileMoreKeyDown } = useMenuNavigation<HTMLDivElement>({
@@ -82,6 +84,8 @@ export function useReaderMenus({ email, isMobile, moreMenuOpen, setMoreMenuOpen 
     // the ref only points at a button again once the top level is back.
     requestAnimationFrame(() => moreEntryRefs.current[sub]?.focus());
   }, [moreMenuSub]);
+  // kitomail: on the phone the panel is a sheet in cards (kito-reader-sheet.tsx).
+  const kitoSheet = useKitoReaderSheet({ email, moreMenuOpen, setMoreMenuOpen, moreMenuSub, setMoreMenuSub, leaveMoreMenuSub, closing: sheetClosing, closeAtOnce });
   // Escape inside a sub-view backs out of it; only an Escape on the top level
   // dismisses the whole menu.
   const withSubMenuEscape = useCallback(
@@ -115,5 +119,5 @@ export function useReaderMenus({ email, isMobile, moreMenuOpen, setMoreMenuOpen 
     });
     return () => cancelAnimationFrame(frame);
   }, [moreMenuSub, moreMenuOpen, isMobile]);
-  return { moreMenuSlideEnabled, setMoreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, moveMenu, tagMenu, readerMenu, headMenu, headMenuTarget, moveMenuOpen, tagMenuOpen, readerMenuOmit, setReaderMenuOmit, menuBeforeBody, setMenuBeforeBody, readerMenuPluginKeys, setReaderMenuPluginKeys, moreMenuRef, moreButtonRef, moreEntryRefs, rulesAvailability, rulesTarget, mobileSubBackRef, mobileSubListRef, moreMenuId, toolbarRef, closeMoreMenu, mobileMoreRef, leaveMoreMenuSub, handleMobileMoreKeyDown };
+  return { kitoSheet, moreMenuSlideEnabled, setMoreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, moveMenu, tagMenu, readerMenu, headMenu, headMenuTarget, moveMenuOpen, tagMenuOpen, readerMenuOmit, setReaderMenuOmit, menuBeforeBody, setMenuBeforeBody, readerMenuPluginKeys, setReaderMenuPluginKeys, moreMenuRef, moreButtonRef, moreEntryRefs, rulesAvailability, rulesTarget, mobileSubBackRef, mobileSubListRef, moreMenuId, toolbarRef, closeMoreMenu, mobileMoreRef, leaveMoreMenuSub, handleMobileMoreKeyDown };
 }

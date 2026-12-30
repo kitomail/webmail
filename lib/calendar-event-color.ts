@@ -3,7 +3,7 @@ import { namedColorHex } from "@/lib/css-named-colors";
 
 // A colour name ("red", as other calendar apps write it) as its hex value, so
 // it draws, tints and maps to the colour-blind palette like a hex colour.
-export function sanitizeColor(color: string | null | undefined, fallback = "#3b82f6"): string {
+export function sanitizeColor(color: string | null | undefined, fallback = "#9B59EE"): string {
   if (!color) return fallback;
   if (/^#[0-9a-fA-F]{3,8}$/.test(color)) return color;
   if (/^(rgb|hsl)a?\([\d\s,.%/]+\)$/.test(color)) return color;
@@ -11,8 +11,7 @@ export function sanitizeColor(color: string | null | undefined, fallback = "#3b8
 }
 
 export function getEventColor(event: CalendarEvent, calendar?: Calendar): string {
-  // An event's own colour wins over its calendar's, a shared calendar's local
-  // colour included: JMAP Calendars keeps it per user, so it is the viewer's
-  // own choice (#2072).
-  return sanitizeColor(event.color, sanitizeColor(calendar?.color));
+  // kitomail (r8k, 28.12.2026): an event has its calendar's colour, always. One of its own, from
+  // before or from another app, stays on the server and is not shown.
+  return sanitizeColor(calendar ? calendar.color : event.color);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { ContactSelectionView, contactAsPerson } from "@/components/contacts/contact-selection-view";
 import { directoryKey } from "@/components/contacts/directory-browser";
 import { DirectoryEntryDetail } from "@/components/contacts/directory-entry-detail";
@@ -39,6 +40,8 @@ type ContactsRightPanelProps =
   contactSelectionActions: SelectionAction[];
   contactSelectionPrimary: SelectionAction;
   directorySelectionPrimary: SelectionAction;
+  /** kitomail: what the phone's contact view has beside Bulwark's (contact-detail.tsx). */
+  kitoDetail?: Pick<ComponentProps<typeof ContactDetail>, "onComposeAddress" | "onBack" | "backLabel" | "headExtra" | "onSaveNote" | "onEditNote" | "covered">;
 };
 
 /** The pane beside the list: the open contact, group or directory entry, a form, the selection, or the duplicates. */
@@ -110,6 +113,7 @@ export function ContactsRightPanel({
   supportsSync,
   t,
   view,
+  kitoDetail,
 }: ContactsRightPanelProps) {
   // The directory is read-only: its panel shows the ticked entries, else the open one.
   if (activeCategory === "directory") {
@@ -332,6 +336,7 @@ export function ContactsRightPanel({
           onCopyToNew={selectedContact ? guard(() => handleCopyToNew(selectedContact)) : undefined}
           onMoveTo={selectedContact && canMoveContacts ? () => handleMoveContacts([selectedContact.id]) : undefined}
           onPrint={selectedContact && !printOff ? () => { void printContact(selectedContact); } : undefined}
+          {...kitoDetail}
           onOpenContact={handleSelectContact}
           onOpenGroup={(groupId) => handleSelectCategory({ groupId })}
           onRemoveRelated={selectedContact ? (key) => { void handleRemoveRelated(selectedContact, key); } : undefined}

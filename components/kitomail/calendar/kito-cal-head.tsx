@@ -18,7 +18,6 @@ import {
   useCalendarLocale,
   useCalendarStore,
   useKitoStep,
-  type CalendarToolbarProps,
   type CalendarViewMode,
 } from "@/components/kitomail/calendar/kito-cal-bridge";
 import { KITO_MONTH_FORMS, leaveKitoYear, setKitoMonthForm, useKitoMonthForm, type KitoMonthForm } from "@/components/kitomail/calendar/kito-cal-form";
@@ -29,6 +28,7 @@ import { setKitoCalSlot } from "@/components/kitomail/calendar/kito-cal-slot";
 import { KitoCalTitle } from "@/components/kitomail/calendar/kito-cal-title";
 import { useKitoCalToday } from "@/components/kitomail/calendar/use-kito-cal-day";
 import { useKitoCalOwn } from "@/components/kitomail/calendar/use-kito-cal-own";
+import type { KitoCalToolbarProps } from "@/components/kitomail/calendar/kito-cal-toolbar";
 import { useKitoCalSteps } from "@/components/kitomail/calendar/use-kito-cal-steps";
 
 const VIEWS: CalendarViewMode[] = ["month", "week", "day", "agenda"];
@@ -91,7 +91,7 @@ export function KitoCalHead({
   title,
   showViewSwitcher = true,
   found = false,
-}: CalendarToolbarProps & { found?: boolean }) {
+}: KitoCalToolbarProps) {
   const t = useTranslations("calendar");
   const tSearch = useTranslations("global_search");
   const tCommon = useTranslations("common");

@@ -8,17 +8,17 @@ vi.mock('@/hooks/use-kito-phone', async (o) => ({ ...(await o<typeof import('@/h
 vi.mock('@/hooks/use-media-query', async (o) => ({ ...(await o<typeof import('@/hooks/use-media-query')>()), useMediaQuery: () => true, useIsMobile: () => true, useIsDesktop: () => false }));
 vi.mock('@/components/layout/account-switcher', () => ({ AccountSwitcher: () => null }));
 
-const { FilesHeader } = await import('../files-header');
+const { KitoFilesHead } = await import('../kito-files-head');
 const { KitoFileDetailsSheet } = await import('../kito-file-details-sheet');
 
 afterEach(() => cleanup());
 
 const noop = () => {};
 const header = (count: number, onDetails = vi.fn()) => (
-  <FilesHeader crumbs={[{ id: null, name: 'my_files', path: '/' }]} onNavigateCrumb={noop} onDropOnCrumb={noop} onMenuClick={noop}
+  <KitoFilesHead crumbs={[{ id: null, name: 'my_files', path: '/' }]} onNavigateCrumb={noop} onMenuClick={noop}
     searchQuery="" onSearchChange={noop} searchInputRef={{ current: null }} sortKey="name" sortDir="asc" onSortChange={noop} viewMode="grid"
-    onViewModeChange={noop} showDetails={false} onToggleDetails={noop} clipboardCount={0} onPaste={noop} onRefresh={noop} isLoading={false} compact
-    onKitoSelect={noop}
+    onViewModeChange={noop} clipboardCount={0} onPaste={noop} onRefresh={noop} isLoading={false}
+    onSelect={noop}
     selection={count < 0 ? null : { count, fileCount: count, canOpen: true, canRename: true, canShare: true, onOpen: noop, onDownload: noop, onShare: noop, onRename: noop, onMoveTo: noop, onCut: noop, onCopy: noop, onDelete: noop, onClear: noop, onSelectAll: noop, pluginFiles: [], onDetails } as never} />
 );
 
