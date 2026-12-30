@@ -61,7 +61,7 @@ export interface RuleEditorProps {
   onClose: () => void;
 }
 
-type ConditionKind = Exclude<FilterConditionField, "attachment"> | "attachment_any" | "attachment_type";
+export type ConditionKind = Exclude<FilterConditionField, "attachment"> | "attachment_any" | "attachment_type";
 
 const KINDS: ConditionKind[] = [
   "from", "to", "cc", "delivered_to", "subject", "body", "header", "size", "attachment_any", "attachment_type", "all",
@@ -114,7 +114,7 @@ export function isAutomaticRuleName(rule: Pick<FilterRule, "name" | "conditions"
   return rule.name.includes(` ${value}${more}${AUTO_NAME_ARROW}`);
 }
 
-function kindOf(c: FilterCondition): ConditionKind {
+export function kindOf(c: FilterCondition): ConditionKind {
   if (c.field === "attachment") return c.comparator === "has_type" ? "attachment_type" : "attachment_any";
   return c.field;
 }
@@ -127,7 +127,7 @@ function comparatorsFor(kind: ConditionKind, regex: boolean): FilterComparator[]
   return regex && REGEX_FIELDS.has(kind) ? [...base, "regex"] : base;
 }
 
-function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): FilterCondition {
+export function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): FilterCondition {
   if (kind === "attachment_any") return { field: "attachment", comparator: "has_any", value: "" };
   if (kind === "attachment_type") {
     return { field: "attachment", comparator: "has_type", value: c.field === "attachment" ? c.value : "" };
@@ -141,21 +141,21 @@ function withKind(c: FilterCondition, kind: ConditionKind, regex: boolean): Filt
   return next;
 }
 
-function takesNoValue(c: Pick<FilterCondition, "field" | "comparator">): boolean {
+export function takesNoValue(c: Pick<FilterCondition, "field" | "comparator">): boolean {
   return c.field === "all" || (c.field === "attachment" && c.comparator === "has_any");
 }
 
-function valueToInput(v: string | string[]): string {
+export function valueToInput(v: string | string[]): string {
   return Array.isArray(v) ? v.join(", ") : v;
 }
 
-function inputToValue(s: string): string | string[] {
+export function inputToValue(s: string): string | string[] {
   const parts = s.split(",").map((p) => p.trim()).filter((p) => p.length > 0);
   if (parts.length === 0) return "";
   return parts.length === 1 ? parts[0] : parts;
 }
 
-function isEmptyValue(v: string | string[]): boolean {
+export function isEmptyValue(v: string | string[]): boolean {
   return Array.isArray(v) ? v.every((x) => !x.trim()) : !v.trim();
 }
 

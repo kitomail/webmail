@@ -70,6 +70,11 @@ function fileIconFor(name: string): [typeof File, string] {
   return [File, "text-muted-foreground"];
 }
 
+/** kitomail: the phone previews a PDF by its pages (kito-preview-swipe.tsx). */
+export function isPdfFile(name: string): boolean {
+  return name.split(".").pop()?.toLowerCase() === "pdf";
+}
+
 /** The icon for a file name; `colored: false` draws every type in the muted text colour. */
 export function getFileIconByName(name: string, size: FileIconSize, colored = true) {
   const [Icon, color] = fileIconFor(name);

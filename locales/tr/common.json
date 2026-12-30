@@ -1673,7 +1673,11 @@
     "new_mail_count": "{count, plural, other {# yeni ileti}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# ileti çöp kutusuna taşındı} other {# ileti çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
-    "deleted_mixed_all": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {trash, plural, other {# çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}"
+    "deleted_mixed_all": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {trash, plural, other {# çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
+    "identity_create_failed": "Kimlik oluşturulamadı: {error}",
+    "identity_delete_failed": "Kimlik silinemedi: {error}",
+    "identity_set_primary": "Birincil kimlik güncellendi",
+    "identity_update_failed": "Kimlik güncellenemedi: {error}"
   },
   "org_notice": {
     "label": "Duyuru",
@@ -3076,7 +3080,9 @@
       "hide_folder": "Kenar çubuğundan gizle",
       "show_folder_named": "{name} klasörünü kenar çubuğunda göster",
       "hide_folder_named": "{name} klasörünü kenar çubuğundan gizle",
-      "error_subscription": "Klasör gösterilemedi veya gizlenemedi."
+      "error_subscription": "Klasör gösterilemedi veya gizlenemedi.",
+      "confirm_delete": "\"{name}\" klasörünü silmek istediğinizden emin misiniz? Bu klasördeki e-postalar Çöp Kutusu'na taşınacak.",
+      "delete_title": "Klasör silinsin mi?"
     },
     "advanced": {
       "debug_mode": {
@@ -3476,7 +3482,9 @@
         "remove_action": "{action} kaldır",
         "more_options": "Daha fazla seçenek",
         "back": "Geri"
-      }
+      },
+      "no_rules_description": "Gelen e-postalarınızı otomatik düzenlemek için kurallar oluşturun",
+      "origin_external": "Harici"
     },
     "templates": {
       "title": "E-posta Şablonları",
@@ -4551,12 +4559,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Geçersiz e-postalar: {emails}"
+      "invalid_emails": "Geçersiz e-postalar: {emails}",
+      "unknown_error": "Bilinmeyen hata"
     },
     "form": {
       "email_label": "E-posta Adresi",
       "email_placeholder": "sizin.adresiniz@example.com",
-      "cancel": "İptal"
+      "cancel": "İptal",
+      "bcc_label": "Otomatik GGK (isteğe bağlı)",
+      "bcc_placeholder": "arsiv@example.com",
+      "creating": "Oluşturuluyor...",
+      "email_immutable": "E-posta adresi oluşturulduktan sonra değiştirilemez",
+      "reply_to_label": "Yanıt Adresi (isteğe bağlı)",
+      "reply_to_placeholder": "baska@example.com",
+      "save": "Kimliği Kaydet",
+      "updating": "Güncelleniyor..."
     },
     "sub_address": {
       "button_tooltip": "Alt adres kullan",
@@ -4575,7 +4592,17 @@
     },
     "badge": {
       "sub_address_tag": "Alt adres kullanılarak gönderildi: {tag}"
-    }
+    },
+    "cannot_delete": "Bu kimlik silinemez",
+    "delete_button": "Sil",
+    "delete_confirm": "Bu kimlik silinsin mi? Bu geri alınamaz.",
+    "display": {
+      "bcc": "GGK:",
+      "reply_to": "Yanıt Adresi:",
+      "signature": "İmza:"
+    },
+    "primary_identity": "Birincil",
+    "set_as_primary": "Birincil olarak ayarla"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Gönderirken eklenir",
@@ -4813,7 +4840,8 @@
       "move_to": "Taşı…",
       "move_title": "Adres defterine taşı",
       "move_here": "Buraya taşı",
-      "confirm_delete_count": "\"{name}\" ve {count, plural, one {içindeki kişi} other {içindeki # kişinin tümü}} silinsin mi?"
+      "confirm_delete_count": "\"{name}\" ve {count, plural, one {içindeki kişi} other {içindeki # kişinin tümü}} silinsin mi?",
+      "create_confirm": "Oluştur"
     },
     "detail": {
       "emails": "E-posta Adresleri",
@@ -5488,7 +5516,8 @@
       "show_birthday_calendar": "Kişi doğum günü takvimi",
       "show_birthday_calendar_desc": "Kişilerinizdeki doğum günlerini gösteren sanal takvim göster",
       "birthday_address_books": "Doğum günü adres defterleri",
-      "birthday_address_books_desc": "Doğum günü takviminde hangi adres defterlerinin doğum günlerini göstereceğini seçin"
+      "birthday_address_books_desc": "Doğum günü takviminde hangi adres defterlerinin doğum günlerini göstereceğini seçin",
+      "default_reminder": "Varsayılan hatırlatıcı"
     },
     "days": {
       "monday": "Pazartesi",
@@ -8290,7 +8319,12 @@
       "added": "Adres eklendi.",
       "saved": "Adres kaydedildi.",
       "deleted": "Adres silindi.",
-      "delete_title": "Bu adres silinsin mi?"
+      "delete_title": "Bu adres silinsin mi?",
+      "count": "{count, plural, =0 {Henüz adres yok} one {# adres} other {# adres}}",
+      "edit": "Adresi düzenle",
+      "modal_title": "E-posta adresleriniz",
+      "offer_new_mail": "Yeni postalar için sun. Kapalı: yalnızca bu adrese gönderilen postaları yanıtlamak için.",
+      "offer_new_mail_named": "{address} adresini yeni postalar için sun"
     },
     "signatures": {
       "title": "İmzalar",
@@ -8300,7 +8334,9 @@
       "use_label": "İmza",
       "own": "Kendi imzası",
       "same_as": "{address} ile aynı",
-      "shared_note": "{address} adresinin imzasını kullanır. Orada düzenleyin."
+      "shared_note": "{address} adresinin imzasını kullanır. Orada düzenleyin.",
+      "description": "Yazdığınız iletilerin sonuna eklenir. Her adresin kendi imzası vardır ya da başka bir adresin imzasını kullanır.",
+      "no_addresses": "Henüz gönderebileceğiniz bir adres yok."
     },
     "search": {
       "addresses": "kimlik kimlikler takma ad gönderen gönderen adresi kimden adresi identity alias sender",
@@ -11994,5 +12030,12 @@
     "label": "Bu sunucunun erişimi",
     "revoke": "Geri al",
     "revoked": "İzin geri alındı"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

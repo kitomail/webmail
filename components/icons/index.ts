@@ -6,6 +6,10 @@
 // (see components/icons/__tests__/icon-consistency.test.ts). FolderSync is
 // the closest glyph for synced folders (folders).
 //
+// kitomail r5u (17.12.2026): MoveTo (file-arrow-right) is "Move to" everywhere - the folder
+// with the arrow down (FolderInput) looked like Download next to it. No comments inside the
+// export list below: scripts/build-plugin-sandbox.mjs splits it at every comma.
+//
 // Icons chosen by name at runtime (sidebar apps, message-list tabs) resolve
 // through ./named instead.
 
@@ -41,6 +45,7 @@ export {
   IconBellOff as BellOff,
   IconBellRinging as BellRinging,
   IconBold as Bold,
+  IconAddressBook as BookUser,
   IconBook2 as Book,
   IconBook as BookOpen,
   IconBookmark as Bookmark,
@@ -53,6 +58,7 @@ export {
   IconBus as Bus,
   IconCake as Cake,
   IconCalendar as Calendar,
+  IconCalendarMonth as CalendarDays,
   IconCalendarCheck as CalendarCheck,
   IconCalendarClock as CalendarClock,
   IconCalendarDot as CalendarDot,
@@ -118,6 +124,7 @@ export {
   IconFold as FoldVertical,
   IconFolder as Folder,
   IconFolderDown as FolderInput,
+  IconFileArrowRight as MoveTo,
   IconFolderOpen as FolderOpen,
   IconFolderPlus as FolderPlus,
   IconFolderSearch as FolderSearch,
@@ -144,6 +151,7 @@ export {
   IconPhoto as Image,
   IconPhoto as ImageIcon,
   IconInbox as Inbox,
+  IconInbox as Mails,
   IconInfoCircle as Info,
   IconItalic as Italic,
   IconKey as Key,
@@ -169,6 +177,7 @@ export {
   IconLogout as LogOut,
   IconLogs as Logs,
   IconMail as Mail,
+  IconMailFast as MailFast,
   IconMailCheck as MailCheck,
   IconMailForward as MailForward,
   IconMailOpened as MailOpen,
@@ -184,6 +193,7 @@ export {
   IconMinimize as Minimize2,
   IconMinus as Minus,
   IconDeviceDesktop as Monitor,
+  IconMask as Mask,
   IconMoon as Moon,
   IconDots as MoreHorizontal,
   IconDotsVertical as MoreVertical,
@@ -241,6 +251,7 @@ export {
   IconScissors as Scissors,
   IconSearch as Search,
   IconZoomCancel as SearchX,
+  IconSelector as Selector,
   IconSend as Send,
   IconServer as Server,
   IconSettings as Settings,
@@ -274,6 +285,7 @@ export {
   IconTextDirectionRtl as TextDirectionRtl,
   IconTicket as Ticket,
   IconTrain as Train,
+  IconTrash as Trash,
   IconTrash as Trash2,
   IconTrashX as TrashX,
   IconAlertTriangle as TriangleAlert,

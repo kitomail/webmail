@@ -1666,7 +1666,11 @@
     "new_mail_count": "{count, plural, other {# پیام جدید}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# پیام برای همیشه حذف شد} other {# پیام برای همیشه حذف شدند}}، {leave, plural, other {# از {folder} حذف شد}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# پیام به زباله‌دان منتقل شد} other {# پیام به زباله‌دان منتقل شدند}}، {leave, plural, other {# از {folder} حذف شد}}",
-    "deleted_mixed_all": "{forever, plural, one {# پیام برای همیشه حذف شد} other {# پیام برای همیشه حذف شدند}}، {trash, plural, other {# به زباله‌دان}}، {leave, plural, other {# از {folder} حذف شد}}"
+    "deleted_mixed_all": "{forever, plural, one {# پیام برای همیشه حذف شد} other {# پیام برای همیشه حذف شدند}}، {trash, plural, other {# به زباله‌دان}}، {leave, plural, other {# از {folder} حذف شد}}",
+    "identity_create_failed": "ایجاد هویت ناموفق بود: {error}",
+    "identity_delete_failed": "حذف هویت ناموفق بود: {error}",
+    "identity_set_primary": "هویت اصلی به‌روزرسانی شد",
+    "identity_update_failed": "به‌روزرسانی هویت ناموفق بود: {error}"
   },
   "org_notice": {
     "label": "اطلاعیه",
@@ -3076,7 +3080,9 @@
       "hide_folder": "پنهان کردن از نوار کناری",
       "show_folder_named": "نمایش {name} در نوار کناری",
       "hide_folder_named": "پنهان کردن {name} از نوار کناری",
-      "error_subscription": "نمایش یا پنهان کردن پوشه ممکن نشد."
+      "error_subscription": "نمایش یا پنهان کردن پوشه ممکن نشد.",
+      "confirm_delete": "آیا از حذف \"{name}\" اطمینان دارید؟ ایمیل‌های این پوشه به زباله‌دان منتقل می‌شوند.",
+      "delete_title": "پوشه حذف شود؟"
     },
     "advanced": {
       "debug_mode": {
@@ -3476,7 +3482,9 @@
         "remove_action": "حذف {action}",
         "more_options": "گزینه‌های بیشتر",
         "back": "بازگشت"
-      }
+      },
+      "no_rules_description": "قوانینی برای سازمان‌دهی خودکار ایمیل‌های ورودی ایجاد کنید",
+      "origin_external": "خارجی"
     },
     "templates": {
       "title": "قالب‌های ایمیل",
@@ -4544,12 +4552,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "ایمیل‌های نامعتبر: {emails}"
+      "invalid_emails": "ایمیل‌های نامعتبر: {emails}",
+      "unknown_error": "خطای ناشناس"
     },
     "form": {
       "email_label": "آدرس ایمیل",
       "email_placeholder": "your.email@example.com",
-      "cancel": "انصراف"
+      "cancel": "انصراف",
+      "bcc_label": "رونوشت مخفی خودکار (اختیاری)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "در حال ایجاد...",
+      "email_immutable": "پس از ایجاد قابل تغییر نیست",
+      "reply_to_label": "پاسخ به (اختیاری)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "ذخیره هویت",
+      "updating": "در حال به‌روزرسانی..."
     },
     "sub_address": {
       "button_tooltip": "استفاده از زیرآدرس",
@@ -4568,7 +4585,17 @@
     },
     "badge": {
       "sub_address_tag": "ارسال با زیرآدرس: {tag}"
-    }
+    },
+    "cannot_delete": "این هویت قابل حذف نیست",
+    "delete_button": "حذف",
+    "delete_confirm": "حذف این هویت؟ قابل بازگشت نیست.",
+    "display": {
+      "bcc": "رونوشت مخفی:",
+      "reply_to": "پاسخ به:",
+      "signature": "امضا:"
+    },
+    "primary_identity": "اصلی",
+    "set_as_primary": "تنظیم به عنوان اصلی"
   },
   "org_signature": {
     "disclaimer_added_on_send": "هنگام ارسال افزوده می‌شود",
@@ -4808,7 +4835,8 @@
       "move_to": "انتقال به…",
       "move_title": "انتقال به دفترچه نشانی",
       "move_here": "انتقال به اینجا",
-      "confirm_delete_count": "«{name}» و {count, plural, one {مخاطب داخل آن} other {هر # مخاطب داخل آن}} حذف شود؟"
+      "confirm_delete_count": "«{name}» و {count, plural, one {مخاطب داخل آن} other {هر # مخاطب داخل آن}} حذف شود؟",
+      "create_confirm": "ایجاد"
     },
     "detail": {
       "emails": "آدرس‌های ایمیل",
@@ -5481,7 +5509,8 @@
       "show_birthday_calendar": "تقویم تولد مخاطبین",
       "show_birthday_calendar_desc": "نمایش تقویم مجازی با تولدهای مخاطبین",
       "birthday_address_books": "دفترچه‌های نشانی تولدها",
-      "birthday_address_books_desc": "انتخاب کنید کدام دفترچه‌های نشانی تولدها را در تقویم تولدها نمایش دهند"
+      "birthday_address_books_desc": "انتخاب کنید کدام دفترچه‌های نشانی تولدها را در تقویم تولدها نمایش دهند",
+      "default_reminder": "یادآور پیش‌فرض"
     },
     "days": {
       "monday": "دوشنبه",
@@ -8283,7 +8312,12 @@
       "added": "نشانی افزوده شد.",
       "saved": "نشانی ذخیره شد.",
       "deleted": "نشانی حذف شد.",
-      "delete_title": "این نشانی حذف شود؟"
+      "delete_title": "این نشانی حذف شود؟",
+      "count": "{count, plural, =0 {هنوز نشانی‌ای نیست} one {# نشانی} other {# نشانی}}",
+      "edit": "ویرایش نشانی",
+      "modal_title": "نشانی‌های ایمیل شما",
+      "offer_new_mail": "برای ایمیل جدید پیشنهاد شود. خاموش: فقط برای پاسخ به ایمیل‌هایی که به این نشانی فرستاده شده‌اند.",
+      "offer_new_mail_named": "پیشنهاد {address} برای ایمیل جدید"
     },
     "signatures": {
       "title": "امضاها",
@@ -8293,7 +8327,9 @@
       "use_label": "امضا",
       "own": "امضای خودش",
       "same_as": "مانند {address}",
-      "shared_note": "از امضای {address} استفاده می‌کند. آن را همان‌جا ویرایش کنید."
+      "shared_note": "از امضای {address} استفاده می‌کند. آن را همان‌جا ویرایش کنید.",
+      "description": "به انتهای پیام‌هایی که می‌نویسید افزوده می‌شود. هر نشانی امضای خودش را دارد یا از امضای نشانی دیگری استفاده می‌کند.",
+      "no_addresses": "هنوز نشانی‌ای برای فرستادن ندارید."
     },
     "search": {
       "addresses": "هویت هویت‌ها نام مستعار فرستنده نشانی فرستنده نشانی از identity alias sender",
@@ -11987,5 +12023,12 @@
     "label": "دسترسی این سرور",
     "revoke": "پس گرفتن",
     "revoked": "اجازه پس گرفته شد"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

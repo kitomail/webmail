@@ -1615,7 +1615,11 @@
     "new_mail_count": "{count, plural, one {הודעה חדשה אחת} other {# הודעות חדשות}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} other {# הודעות נמחקו לצמיתות}}, {leave, plural, other {# הוסרו מ-{folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {הודעה אחת הועברה לאשפה} other {# הודעות הועברו לאשפה}}, {leave, plural, other {# הוסרו מ-{folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} other {# הודעות נמחקו לצמיתות}}, {trash, plural, other {# לאשפה}}, {leave, plural, other {# הוסרו מ-{folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} other {# הודעות נמחקו לצמיתות}}, {trash, plural, other {# לאשפה}}, {leave, plural, other {# הוסרו מ-{folder}}}",
+    "identity_create_failed": "יצירת זהות נכשלה:{error}",
+    "identity_delete_failed": "מחיקת הזהות נכשלה:{error}",
+    "identity_set_primary": "הזהות הראשית עודכנה",
+    "identity_update_failed": "עדכון הזהות נכשל:{error}"
   },
   "org_notice": {
     "label": "הודעה",
@@ -3018,7 +3022,9 @@
       "hide_folder": "הסתרה מסרגל הצד",
       "show_folder_named": "הצגת {name} בסרגל הצד",
       "hide_folder_named": "הסתרת {name} מסרגל הצד",
-      "error_subscription": "לא ניתן היה להציג או להסתיר את התיקייה."
+      "error_subscription": "לא ניתן היה להציג או להסתיר את התיקייה.",
+      "confirm_delete": "האם אתה בטוח שברצונך למחוק את \"{name}\"? הודעות אימייל בתיקייה זו יועברו לאשפה.",
+      "delete_title": "למחוק את התיקיה?"
     },
     "advanced": {
       "debug_mode": {
@@ -3059,7 +3065,6 @@
         "refresh_button": "רענון",
         "refresh_done": "סמלי השולחים ייטענו מחדש"
       },
-      "sender_avatars": {},
       "keyboard_shortcuts": {
         "label": "קיצורי מקלדת",
         "description": "הצג קיצורי מקשים זמינים",
@@ -3356,7 +3361,9 @@
         "remove_action": "הסרת {action}",
         "more_options": "אפשרויות נוספות",
         "back": "חזרה"
-      }
+      },
+      "no_rules_description": "צור כללים לארגון אוטומטי של הודעות האימייל הנכנסות שלך",
+      "origin_external": "חיצוני"
     },
     "templates": {
       "title": "תבניות דואר אלקטרוני",
@@ -4412,12 +4419,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "הודעות אימייל לא חוקיות:{emails}"
+      "invalid_emails": "הודעות אימייל לא חוקיות:{emails}",
+      "unknown_error": "שגיאה לא ידועה"
     },
     "form": {
       "email_label": "כתובת אימייל",
       "email_placeholder": "your.email@example.com",
-      "cancel": "לְבַטֵל"
+      "cancel": "לְבַטֵל",
+      "bcc_label": "עותק מוסתר אוטומטי (אופציונלי)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "יוצר...",
+      "email_immutable": "לא ניתן לשנות כתובת אימייל לאחר היצירה",
+      "reply_to_label": "תגובה ל (אופציונלי)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "שמור זהות",
+      "updating": "מעדכן..."
     },
     "sub_address": {
       "button_tooltip": "השתמש בכתובת משנה",
@@ -4436,7 +4452,17 @@
     },
     "badge": {
       "sub_address_tag": "נשלח באמצעות כתובת משנה:{tag}"
-    }
+    },
+    "cannot_delete": "לא ניתן למחוק את הזהות הזו",
+    "delete_button": "לִמְחוֹק",
+    "delete_confirm": "למחוק את הזהות הזו? לא ניתן לבטל זאת.",
+    "display": {
+      "bcc": "עותק נסתר:",
+      "reply_to": "תגובה ל:",
+      "signature": "חתימה:"
+    },
+    "primary_identity": "ראשוני",
+    "set_as_primary": "הגדר כראשי"
   },
   "org_signature": {
     "disclaimer_added_on_send": "מתווסף בעת השליחה",
@@ -4671,7 +4697,8 @@
       "move_to": "העבר אל…",
       "move_title": "העבר לפנקס כתובות",
       "move_here": "העבר לכאן",
-      "confirm_delete_count": "למחוק את \"{name}\" ואת {count, plural, one {איש הקשר שבו} other {כל # אנשי הקשר שבו}}?"
+      "confirm_delete_count": "למחוק את \"{name}\" ואת {count, plural, one {איש הקשר שבו} other {כל # אנשי הקשר שבו}}?",
+      "create_confirm": "צור"
     },
     "detail": {
       "emails": "כתובות אימייל",
@@ -5349,7 +5376,8 @@
       "show_birthday_calendar": "צור קשר עם יומן יום הולדת",
       "show_birthday_calendar_desc": "הצג לוח שנה וירטואלי עם ימי הולדת מאנשי הקשר שלך",
       "birthday_address_books": "פנקסי כתובות לימי הולדת",
-      "birthday_address_books_desc": "בחר אילו פנקסי כתובות יציגו ימי הולדת בלוח השנה של ימי ההולדת"
+      "birthday_address_books_desc": "בחר אילו פנקסי כתובות יציגו ימי הולדת בלוח השנה של ימי ההולדת",
+      "default_reminder": "תזכורת ברירת מחדל"
     },
     "days": {
       "monday": "שני",
@@ -8288,7 +8316,12 @@
       "added": "הכתובת נוספה.",
       "saved": "הכתובת נשמרה.",
       "deleted": "הכתובת נמחקה.",
-      "delete_title": "למחוק את הכתובת הזו?"
+      "delete_title": "למחוק את הכתובת הזו?",
+      "count": "{count, plural, =0 {עדיין אין כתובות} one {כתובת אחת} two {# כתובות} other {# כתובות}}",
+      "edit": "עריכת כתובת",
+      "modal_title": "כתובות הדואר שלכם",
+      "offer_new_mail": "להציע להודעות חדשות. כבוי: רק לתשובה להודעות שנשלחו לכתובת הזו.",
+      "offer_new_mail_named": "להציע את {address} להודעות חדשות"
     },
     "signatures": {
       "title": "חתימות",
@@ -8298,7 +8331,9 @@
       "use_label": "חתימה",
       "own": "חתימה משלה",
       "same_as": "כמו {address}",
-      "shared_note": "משתמשת בחתימה של {address}. ערכו אותה שם."
+      "shared_note": "משתמשת בחתימה של {address}. ערכו אותה שם.",
+      "description": "נוספת בסוף ההודעות שאתם כותבים. לכל כתובת חתימה משלה, או שהיא משתמשת בחתימה של כתובת אחרת.",
+      "no_addresses": "עדיין אין כתובת לשליחה."
     },
     "search": {
       "addresses": "זהות זהויות כינוי שולח כתובת השולח כתובת מאת identity alias sender",
@@ -11992,5 +12027,12 @@
     "label": "גישה לשרת זה",
     "revoke": "ביטול",
     "revoked": "ההרשאה בוטלה"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

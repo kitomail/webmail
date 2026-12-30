@@ -12,6 +12,12 @@ import { useManagedAccountStore } from '@/stores/managed-account-store';
 import { useVacationStore } from '@/stores/vacation-store';
 import { VacationSettings } from '../vacation-settings';
 
+// kitomail: Bulwark's own behaviour under test (kitomail hides forwarding, see kitomail-features).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, vacationForward: true } };
+});
+
 // The vacation card as it is used: the real card, vacation store, filter
 // sync and script generator, against a server that behaves like Stalwart
 // (turning the auto-reply on activates its own script and switches every

@@ -1114,6 +1114,8 @@ describe('plugin UI kit accessibility', () => {
     const keys = Object.keys(KIT_STRINGS.en).sort();
     const extraKeys = Object.keys(KIT_EXTRA_STRINGS.en).sort();
     for (const locale of locales) {
+      // kitomail: the formal German reads the kit's German (lookUp).
+      if (locale === 'de-formal') continue;
       expect(Object.keys(KIT_STRINGS[locale] ?? {}).sort(), locale).toEqual(keys);
       // The strings the date fields and colour picker load with them.
       expect(Object.keys(KIT_EXTRA_STRINGS[locale] ?? {}).sort(), `${locale} (extra)`).toEqual(extraKeys);

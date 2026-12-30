@@ -60,10 +60,12 @@ export interface PhoneTabBarProps {
   badgeShown: (item: NavItem) => boolean;
   className: string | undefined;
   getIsActive: (href: string, itemId: string) => boolean;
-  handleNavClick: (itemId: RailItemId) => (e: React.MouseEvent<Element, MouseEvent>) => void;
+  handleNavClick: (itemId: RailItemId, here?: boolean) => (e: React.MouseEvent<Element, MouseEvent>) => void;
   hasUpdate: boolean;
   isSettingsActive: boolean;
   isStalwartAdmin: boolean;
+  /** kitomail (Mizu): the floating bar, whether it stays while a list scrolls, and the place for the page's ⋮ at its end. */
+  mizu: { nav: boolean; pinned: boolean; menu: boolean; menuRef: React.RefObject<HTMLSpanElement | null> };
   itemName: (item: NavItem) => string;
   mountainView: boolean;
   onCloseInlineApp: (() => void) | undefined;
@@ -94,7 +96,7 @@ export interface PhoneTabBarProps {
  */
 export function renderPhoneTabBar({
   activeAppId, adminActive, appBadge, badgeShown, className, getIsActive, handleNavClick,
-  hasUpdate, isSettingsActive, isStalwartAdmin, itemName, mountainView, onCloseInlineApp,
+  hasUpdate, isSettingsActive, isStalwartAdmin, itemName, mizu, mountainView, onCloseInlineApp,
   onInlineApp, onBar, more, pageBadgeShown, pageName, pathname, pluginPages, prefetchLinks, t, tabBarRef, tabBarScrollRef,
   unreadCountStyle, updateImportant, updateLabel, visibleItems, visibleSidebarApps,
 }: PhoneTabBarProps) {
@@ -104,6 +106,9 @@ export function renderPhoneTabBar({
     <nav
       ref={tabBarRef}
       data-mobile-navigation=""
+      data-kito-mz-nav={mizu.nav ? "" : undefined}
+      data-kito-mz-open={mizu.nav ? "" : undefined}
+      data-kito-mz-pinned={mizu.pinned ? "" : undefined}
       className={cn(
         "flex items-center bg-background border-t border-border shrink-0 pb-[calc(env(safe-area-inset-bottom)/2)]",
         mountainView && "min-h-16 border-t-0 bg-secondary shadow-[0_-1px_3px_rgb(0_0_0/0.08)]",
@@ -126,7 +131,7 @@ export function renderPhoneTabBar({
             prefetch={prefetchLinks}
             key={item.id}
             href={item.href}
-            onClick={handleNavClick(item.id as RailItemId)}
+            onClick={handleNavClick(item.id as RailItemId, mizu.menu && isActive)}
             data-tour={`nav-${item.id}`}
             className={cn(
               TAB_ENTRY,
@@ -317,7 +322,7 @@ export function renderPhoneTabBar({
       <Link
         prefetch={prefetchLinks}
         href="/settings"
-        onClick={handleNavClick('settings')}
+        onClick={handleNavClick('settings', mizu.menu && isSettingsActive)}
         data-tour="nav-settings"
         className={cn(
           TAB_ENTRY,
@@ -328,14 +333,21 @@ export function renderPhoneTabBar({
         )}
         aria-current={isSettingsActive ? "page" : undefined}
       >
-        <div className="relative">
+        {/* kitomail: in Mountain View the active tab is a pill, as for the other tabs. */}
+        <div className={cn(
+          "relative",
+          mountainView && isSettingsActive && "min-w-14 rounded-full bg-primary/15 px-4 py-[3px]"
+        )}>
           <Settings className="w-5 h-5" />
-          {isSettingsActive && (
+          {isSettingsActive && !mountainView && (
             <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-primary" />
           )}
         </div>
         <span className="text-3xs font-medium leading-tight truncate max-w-full">{t("settings")}</span>
       </Link>
+
+      {/* kitomail (Mizu, r7d): the place for the page's ⋮; its header fills it. */}
+      {mizu.menu && <span ref={mizu.menuRef} data-kito-mz-menu="" className="contents" />}
     </nav>
   );
 }

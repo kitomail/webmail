@@ -15,6 +15,7 @@ import type {
   CalendarTask,
 } from '@/lib/jmap/types';
 import { parseDurationParts, parseDurationSeconds } from '@/lib/calendar-duration';
+import { kitoNineOffset, kitoNineUnit } from '@/lib/kito-reminders';
 
 interface PendingAlert {
   eventId: string;
@@ -113,6 +114,10 @@ export interface AlertRow {
   action: AlertAction;
   /** The alert the row was read from: a row left as it was keeps that alert, under its id. */
   source?: { alertId: string; value: number; unit: AlertUnit; action: AlertAction };
+  /** kitomail: at nine in the morning, for all-day events (days and weeks before, or on the day). */
+  nine?: boolean;
+  /** kitomail: made for an all-day event (kitoRowFor). */
+  allDay?: boolean;
 }
 
 let alertRowSeq = 0;
@@ -121,7 +126,8 @@ export function newAlertRow(value: number, unit: AlertUnit, action: AlertAction 
   return { id: `r${alertRowSeq}`, value, unit, action };
 }
 
-export function alertRowToOffset(row: Pick<AlertRow, 'value' | 'unit'>): string | null {
+export function alertRowToOffset(row: Pick<AlertRow, 'value' | 'unit' | 'nine'>): string | null {
+  if (row.nine) return kitoNineOffset(row);
   if (row.unit === 'at_time') return 'PT0S';
   const v = Math.max(0, Math.floor(row.value));
   if (!Number.isFinite(v) || v <= 0) return null;
@@ -160,11 +166,13 @@ export function offsetToAlertUnit(offset: string): { value: number; unit: AlertU
  * Describes an alert as a row, or null when the row editor can't represent it
  * (absolute triggers, offsets relative to the end or after the start).
  */
-export function describeAlert(alert: CalendarEventAlert): Omit<AlertRow, 'id' | 'source'> | null {
+export function describeAlert(alert: CalendarEventAlert, allDay = false): Omit<AlertRow, 'id' | 'source'> | null {
   if (alert.trigger['@type'] !== 'OffsetTrigger') return null;
   // Stalwart leaves relativeTo out when it is the default, `start`.
   if (alert.trigger.relativeTo === 'end') return null;
   if (alert.action !== 'display' && alert.action !== 'email') return null;
+  const nine = allDay ? kitoNineUnit(parseAlertOffset(alert.trigger.offset)) : null;
+  if (nine) return { ...nine, action: alert.action, nine: true };
   const unit = offsetToAlertUnit(alert.trigger.offset);
   if (!unit) return null;
   return { ...unit, action: alert.action };
@@ -174,15 +182,15 @@ export function describeAlert(alert: CalendarEventAlert): Omit<AlertRow, 'id' | 
  * Splits an alert map into editable rows and the alerts they can't show
  * (describeAlert), which a save keeps as they are.
  */
-export function alertsToRows(alerts: Record<string, CalendarEventAlert> | null | undefined): {
+export function alertsToRows(alerts: Record<string, CalendarEventAlert> | null | undefined, allDay = false): {
   rows: AlertRow[];
   preserved: Record<string, CalendarEventAlert>;
 } {
   const rows: AlertRow[] = [];
   const preserved: Record<string, CalendarEventAlert> = {};
   for (const [id, alert] of Object.entries(alerts ?? {})) {
-    const row = describeAlert(alert);
-    if (row) rows.push({ ...newAlertRow(row.value, row.unit, row.action), source: { alertId: id, ...row } });
+    const row = describeAlert(alert, allDay);
+    if (row) rows.push({ ...newAlertRow(row.value, row.unit, row.action), ...(allDay ? { nine: row.nine, allDay } : {}), source: { alertId: id, value: row.value, unit: row.unit, action: row.action } });
     else preserved[id] = alert;
   }
   return { rows, preserved };

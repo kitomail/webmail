@@ -1671,7 +1671,11 @@
     "new_mail_count": "{count, plural, one {# nová správa} few {# nové správy} other {# nových správ}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# správa vymazaná natrvalo} other {# správ vymazaných natrvalo}}, {leave, plural, other {# odobraté z priečinka {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# správa presunutá do koša} other {# správ presunutých do koša}}, {leave, plural, other {# odobraté z priečinka {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# správa vymazaná natrvalo} other {# správ vymazaných natrvalo}}, {trash, plural, other {# do koša}}, {leave, plural, other {# odobraté z priečinka {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# správa vymazaná natrvalo} other {# správ vymazaných natrvalo}}, {trash, plural, other {# do koša}}, {leave, plural, other {# odobraté z priečinka {folder}}}",
+    "identity_create_failed": "Vytvorenie identity zlyhalo: {error}",
+    "identity_delete_failed": "Odstránenie identity zlyhalo: {error}",
+    "identity_set_primary": "Hlavná identita bola aktualizovaná",
+    "identity_update_failed": "Aktualizácia identity zlyhala: {error}"
   },
   "org_notice": {
     "label": "Oznámenie",
@@ -3081,7 +3085,9 @@
       "hide_folder": "Skryť z bočného panela",
       "show_folder_named": "Zobraziť {name} na bočnom paneli",
       "hide_folder_named": "Skryť {name} z bočného panela",
-      "error_subscription": "Priečinok sa nepodarilo zobraziť ani skryť."
+      "error_subscription": "Priečinok sa nepodarilo zobraziť ani skryť.",
+      "confirm_delete": "Naozaj chcete odstrániť priečinok \"{name}\"? E-maily v tomto priečinku budú presunuté do Koša.",
+      "delete_title": "Odstrániť priečinok?"
     },
     "advanced": {
       "debug_mode": {
@@ -3481,7 +3487,9 @@
         "remove_action": "Odobrať: {action}",
         "more_options": "Ďalšie možnosti",
         "back": "Späť"
-      }
+      },
+      "no_rules_description": "Vytvárajte pravidlá na automatickú organizáciu prichádzajúcich e-mailov",
+      "origin_external": "Externé"
     },
     "templates": {
       "title": "E-mailové šablóny",
@@ -4549,12 +4557,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Neplatné e-mailové adresy: {emails}"
+      "invalid_emails": "Neplatné e-mailové adresy: {emails}",
+      "unknown_error": "Neznáma chyba"
     },
     "form": {
       "email_label": "E-mailová adresa",
       "email_placeholder": "vas.email@example.com",
-      "cancel": "Zrušiť"
+      "cancel": "Zrušiť",
+      "bcc_label": "Automatická skrytá kópia (voliteľné)",
+      "bcc_placeholder": "archiv@example.com",
+      "creating": "Vytváranie...",
+      "email_immutable": "E-mailovú adresu nie je možné po vytvorení zmeniť",
+      "reply_to_label": "Odpovedať na (voliteľné)",
+      "reply_to_placeholder": "iny@example.com",
+      "save": "Uložiť identitu",
+      "updating": "Aktualizovanie..."
     },
     "sub_address": {
       "button_tooltip": "Použiť podadresu",
@@ -4573,7 +4590,17 @@
     },
     "badge": {
       "sub_address_tag": "Odoslané pomocou podadresy: {tag}"
-    }
+    },
+    "cannot_delete": "Túto identitu nie je možné odstrániť",
+    "delete_button": "Odstrániť",
+    "delete_confirm": "Odstrániť túto identitu? Túto akciu nie je možné vrátiť.",
+    "display": {
+      "bcc": "Skrytá kópia:",
+      "reply_to": "Odpovedať na:",
+      "signature": "Podpis:"
+    },
+    "primary_identity": "Hlavná",
+    "set_as_primary": "Nastaviť ako hlavnú"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Pridá sa pri odoslaní",
@@ -4813,7 +4840,8 @@
       "move_to": "Presunúť do…",
       "move_title": "Presunúť do adresára",
       "move_here": "Presunúť sem",
-      "confirm_delete_count": "Odstrániť „{name}“ a {count, plural, one {kontakt v ňom} few {všetky # kontakty v ňom} other {všetkých # kontaktov v ňom}}?"
+      "confirm_delete_count": "Odstrániť „{name}“ a {count, plural, one {kontakt v ňom} few {všetky # kontakty v ňom} other {všetkých # kontaktov v ňom}}?",
+      "create_confirm": "Vytvoriť"
     },
     "detail": {
       "emails": "E-mailové adresy",
@@ -5486,7 +5514,8 @@
       "show_birthday_calendar": "Kalendár narodenín",
       "show_birthday_calendar_desc": "Zobrazovať virtuálny kalendár s narodeninami z vašich kontaktov",
       "birthday_address_books": "Adresáre narodenín",
-      "birthday_address_books_desc": "Vyberte, z ktorých adresárov sa majú zobrazovať narodeniny v kalendári narodenín"
+      "birthday_address_books_desc": "Vyberte, z ktorých adresárov sa majú zobrazovať narodeniny v kalendári narodenín",
+      "default_reminder": "Predvolené pripomenutie"
     },
     "days": {
       "monday": "Pondelok",
@@ -8288,7 +8317,12 @@
       "added": "Adresa pridaná.",
       "saved": "Adresa uložená.",
       "deleted": "Adresa odstránená.",
-      "delete_title": "Odstrániť túto adresu?"
+      "delete_title": "Odstrániť túto adresu?",
+      "count": "{count, plural, =0 {Zatiaľ žiadne adresy} one {# adresa} few {# adresy} many {# adresy} other {# adries}}",
+      "edit": "Upraviť adresu",
+      "modal_title": "Vaše e-mailové adresy",
+      "offer_new_mail": "Ponúkať pre nové e-maily. Vypnuté: len na odpovede na poštu poslanú na túto adresu.",
+      "offer_new_mail_named": "Ponúkať {address} pre nové e-maily"
     },
     "signatures": {
       "title": "Podpisy",
@@ -8298,7 +8332,9 @@
       "use_label": "Podpis",
       "own": "Vlastný podpis",
       "same_as": "Rovnaký ako {address}",
-      "shared_note": "Používa podpis adresy {address}. Upravte ho tam."
+      "shared_note": "Používa podpis adresy {address}. Upravte ho tam.",
+      "description": "Pridá sa na koniec správ, ktoré píšete. Každá adresa má vlastný, alebo používa podpis inej adresy.",
+      "no_addresses": "Zatiaľ nemáte adresu, z ktorej sa dá odosielať."
     },
     "search": {
       "addresses": "identita identity alias odosielateľ adresa odosielateľa adresa od identity sender",
@@ -11992,5 +12028,12 @@
     "label": "Prístup tohto servera",
     "revoke": "Odvolať",
     "revoked": "Povolenie bolo odvolané"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

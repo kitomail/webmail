@@ -1,6 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
+
 const nav = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('@/i18n/navigation', () => ({ usePathname: () => nav.pathname }));
 vi.mock('@/components/pro/pro-interface-redirect', () => ({ useProInterfaceActive: () => false }));

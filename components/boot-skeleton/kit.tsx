@@ -64,8 +64,11 @@ export function Line({ className, bar, w }: { className?: string; bar: string; w
 }
 
 /** A placeholder for an avatar or a round button: give it a size (w-8 h-8). */
-export function Circle({ className }: Omit<ShapeProps, "w">) {
-  return <span aria-hidden="true" className={cn("sk-shape block shrink-0 rounded-full", className)} />;
+export function Circle({ className, fab }: Omit<ShapeProps, "w"> & {
+  /** kitomail (r4v): a floating button kitomail.css can draw in the design (Mizu). */
+  fab?: "edit" | "plus";
+}) {
+  return <span aria-hidden="true" data-sk-fab={fab} className={cn("sk-shape block shrink-0 rounded-full", className)} />;
 }
 
 /** A placeholder for a box: a button, an input, a card. */

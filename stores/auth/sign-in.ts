@@ -7,7 +7,7 @@ import { getPathPrefix, getLocaleFromPath, apiFetch } from '@/lib/browser-naviga
 import { notifyParent } from '@/lib/iframe-bridge';
 import { IS_LITE, IS_LITE_STALWART } from '@/lib/lite';
 import { checkStoreOwner, clearEvicted, dropEvictedOwner } from '@/lib/offline/state';
-import { toAsciiEmail } from '@/lib/idn';
+import { signInName } from './kito-sign-in-name';
 import { generateUUID } from '@/lib/uuid';
 import { nameLiteRefreshToken, retireLiteRefreshToken } from '@/lib/auth/lite-tokens';
 import { readLiteOAuthFlow } from '@/lib/auth/lite-oauth';
@@ -192,7 +192,8 @@ export function signInActions(set: AuthSet, get: AuthGet): Pick<AuthState, 'logi
       // Sign in with the ASCII (punycode) form of an IDN domain, the form
       // Stalwart stores and reports back in the session and identities, so
       // `user@bücher.de` and `user@xn--bcher-kva.de` are one account (#1100).
-      const username = toAsciiEmail(typedUsername);
+      // kitomail: and in lower case, so every spelling is one account too (signInName).
+      let username = signInName(typedUsername, serverUrl);
       let tokensWritten = false;
 
       try {
@@ -200,6 +201,7 @@ export function signInActions(set: AuthSet, get: AuthGet): Pick<AuthState, 'logi
         // the right per-account refresh-token cookie slot.
         const accountStore = useAccountStore.getState();
         const target = signInTarget(serverUrl, targetId);
+        username = signInName(typedUsername, serverUrl, target);
         const accountId = generateAccountId(username, serverUrl);
         if (target && accountId !== target.id) throw new Error('Invalid username or password');
         if (!target) refuseNewAccountPastLimit(username, serverUrl);

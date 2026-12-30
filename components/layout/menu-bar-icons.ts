@@ -1,6 +1,6 @@
 import {
   Archive, ArrowLeft, ArrowRight, Calendar, CalendarPlus, CheckSquare, ChevronRight, Clipboard, Copy,
-  Download, ExternalLink, FolderInput, Forward, Inbox, Info, Keyboard, Lock, LogOut, Mail, MailOpen,
+  Download, ExternalLink, MoveTo, Forward, Inbox, Info, Keyboard, Lock, LogOut, Mail, MailOpen,
   Maximize2, Minus, Paperclip, PanelRight, Printer, RefreshCw, Reply, ReplyAll, Save, Scissors, Search, Send,
   Settings, ShieldAlert, SquarePen, Star, Trash2, Undo, Redo, Upload, UserPlus, ZoomIn, ZoomOut, Server,
   RotateCcw, Power, FolderPlus, FolderOpen, ListCheck, LayoutBottombar, PanelRightClose, ChevronLeft, Users,
@@ -33,7 +33,7 @@ export const MENU_BAR_ICONS: Record<string, Glyph> = {
   "role.togglefullscreen": Maximize2, "role.toggleFullScreen": Maximize2, "view.fullScreen": Maximize2,
   "compose.send": Send, "compose.saveDraft": Save, "compose.attach": Paperclip,
   "message.reply": Reply, "message.replyAll": ReplyAll, "message.forward": Forward, "message.markRead": MailOpen,
-  "message.markUnread": Mail, "message.star": Star, "message.move": FolderInput, "message.archive": Archive,
+  "message.markUnread": Mail, "message.star": Star, "message.move": MoveTo, "message.archive": Archive,
   "message.spam": ShieldAlert, "message.delete": Trash2, "message.openWindow": ExternalLink,
   "go.inbox": Inbox, "go.sent": Send, "go.drafts": FilePen, "go.nextMessage": ChevronRight, "go.previousMessage": ChevronLeft,
   "go.nextUnread": ChevronRight, "go.mail": Mail, "go.calendar": Calendar, "go.contacts": Users, "go.files": Folder,

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useCornerInUse } from '@/hooks/use-corner-in-use';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useKitoStep } from '@/hooks/use-kito-step';
 
 interface UseEdgeDrawerOptions {
   /** Whether the drawer is open over the page. */
@@ -27,6 +29,9 @@ interface UseEdgeDrawerOptions {
  */
 export function useEdgeDrawer({ open, onClose, returnFocus }: UseEdgeDrawerOptions) {
   useCornerInUse(open);
+  // kitomail (r8h): on the phone the open drawer is one step for Back.
+  const phone = useKitoPhone();
+  useKitoStep({ levels: open && phone ? 1 : 0, onBack: onClose });
   const ref = useFocusTrap({
     isActive: open,
     onEscape: onClose,

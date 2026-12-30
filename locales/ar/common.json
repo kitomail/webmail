@@ -1667,7 +1667,11 @@
     "new_mail_count": "{count, plural, one {رسالة جديدة واحدة} other {# رسائل جديدة}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} other {حُذفت # رسائل نهائيًا}}، {leave, plural, other {و# أُزيلت من {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {نُقلت رسالة واحدة إلى المهملات} other {نُقلت # رسائل إلى المهملات}}، {leave, plural, other {و# أُزيلت من {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} other {حُذفت # رسائل نهائيًا}}، {trash, plural, other {و# إلى المهملات}}، {leave, plural, other {و# أُزيلت من {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} other {حُذفت # رسائل نهائيًا}}، {trash, plural, other {و# إلى المهملات}}، {leave, plural, other {و# أُزيلت من {folder}}}",
+    "identity_create_failed": "فشل إنشاء الهوية: {error}",
+    "identity_delete_failed": "فشل حذف الهوية: {error}",
+    "identity_set_primary": "تم تحديث الهوية الأساسية",
+    "identity_update_failed": "فشل تحديث الهوية: {error}"
   },
   "org_notice": {
     "label": "إعلان",
@@ -3077,7 +3081,9 @@
       "hide_folder": "إخفاء من الشريط الجانبي",
       "show_folder_named": "إظهار {name} في الشريط الجانبي",
       "hide_folder_named": "إخفاء {name} من الشريط الجانبي",
-      "error_subscription": "تعذّر إظهار المجلد أو إخفاؤه."
+      "error_subscription": "تعذّر إظهار المجلد أو إخفاؤه.",
+      "confirm_delete": "هل أنت متأكد أنك تريد حذف \"{name}\"؟ ستُنقل الرسائل في هذا المجلد إلى المهملات.",
+      "delete_title": "حذف المجلد؟"
     },
     "advanced": {
       "debug_mode": {
@@ -3477,7 +3483,9 @@
         "remove_action": "إزالة {action}",
         "more_options": "خيارات أخرى",
         "back": "رجوع"
-      }
+      },
+      "no_rules_description": "أنشئ قواعد لتنظيم رسائلك الواردة تلقائيًا",
+      "origin_external": "خارجي"
     },
     "templates": {
       "title": "قوالب البريد",
@@ -4545,12 +4553,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "عناوين بريد غير صالحة: {emails}"
+      "invalid_emails": "عناوين بريد غير صالحة: {emails}",
+      "unknown_error": "خطأ غير معروف"
     },
     "form": {
       "email_label": "عنوان البريد الإلكتروني",
       "email_placeholder": "your.email@example.com",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "bcc_label": "نسخة مخفية تلقائية (اختياري)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "جارٍ الإنشاء...",
+      "email_immutable": "لا يمكن تغيير عنوان البريد الإلكتروني بعد الإنشاء",
+      "reply_to_label": "الرد إلى (اختياري)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "حفظ الهوية",
+      "updating": "جارٍ التحديث..."
     },
     "sub_address": {
       "button_tooltip": "استخدام عنوان فرعي",
@@ -4569,7 +4586,17 @@
     },
     "badge": {
       "sub_address_tag": "أُرسلت باستخدام عنوان فرعي: {tag}"
-    }
+    },
+    "cannot_delete": "لا يمكن حذف هذه الهوية",
+    "delete_button": "حذف",
+    "delete_confirm": "حذف هذه الهوية؟ لا يمكن التراجع عن هذا.",
+    "display": {
+      "bcc": "نسخة مخفية:",
+      "reply_to": "الرد إلى:",
+      "signature": "التوقيع:"
+    },
+    "primary_identity": "أساسية",
+    "set_as_primary": "تعيين كأساسية"
   },
   "org_signature": {
     "disclaimer_added_on_send": "يُضاف عند الإرسال",
@@ -4809,7 +4836,8 @@
       "move_to": "نقل إلى…",
       "move_title": "نقل إلى دفتر عناوين",
       "move_here": "نقل إلى هنا",
-      "confirm_delete_count": "حذف \"{name}\" و{count, plural, one {جهة الاتصال الموجودة فيه} other {جميع جهات الاتصال الموجودة فيه (#)}}؟"
+      "confirm_delete_count": "حذف \"{name}\" و{count, plural, one {جهة الاتصال الموجودة فيه} other {جميع جهات الاتصال الموجودة فيه (#)}}؟",
+      "create_confirm": "إنشاء"
     },
     "detail": {
       "emails": "عناوين البريد الإلكتروني",
@@ -5482,7 +5510,8 @@
       "show_birthday_calendar": "تقويم أعياد ميلاد جهات الاتصال",
       "show_birthday_calendar_desc": "إظهار تقويم افتراضي بأعياد ميلاد جهات اتصالك",
       "birthday_address_books": "دفاتر العناوين لأعياد الميلاد",
-      "birthday_address_books_desc": "اختر دفاتر العناوين التي تُعرض أعياد ميلادها في تقويم أعياد الميلاد"
+      "birthday_address_books_desc": "اختر دفاتر العناوين التي تُعرض أعياد ميلادها في تقويم أعياد الميلاد",
+      "default_reminder": "التذكير الافتراضي"
     },
     "days": {
       "monday": "الاثنين",
@@ -8284,7 +8313,12 @@
       "added": "تمت إضافة العنوان.",
       "saved": "تم حفظ العنوان.",
       "deleted": "تم حذف العنوان.",
-      "delete_title": "حذف هذا العنوان؟"
+      "delete_title": "حذف هذا العنوان؟",
+      "count": "{count, plural, =0 {لا توجد عناوين بعد} zero {# عنوان} one {عنوان واحد} two {عنوانان} few {# عناوين} many {# عنوانًا} other {# عنوان}}",
+      "edit": "تعديل العنوان",
+      "modal_title": "عناوين بريدك الإلكتروني",
+      "offer_new_mail": "عرضه للرسائل الجديدة. عند الإيقاف: يُستخدم فقط للرد على الرسائل المرسلة إلى هذا العنوان.",
+      "offer_new_mail_named": "عرض {address} للرسائل الجديدة"
     },
     "signatures": {
       "title": "التوقيعات",
@@ -8294,7 +8328,9 @@
       "use_label": "التوقيع",
       "own": "توقيعه الخاص",
       "same_as": "مثل {address}",
-      "shared_note": "يستخدم توقيع {address}. عدّله هناك."
+      "shared_note": "يستخدم توقيع {address}. عدّله هناك.",
+      "description": "يُضاف في نهاية الرسائل التي تكتبها. لكل عنوان توقيعه الخاص، أو يستخدم توقيع عنوان آخر.",
+      "no_addresses": "لا يوجد عنوان للإرسال منه بعد."
     },
     "search": {
       "addresses": "هوية هويات اسم مستعار مرسل عنوان المرسل عنوان من identity alias sender",
@@ -11988,5 +12024,12 @@
     "label": "وصول هذا الخادم",
     "revoke": "سحب الإذن",
     "revoked": "تم سحب الإذن"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

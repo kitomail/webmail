@@ -35,6 +35,32 @@ describe('EventModal Show as and Visibility', () => {
     expect(data).toMatchObject({ freeBusyStatus: 'free', privacy: 'private' });
   });
 
+  // kitomail (r8k): private from the start, but public in a calendar others may read.
+  it('starts a new event as private, in a calendar shared with others as public, until one is picked', async () => {
+    const family = { ...own, id: 'family', name: 'Family', isDefault: false, shareWith: { p1: rights } } as unknown as Calendar;
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const form = () => render(<EventModal calendars={[own, family]} defaultDate={new Date('2026-11-20T10:00:00')} defaultCalendarId="own" onSave={onSave} onClose={vi.fn()} />);
+    const { unmount } = form();
+    expect(select('visibility')!.value).toBe('private');
+    fireEvent.change(select('calendar_select')!, { target: { value: 'family' } });
+    expect(select('visibility')!.value).toBe('public');
+    fireEvent.change(select('calendar_select')!, { target: { value: 'own' } });
+    expect((await savedData(onSave)).privacy).toBe('private');
+    unmount();
+
+    form();
+    fireEvent.change(select('visibility')!, { target: { value: 'secret' } });
+    fireEvent.change(select('calendar_select')!, { target: { value: 'family' } });
+    expect(select('visibility')!.value).toBe('secret');
+  });
+
+  it('shows an event without a visibility as public, as it is', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(<EventModal event={{ ...event, privacy: undefined } as unknown as CalendarEvent} startInEditMode calendars={[own]} onSave={onSave} onClose={vi.fn()} />);
+    expect(select('visibility')!.value).toBe('public');
+    expect('privacy' in await savedData(onSave)).toBe(false);
+  });
+
   it('sends only the changed visibility when editing', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     render(<EventModal event={event} startInEditMode calendars={[own]} onSave={onSave} onClose={vi.fn()} />);

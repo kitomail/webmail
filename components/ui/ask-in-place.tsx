@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ConfirmOptions } from "@/hooks/use-confirm-dialog";
 import { usePromiseDialog } from "@/hooks/use-promise-dialog";
 import { isFullCatalogReady, waitForFullCatalog } from "@/i18n/catalog-ready";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { cn } from "@/lib/cn";
 import { isShown } from "@/lib/keyboard";
 
@@ -66,8 +67,41 @@ export interface InlineQuestionProps {
  *
  * It takes the focus, on Cancel for what can't be undone. Escape says no and goes no
  * further, so the editor or card around it stays open. Mount it only while it asks.
+ *
+ * kitomail (30.12.2026): on the phone every question is the action sheet at the bottom
+ * (Style Guide "Rückfrage"); what it is about stays on the page as it was.
  */
-export function InlineQuestion({ title, message, confirmText, cancelText, variant = "default", onAnswer, className, testId }: InlineQuestionProps) {
+export function InlineQuestion(props: InlineQuestionProps) {
+  return useKitoPhone() ? <KitoQuestionSheet {...props} /> : <QuestionInPage {...props} />;
+}
+
+function KitoQuestionSheet({ title, message, confirmText, cancelText, variant, onAnswer, testId }: InlineQuestionProps) {
+  const answered = useRef(false);
+  const answer = (yes: boolean) => {
+    if (answered.current) return;
+    answered.current = true;
+    onAnswer(yes);
+  };
+  const text = typeof message === "string";
+  // The sheet stands in the row it is about, which opens on a tap: its taps stay its own.
+  return (
+    <div className="contents" data-testid={testId} onClick={(e) => e.stopPropagation()}>
+      <ConfirmDialog
+        isOpen
+        onClose={() => answer(false)}
+        onConfirm={() => answer(true)}
+        title={title ?? ""}
+        message={text ? message : ""}
+        details={text ? undefined : message}
+        confirmText={confirmText}
+        cancelText={cancelText}
+        variant={variant}
+      />
+    </div>
+  );
+}
+
+function QuestionInPage({ title, message, confirmText, cancelText, variant = "default", onAnswer, className, testId }: InlineQuestionProps) {
   const t = useTranslations("confirm_dialog");
   const textId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -188,6 +222,8 @@ export function useAskInPlace(): AskInPlace {
   const opener = useRef<HTMLElement | null>(null);
   const shown = useRef(false);
   const [unplaced, setUnplaced] = useState(false);
+  // kitomail: on the phone no row makes room for the question; `fallback` asks, a sheet at the bottom.
+  const phone = useKitoPhone();
 
   const confirm = useCallback(async (input: AskInPlaceOptions | (() => AskInPlaceOptions)) => {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -222,7 +258,7 @@ export function useAskInPlace(): AskInPlace {
 
   const place = (at: string, children: ReactNode, className?: string) => (
     <Place
-      question={request?.at === at ? request : null}
+      question={!phone && request?.at === at ? request : null}
       className={className}
       onAnswer={settle}
       onGone={withdraw}
@@ -269,7 +305,7 @@ export function useRowAsk(ask: Pick<AskInPlace, "place" | "askingAt"> | null, ro
     // As in Place: at once, before the page looks for a place for the lost focus.
     if (row && focusIsFree(row.ownerDocument)) row.focus({ preventScroll: true });
   });
-  return (place: string, row: ReactNode, className?: string): ReactNode => (ask && at === place ? ask.place(place, row, className) : row);
+  return (place: string, row: ReactNode, className?: string): ReactNode => (ask && at === place && !isKitoPhone() ? ask.place(place, row, className) : row);
 }
 
 interface PlaceProps {

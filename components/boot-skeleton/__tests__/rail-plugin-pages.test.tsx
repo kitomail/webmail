@@ -40,8 +40,9 @@ describe('plugin page entries in the skeleton rail', () => {
     const scroll = bar.querySelector('[data-sk-tab-scroll]')!;
     expect(scroll).not.toBeNull();
     expect(scroll.querySelectorAll('[data-sk-rail-plugin]')).toHaveLength(12);
-    expect(scroll.nextElementSibling).toBe(bar.lastElementChild);
-    expect(scroll.contains(bar.lastElementChild)).toBe(false);
+    // kitomail: after Settings only the page's ⋮ of Mizu's bar, hidden elsewhere.
+    expect(bar.lastElementChild).toHaveAttribute('data-sk-nav-menu');
+    expect(scroll.nextElementSibling).toBe(bar.lastElementChild!.previousElementSibling);
     const group = entries[0].parentElement!;
     expect(group.parentElement).toBe(scroll);
     expect(group.previousElementSibling).not.toBeNull();

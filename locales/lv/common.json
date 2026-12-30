@@ -1671,7 +1671,11 @@
     "new_mail_count": "{count, plural, zero {# jaunas vēstules} one {# jauna vēstule} other {# jaunas vēstules}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# ziņojums dzēsts neatgriezeniski} other {# ziņojumi dzēsti neatgriezeniski}}, {leave, plural, other {# noņemti no {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# ziņojums pārvietots uz miskasti} other {# ziņojumi pārvietoti uz miskasti}}, {leave, plural, other {# noņemti no {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# ziņojums dzēsts neatgriezeniski} other {# ziņojumi dzēsti neatgriezeniski}}, {trash, plural, other {# uz miskasti}}, {leave, plural, other {# noņemti no {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# ziņojums dzēsts neatgriezeniski} other {# ziņojumi dzēsti neatgriezeniski}}, {trash, plural, other {# uz miskasti}}, {leave, plural, other {# noņemti no {folder}}}",
+    "identity_create_failed": "Neizdevās izveidot identitāti: {error}",
+    "identity_delete_failed": "Neizdevās izdzēst identitāti: {error}",
+    "identity_set_primary": "Galvenā identitāte atjaunināta",
+    "identity_update_failed": "Neizdevās atjaunināt identitāti: {error}"
   },
   "org_notice": {
     "label": "Paziņojums",
@@ -3074,7 +3078,9 @@
       "hide_folder": "Paslēpt no sānjoslas",
       "show_folder_named": "Rādīt {name} sānjoslā",
       "hide_folder_named": "Paslēpt {name} no sānjoslas",
-      "error_subscription": "Mapi neizdevās parādīt vai paslēpt."
+      "error_subscription": "Mapi neizdevās parādīt vai paslēpt.",
+      "confirm_delete": "Vai tiešām vēlaties dzēst \"{name}\"? Vēstules tiks pārvietotas uz atkritni.",
+      "delete_title": "Dzēst mapi?"
     },
     "advanced": {
       "debug_mode": {
@@ -3474,7 +3480,9 @@
         "remove_action": "Noņemt: {action}",
         "more_options": "Citas iespējas",
         "back": "Atpakaļ"
-      }
+      },
+      "no_rules_description": "Izveidojiet noteikumus automātiskai ienākošā pasta organizēšanai",
+      "origin_external": "Ārējs"
     },
     "templates": {
       "title": "Vēstuļu veidnes",
@@ -4549,12 +4557,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Nederīgas adreses: {emails}"
+      "invalid_emails": "Nederīgas adreses: {emails}",
+      "unknown_error": "Nezināma kļūda"
     },
     "form": {
       "email_label": "E-pasta adrese",
       "email_placeholder": "lietotajs@example.com",
-      "cancel": "Atcelt"
+      "cancel": "Atcelt",
+      "bcc_label": "Automātiska SK (pēc izvēles)",
+      "bcc_placeholder": "arhivs@example.com",
+      "creating": "Izveido...",
+      "email_immutable": "E-pasta adresi nevar mainīt pēc izveides",
+      "reply_to_label": "Atbildēt uz (pēc izvēles)",
+      "reply_to_placeholder": "cits@e-pasts.lv",
+      "save": "Saglabāt identitāti",
+      "updating": "Atjaunina..."
     },
     "sub_address": {
       "button_tooltip": "Izmantot apakšadresi",
@@ -4573,7 +4590,17 @@
     },
     "badge": {
       "sub_address_tag": "Sūtīts caur apakšadresi: {tag}"
-    }
+    },
+    "cannot_delete": "Šo identitāti nevar dzēst",
+    "delete_button": "Dzēst",
+    "delete_confirm": "Vai dzēst šo identitāti? Šo darbību nevar atcelt.",
+    "display": {
+      "bcc": "SK:",
+      "reply_to": "Atbildēt uz:",
+      "signature": "Paraksts:"
+    },
+    "primary_identity": "Galvenā",
+    "set_as_primary": "Iestatīt kā galveno"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Tiek pievienots, kad sūtāt",
@@ -4802,7 +4829,8 @@
       "move_to": "Pārvietot uz…",
       "move_title": "Pārvietot uz adrešu grāmatu",
       "move_here": "Pārvietot šeit",
-      "confirm_delete_count": "Vai dzēst “{name}” un {count, plural, zero {visus # tajā esošos kontaktus} one {# tajā esošo kontaktu} other {visus # tajā esošos kontaktus}}?"
+      "confirm_delete_count": "Vai dzēst “{name}” un {count, plural, zero {visus # tajā esošos kontaktus} one {# tajā esošo kontaktu} other {visus # tajā esošos kontaktus}}?",
+      "create_confirm": "Izveidot"
     },
     "detail": {
       "emails": "E-pasta adreses",
@@ -5485,7 +5513,8 @@
       "show_birthday_calendar": "Kontaktu dzimšanas dienu kalendārs",
       "show_birthday_calendar_desc": "Rādīt virtuālu kalendāru ar kontaktu dzimšanas dienām",
       "birthday_address_books": "Dzimšanas dienu adrešu grāmatas",
-      "birthday_address_books_desc": "Izvēlieties, kuras adrešu grāmatas rāda dzimšanas dienas dzimšanas dienu kalendārā"
+      "birthday_address_books_desc": "Izvēlieties, kuras adrešu grāmatas rāda dzimšanas dienas dzimšanas dienu kalendārā",
+      "default_reminder": "Noklusējuma atgādinājums"
     },
     "days": {
       "monday": "Pirmdiena",
@@ -8288,7 +8317,12 @@
       "added": "Adrese pievienota.",
       "saved": "Adrese saglabāta.",
       "deleted": "Adrese izdzēsta.",
-      "delete_title": "Vai dzēst šo adresi?"
+      "delete_title": "Vai dzēst šo adresi?",
+      "count": "{count, plural, =0 {Vēl nav adrešu} zero {# adrešu} one {# adrese} other {# adreses}}",
+      "edit": "Rediģēt adresi",
+      "modal_title": "Jūsu e-pasta adreses",
+      "offer_new_mail": "Piedāvāt jaunām vēstulēm. Izslēgts: tikai atbildēm uz vēstulēm, kas sūtītas uz šo adresi.",
+      "offer_new_mail_named": "Piedāvāt {address} jaunām vēstulēm"
     },
     "signatures": {
       "title": "Paraksti",
@@ -8298,7 +8332,9 @@
       "use_label": "Paraksts",
       "own": "Savs paraksts",
       "same_as": "Tāds pats kā {address}",
-      "shared_note": "Izmanto adreses {address} parakstu. Rediģējiet to tur."
+      "shared_note": "Izmanto adreses {address} parakstu. Rediģējiet to tur.",
+      "description": "Tiek pievienots jūsu rakstīto ziņojumu beigās. Katrai adresei ir savs, vai tā izmanto citas adreses parakstu.",
+      "no_addresses": "Vēl nav adreses, no kuras sūtīt."
     },
     "search": {
       "addresses": "identitāte identitātes aizstājvārds sūtītājs sūtītāja adrese no adrese identity alias sender",
@@ -11992,5 +12028,12 @@
     "label": "Šī servera piekļuve",
     "revoke": "Atsaukt",
     "revoked": "Atļauja atsaukta"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

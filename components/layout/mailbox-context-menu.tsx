@@ -13,9 +13,12 @@ import {
   ContextMenuHeader,
 } from "@/components/ui/context-menu";
 import { MenuGroups, MoreActionsSubMenu } from "@/components/ui/more-actions-submenu";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   CheckCheck,
   ChevronRight,
+  MailOpen,
+  Mails,
   MoreHorizontal,
   Trash2,
   FolderPlus,
@@ -216,6 +219,8 @@ export function MailboxContextMenu({
   const tMenu = useTranslations("menuAudit");
   const tTabs = useTranslations("pro_tabs");
   const tParts = useTranslations("mail_parts");
+  // kitomail: on the phone the menu is a sheet in the order of the Style Guide.
+  const phone = useKitoPhone();
   const offlineHeader = offline ? <ContextMenuHeader>{tMenu("offline_header")}</ContextMenuHeader> : null;
 
   const handleAction = (action: () => void) => {
@@ -480,82 +485,87 @@ export function MailboxContextMenu({
 
   const folderRef: FolderRef = { mailboxId: mailbox.id, name: fullPath, accountId: null };
   const muted = !!notifications && notifications.isMailboxMuted(mailbox);
+  const readTreeItem = target.hasChildren && (
+    <ContextMenuItem
+      key="read-tree"
+      icon={phone ? Mails : CheckCheck}
+      label={t("mark_folder_tree_read")}
+      onClick={() => handleAction(() => onMarkFolderTreeRead?.(mailbox.id))}
+      disabled={!onMarkFolderTreeRead || !canSetSeen || !canChangeMail || nothingUnreadBelow}
+    />
+  );
+  const newFolderItem = target.sharedAccountId && (
+    <ContextMenuItem
+      key="new-folder"
+      icon={FolderPlus}
+      label={t("new_folder")}
+      onClick={() => handleAction(() => onCreateFolder?.(target.sharedAccountId))}
+      disabled={!onCreateFolder || offline}
+      testId="mailbox-new-folder"
+    />
+  );
+  const folderSettingItems = [
+    !noIncomingMail && <FolderRulesSubMenu key="rules" mailbox={mailbox} onClose={onClose} disabled={offline} />,
+    notifications && !noIncomingMail && (
+      <ContextMenuItem
+        key="mute"
+        icon={muted ? Bell : BellOff}
+        label={muted ? t("unmute_notifications") : t("mute_notifications")}
+        onClick={() => handleAction(() => notifications.setMailboxMuted(mailbox, !muted))}
+        testId="mailbox-mute"
+      />
+    ),
+    onHideFolder && canHideFolder(mailbox) && (
+      <ContextMenuItem
+        key="hide"
+        icon={EyeOff}
+        label={t("hide_folder")}
+        onClick={() => handleAction(() => onHideFolder(mailbox.id))}
+        disabled={offline}
+        testId="mailbox-hide-folder"
+      />
+    ),
+  ];
+  const transferItems = [
+    !isTrashOrJunk && (
+      <ContextMenuItem
+        key="import"
+        icon={Upload}
+        label={tImport("menu_import")}
+        onClick={() => handleAction(() => onImportEmail?.(mailbox.id))}
+        disabled={!onImportEmail || !canAddItems || offline}
+        testId="mailbox-import"
+      />
+    ),
+    !exportOff && (
+      <ContextMenuItem
+        key="export"
+        icon={Download}
+        label={tExport("menu_export")}
+        onClick={() => handleAction(() => openMailExport({ mailboxId: mailbox.id }))}
+        disabled={mailbox.totalEmails === 0 || mailbox.myRights?.mayReadItems === false}
+        testId="mailbox-export"
+      />
+    ),
+    <ContextMenuItem
+      key="refresh"
+      icon={RefreshCw}
+      label={t("refresh")}
+      onClick={() => handleAction(onRefresh!)}
+      disabled={!onRefresh || offline}
+    />,
+  ];
   // Refresh is always there, so More actions is never empty.
   const moreGroups: React.ReactNode[][] = [
     [
       openToSideItem(folderRef),
-      target.hasChildren && (
-        <ContextMenuItem
-          key="read-tree"
-          icon={CheckCheck}
-          label={t("mark_folder_tree_read")}
-          onClick={() => handleAction(() => onMarkFolderTreeRead?.(mailbox.id))}
-          disabled={!onMarkFolderTreeRead || !canSetSeen || !canChangeMail || nothingUnreadBelow}
-        />
-      ),
+      readTreeItem,
     ],
     target.favorite ? favoriteRowItems(mailbox.id, true) : [],
-    target.sharedAccountId ? [
-      <ContextMenuItem
-        key="new-folder"
-        icon={FolderPlus}
-        label={t("new_folder")}
-        onClick={() => handleAction(() => onCreateFolder?.(target.sharedAccountId))}
-        disabled={!onCreateFolder || offline}
-        testId="mailbox-new-folder"
-      />,
-    ] : [],
+    [newFolderItem],
     ...(target.sharedAccountId ? accountGroups(target.sharedAccountId) : []),
     // Rules draws nothing for an account without filters, so it shares a group with Refresh.
-    [
-      !noIncomingMail && <FolderRulesSubMenu key="rules" mailbox={mailbox} onClose={onClose} disabled={offline} />,
-      notifications && !noIncomingMail && (
-        <ContextMenuItem
-          key="mute"
-          icon={muted ? Bell : BellOff}
-          label={muted ? t("unmute_notifications") : t("mute_notifications")}
-          onClick={() => handleAction(() => notifications.setMailboxMuted(mailbox, !muted))}
-          testId="mailbox-mute"
-        />
-      ),
-      onHideFolder && canHideFolder(mailbox) && (
-        <ContextMenuItem
-          key="hide"
-          icon={EyeOff}
-          label={t("hide_folder")}
-          onClick={() => handleAction(() => onHideFolder(mailbox.id))}
-          disabled={offline}
-          testId="mailbox-hide-folder"
-        />
-      ),
-      !isTrashOrJunk && (
-        <ContextMenuItem
-          key="import"
-          icon={Upload}
-          label={tImport("menu_import")}
-          onClick={() => handleAction(() => onImportEmail?.(mailbox.id))}
-          disabled={!onImportEmail || !canAddItems || offline}
-          testId="mailbox-import"
-        />
-      ),
-      !exportOff && (
-        <ContextMenuItem
-          key="export"
-          icon={Download}
-          label={tExport("menu_export")}
-          onClick={() => handleAction(() => openMailExport({ mailboxId: mailbox.id }))}
-          disabled={mailbox.totalEmails === 0 || mailbox.myRights?.mayReadItems === false}
-          testId="mailbox-export"
-        />
-      ),
-      <ContextMenuItem
-        key="refresh"
-        icon={RefreshCw}
-        label={t("refresh")}
-        onClick={() => handleAction(onRefresh!)}
-        disabled={!onRefresh || offline}
-      />,
-    ],
+    [...folderSettingItems, ...transferItems],
   ];
 
   return (
@@ -571,13 +581,15 @@ export function MailboxContextMenu({
             openInTabItem(folderRef),
             <ContextMenuItem
               key="read"
-              icon={CheckCheck}
+              icon={phone ? MailOpen : CheckCheck}
               label={t("mark_folder_read")}
               onClick={() => handleAction(() => onMarkFolderRead?.(mailbox.id))}
               disabled={!onMarkFolderRead || !canSetSeen || !canChangeMail || nothingUnread}
             />,
+            phone && readTreeItem,
           ],
           [
+            ...(phone ? [...(target.favorite ? favoriteRowItems(mailbox.id) : []), favoriteItem(mailbox.id)] : []),
             // Trash and Spam hold mail on its way out: no subfolders, no imports (mail-p3-12).
             !isTrashOrJunk && (
               <ContextMenuItem
@@ -600,7 +612,7 @@ export function MailboxContextMenu({
                 testId="mailbox-rename"
               />
             ),
-            favoriteItem(mailbox.id),
+            !phone && favoriteItem(mailbox.id),
             onShareFolder && (
               <ContextMenuItem
                 key="share"
@@ -611,8 +623,11 @@ export function MailboxContextMenu({
                 testId="mailbox-share"
               />
             ),
+            ...(phone ? folderSettingItems : []),
           ],
-          [<MoreActionsSubMenu key="more"><MenuGroups groups={moreGroups} /></MoreActionsSubMenu>],
+          ...(phone
+            ? [[newFolderItem], ...(target.sharedAccountId ? accountGroups(target.sharedAccountId) : []), transferItems]
+            : [[<MoreActionsSubMenu key="more"><MenuGroups groups={moreGroups} /></MoreActionsSubMenu>]]),
         ]}
       />
 

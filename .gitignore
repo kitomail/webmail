@@ -59,3 +59,6 @@ next-env.d.ts
 
 # Kubernetes reference manifests: the secrets users fill in
 deploy/kubernetes/base/secrets.env
+# Geheimnisse nie ins Repo
+.env
+kitomail/deploy/**/.env

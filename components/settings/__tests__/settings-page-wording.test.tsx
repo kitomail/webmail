@@ -11,6 +11,12 @@ import { CalendarManagementSettings } from '../calendar-management-settings';
 import { FilesSettingsComponent } from '../files-settings';
 import { DownloadsSettings } from '../downloads-settings';
 
+// kitomail: Bulwark's behaviour (all Files settings) is what these tests check.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // Usability pass 2026-11-04, settings-11, -33 and -36: settings pages showed
 // the server's names ("Stalwart Calendar (me@example.org)"), a raw CalDAV
 // address on every calendar, English sample text in every language and a

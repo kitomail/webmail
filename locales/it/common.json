@@ -1674,7 +1674,11 @@
     "new_mail_count": "{count, plural, one {# nuovo messaggio} other {# nuovi messaggi}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# messaggio eliminato definitivamente} other {# messaggi eliminati definitivamente}}, {leave, plural, one {# rimosso da {folder}} other {# rimossi da {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# messaggio spostato nel cestino} other {# messaggi spostati nel cestino}}, {leave, plural, one {# rimosso da {folder}} other {# rimossi da {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# messaggio eliminato definitivamente} other {# messaggi eliminati definitivamente}}, {trash, plural, one {# spostato nel cestino} other {# spostati nel cestino}}, {leave, plural, one {# rimosso da {folder}} other {# rimossi da {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# messaggio eliminato definitivamente} other {# messaggi eliminati definitivamente}}, {trash, plural, one {# spostato nel cestino} other {# spostati nel cestino}}, {leave, plural, one {# rimosso da {folder}} other {# rimossi da {folder}}}",
+    "identity_create_failed": "Impossibile creare l'identità: {error}",
+    "identity_delete_failed": "Impossibile eliminare l'identità: {error}",
+    "identity_set_primary": "Identità principale aggiornata",
+    "identity_update_failed": "Impossibile aggiornare l'identità: {error}"
   },
   "org_notice": {
     "label": "Avviso",
@@ -3077,7 +3081,9 @@
       "hide_folder": "Nascondi dalla barra laterale",
       "show_folder_named": "Mostra {name} nella barra laterale",
       "hide_folder_named": "Nascondi {name} dalla barra laterale",
-      "error_subscription": "Impossibile mostrare o nascondere la cartella."
+      "error_subscription": "Impossibile mostrare o nascondere la cartella.",
+      "confirm_delete": "Sei sicuro di voler eliminare \"{name}\"? Le e-mail in questa cartella verranno spostate nel Cestino.",
+      "delete_title": "Eliminare la cartella?"
     },
     "advanced": {
       "debug_mode": {
@@ -3477,7 +3483,9 @@
         "remove_action": "Rimuovi {action}",
         "more_options": "Altre opzioni",
         "back": "Indietro"
-      }
+      },
+      "no_rules_description": "Crea regole per organizzare automaticamente le tue email in arrivo",
+      "origin_external": "Esterno"
     },
     "templates": {
       "title": "Modelli email",
@@ -4552,12 +4560,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Email non valide: {emails}"
+      "invalid_emails": "Email non valide: {emails}",
+      "unknown_error": "Errore sconosciuto"
     },
     "form": {
       "email_label": "Indirizzo email",
       "email_placeholder": "tua.email@esempio.com",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "bcc_label": "CCN automatica (facoltativo)",
+      "bcc_placeholder": "archivio@example.com",
+      "creating": "Creazione...",
+      "email_immutable": "L'indirizzo email non può essere modificato dopo la creazione",
+      "reply_to_label": "Rispondi a (facoltativo)",
+      "reply_to_placeholder": "diversa@example.com",
+      "save": "Salva identità",
+      "updating": "Aggiornamento..."
     },
     "sub_address": {
       "button_tooltip": "Usa sotto-indirizzo",
@@ -4576,7 +4593,17 @@
     },
     "badge": {
       "sub_address_tag": "Inviato usando sotto-indirizzo: {tag}"
-    }
+    },
+    "cannot_delete": "Questa identità non può essere eliminata",
+    "delete_button": "Elimina",
+    "delete_confirm": "Eliminare questa identità? Questa azione non può essere annullata.",
+    "display": {
+      "bcc": "CCN:",
+      "reply_to": "Rispondi a:",
+      "signature": "Firma:"
+    },
+    "primary_identity": "Principale",
+    "set_as_primary": "Imposta come principale"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Aggiunto all'invio",
@@ -4814,7 +4841,8 @@
       "move_to": "Sposta in…",
       "move_title": "Sposta in una rubrica",
       "move_here": "Sposta qui",
-      "confirm_delete_count": "Eliminare «{name}» e {count, plural, one {il contatto che contiene} other {i # contatti che contiene}}?"
+      "confirm_delete_count": "Eliminare «{name}» e {count, plural, one {il contatto che contiene} other {i # contatti che contiene}}?",
+      "create_confirm": "Crea"
     },
     "detail": {
       "emails": "Indirizzi email",
@@ -5489,7 +5517,8 @@
       "show_birthday_calendar": "Calendario compleanni",
       "show_birthday_calendar_desc": "Mostra un calendario virtuale con i compleanni dei tuoi contatti",
       "birthday_address_books": "Rubriche dei compleanni",
-      "birthday_address_books_desc": "Scegli quali rubriche mostrano i compleanni nel calendario dei compleanni"
+      "birthday_address_books_desc": "Scegli quali rubriche mostrano i compleanni nel calendario dei compleanni",
+      "default_reminder": "Promemoria predefinito"
     },
     "days": {
       "monday": "Lunedì",
@@ -8291,7 +8320,12 @@
       "added": "Indirizzo aggiunto.",
       "saved": "Indirizzo salvato.",
       "deleted": "Indirizzo eliminato.",
-      "delete_title": "Eliminare questo indirizzo?"
+      "delete_title": "Eliminare questo indirizzo?",
+      "count": "{count, plural, =0 {Ancora nessun indirizzo} one {# indirizzo} other {# indirizzi}}",
+      "edit": "Modifica indirizzo",
+      "modal_title": "I tuoi indirizzi email",
+      "offer_new_mail": "Proponi per le nuove email. Disattivato: solo per rispondere alle email inviate a questo indirizzo.",
+      "offer_new_mail_named": "Proponi {address} per le nuove email"
     },
     "signatures": {
       "title": "Firme",
@@ -8301,7 +8335,9 @@
       "use_label": "Firma",
       "own": "La sua firma",
       "same_as": "Uguale a {address}",
-      "shared_note": "Usa la firma di {address}. Modificala lì."
+      "shared_note": "Usa la firma di {address}. Modificala lì.",
+      "description": "Aggiunta alla fine dei messaggi che scrivi. Ogni indirizzo ha la sua o usa la firma di un altro indirizzo.",
+      "no_addresses": "Non c'è ancora un indirizzo da cui inviare."
     },
     "search": {
       "addresses": "identità alias mittente indirizzo del mittente indirizzo da identity sender",
@@ -11995,5 +12031,12 @@
     "label": "Accesso di questo server",
     "revoke": "Ritira",
     "revoked": "Permesso ritirato"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

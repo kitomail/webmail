@@ -1669,7 +1669,11 @@
     "new_mail_count": "{count, plural, one {# ny besked} other {# nye beskeder}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {leave, plural, other {# fjernet fra {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# besked flyttet til papirkurven} other {# beskeder flyttet til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {trash, plural, other {# til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {trash, plural, other {# til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}",
+    "identity_create_failed": "Kunne ikke oprette identitet: {error}",
+    "identity_delete_failed": "Kunne ikke slette identitet: {error}",
+    "identity_set_primary": "Primær identitet opdateret",
+    "identity_update_failed": "Kunne ikke opdatere identitet: {error}"
   },
   "org_notice": {
     "label": "Meddelelse",
@@ -3075,7 +3079,9 @@
       "hide_folder": "Skjul i sidepanelet",
       "show_folder_named": "Vis {name} i sidepanelet",
       "hide_folder_named": "Skjul {name} i sidepanelet",
-      "error_subscription": "Mappen kunne ikke vises eller skjules."
+      "error_subscription": "Mappen kunne ikke vises eller skjules.",
+      "confirm_delete": "Er du sikker på, at du vil slette \"{name}\"? E-mails i denne mappe flyttes til papirkurven.",
+      "delete_title": "Slet mappen?"
     },
     "advanced": {
       "debug_mode": {
@@ -3475,7 +3481,9 @@
         "remove_action": "Fjern {action}",
         "more_options": "Flere indstillinger",
         "back": "Tilbage"
-      }
+      },
+      "no_rules_description": "Opret regler for automatisk at organisere dine indkommende e-mails",
+      "origin_external": "Ekstern"
     },
     "templates": {
       "title": "E-mail-skabeloner",
@@ -4547,12 +4555,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ugyldige e-mails: {emails}"
+      "invalid_emails": "Ugyldige e-mails: {emails}",
+      "unknown_error": "Ukendt fejl"
     },
     "form": {
       "email_label": "E-mailadresse",
       "email_placeholder": "din.email@example.com",
-      "cancel": "Annuller"
+      "cancel": "Annuller",
+      "bcc_label": "Auto BCC (valgfrit)",
+      "bcc_placeholder": "arkiv@email.dk",
+      "creating": "Opretter...",
+      "email_immutable": "E-mailadresse kan ikke ændres efter oprettelse",
+      "reply_to_label": "Svar-til (valgfrit)",
+      "reply_to_placeholder": "anden@email.dk",
+      "save": "Gem identitet",
+      "updating": "Opdaterer..."
     },
     "sub_address": {
       "button_tooltip": "Brug underadresse",
@@ -4571,7 +4588,17 @@
     },
     "badge": {
       "sub_address_tag": "Sendt med underadresse: {tag}"
-    }
+    },
+    "cannot_delete": "Denne identitet kan ikke slettes",
+    "delete_button": "Slet",
+    "delete_confirm": "Slet denne identitet? Dette kan ikke fortrydes.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Svar-til:",
+      "signature": "Signatur:"
+    },
+    "primary_identity": "Primær",
+    "set_as_primary": "Angiv som primær"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Tilføjes, når du sender",
@@ -4809,7 +4836,8 @@
       "move_to": "Flyt til…",
       "move_title": "Flyt til adressebog",
       "move_here": "Flyt hertil",
-      "confirm_delete_count": "Slet \"{name}\" og {count, plural, one {kontakten i den} other {alle # kontakter i den}}?"
+      "confirm_delete_count": "Slet \"{name}\" og {count, plural, one {kontakten i den} other {alle # kontakter i den}}?",
+      "create_confirm": "Opret"
     },
     "detail": {
       "emails": "E-mailadresser",
@@ -5484,7 +5512,8 @@
       "show_birthday_calendar": "Kontaktfødselsdagskalender",
       "show_birthday_calendar_desc": "Vis en virtuel kalender med fødselsdage fra dine kontakter",
       "birthday_address_books": "Adressebøger til fødselsdage",
-      "birthday_address_books_desc": "Vælg, hvilke adressebøger der skal vise fødselsdage i fødselsdagskalenderen"
+      "birthday_address_books_desc": "Vælg, hvilke adressebøger der skal vise fødselsdage i fødselsdagskalenderen",
+      "default_reminder": "Standardpåmindelse"
     },
     "days": {
       "monday": "Mandag",
@@ -8286,7 +8315,12 @@
       "added": "Adressen er tilføjet.",
       "saved": "Adressen er gemt.",
       "deleted": "Adressen er slettet.",
-      "delete_title": "Slet denne adresse?"
+      "delete_title": "Slet denne adresse?",
+      "count": "{count, plural, =0 {Ingen adresser endnu} one {# adresse} other {# adresser}}",
+      "edit": "Rediger adresse",
+      "modal_title": "Dine e-mailadresser",
+      "offer_new_mail": "Tilbyd til ny post. Fra: bruges kun til at svare på post sendt til denne adresse.",
+      "offer_new_mail_named": "Tilbyd {address} til ny post"
     },
     "signatures": {
       "title": "Signaturer",
@@ -8296,7 +8330,9 @@
       "use_label": "Signatur",
       "own": "Sin egen signatur",
       "same_as": "Samme som {address}",
-      "shared_note": "Bruger signaturen fra {address}. Rediger den dér."
+      "shared_note": "Bruger signaturen fra {address}. Rediger den dér.",
+      "description": "Tilføjes i slutningen af de beskeder, du skriver. Hver adresse har sin egen eller bruger signaturen fra en anden adresse.",
+      "no_addresses": "Der er endnu ingen adresse at sende fra."
     },
     "search": {
       "addresses": "identitet identiteter alias afsender afsenderadresse fra-adresse identity alias sender",
@@ -11990,5 +12026,12 @@
     "label": "Adgang for denne server",
     "revoke": "Træk tilbage",
     "revoked": "Tilladelsen er trukket tilbage"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -1674,7 +1674,11 @@
     "new_mail_count": "{count, plural, one {# нове повідомлення} few {# нові повідомлення} many {# нових повідомлень} other {# нового повідомлення}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# лист видалено назавжди} other {# листів видалено назавжди}}, {leave, plural, other {# прибрано з «{folder}»}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# лист переміщено до кошика} other {# листів переміщено до кошика}}, {leave, plural, other {# прибрано з «{folder}»}}",
-    "deleted_mixed_all": "{forever, plural, one {# лист видалено назавжди} other {# листів видалено назавжди}}, {trash, plural, other {# до кошика}}, {leave, plural, other {# прибрано з «{folder}»}}"
+    "deleted_mixed_all": "{forever, plural, one {# лист видалено назавжди} other {# листів видалено назавжди}}, {trash, plural, other {# до кошика}}, {leave, plural, other {# прибрано з «{folder}»}}",
+    "identity_create_failed": "Не вдалося створити ідентифікатор: {error}",
+    "identity_delete_failed": "Не вдалося видалити особу: {error}",
+    "identity_set_primary": "Основну особу оновлено",
+    "identity_update_failed": "Не вдалося оновити ідентифікатор: {error}"
   },
   "org_notice": {
     "label": "Оголошення",
@@ -3077,7 +3081,9 @@
       "hide_folder": "Приховати з бічної панелі",
       "show_folder_named": "Показати {name} на бічній панелі",
       "hide_folder_named": "Приховати {name} з бічної панелі",
-      "error_subscription": "Не вдалося показати чи приховати теку."
+      "error_subscription": "Не вдалося показати чи приховати теку.",
+      "confirm_delete": "Ви впевнені, що хочете видалити \"{name}\"? Електронні листи в цій папці буде переміщено в кошик.",
+      "delete_title": "Видалити папку?"
     },
     "advanced": {
       "debug_mode": {
@@ -3477,7 +3483,9 @@
         "remove_action": "Прибрати: {action}",
         "more_options": "Інші параметри",
         "back": "Назад"
-      }
+      },
+      "no_rules_description": "Створіть правила для автоматичного впорядкування вхідних електронних листів",
+      "origin_external": "Зовнішнє"
     },
     "templates": {
       "title": "Шаблони електронної пошти",
@@ -4552,12 +4560,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Недійсні електронні адреси: {emails}"
+      "invalid_emails": "Недійсні електронні адреси: {emails}",
+      "unknown_error": "Невідома помилка"
     },
     "form": {
       "email_label": "Адреса електронної пошти",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Скасувати"
+      "cancel": "Скасувати",
+      "bcc_label": "Auto BCC (опціонально)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Створення...",
+      "email_immutable": "Адресу електронної пошти не можна змінити після створення",
+      "reply_to_label": "Відповідь (необов'язково)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Зберегти ідентифікатор",
+      "updating": "Оновлення..."
     },
     "sub_address": {
       "button_tooltip": "Використовуйте допоміжну адресу",
@@ -4576,7 +4593,17 @@
     },
     "badge": {
       "sub_address_tag": "Надіслано з використанням додаткової адреси: {tag}"
-    }
+    },
+    "cannot_delete": "Цю особу неможливо видалити",
+    "delete_button": "Видалити",
+    "delete_confirm": "Видалити цю особу? Це неможливо скасувати.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Відповідь:",
+      "signature": "Підпис:"
+    },
+    "primary_identity": "Первинний",
+    "set_as_primary": "Встановити як основний"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Додається під час надсилання",
@@ -4814,7 +4841,8 @@
       "move_to": "Перемістити до…",
       "move_title": "Перемістити до адресної книги",
       "move_here": "Перемістити сюди",
-      "confirm_delete_count": "Видалити «{name}» і {count, plural, one {# контакт у ній} few {усі # контакти в ній} many {усі # контактів у ній} other {усі # контакту в ній}}?"
+      "confirm_delete_count": "Видалити «{name}» і {count, plural, one {# контакт у ній} few {усі # контакти в ній} many {усі # контактів у ній} other {усі # контакту в ній}}?",
+      "create_confirm": "Створити"
     },
     "detail": {
       "emails": "Адреси електронної пошти",
@@ -5489,7 +5517,8 @@
       "show_birthday_calendar": "Контактний календар днів народження",
       "show_birthday_calendar_desc": "Показати віртуальний календар із днями народження ваших контактів",
       "birthday_address_books": "Адресні книги днів народження",
-      "birthday_address_books_desc": "Виберіть адресні книги, з яких показувати дні народження в календарі"
+      "birthday_address_books_desc": "Виберіть адресні книги, з яких показувати дні народження в календарі",
+      "default_reminder": "Нагадування за умовчанням"
     },
     "days": {
       "monday": "понеділок",
@@ -8291,7 +8320,12 @@
       "added": "Адресу додано.",
       "saved": "Адресу збережено.",
       "deleted": "Адресу видалено.",
-      "delete_title": "Видалити цю адресу?"
+      "delete_title": "Видалити цю адресу?",
+      "count": "{count, plural, =0 {Адрес поки немає} one {# адреса} few {# адреси} many {# адрес} other {# адреси}}",
+      "edit": "Змінити адресу",
+      "modal_title": "Ваші адреси електронної пошти",
+      "offer_new_mail": "Пропонувати для нових листів. Вимк.: лише для відповідей на листи, надіслані на цю адресу.",
+      "offer_new_mail_named": "Пропонувати {address} для нових листів"
     },
     "signatures": {
       "title": "Підписи",
@@ -8301,7 +8335,9 @@
       "use_label": "Підпис",
       "own": "Власний підпис",
       "same_as": "Як у {address}",
-      "shared_note": "Використовує підпис адреси {address}. Редагуйте його там."
+      "shared_note": "Використовує підпис адреси {address}. Редагуйте його там.",
+      "description": "Додається в кінці ваших листів. Кожна адреса має свій або використовує підпис іншої адреси.",
+      "no_addresses": "Поки немає адреси, з якої можна надсилати."
     },
     "search": {
       "addresses": "ідентичність особа псевдонім аліас відправник адреса відправника адреса від identity alias sender",
@@ -11995,5 +12031,12 @@
     "label": "Доступ для цього сервера",
     "revoke": "Відкликати",
     "revoked": "Дозвіл відкликано"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

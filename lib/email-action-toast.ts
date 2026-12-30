@@ -15,8 +15,11 @@ import { announce } from "@/lib/announce";
 import { stripSubjectPrefixes } from "@/lib/subject-prefix";
 import { currentStoreEpoch } from "@/lib/store-epoch";
 import type { StoreGet, StoreSet } from "@/stores/email/types";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 
 export { UNDO_TOAST_DURATION, UNDO_TOAST_GROUP };
+/** kitomail: how long a notice after a mail action stays on a phone, where it has no Undo. */
+export const KITO_PHONE_TOAST_MS = 2000;
 
 /** The words the Undo action needs, from the `notifications` namespace. */
 export interface UndoLabels {
@@ -294,6 +297,11 @@ export function undoMoveAction(
  * the toast is gone or another one took its place.
  */
 export function toastWithUndo(title: string, undo: UndoToastAction | undefined, message?: string): void {
+  // kitomail: on a phone a short notice without Undo (one at a time, kitomail.css).
+  if (isKitoPhone()) {
+    toast.success(title, { message, duration: KITO_PHONE_TOAST_MS, fixedDuration: true });
+    return;
+  }
   if (!undo) {
     toast.success(title, message);
     return;

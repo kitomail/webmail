@@ -1677,7 +1677,11 @@
     "new_mail_count": "{count, plural, one {# nytt meddelande} other {# nya meddelanden}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# meddelande borttaget permanent} other {# meddelanden borttagna permanent}}, {leave, plural, other {# borttagna från {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# meddelande flyttat till papperskorgen} other {# meddelanden flyttade till papperskorgen}}, {leave, plural, other {# borttagna från {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# meddelande borttaget permanent} other {# meddelanden borttagna permanent}}, {trash, plural, other {# till papperskorgen}}, {leave, plural, other {# borttagna från {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# meddelande borttaget permanent} other {# meddelanden borttagna permanent}}, {trash, plural, other {# till papperskorgen}}, {leave, plural, other {# borttagna från {folder}}}",
+    "identity_create_failed": "Det gick inte att skapa identiteten: {error}",
+    "identity_delete_failed": "Det gick inte att ta bort identiteten: {error}",
+    "identity_set_primary": "Primär identitet uppdaterades",
+    "identity_update_failed": "Det gick inte att uppdatera identiteten: {error}"
   },
   "org_notice": {
     "label": "Meddelande",
@@ -3087,7 +3091,9 @@
       "hide_folder": "Dölj från sidofältet",
       "show_folder_named": "Visa {name} i sidofältet",
       "hide_folder_named": "Dölj {name} från sidofältet",
-      "error_subscription": "Kunde inte visa eller dölja mappen."
+      "error_subscription": "Kunde inte visa eller dölja mappen.",
+      "confirm_delete": "Är du säker på att du vill ta bort ”{name}”? E-post i mappen flyttas till papperskorgen.",
+      "delete_title": "Ta bort mappen?"
     },
     "advanced": {
       "debug_mode": {
@@ -3487,7 +3493,9 @@
         "remove_action": "Ta bort {action}",
         "more_options": "Fler alternativ",
         "back": "Tillbaka"
-      }
+      },
+      "no_rules_description": "Skapa regler för att automatiskt organisera din inkommande e-post",
+      "origin_external": "Extern"
     },
     "templates": {
       "title": "E-postmallar",
@@ -4555,12 +4563,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ogiltiga e-postadresser: {emails}"
+      "invalid_emails": "Ogiltiga e-postadresser: {emails}",
+      "unknown_error": "Okänt fel"
     },
     "form": {
       "email_label": "E-postadress",
       "email_placeholder": "din.epost@example.com",
-      "cancel": "Avbryt"
+      "cancel": "Avbryt",
+      "bcc_label": "Automatisk hemlig kopia (valfritt)",
+      "bcc_placeholder": "arkiv@example.com",
+      "creating": "Skapar...",
+      "email_immutable": "E-postadressen kan inte ändras efter att den skapats",
+      "reply_to_label": "Svara till (valfritt)",
+      "reply_to_placeholder": "annan@example.com",
+      "save": "Spara",
+      "updating": "Uppdaterar..."
     },
     "sub_address": {
       "button_tooltip": "Använd underadress",
@@ -4579,7 +4596,17 @@
     },
     "badge": {
       "sub_address_tag": "Skickat med underadress: {tag}"
-    }
+    },
+    "cannot_delete": "Den här identiteten kan inte raderas",
+    "delete_button": "Radera",
+    "delete_confirm": "Radera den här identiteten? Det går inte att ångra.",
+    "display": {
+      "bcc": "Hemlig kopia:",
+      "reply_to": "Svara till:",
+      "signature": "Signatur:"
+    },
+    "primary_identity": "Primär",
+    "set_as_primary": "Ange som primär"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Läggs till när du skickar",
@@ -4819,7 +4846,8 @@
       "move_to": "Flytta till…",
       "move_title": "Flytta till adressbok",
       "move_here": "Flytta hit",
-      "confirm_delete_count": "Ta bort ”{name}” och {count, plural, one {kontakten i den} other {alla # kontakter i den}}?"
+      "confirm_delete_count": "Ta bort ”{name}” och {count, plural, one {kontakten i den} other {alla # kontakter i den}}?",
+      "create_confirm": "Skapa"
     },
     "detail": {
       "emails": "E-postadresser",
@@ -5492,7 +5520,8 @@
       "show_birthday_calendar": "Födelsedagskalender för kontakter",
       "show_birthday_calendar_desc": "Visa en virtuell kalender med födelsedagar från dina kontakter",
       "birthday_address_books": "Adressböcker för födelsedagar",
-      "birthday_address_books_desc": "Välj vilka adressböcker som visar födelsedagar i födelsedagskalendern"
+      "birthday_address_books_desc": "Välj vilka adressböcker som visar födelsedagar i födelsedagskalendern",
+      "default_reminder": "Standardpåminnelse"
     },
     "days": {
       "monday": "Måndag",
@@ -8294,7 +8323,12 @@
       "added": "Adressen lades till.",
       "saved": "Adressen sparades.",
       "deleted": "Adressen raderades.",
-      "delete_title": "Radera den här adressen?"
+      "delete_title": "Radera den här adressen?",
+      "count": "{count, plural, =0 {Inga adresser än} one {# adress} other {# adresser}}",
+      "edit": "Redigera adress",
+      "modal_title": "Dina e-postadresser",
+      "offer_new_mail": "Erbjud för ny e-post. Av: används bara för att svara på e-post som skickats till den här adressen.",
+      "offer_new_mail_named": "Erbjud {address} för ny e-post"
     },
     "signatures": {
       "title": "Signaturer",
@@ -8304,7 +8338,9 @@
       "use_label": "Signatur",
       "own": "Egen signatur",
       "same_as": "Samma som {address}",
-      "shared_note": "Använder signaturen för {address}. Redigera den där."
+      "shared_note": "Använder signaturen för {address}. Redigera den där.",
+      "description": "Läggs till i slutet av meddelandena du skriver. Varje adress har sin egen, eller använder en annan adress signatur.",
+      "no_addresses": "Det finns ingen adress att skicka från än."
     },
     "search": {
       "addresses": "identitet identiteter alias avsändare avsändaradress från-adress från-namn",
@@ -11998,5 +12034,12 @@
     "label": "Åtkomst för den här servern",
     "revoke": "Ta tillbaka",
     "revoked": "Tillståndet togs tillbaka"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

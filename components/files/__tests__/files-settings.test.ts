@@ -1,7 +1,13 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useSettingsStore } from '@/stores/settings-store';
 import { DEFAULT_FILES_SETTINGS } from '@/lib/files-settings';
 import { getFilesSettings, migrateLegacyFilesSettings } from '../files-settings';
+
+// kitomail: Bulwark's behaviour (all Files settings) is what these tests check.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
 
 describe('Files settings in the synced settings', () => {
   beforeEach(() => {

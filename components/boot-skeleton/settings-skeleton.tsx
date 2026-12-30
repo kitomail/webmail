@@ -165,7 +165,7 @@ function PhoneHeader({ list }: { list: boolean }) {
       </span>
       <Line className="text-base" bar="h-3.5" w={list ? "5rem" : "7rem"} />
       <span className="flex items-center gap-1 flex-shrink-0 ms-auto">
-        <span className="grid place-items-center h-11 w-11">
+        <span data-sk-head-menu="" className="grid place-items-center h-11 w-11">
           <MoreVertical className="w-5 h-5" />
         </span>
         <span className="flex items-center justify-center w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11">

@@ -6,6 +6,12 @@ import { getBrowserTimeZone } from '@/lib/timezone';
 import { useSettingsStore } from '@/stores/settings-store';
 import { RuleEditor } from '../rule-editor';
 
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
+
 vi.mock('@/stores/toast-store', () => ({ toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }));
 
 // The browser runs on Berlin time, the user's setting says New York. Set

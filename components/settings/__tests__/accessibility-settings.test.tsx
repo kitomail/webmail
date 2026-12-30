@@ -6,6 +6,12 @@ import { usePolicyStore } from '@/stores/policy-store';
 import { DEFAULT_POLICY } from '@/lib/admin/types';
 import { ACCESSIBILITY_PRESET_IDS, presetChanges } from '@/lib/accessibility-presets';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // Labels are their keys; plural/ICU arguments are appended so tests can see them.
 vi.mock('next-intl', () => ({
   useTranslations: (ns?: string) => (key: string, values?: Record<string, unknown>) =>

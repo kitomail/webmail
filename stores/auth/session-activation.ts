@@ -12,7 +12,7 @@ import { getRegisteredAccountStore, snapshotAccount, clearAllStores } from '@/li
 import type { Identity } from '@/lib/jmap/types';
 import { authHooks } from '@/lib/plugin-hooks';
 import { checkStoreOwner } from '@/lib/offline/state';
-import { toAsciiEmail } from '@/lib/idn';
+import { leaveSettingsSync, signInName } from './kito-sign-in-name';
 import { generateUUID } from '@/lib/uuid';
 import { readSignInTarget } from '@/lib/auth/parked-sign-in';
 import type { AuthState, AuthSet, AuthGet } from './types';
@@ -170,7 +170,7 @@ export async function adoptProviderSession(
 ): Promise<void> {
   const { serverUrl, accessToken, expiresIn, remember, slot } = session;
   const emailStore = startEmailStoreLoad();
-  const typed = session.typedUsername ? toAsciiEmail(session.typedUsername) : '';
+  const typed = session.typedUsername ? signInName(session.typedUsername, serverUrl) : '';
   // Unknown until the session names it. A renewal without it would be the active account's.
   let boundAccountId: string | undefined;
   const target = signInTarget(serverUrl, readSignInTarget());
@@ -274,6 +274,7 @@ export async function activateSession(
   // as the previous account's.
   const prevAccountId = get().activeAccountId;
   if (prevAccountId && prevAccountId !== accountId) {
+    leaveSettingsSync();
     snapshotAccount(prevAccountId);
     clearAllStores();
   }

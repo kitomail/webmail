@@ -24,6 +24,8 @@ export function TransferBar({ fraction, label, paused }: { fraction: number | nu
   const percent = fraction === null ? null : Math.round(Math.max(0, Math.min(1, fraction)) * 100);
   return (
     <div
+      // kitomail (r8g): kitomail.css draws it as the storage bar, and yellow while the import waits.
+      data-kito-transfer-bar={paused ? "paused" : ""}
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}

@@ -890,7 +890,11 @@
     "new_mail_count": "{count, plural, other {ข้อความใหม่ # ฉบับ}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {ลบถาวร # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
-    "deleted_mixed_all": "{forever, plural, other {ลบถาวร # ข้อความ}}, {trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}"
+    "deleted_mixed_all": "{forever, plural, other {ลบถาวร # ข้อความ}}, {trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
+    "identity_create_failed": "สร้างข้อมูลประจำตัวไม่สำเร็จ: {error}",
+    "identity_delete_failed": "ลบข้อมูลประจำตัวไม่สำเร็จ: {error}",
+    "identity_set_primary": "ตั้งเป็นข้อมูลประจำตัวหลักแล้ว",
+    "identity_update_failed": "อัปเดตข้อมูลประจำตัวไม่สำเร็จ: {error}"
   },
   "org_notice": {
     "label": "ประกาศ",
@@ -1376,12 +1380,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "อีเมลไม่ถูกต้อง: {emails}"
+      "invalid_emails": "อีเมลไม่ถูกต้อง: {emails}",
+      "unknown_error": "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ"
     },
     "form": {
       "email_label": "ที่อยู่อีเมล",
       "email_placeholder": "your.email@example.com",
-      "cancel": "ยกเลิก"
+      "cancel": "ยกเลิก",
+      "bcc_label": "สำเนาลับอัตโนมัติ (ไม่บังคับ)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "กำลังสร้าง...",
+      "email_immutable": "ที่อยู่อีเมลไม่สามารถแก้ไขได้หลังจากสร้างแล้ว",
+      "reply_to_label": "ตอบกลับไปยัง (ไม่บังคับ)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "บันทึกข้อมูลประจำตัว",
+      "updating": "กำลังอัปเดต..."
     },
     "sub_address": {
       "button_tooltip": "ใช้ที่อยู่ย่อย (Sub-address)",
@@ -1400,7 +1413,17 @@
     },
     "badge": {
       "sub_address_tag": "ส่งโดยใช้ที่อยู่ย่อย: {tag}"
-    }
+    },
+    "cannot_delete": "ข้อมูลประจำตัวนี้ไม่สามารถลบได้",
+    "delete_button": "ลบ",
+    "delete_confirm": "ต้องการลบข้อมูลประจำตัวนี้หรือไม่? การดำเนินการนี้ไม่สามารถยกเลิกได้",
+    "display": {
+      "bcc": "สำเนาลับ (BCC):",
+      "reply_to": "ที่อยู่ตอบกลับ (Reply-To):",
+      "signature": "ลายเซ็น:"
+    },
+    "primary_identity": "หลัก",
+    "set_as_primary": "ตั้งเป็นข้อมูลประจำตัวหลัก"
   },
   "org_signature": {
     "disclaimer_added_on_send": "เพิ่มเมื่อคุณส่ง",
@@ -4216,7 +4239,8 @@
       "move_to": "ย้ายไปที่…",
       "move_title": "ย้ายไปยังสมุดที่อยู่",
       "move_here": "ย้ายมาที่นี่",
-      "confirm_delete_count": "ลบ “{name}” และ{count, plural, other {ผู้ติดต่อทั้งหมด # รายการในนั้น}}หรือไม่?"
+      "confirm_delete_count": "ลบ “{name}” และ{count, plural, other {ผู้ติดต่อทั้งหมด # รายการในนั้น}}หรือไม่?",
+      "create_confirm": "สร้าง"
     },
     "detail": {
       "emails": "ที่อยู่อีเมล",
@@ -4889,7 +4913,8 @@
       "show_birthday_calendar": "ปฏิทินวันเกิดของผู้ติดต่อ",
       "show_birthday_calendar_desc": "แสดงปฏิทินเสมือนจริงที่รวบรวมวันเกิดจากรายชื่อผู้ติดต่อของคุณ",
       "birthday_address_books": "สมุดรายชื่อวันเกิด",
-      "birthday_address_books_desc": "เลือกสมุดรายชื่อที่จะแสดงวันเกิดในปฏิทินวันเกิด"
+      "birthday_address_books_desc": "เลือกสมุดรายชื่อที่จะแสดงวันเกิดในปฏิทินวันเกิด",
+      "default_reminder": "การแจ้งเตือนเริ่มต้น"
     },
     "days": {
       "monday": "วันจันทร์",
@@ -6350,7 +6375,9 @@
       "hide_folder": "ซ่อนจากแถบด้านข้าง",
       "show_folder_named": "แสดง {name} ในแถบด้านข้าง",
       "hide_folder_named": "ซ่อน {name} จากแถบด้านข้าง",
-      "error_subscription": "ไม่สามารถแสดงหรือซ่อนโฟลเดอร์ได้"
+      "error_subscription": "ไม่สามารถแสดงหรือซ่อนโฟลเดอร์ได้",
+      "confirm_delete": "คุณแน่ใจหรือไม่ว่าต้องการลบ “{name}”? อีเมลในโฟลเดอร์นี้จะถูกย้ายไปยังถังขยะ",
+      "delete_title": "ลบโฟลเดอร์ไหม"
     },
     "security": {
       "masked_addresses": {
@@ -6973,7 +7000,9 @@
         "remove_action": "นำ {action} ออก",
         "more_options": "ตัวเลือกเพิ่มเติม",
         "back": "กลับ"
-      }
+      },
+      "no_rules_description": "สร้างกฎเพื่อจัดระเบียบอีเมลขาเข้าของคุณโดยอัตโนมัติ",
+      "origin_external": "ภายนอก"
     },
     "templates": {
       "title": "เทมเพลตอีเมล",
@@ -8287,7 +8316,12 @@
       "added": "เพิ่มที่อยู่แล้ว",
       "saved": "บันทึกที่อยู่แล้ว",
       "deleted": "ลบที่อยู่แล้ว",
-      "delete_title": "ลบที่อยู่นี้หรือไม่"
+      "delete_title": "ลบที่อยู่นี้หรือไม่",
+      "count": "{count, plural, =0 {ยังไม่มีที่อยู่} other {# ที่อยู่}}",
+      "edit": "แก้ไขที่อยู่",
+      "modal_title": "ที่อยู่อีเมลของคุณ",
+      "offer_new_mail": "แสดงสำหรับอีเมลใหม่ ปิด: ใช้เฉพาะตอบกลับอีเมลที่ส่งมาที่ที่อยู่นี้",
+      "offer_new_mail_named": "แสดง {address} สำหรับอีเมลใหม่"
     },
     "signatures": {
       "title": "ลายเซ็น",
@@ -8297,7 +8331,9 @@
       "use_label": "ลายเซ็น",
       "own": "ลายเซ็นของตัวเอง",
       "same_as": "เหมือนกับ {address}",
-      "shared_note": "ใช้ลายเซ็นของ {address} แก้ไขได้ที่นั่น"
+      "shared_note": "ใช้ลายเซ็นของ {address} แก้ไขได้ที่นั่น",
+      "description": "ใส่ไว้ท้ายข้อความที่คุณเขียน แต่ละที่อยู่มีลายเซ็นของตัวเอง หรือใช้ลายเซ็นของที่อยู่อื่น",
+      "no_addresses": "ยังไม่มีที่อยู่สำหรับส่ง"
     },
     "search": {
       "addresses": "ข้อมูลประจำตัว นามแฝง ผู้ส่ง ที่อยู่ผู้ส่ง ที่อยู่จาก identity alias sender",
@@ -11991,5 +12027,12 @@
     "label": "การเข้าถึงของเซิร์ฟเวอร์นี้",
     "revoke": "ถอน",
     "revoked": "ถอนการอนุญาตแล้ว"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

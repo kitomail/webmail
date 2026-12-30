@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
+import { armKitoLayerAhead, kitoStepsSettled, kitoStepsWaiting } from "@/lib/kito-steps";
 import { generateUUID } from "@/lib/uuid";
 import { useOwnsKeyboard } from "@/hooks/use-pane-context";
 
@@ -18,6 +21,8 @@ let pendingHistoryBack: Promise<void> | null = null;
  * landed. A navigation started before then would be undone by it.
  */
 export function historySettled(): Promise<void> {
+  // kitomail (r8h): the phone has steps of its own (lib/kito-steps.ts).
+  if (kitoStepsWaiting()) return kitoStepsSettled();
   return pendingHistoryBack ?? Promise.resolve();
 }
 
@@ -44,6 +49,43 @@ export function pushPageEntry(state: Record<string, unknown>, url?: string): voi
   else window.history.replaceState(rest, "", url);
 }
 
+/** Takes the entry on top off again without Next.js hearing of it (see the clean-up below). */
+function quietBack(): void {
+  const url = window.location.href;
+  pendingHistoryBack = new Promise<void>((resolve) => {
+    window.addEventListener("popstate", (event) => {
+      event.stopImmediatePropagation();
+      if (window.location.href !== url) window.history.replaceState(window.history.state, "", url);
+      pendingHistoryBack = null;
+      resolve();
+    }, { once: true, capture: true });
+  });
+  window.history.back();
+}
+
+// kitomail (r4m): an entry made on the tap, before the layer is drawn.
+let aheadId: string | null = null;
+
+/**
+ * kitomail (r4m, 13.12.2026): makes the entry for a layer that is about to
+ * open, right on the tap. iOS takes the picture it shows in its back swipe when
+ * an entry is made; made after the layer was drawn, the picture of the page
+ * below showed the layer already. The layer's hook takes this entry as its own
+ * when it opens; one that no layer took is taken back off after a second.
+ */
+export function armCloseOnBackAhead(): void {
+  if (typeof window === "undefined" || aheadId || pendingHistoryBack) return;
+  if (isKitoPhone()) { armKitoLayerAhead(); return; }
+  const id = generateUUID();
+  aheadId = id;
+  window.history.pushState({ ...window.history.state, [STATE_KEY]: id, [ABOVE_KEY]: undefined }, "");
+  window.setTimeout(() => {
+    if (aheadId !== id) return;
+    aheadId = null;
+    if (currentEntry() === id) quietBack();
+  }, 1000);
+}
+
 interface UseCloseOnBackOptions {
   /** Called when browser Back (or the phone's back gesture) leaves the entry. */
   onBack: () => void;
@@ -56,6 +98,8 @@ interface UseCloseOnBackOptions {
    * `onBack` decides whether to close.
    */
   shouldHold?: () => boolean;
+  /** kitomail (r8i, phone): the page opens the layer again by its address (useKitoStep). */
+  keeps?: boolean;
 }
 
 export interface CloseOnBack {
@@ -82,7 +126,7 @@ export interface CloseOnBack {
  * In a Pro tab the layer holds its entry while the tab has the focus: behind another tab
  * Back is not for it, and it gets a new one when the tab is back in front.
  */
-export function useCloseOnBack({ onBack, active: open = true, shouldHold }: UseCloseOnBackOptions): CloseOnBack {
+export function useCloseOnBack({ onBack, active: open = true, shouldHold, keeps = false }: UseCloseOnBackOptions): CloseOnBack {
   const inFront = useOwnsKeyboard();
   const active = open && inFront;
   const inFrontRef = useRef(inFront);
@@ -93,9 +137,14 @@ export function useCloseOnBack({ onBack, active: open = true, shouldHold }: UseC
   shouldHoldRef.current = shouldHold;
   const rearmRef = useRef<() => void>(() => {});
   const armedRef = useRef(false);
+  // kitomail (r8h): on the phone the layer is a step of lib/kito-steps.ts.
+  const phone = useKitoPhone();
+  const step = useKitoStep({ levels: active && phone ? 1 : 0, onBack, hold: shouldHold, loud: true, keeps });
+  const phoneRef = useRef(phone);
+  phoneRef.current = phone;
 
   useEffect(() => {
-    if (!active || typeof window === "undefined") return;
+    if (!active || phone || typeof window === "undefined") return;
     let cancelled = false;
     let entryId: string | null = null;
 
@@ -110,9 +159,16 @@ export function useCloseOnBack({ onBack, active: open = true, shouldHold }: UseC
     };
     function push() {
       if (cancelled || entryId) return;
-      entryId = generateUUID();
+      // kitomail (r4m): the entry made on the tap is this layer's.
+      const ahead = aheadId;
+      aheadId = null;
+      if (ahead && currentEntry() === ahead) {
+        entryId = ahead;
+      } else {
+        entryId = generateUUID();
+        window.history.pushState({ ...window.history.state, [STATE_KEY]: entryId, [ABOVE_KEY]: undefined }, "");
+      }
       armedRef.current = true;
-      window.history.pushState({ ...window.history.state, [STATE_KEY]: entryId, [ABOVE_KEY]: undefined }, "");
       window.addEventListener("popstate", onPop);
     }
     rearmRef.current = push;
@@ -146,25 +202,19 @@ export function useCloseOnBack({ onBack, active: open = true, shouldHold }: UseC
           window.history.replaceState(rest, "");
           return;
         }
-        const url = window.location.href;
-        pendingHistoryBack = new Promise<void>((resolve) => {
-          // Tidying up, not a navigation, so Next.js must not hear of it. To
-          // its router this Back is a route change when the page has written
-          // the URL by hand: under the Pro shell, whose one route is /pro, it
-          // sent the whole shell through its takeover whenever a dialog closed.
-          window.addEventListener("popstate", (event) => {
-            event.stopImmediatePropagation();
-            if (window.location.href !== url) window.history.replaceState(window.history.state, "", url);
-            pendingHistoryBack = null;
-            resolve();
-          }, { once: true, capture: true });
-        });
-        window.history.back();
+        // Tidying up, not a navigation, so Next.js must not hear of it. To
+        // its router this Back is a route change when the page has written
+        // the URL by hand: under the Pro shell, whose one route is /pro, it
+        // sent the whole shell through its takeover whenever a dialog closed.
+        quietBack();
       });
     };
-  }, [active]);
+  }, [active, phone]);
 
   // The same object every render, so callers can list it as a dependency.
-  const [api] = useState<CloseOnBack>(() => ({ rearm: () => rearmRef.current(), armed: () => armedRef.current }));
+  const [api] = useState<CloseOnBack>(() => ({
+    rearm: () => { if (phoneRef.current) step.rearm(); else rearmRef.current(); },
+    armed: () => (phoneRef.current ? step.armed() : armedRef.current),
+  }));
   return api;
 }

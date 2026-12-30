@@ -162,7 +162,7 @@ const SUBMISSION_METHODS: readonly (keyof AsyncMethods<SubmissionSteps> & string
 const ADDRESS_BOOK_METHODS: readonly (keyof AsyncMethods<AddressBookSteps> & string)[] = [
   'getAddressBooks', 'getAllAddressBooks', 'createAddressBook', 'updateAddressBook',
   'setDefaultAddressBook', 'deleteAddressBook', 'getContacts', 'getAllContacts',
-  'getContact', 'createContact', 'updateContact', 'deleteContact', 'searchContacts',
+  'getContact', 'createContact', 'createContacts', 'updateContact', 'deleteContact', 'searchContacts',
 ];
 const CALENDAR_METHODS: readonly (keyof AsyncMethods<CalendarSteps> & string)[] = [
   'getCalendarEventNotifications', 'destroyCalendarEventNotifications',
@@ -321,12 +321,10 @@ export class JMAPClient extends JmapCore {
 
   async getQuota(): Promise<StorageQuota | null> {
     if (!this.supportsQuota()) return null;
-    try {
-      const quotas = await quota.getQuotas(this.backgroundTransport, this.accountId, { onError: 'empty', empty: null });
-      return quotas ? toStorageQuota(quotas.list || []) : null;
-    } catch {
-      return null;
-    }
+    // kitomail (r7e): null means the account has no quota. A request that failed throws, so
+    // the last known value stays on screen (email store, fetchQuota).
+    const quotas = await quota.getQuotas(this.backgroundTransport, this.accountId, { onError: 'throw', message: "Quota/get failed" });
+    return toStorageQuota(quotas.list || []);
   }
 
   /**

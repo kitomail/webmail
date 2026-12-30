@@ -1671,7 +1671,11 @@
     "new_mail_count": "{count, plural, other {# 封新邮件}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {# 封已永久删除}}，{leave, plural, other {# 封已从{folder}移除}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {# 封已移至回收站}}，{leave, plural, other {# 封已从{folder}移除}}",
-    "deleted_mixed_all": "{forever, plural, other {# 封已永久删除}}，{trash, plural, other {# 封已移至回收站}}，{leave, plural, other {# 封已从{folder}移除}}"
+    "deleted_mixed_all": "{forever, plural, other {# 封已永久删除}}，{trash, plural, other {# 封已移至回收站}}，{leave, plural, other {# 封已从{folder}移除}}",
+    "identity_create_failed": "无法创建身份：{error}",
+    "identity_delete_failed": "无法删除身份：{error}",
+    "identity_set_primary": "主要身份已更新",
+    "identity_update_failed": "无法更新身份：{error}"
   },
   "org_notice": {
     "label": "公告",
@@ -3074,7 +3078,9 @@
       "hide_folder": "从侧边栏隐藏",
       "show_folder_named": "在侧边栏显示 {name}",
       "hide_folder_named": "从侧边栏隐藏 {name}",
-      "error_subscription": "无法显示或隐藏该文件夹。"
+      "error_subscription": "无法显示或隐藏该文件夹。",
+      "confirm_delete": "您确定要删除\"{name}\"吗？此文件夹中的邮件将被移至\"已删除\"。",
+      "delete_title": "删除文件夹?"
     },
     "advanced": {
       "debug_mode": {
@@ -3474,7 +3480,9 @@
         "remove_action": "移除{action}",
         "more_options": "更多选项",
         "back": "返回"
-      }
+      },
+      "no_rules_description": "创建规则以自动整理收到的邮件",
+      "origin_external": "外部"
     },
     "templates": {
       "title": "邮件模板",
@@ -4549,12 +4557,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "无效邮箱地址：{emails}"
+      "invalid_emails": "无效邮箱地址：{emails}",
+      "unknown_error": "未知错误"
     },
     "form": {
       "email_label": "邮箱地址",
       "email_placeholder": "your.email@example.com",
-      "cancel": "取消"
+      "cancel": "取消",
+      "bcc_label": "自动密送（可选）",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "创建中...",
+      "email_immutable": "邮箱地址创建后无法更改",
+      "reply_to_label": "回复地址（可选）",
+      "reply_to_placeholder": "reply@example.com",
+      "save": "保存身份",
+      "updating": "更新中..."
     },
     "sub_address": {
       "button_tooltip": "使用子地址",
@@ -4573,7 +4590,17 @@
     },
     "badge": {
       "sub_address_tag": "使用子地址发送：{tag}"
-    }
+    },
+    "cannot_delete": "该身份无法删除",
+    "delete_button": "删除",
+    "delete_confirm": "删除这个身份？此操作无法撤消。",
+    "display": {
+      "bcc": "密送:",
+      "reply_to": "回复地址：",
+      "signature": "签名："
+    },
+    "primary_identity": "主要",
+    "set_as_primary": "设为主要"
   },
   "org_signature": {
     "disclaimer_added_on_send": "发送时添加",
@@ -4811,7 +4838,8 @@
       "move_to": "移动到…",
       "move_title": "移动到通讯录",
       "move_here": "移到此处",
-      "confirm_delete_count": "删除“{name}”及{count, plural, other {其中的 # 位联系人}}？"
+      "confirm_delete_count": "删除“{name}”及{count, plural, other {其中的 # 位联系人}}？",
+      "create_confirm": "创建"
     },
     "detail": {
       "emails": "邮箱地址",
@@ -5486,7 +5514,8 @@
       "show_birthday_calendar": "联系人生日日历",
       "show_birthday_calendar_desc": "显示包含联系人生日的虚拟日历",
       "birthday_address_books": "生日通讯录",
-      "birthday_address_books_desc": "选择要在生日日历中显示生日的通讯录"
+      "birthday_address_books_desc": "选择要在生日日历中显示生日的通讯录",
+      "default_reminder": "默认提醒"
     },
     "days": {
       "monday": "周一",
@@ -8288,7 +8317,12 @@
       "added": "地址已添加。",
       "saved": "地址已保存。",
       "deleted": "地址已删除。",
-      "delete_title": "删除这个地址?"
+      "delete_title": "删除这个地址?",
+      "count": "{count, plural, =0 {还没有地址} other {# 个地址}}",
+      "edit": "编辑地址",
+      "modal_title": "你的电子邮件地址",
+      "offer_new_mail": "用于新邮件。关闭后：只在回复发到此地址的邮件时使用。",
+      "offer_new_mail_named": "将 {address} 用于新邮件"
     },
     "signatures": {
       "title": "签名",
@@ -8298,7 +8332,9 @@
       "use_label": "签名",
       "own": "自己的签名",
       "same_as": "与 {address} 相同",
-      "shared_note": "使用 {address} 的签名。请在那里编辑。"
+      "shared_note": "使用 {address} 的签名。请在那里编辑。",
+      "description": "添加在你所写邮件的末尾。每个地址都有自己的签名，或使用另一个地址的签名。",
+      "no_addresses": "还没有可以发信的地址。"
     },
     "search": {
       "addresses": "身份 别名 发件人 发件人地址 发件地址 identity alias sender",
@@ -11992,5 +12028,12 @@
     "label": "此服务器的访问权限",
     "revoke": "收回",
     "revoked": "已收回许可"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

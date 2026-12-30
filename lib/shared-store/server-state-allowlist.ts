@@ -24,6 +24,7 @@ export interface AllowedState {
 }
 
 export const SERVER_STATE_ALLOWLIST: AllowedState[] = [
+  { site: 'lib/kito-settings-account.ts#known', class: 'cache', why: 'the main address behind a sign-in, by a hash of the credential, 15 min, capped at 1000; the mail server has it' },
   { site: 'lib/auth/stored-name.ts#saidNameless', class: 'per-process', why: 'whether this process has logged a token sign-in with no username from the mail server' },
   { site: 'lib/auth/slot-account.ts#accountInSlot', class: 'per-process', why: 'set by the browser\'s account list only, the server never looks an account up through it' },
   { site: 'lib/env-flag.ts#warned', class: 'per-process', why: 'which unknown on/off words this process has logged' },

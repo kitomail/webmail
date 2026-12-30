@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { setActiveClientLookup, setClientLookup } from './client-registry';
 import { useAccountStore } from './account-store';
 import { usePolicyStore } from './policy-store';
+import { useSearchHistoryStore } from './search-history-store';
 import { policySubjectForClient } from '@/lib/admin/policy-subject';
 import { getDesktopPolicy, onDesktopPolicyChange } from '@/lib/desktop/policy';
 import { planForRefusedAccounts } from '@/lib/desktop/refused-accounts';
@@ -104,6 +105,11 @@ export const useAuthStore = create<AuthState>()(
 // shared registry - see [[stores/client-registry]] for rationale.
 setClientLookup((accountId) => useAuthStore.getState().getClientForAccount(accountId));
 setActiveClientLookup(() => useAuthStore.getState().client);
+
+// kitomail (r8v): the search offers the last terms of the account on screen.
+useAuthStore.subscribe((state, prev) => {
+  if (state.activeAccountId !== prev.activeAccountId) useSearchHistoryStore.getState().showAccount(state.activeAccountId);
+});
 
 // A page somebody is signed in to holds to the strict device rules when it can't
 // get the organisation's policy; the sign-in page and the demo don't.

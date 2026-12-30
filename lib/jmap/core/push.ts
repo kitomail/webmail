@@ -221,6 +221,9 @@ export abstract class PushConnection extends SessionConnection {
     if (!this.pushBudget.acquire(this.pushHolder)) {
       this.pushBudget.wait(this.pushHolder);
       this.startSlowPoll();
+      // kitomail (r8b): a login whose stream did not open and that now waits for its turn needs
+      // the slow poll alone.
+      this.stopStandInPoll();
       return;
     }
 
@@ -270,10 +273,7 @@ export abstract class PushConnection extends SessionConnection {
       }
       this.sseConnectFailures = 0;
       // The stream is back: the poll that stood in for it stops.
-      if (this.pollingInterval) {
-        clearInterval(this.pollingInterval);
-        this.pollingInterval = null;
-      }
+      this.stopStandInPoll();
       this.readSSEStream(response.body, controller);
       // A reopened stream does not replay missed events, so check what moved
       // while disconnected. On the very first connect of a session, skip the
@@ -301,6 +301,13 @@ export abstract class PushConnection extends SessionConnection {
       this.fallbackToPolling();
       this.retrySSELater();
     });
+  }
+
+  /** The poll that stands in for a stream that did not open. */
+  private stopStandInPoll(): void {
+    if (!this.pollingInterval) return;
+    clearInterval(this.pollingInterval);
+    this.pollingInterval = null;
   }
 
   /** Open the stream again after a failed open, with a growing delay. */

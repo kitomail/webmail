@@ -1670,7 +1670,11 @@
     "new_mail_count": "{count, plural, one {# ny melding} other {# nye meldingar}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {leave, plural, other {# fjerna frå {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# melding flytta til papirkorga} other {# meldingar flytta til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {trash, plural, other {# til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {trash, plural, other {# til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}",
+    "identity_create_failed": "Klarte ikkje opprette identitet: {error}",
+    "identity_delete_failed": "Klarte ikkje slette identitet: {error}",
+    "identity_set_primary": "Primæridentitet oppdatert",
+    "identity_update_failed": "Klarte ikkje oppdatere identitet: {error}"
   },
   "org_notice": {
     "label": "Kunngjering",
@@ -3080,7 +3084,9 @@
       "hide_folder": "Gøym frå sidefeltet",
       "show_folder_named": "Vis {name} i sidefeltet",
       "hide_folder_named": "Gøym {name} frå sidefeltet",
-      "error_subscription": "Klarte ikkje vise eller gøyme mappa."
+      "error_subscription": "Klarte ikkje vise eller gøyme mappa.",
+      "confirm_delete": "Er du sikker på at du vil slette «{name}»? E-post i denne mappa vert flytta til papirkorga.",
+      "delete_title": "Slette mappa?"
     },
     "advanced": {
       "debug_mode": {
@@ -3480,7 +3486,9 @@
         "remove_action": "Fjern {action}",
         "more_options": "Fleire val",
         "back": "Tilbake"
-      }
+      },
+      "no_rules_description": "Lag reglar for å organisere innkomande e-post automatisk",
+      "origin_external": "Ekstern"
     },
     "templates": {
       "title": "E-postmalar",
@@ -4548,12 +4556,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ugyldige e-postadresser: {emails}"
+      "invalid_emails": "Ugyldige e-postadresser: {emails}",
+      "unknown_error": "Ukjend feil"
     },
     "form": {
       "email_label": "E-postadresse",
       "email_placeholder": "din.epost@example.com",
-      "cancel": "Avbryt"
+      "cancel": "Avbryt",
+      "bcc_label": "Automatisk BCC (valfritt)",
+      "bcc_placeholder": "arkiv@example.com",
+      "creating": "Opprettar...",
+      "email_immutable": "E-postadressa kan ikkje endrast etter at ho er oppretta",
+      "reply_to_label": "Reply-To (valfritt)",
+      "reply_to_placeholder": "anna@example.com",
+      "save": "Lagre",
+      "updating": "Oppdaterer..."
     },
     "sub_address": {
       "button_tooltip": "Bruk underadresse",
@@ -4572,7 +4589,17 @@
     },
     "badge": {
       "sub_address_tag": "Sendt med underadresse: {tag}"
-    }
+    },
+    "cannot_delete": "Denne identiteten kan ikkje slettast",
+    "delete_button": "Slett",
+    "delete_confirm": "Slette denne identiteten? Dette kan ikkje angrast.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Reply-To:",
+      "signature": "Signatur:"
+    },
+    "primary_identity": "Primær",
+    "set_as_primary": "Set som primær"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Vert lagd til når du sender",
@@ -4812,7 +4839,8 @@
       "move_to": "Flytt til …",
       "move_title": "Flytt til adressebok",
       "move_here": "Flytt hit",
-      "confirm_delete_count": "Slette «{name}» og {count, plural, one {kontakten i henne} other {alle # kontaktane i henne}}?"
+      "confirm_delete_count": "Slette «{name}» og {count, plural, one {kontakten i henne} other {alle # kontaktane i henne}}?",
+      "create_confirm": "Opprett"
     },
     "detail": {
       "emails": "E-postadresser",
@@ -5485,7 +5513,8 @@
       "show_birthday_calendar": "Fødselsdagskalender for kontaktar",
       "show_birthday_calendar_desc": "Vis ein virtuell kalender med fødselsdagar frå kontaktane dine",
       "birthday_address_books": "Adressebøker for fødselsdagar",
-      "birthday_address_books_desc": "Vel kva adressebøker som viser fødselsdagar i fødselsdagskalenderen"
+      "birthday_address_books_desc": "Vel kva adressebøker som viser fødselsdagar i fødselsdagskalenderen",
+      "default_reminder": "Standardpåminning"
     },
     "days": {
       "monday": "Måndag",
@@ -8287,7 +8316,12 @@
       "added": "Adresse lagt til.",
       "saved": "Adresse lagra.",
       "deleted": "Adresse sletta.",
-      "delete_title": "Slett denne adressa?"
+      "delete_title": "Slett denne adressa?",
+      "count": "{count, plural, =0 {Ingen adresser enno} one {# adresse} other {# adresser}}",
+      "edit": "Rediger adresse",
+      "modal_title": "E-postadressene dine",
+      "offer_new_mail": "Tilby for ny e-post. Av: berre brukt til å svare på e-post send til denne adressa.",
+      "offer_new_mail_named": "Tilby {address} for ny e-post"
     },
     "signatures": {
       "title": "Signaturar",
@@ -8297,7 +8331,9 @@
       "use_label": "Signatur",
       "own": "Si eiga signatur",
       "same_as": "Same som {address}",
-      "shared_note": "Brukar signaturen til {address}. Rediger han der."
+      "shared_note": "Brukar signaturen til {address}. Rediger han der.",
+      "description": "Lagt til på slutten av meldingane du skriv. Kvar adresse har si eiga eller brukar signaturen til ei anna adresse.",
+      "no_addresses": "Det finst enno inga adresse å sende frå."
     },
     "search": {
       "addresses": "identitet identitetar alias alias avsendar avsendar adresse frå adresse frå namn",
@@ -11991,5 +12027,12 @@
     "label": "Tilgang for denne tenaren",
     "revoke": "Ta tilbake",
     "revoked": "Løyve trekt tilbake"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

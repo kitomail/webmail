@@ -1672,7 +1672,11 @@
     "new_mail_count": "{count, plural, one {# missatge nou} other {# missatges nous}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {leave, plural, other {# tret de {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# missatge mogut a la paperera} other {# missatges moguts a la paperera}}, {leave, plural, other {# tret de {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {trash, plural, other {# a la paperera}}, {leave, plural, other {# tret de {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {trash, plural, other {# a la paperera}}, {leave, plural, other {# tret de {folder}}}",
+    "identity_create_failed": "No s'ha pogut crear la identitat: {error}",
+    "identity_delete_failed": "No s'ha pogut suprimir la identitat: {error}",
+    "identity_set_primary": "Identitat principal actualitzada",
+    "identity_update_failed": "No s'ha pogut actualitzar la identitat: {error}"
   },
   "org_notice": {
     "label": "Avís",
@@ -3082,7 +3086,9 @@
       "hide_folder": "Amaga de la barra lateral",
       "show_folder_named": "Mostra {name} a la barra lateral",
       "hide_folder_named": "Amaga {name} de la barra lateral",
-      "error_subscription": "No s'ha pogut mostrar ni amagar la carpeta."
+      "error_subscription": "No s'ha pogut mostrar ni amagar la carpeta.",
+      "confirm_delete": "Segur que voleu suprimir «{name}»? Els correus d'aquesta carpeta es mouran a la paperera.",
+      "delete_title": "Voleu suprimir la carpeta?"
     },
     "advanced": {
       "debug_mode": {
@@ -3482,7 +3488,9 @@
         "remove_action": "Treu {action}",
         "more_options": "Més opcions",
         "back": "Enrere"
-      }
+      },
+      "no_rules_description": "Creeu regles per organitzar automàticament els correus entrants",
+      "origin_external": "Extern"
     },
     "templates": {
       "title": "Plantilles de correu",
@@ -4550,12 +4558,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Correus electrònics no vàlids: {emails}"
+      "invalid_emails": "Correus electrònics no vàlids: {emails}",
+      "unknown_error": "Error desconegut"
     },
     "form": {
       "email_label": "Adreça electrònica",
       "email_placeholder": "el.vostre.correu@exemple.com",
-      "cancel": "Cancel·la"
+      "cancel": "Cancel·la",
+      "bcc_label": "CCO automàtica (opcional)",
+      "bcc_placeholder": "arxiu@exemple.com",
+      "creating": "Creant...",
+      "email_immutable": "L'adreça electrònica no es pot canviar després de crear-la",
+      "reply_to_label": "Respon a (opcional)",
+      "reply_to_placeholder": "diferent@exemple.com",
+      "save": "Desa la identitat",
+      "updating": "Actualitzant..."
     },
     "sub_address": {
       "button_tooltip": "Utilitza subadreça",
@@ -4574,7 +4591,17 @@
     },
     "badge": {
       "sub_address_tag": "Enviat mitjançant la subadreça: {tag}"
-    }
+    },
+    "cannot_delete": "Aquesta identitat no es pot suprimir",
+    "delete_button": "Suprimeix",
+    "delete_confirm": "Voleu suprimir aquesta identitat? Això no es pot desfer.",
+    "display": {
+      "bcc": "CCO:",
+      "reply_to": "Respon a:",
+      "signature": "Signatura:"
+    },
+    "primary_identity": "Principal",
+    "set_as_primary": "Estableix com a principal"
   },
   "org_signature": {
     "disclaimer_added_on_send": "S'afegeix en enviar",
@@ -4814,7 +4841,8 @@
       "move_to": "Mou a…",
       "move_title": "Mou a una llibreta d'adreces",
       "move_here": "Mou aquí",
-      "confirm_delete_count": "Voleu suprimir «{name}» i {count, plural, one {el contacte que conté} other {els # contactes que conté}}?"
+      "confirm_delete_count": "Voleu suprimir «{name}» i {count, plural, one {el contacte que conté} other {els # contactes que conté}}?",
+      "create_confirm": "Crea"
     },
     "detail": {
       "emails": "Adreces electròniques",
@@ -5487,7 +5515,8 @@
       "show_birthday_calendar": "Calendari d'aniversaris dels contactes",
       "show_birthday_calendar_desc": "Mostra un calendari virtual amb els aniversaris dels vostres contactes",
       "birthday_address_books": "Llibretes d'adreces d'aniversaris",
-      "birthday_address_books_desc": "Trieu quines llibretes d'adreces mostren aniversaris al calendari d'aniversaris"
+      "birthday_address_books_desc": "Trieu quines llibretes d'adreces mostren aniversaris al calendari d'aniversaris",
+      "default_reminder": "Recordatori predeterminat"
     },
     "days": {
       "monday": "Dilluns",
@@ -8289,7 +8318,12 @@
       "added": "S'ha afegit l'adreça.",
       "saved": "S'ha desat l'adreça.",
       "deleted": "S'ha suprimit l'adreça.",
-      "delete_title": "Voleu suprimir aquesta adreça?"
+      "delete_title": "Voleu suprimir aquesta adreça?",
+      "count": "{count, plural, =0 {Encara no hi ha adreces} one {# adreça} other {# adreces}}",
+      "edit": "Edita l'adreça",
+      "modal_title": "Les vostres adreces de correu",
+      "offer_new_mail": "Oferir per a correus nous. Desactivat: només per respondre correus enviats a aquesta adreça.",
+      "offer_new_mail_named": "Oferir {address} per a correus nous"
     },
     "signatures": {
       "title": "Signatures",
@@ -8299,7 +8333,9 @@
       "use_label": "Signatura",
       "own": "La seva pròpia signatura",
       "same_as": "La mateixa que {address}",
-      "shared_note": "Fa servir la signatura de {address}. Editeu-la allà."
+      "shared_note": "Fa servir la signatura de {address}. Editeu-la allà.",
+      "description": "S'afegeix al final dels missatges que escriviu. Cada adreça té la seva o fa servir la signatura d'una altra adreça.",
+      "no_addresses": "Encara no teniu cap adreça per enviar."
     },
     "search": {
       "addresses": "identitat identitats àlies remitent adreça del remitent adreça de identity alias sender",
@@ -11993,5 +12029,12 @@
     "label": "Accés d'aquest servidor",
     "revoke": "Retira",
     "revoked": "Permís retirat"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

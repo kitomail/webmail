@@ -1,4 +1,5 @@
 import type { ThreadGroup } from "./jmap/types";
+import type { KitoListPeriod } from "./kito-list-periods";
 import type { SortLevel } from "./message-list-order";
 import { subjectPrefixStripper } from "./subject-prefix";
 import { getWallClock } from "./timezone";
@@ -16,7 +17,7 @@ type ListGroup = "unread" | "read" | "starred" | "not_starred" | "tagged" | "unt
 
 /** A run of the list under one header; `pinned` holds the pinned threads above the others. */
 export interface ListSection {
-  key: ListDateGroup | ListGroup | "pinned" | `by:${string}`;
+  key: ListDateGroup | ListGroup | KitoListPeriod | "pinned" | `by:${string}`;
   /** The header's text where it is a sender or a subject. */
   label?: string;
   threads: ThreadGroup[];
@@ -101,12 +102,18 @@ function groupOf(thread: ThreadGroup, level: SortLevel, now: Date, timeZone: str
  */
 export function sectionThreads(
   threads: ThreadGroup[],
-  { now, timeZone, order }: { now: Date; timeZone: string; order: readonly SortLevel[] },
+  { now, timeZone, order, dateGroup }: {
+    now: Date; timeZone: string; order: readonly SortLevel[];
+    /** kitomail (28.12.2026): other date groups than Bulwark's (lib/kito-list-periods). */
+    dateGroup?: (date: string) => ListSection["key"];
+  },
 ): ListSection[] {
   const level: SortLevel = order[0] ?? { criterion: "receivedAt", direction: "desc" };
   const sections: ListSection[] = [];
   for (const thread of threads) {
-    const group = thread.hasPinned ? { key: "pinned" as const } : groupOf(thread, level, now, timeZone);
+    const group = thread.hasPinned ? { key: "pinned" as const }
+      : dateGroup && level.criterion === "receivedAt" ? { key: dateGroup(threadGroupDate(thread, level.direction === "asc")) }
+      : groupOf(thread, level, now, timeZone);
     const last = sections[sections.length - 1];
     if (last?.key === group.key) last.threads.push(thread);
     else sections.push({ ...group, threads: [thread] });

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { buildMailPath } from "@/lib/deep-links";
+import { emailLinkSource } from "@/stores/email/routing";
+import { setKitoReturn } from "@/lib/kito-return";
 import { useLocale, useTranslations } from "next-intl";
 import type { Email, Mailbox } from "@/lib/jmap/types";
 import { standardRoleIcon } from "@/components/icons/mailbox-role-icon";
@@ -10,7 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Folder,
-  FolderInput,
+  MoveTo,
   FolderPlus,
   List,
   MailOpen,
@@ -218,6 +221,11 @@ function useRulesModel(anchor: Email, senderEmails: Email[], target: QuickRuleTa
     });
   };
   const manageRules = () => {
+    // kitomail: from the phone's ⋯ sheet, settings' back arrow returns here.
+    if (typeof window !== "undefined" && document.querySelector("[data-kito-reader-sheet]")) {
+      // The message's own link: the address bar of the phone's reader does not always name it.
+      setKitoReturn({ path: buildMailPath({ mailboxId: null, emailId: anchor.id, threadId: null, ...emailLinkSource(null, anchor) }), emailId: anchor.id, sub: "rules" });
+    }
     void openFilterSettings(target, (href) => router.push(href));
   };
 
@@ -390,7 +398,7 @@ function ContextRulesContent({
       )}
       {hasSenders && (
         <ContextMenuSubMenu
-          icon={FolderInput}
+          icon={MoveTo}
           label={t("rules.move_from", { sender: model.senderLabel })}
           title={model.senderTitle}
           disabled={locked}
@@ -401,7 +409,7 @@ function ContextRulesContent({
       )}
       {hasSenders && subject.domain && (
         <ContextMenuSubMenu
-          icon={FolderInput}
+          icon={MoveTo}
           label={t("rules.move_from_domain", { domain: subject.domain })}
           disabled={locked}
           testId="rules:move_domain"
@@ -801,7 +809,7 @@ function PanelContent({
       {hasSenders && (
         <PanelButton
           variant={variant}
-          icon={FolderInput}
+          icon={MoveTo}
           label={moveLabels.move_sender}
           title={model.senderTitle}
           disabled={locked}
@@ -813,7 +821,7 @@ function PanelContent({
       {hasSenders && subject.domain && (
         <PanelButton
           variant={variant}
-          icon={FolderInput}
+          icon={MoveTo}
           label={moveLabels.move_domain}
           disabled={locked}
           chevron

@@ -1672,7 +1672,11 @@
     "new_mail_count": "{count, plural, other {新着メッセージ #件}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {#件を完全に削除}}、{leave, plural, other {#件を{folder}から除外}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {#件をゴミ箱に移動}}、{leave, plural, other {#件を{folder}から除外}}",
-    "deleted_mixed_all": "{forever, plural, other {#件を完全に削除}}、{trash, plural, other {#件をゴミ箱に移動}}、{leave, plural, other {#件を{folder}から除外}}"
+    "deleted_mixed_all": "{forever, plural, other {#件を完全に削除}}、{trash, plural, other {#件をゴミ箱に移動}}、{leave, plural, other {#件を{folder}から除外}}",
+    "identity_create_failed": "送信者情報の作成に失敗しました: {error}",
+    "identity_delete_failed": "送信者情報の削除に失敗しました: {error}",
+    "identity_set_primary": "プライマリ送信者情報を更新しました",
+    "identity_update_failed": "送信者情報の更新に失敗しました: {error}"
   },
   "org_notice": {
     "label": "お知らせ",
@@ -3075,7 +3079,9 @@
       "hide_folder": "サイドバーから非表示",
       "show_folder_named": "{name} をサイドバーに表示",
       "hide_folder_named": "{name} をサイドバーから非表示",
-      "error_subscription": "フォルダーの表示を切り替えられませんでした。"
+      "error_subscription": "フォルダーの表示を切り替えられませんでした。",
+      "confirm_delete": "「{name}」を削除してもよろしいですか？このフォルダー内のメールはゴミ箱に移動されます。",
+      "delete_title": "フォルダーを削除しますか?"
     },
     "advanced": {
       "debug_mode": {
@@ -3475,7 +3481,9 @@
         "remove_action": "{action}を削除",
         "more_options": "その他のオプション",
         "back": "戻る"
-      }
+      },
+      "no_rules_description": "受信メールを自動で整理するルールを作成してください",
+      "origin_external": "外部"
     },
     "templates": {
       "title": "メールテンプレート",
@@ -4550,12 +4558,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "無効なメールアドレス: {emails}"
+      "invalid_emails": "無効なメールアドレス: {emails}",
+      "unknown_error": "不明なエラー"
     },
     "form": {
       "email_label": "メールアドレス",
       "email_placeholder": "your.email@example.com",
-      "cancel": "キャンセル"
+      "cancel": "キャンセル",
+      "bcc_label": "自動BCC（オプション）",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "作成中...",
+      "email_immutable": "メールアドレスは作成後に変更できません",
+      "reply_to_label": "返信先（オプション）",
+      "reply_to_placeholder": "different@example.com",
+      "save": "送信者情報を保存",
+      "updating": "更新中..."
     },
     "sub_address": {
       "button_tooltip": "サブアドレスを使用",
@@ -4574,7 +4591,17 @@
     },
     "badge": {
       "sub_address_tag": "サブアドレスを使用して送信: {tag}"
-    }
+    },
+    "cannot_delete": "この送信者情報は削除できません",
+    "delete_button": "削除",
+    "delete_confirm": "この送信者情報を削除しますか？この操作は元に戻せません。",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "返信先:",
+      "signature": "署名:"
+    },
+    "primary_identity": "プライマリ",
+    "set_as_primary": "プライマリに設定"
   },
   "org_signature": {
     "disclaimer_added_on_send": "送信時に追加されます",
@@ -4812,7 +4839,8 @@
       "move_to": "移動先…",
       "move_title": "アドレス帳に移動",
       "move_here": "ここに移動",
-      "confirm_delete_count": "「{name}」と{count, plural, other {その中の連絡先#件}}を削除しますか？"
+      "confirm_delete_count": "「{name}」と{count, plural, other {その中の連絡先#件}}を削除しますか？",
+      "create_confirm": "作成"
     },
     "detail": {
       "emails": "メールアドレス",
@@ -5487,7 +5515,8 @@
       "show_birthday_calendar": "誕生日カレンダー",
       "show_birthday_calendar_desc": "連絡先の誕生日を表示する仮想カレンダーを表示します",
       "birthday_address_books": "誕生日のアドレス帳",
-      "birthday_address_books_desc": "誕生日カレンダーに表示するアドレス帳を選択します"
+      "birthday_address_books_desc": "誕生日カレンダーに表示するアドレス帳を選択します",
+      "default_reminder": "デフォルトのリマインダー"
     },
     "days": {
       "monday": "月曜日",
@@ -8289,7 +8318,12 @@
       "added": "アドレスを追加しました。",
       "saved": "アドレスを保存しました。",
       "deleted": "アドレスを削除しました。",
-      "delete_title": "このアドレスを削除しますか?"
+      "delete_title": "このアドレスを削除しますか?",
+      "count": "{count, plural, =0 {まだアドレスはありません} other {# 件のアドレス}}",
+      "edit": "アドレスを編集",
+      "modal_title": "あなたのメールアドレス",
+      "offer_new_mail": "新規メールで選択肢に表示。オフ: このアドレス宛てのメールへの返信にのみ使います。",
+      "offer_new_mail_named": "{address} を新規メールで選択肢に表示"
     },
     "signatures": {
       "title": "署名",
@@ -8299,7 +8333,9 @@
       "use_label": "署名",
       "own": "このアドレス専用の署名",
       "same_as": "{address} と同じ",
-      "shared_note": "{address} の署名を使っています。編集はそちらで行います。"
+      "shared_note": "{address} の署名を使っています。編集はそちらで行います。",
+      "description": "書いたメッセージの最後に付きます。アドレスごとに別の署名を使うか、他のアドレスの署名を使えます。",
+      "no_addresses": "送信に使えるアドレスがまだありません。"
     },
     "search": {
       "addresses": "ID アイデンティティ エイリアス 差出人 差出人アドレス 送信元アドレス identity alias sender",
@@ -11993,5 +12029,12 @@
     "label": "このサーバーのアクセス",
     "revoke": "取り消す",
     "revoked": "許可を取り消しました"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

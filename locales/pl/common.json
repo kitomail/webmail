@@ -1672,7 +1672,11 @@
     "new_mail_count": "{count, plural, one {# nowa wiadomość} few {# nowe wiadomości} many {# nowych wiadomości} other {# nowych wiadomości}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# wiadomość usunięta na stałe} other {# wiadomości usuniętych na stałe}}, {leave, plural, other {# usunięto z {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# wiadomość przeniesiona do kosza} other {# wiadomości przeniesionych do kosza}}, {leave, plural, other {# usunięto z {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# wiadomość usunięta na stałe} other {# wiadomości usuniętych na stałe}}, {trash, plural, other {# do kosza}}, {leave, plural, other {# usunięto z {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# wiadomość usunięta na stałe} other {# wiadomości usuniętych na stałe}}, {trash, plural, other {# do kosza}}, {leave, plural, other {# usunięto z {folder}}}",
+    "identity_create_failed": "Nie udało się utworzyć tożsamości: {error}",
+    "identity_delete_failed": "Nie udało się usunąć tożsamości: {error}",
+    "identity_set_primary": "Główna tożsamość zaktualizowana",
+    "identity_update_failed": "Nie udało się zaktualizować tożsamości: {error}"
   },
   "org_notice": {
     "label": "Ogłoszenie",
@@ -3075,7 +3079,9 @@
       "hide_folder": "Ukryj na pasku bocznym",
       "show_folder_named": "Pokaż {name} na pasku bocznym",
       "hide_folder_named": "Ukryj {name} na pasku bocznym",
-      "error_subscription": "Nie udało się pokazać ani ukryć folderu."
+      "error_subscription": "Nie udało się pokazać ani ukryć folderu.",
+      "confirm_delete": "Czy na pewno chcesz usunąć „{name}”? Wiadomości w tym folderze zostaną przeniesione do Kosza.",
+      "delete_title": "Usunąć folder?"
     },
     "advanced": {
       "debug_mode": {
@@ -3475,7 +3481,9 @@
         "remove_action": "Usuń: {action}",
         "more_options": "Więcej opcji",
         "back": "Wstecz"
-      }
+      },
+      "no_rules_description": "Twórz reguły, aby automatycznie organizować przychodzące wiadomości e-mail",
+      "origin_external": "Zewnętrzny"
     },
     "templates": {
       "title": "Szablony wiadomości e-mail",
@@ -4550,12 +4558,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Nieprawidłowe adresy e-mail: {emails}"
+      "invalid_emails": "Nieprawidłowe adresy e-mail: {emails}",
+      "unknown_error": "Nieznany błąd"
     },
     "form": {
       "email_label": "Adres e-mail",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Anuluj"
+      "cancel": "Anuluj",
+      "bcc_label": "Automatyczne UDW (opcjonalnie)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Tworzenie...",
+      "email_immutable": "Adresu e-mail nie można zmienić po utworzeniu",
+      "reply_to_label": "Odpowiedz-do (opcjonalnie)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Zapisz tożsamość",
+      "updating": "Aktualizowanie..."
     },
     "sub_address": {
       "button_tooltip": "Użyj podadresu",
@@ -4574,7 +4591,17 @@
     },
     "badge": {
       "sub_address_tag": "Wysłano przy użyciu podadresu: {tag}"
-    }
+    },
+    "cannot_delete": "Tej tożsamości nie można usunąć",
+    "delete_button": "Usuń",
+    "delete_confirm": "Usunąć tę tożsamość? Tej operacji nie można cofnąć.",
+    "display": {
+      "bcc": "UDW:",
+      "reply_to": "Odpowiedz-do:",
+      "signature": "Podpis:"
+    },
+    "primary_identity": "Główna",
+    "set_as_primary": "Ustaw jako główną"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Dodawane przy wysyłaniu",
@@ -4812,7 +4839,8 @@
       "move_to": "Przenieś do…",
       "move_title": "Przenieś do książki adresowej",
       "move_here": "Przenieś tutaj",
-      "confirm_delete_count": "Usunąć „{name}” i {count, plural, one {kontakt w niej} few {wszystkie # kontakty w niej} many {wszystkie # kontaktów w niej} other {wszystkie # kontaktu w niej}}?"
+      "confirm_delete_count": "Usunąć „{name}” i {count, plural, one {kontakt w niej} few {wszystkie # kontakty w niej} many {wszystkie # kontaktów w niej} other {wszystkie # kontaktu w niej}}?",
+      "create_confirm": "Utwórz"
     },
     "detail": {
       "emails": "Adresy e-mail",
@@ -5487,7 +5515,8 @@
       "show_birthday_calendar": "Kalendarz urodzin kontaktów",
       "show_birthday_calendar_desc": "Pokaż wirtualny kalendarz z urodzinami z kontaktów",
       "birthday_address_books": "Książki adresowe urodzin",
-      "birthday_address_books_desc": "Wybierz, które książki adresowe wyświetlają urodziny w kalendarzu urodzin"
+      "birthday_address_books_desc": "Wybierz, które książki adresowe wyświetlają urodziny w kalendarzu urodzin",
+      "default_reminder": "Domyślne przypomnienie"
     },
     "days": {
       "monday": "Poniedziałek",
@@ -8289,7 +8318,12 @@
       "added": "Dodano adres.",
       "saved": "Zapisano adres.",
       "deleted": "Usunięto adres.",
-      "delete_title": "Usunąć ten adres?"
+      "delete_title": "Usunąć ten adres?",
+      "count": "{count, plural, =0 {Jeszcze brak adresów} one {# adres} few {# adresy} many {# adresów} other {# adresu}}",
+      "edit": "Edytuj adres",
+      "modal_title": "Twoje adresy e-mail",
+      "offer_new_mail": "Proponuj dla nowych wiadomości. Wyłączone: tylko do odpowiedzi na pocztę wysłaną na ten adres.",
+      "offer_new_mail_named": "Proponuj {address} dla nowych wiadomości"
     },
     "signatures": {
       "title": "Podpisy",
@@ -8299,7 +8333,9 @@
       "use_label": "Podpis",
       "own": "Własny podpis",
       "same_as": "Taki sam jak {address}",
-      "shared_note": "Używa podpisu adresu {address}. Edytuj go tam."
+      "shared_note": "Używa podpisu adresu {address}. Edytuj go tam.",
+      "description": "Dodawany na końcu pisanych wiadomości. Każdy adres ma własny albo używa podpisu innego adresu.",
+      "no_addresses": "Nie masz jeszcze adresu, z którego można wysyłać."
     },
     "search": {
       "addresses": "tożsamość tożsamości alias nadawca adres nadawcy adres od identity sender",
@@ -11993,5 +12029,12 @@
     "label": "Dostęp tego serwera",
     "revoke": "Cofnij",
     "revoked": "Zgoda została cofnięta"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

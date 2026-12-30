@@ -128,6 +128,9 @@ const ARTWORK = new Set([
   'components/ui/pull-to-refresh-indicator.tsx',
   'components/tour/tour-overlay.tsx',
   'components/settings/accessibility-preset-preview.tsx',
+  // kitomail: today's date in the calendar's head, the logo on the welcome page.
+  'components/kitomail/kito-today-icon.tsx',
+  'components/kitomail/mizu2-welcome.tsx',
 ]);
 
 const sourceFiles = (): string[] =>

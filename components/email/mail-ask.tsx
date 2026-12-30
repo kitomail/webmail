@@ -6,6 +6,7 @@ import type { Email } from "@/lib/jmap/types";
 import type { ConfirmFn } from "@/lib/mail-removal-confirm";
 import { emailKeyFor } from "@/lib/thread-utils";
 import { useEmailStoreApi } from "@/hooks/use-email-store-api";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEmailStore } from "@/stores/email-store";
 import type { EmailStore } from "@/stores/email/types";
@@ -116,7 +117,7 @@ export const confirmAt = (confirm: MailAsk["confirm"], at: string): ConfirmFn =>
 /** One row of a list that uses useRowAsk (components/ui/ask-in-place), drawn by a component further down. */
 export function AskRow({ at, className, children }: { at: string; className?: string; children: ReactNode }) {
   const ask = useMailAsk();
-  return <>{ask?.askingAt === at ? ask.place(at, children, className) : children}</>;
+  return <>{ask?.askingAt === at && !isKitoPhone() ? ask.place(at, children, className) : children}</>;
 }
 
 /** What stands at `at`, or the question while it is asked there. */

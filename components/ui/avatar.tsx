@@ -4,7 +4,6 @@ import { useState, useCallback, useMemo, useEffect, useReducer } from "react";
 import { useQuietState } from "@/hooks/use-quiet-state";
 import { cn } from "@/lib/cn";
 import { AlertTriangle } from "@/components/icons";
-import { blackOrWhiteOn } from "@/lib/color-transform";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useContactStore, getContactPhotoIndex, getSharedContactPhotoIndex, type ContactPhotoRef } from "@/stores/contact-store";
 import { useAccountStore } from "@/stores/account-store";
@@ -231,6 +230,18 @@ interface AvatarProps {
   preferSharedContact?: boolean;
 }
 
+/**
+ * kitomail (08.12.2026, r6h 19.12.2026): the user's own accounts in the Style Guide's lilac
+ * #E3DDF3 with #534474 initials - every one alike (variant A), the palette has no other
+ * avatar tones; everyone else in one grey (variant D).
+ */
+const KITO_PROFILE_AVATAR = { bg: "#E3DDF3", fg: "#534474" };
+const KITO_PERSON_AVATAR = { bg: "#E3E2E6", fg: "#5B5A60" };
+
+export function kitoAvatarPair(ownAccountColor?: string): { bg: string; fg: string } {
+  return ownAccountColor ? KITO_PROFILE_AVATAR : KITO_PERSON_AVATAR;
+}
+
 export function Avatar({ name, email, contactPhoto, size = "md", className, disableImages = false, disableFavicon = false, fallbackColor, senderWarning, brandDomain, brandExact = false, title, preferSharedContact = false }: AvatarProps) {
   const [imgError, setImgError] = useQuietState(false);
   // After a sender icon didn't show: which ones to skip is in failedBrandDomains and failedFaviconDomains.
@@ -399,7 +410,9 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
     settleIcon(img);
   }, [waitsForLoad, settleIcon]);
 
-  const initialsBackground = fallbackColor ?? accountColor ?? avatarColor(name, email);
+  // kitomail: own accounts lilac (E), everyone else grey (D) - see kitoAvatarPair.
+  const kitoPair = kitoAvatarPair(fallbackColor ?? accountColor);
+  const initialsBackground = kitoPair.bg;
 
   if (senderWarning) {
     return (
@@ -432,7 +445,7 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
       )}
       style={{
         backgroundColor: imgShown ? "transparent" : initialsBackground,
-        color: imgShown ? undefined : blackOrWhiteOn(initialsBackground),
+        color: imgShown ? undefined : kitoPair.fg,
       }}
       title={title === null ? undefined : (title ?? (name || email))}
     >

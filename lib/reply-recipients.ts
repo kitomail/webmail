@@ -132,10 +132,11 @@ export function buildReplyRecipients(
 }
 
 /** Whether a reply to all goes to more people than a reply. */
-export function replyAllReachesMore(source: ReplySource | undefined, ownEmails: string[]): boolean {
+export function replyAllReachesMore(source: ReplySource | undefined, ownEmails: string[], selfSentEmails: string[] = ownEmails): boolean {
   const count = (mode: 'reply' | 'replyAll') => {
-    const { to, cc } = buildReplyRecipients(source, mode, ownEmails);
+    const { to, cc } = buildReplyRecipients(source, mode, ownEmails, selfSentEmails);
     return new Set([...to, ...cc].map(({ email }) => comparableAddress(email ?? ''))).size;
   };
   return count('replyAll') > count('reply');
 }
+

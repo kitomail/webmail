@@ -53,6 +53,11 @@ export class DemoAddressBooks extends DemoDomain {
     return full;
   }
 
+  /** kitomail (r8f): the import's contacts, many at once. */
+  async createContacts(contacts: Partial<ContactCard>[]): Promise<Array<ContactCard | null>> {
+    return Promise.all(contacts.map((contact) => this.createContact(contact)));
+  }
+
   async updateContact(contactId: string, updates: Partial<ContactCard>): Promise<void> {
     const contact = this.data.contacts.find(c => c.id === contactId);
     if (contact) Object.assign(contact, updates);

@@ -1675,7 +1675,11 @@
     "new_mail_count": "{count, plural, one {# новое сообщение} few {# новых сообщения} many {# новых сообщений} other {# новых сообщения}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# письмо удалено навсегда} other {# писем удалено навсегда}}, {leave, plural, other {# убрано из «{folder}»}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# письмо перемещено в корзину} other {# писем перемещено в корзину}}, {leave, plural, other {# убрано из «{folder}»}}",
-    "deleted_mixed_all": "{forever, plural, one {# письмо удалено навсегда} other {# писем удалено навсегда}}, {trash, plural, other {# в корзину}}, {leave, plural, other {# убрано из «{folder}»}}"
+    "deleted_mixed_all": "{forever, plural, one {# письмо удалено навсегда} other {# писем удалено навсегда}}, {trash, plural, other {# в корзину}}, {leave, plural, other {# убрано из «{folder}»}}",
+    "identity_create_failed": "Не удалось создать удостоверение: {error}",
+    "identity_delete_failed": "Не удалось удалить удостоверение: {error}",
+    "identity_set_primary": "Основное удостоверение обновлено",
+    "identity_update_failed": "Не удалось обновить удостоверение: {error}"
   },
   "org_notice": {
     "label": "Объявление",
@@ -3078,7 +3082,9 @@
       "hide_folder": "Скрыть с боковой панели",
       "show_folder_named": "Показать {name} на боковой панели",
       "hide_folder_named": "Скрыть {name} с боковой панели",
-      "error_subscription": "Не удалось показать или скрыть папку."
+      "error_subscription": "Не удалось показать или скрыть папку.",
+      "confirm_delete": "Вы уверены, что хотите удалить \"{name}\"? Письма в этой папке будут перемещены в корзину.",
+      "delete_title": "Удалить папку?"
     },
     "advanced": {
       "debug_mode": {
@@ -3478,7 +3484,9 @@
         "remove_action": "Убрать: {action}",
         "more_options": "Другие параметры",
         "back": "Назад"
-      }
+      },
+      "no_rules_description": "Создайте правила для автоматической организации входящей почты",
+      "origin_external": "Внешнее"
     },
     "templates": {
       "title": "Шаблоны писем",
@@ -4553,12 +4561,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Неверные адреса: {emails}"
+      "invalid_emails": "Неверные адреса: {emails}",
+      "unknown_error": "Неизвестная ошибка"
     },
     "form": {
       "email_label": "Адрес электронной почты",
       "email_placeholder": "user@пример.рф",
-      "cancel": "Отмена"
+      "cancel": "Отмена",
+      "bcc_label": "Авто СК (необязательно)",
+      "bcc_placeholder": "archive@пример.рф",
+      "creating": "Создание...",
+      "email_immutable": "Адрес электронной почты нельзя изменить после создания",
+      "reply_to_label": "Ответить на (необязательно)",
+      "reply_to_placeholder": "other@example.com",
+      "save": "Сохранить идентификацию",
+      "updating": "Обновление..."
     },
     "sub_address": {
       "button_tooltip": "Использовать суб-адрес",
@@ -4577,7 +4594,17 @@
     },
     "badge": {
       "sub_address_tag": "Отправлено через суб-адрес: {tag}"
-    }
+    },
+    "cannot_delete": "Эту идентификацию нельзя удалить",
+    "delete_button": "Удалить",
+    "delete_confirm": "Удалить эту идентификацию? Это действие нельзя отменить.",
+    "display": {
+      "bcc": "СК:",
+      "reply_to": "Ответить на:",
+      "signature": "Подпись:"
+    },
+    "primary_identity": "Основная",
+    "set_as_primary": "Сделать основной"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Добавляется при отправке",
@@ -4815,7 +4842,8 @@
       "move_to": "Переместить в…",
       "move_title": "Переместить в адресную книгу",
       "move_here": "Переместить сюда",
-      "confirm_delete_count": "Удалить «{name}» и {count, plural, one {# контакт в ней} few {все # контакта в ней} many {все # контактов в ней} other {все # контакта в ней}}?"
+      "confirm_delete_count": "Удалить «{name}» и {count, plural, one {# контакт в ней} few {все # контакта в ней} many {все # контактов в ней} other {все # контакта в ней}}?",
+      "create_confirm": "Создать"
     },
     "detail": {
       "emails": "Адреса электронной почты",
@@ -5490,7 +5518,8 @@
       "show_birthday_calendar": "Календарь дней рождения",
       "show_birthday_calendar_desc": "Показать виртуальный календарь с днями рождения из ваших контактов",
       "birthday_address_books": "Адресные книги дней рождения",
-      "birthday_address_books_desc": "Выберите адресные книги, из которых показывать дни рождения в календаре"
+      "birthday_address_books_desc": "Выберите адресные книги, из которых показывать дни рождения в календаре",
+      "default_reminder": "Напоминание по умолчанию"
     },
     "days": {
       "monday": "Понедельник",
@@ -8292,7 +8321,12 @@
       "added": "Адрес добавлен.",
       "saved": "Адрес сохранён.",
       "deleted": "Адрес удалён.",
-      "delete_title": "Удалить этот адрес?"
+      "delete_title": "Удалить этот адрес?",
+      "count": "{count, plural, =0 {Адресов пока нет} one {# адрес} few {# адреса} many {# адресов} other {# адреса}}",
+      "edit": "Изменить адрес",
+      "modal_title": "Ваши адреса электронной почты",
+      "offer_new_mail": "Предлагать для новых писем. Выкл.: только для ответов на письма, отправленные на этот адрес.",
+      "offer_new_mail_named": "Предлагать {address} для новых писем"
     },
     "signatures": {
       "title": "Подписи",
@@ -8302,7 +8336,9 @@
       "use_label": "Подпись",
       "own": "Своя подпись",
       "same_as": "Как у {address}",
-      "shared_note": "Использует подпись адреса {address}. Изменяйте её там."
+      "shared_note": "Использует подпись адреса {address}. Изменяйте её там.",
+      "description": "Добавляется в конце ваших писем. У каждого адреса своя подпись, или он использует подпись другого адреса.",
+      "no_addresses": "Пока нет адреса, с которого можно отправлять."
     },
     "search": {
       "addresses": "идентичность личность псевдоним алиас отправитель адрес отправителя адрес от identity alias sender",
@@ -11996,5 +12032,12 @@
     "label": "Доступ для этого сервера",
     "revoke": "Отозвать",
     "revoked": "Разрешение отозвано"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

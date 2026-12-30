@@ -5,7 +5,9 @@ import type { LoginPage } from "./use-login-page";
 /** The address field and its saved addresses: typing, picking, removing and the keys of the list. */
 export function createLoginSuggestionActions(page: LoginPage) {
   const { filteredSuggestions, formData, justRemovedSuggestion, justSelectedSuggestion, savedUsernames, selectedSuggestionIndex, setEmailNeeded, setFilteredSuggestions, setFormData, setSavedUsernames, setSelectedSuggestionIndex, setShowSuggestions, showSuggestions } = page;
-  const saveUsername = (username: string) => {
+  const saveUsername = (typed: string) => {
+    // kitomail (28.12.2026): one name per account, as it signs in (signInName).
+    const username = typed.trim().toLowerCase();
     const saved = localStorage.getItem("webmail_usernames");
     let usernames: string[] = [];
 

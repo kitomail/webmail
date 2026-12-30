@@ -1674,7 +1674,11 @@
     "new_mail_count": "{count, plural, one {# νέο μήνυμα} other {# νέα μηνύματα}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {leave, plural, other {# αφαιρέθηκαν από {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# μήνυμα μετακινήθηκε στον κάδο} other {# μηνύματα μετακινήθηκαν στον κάδο}}, {leave, plural, other {# αφαιρέθηκαν από {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {trash, plural, other {# στον κάδο}}, {leave, plural, other {# αφαιρέθηκαν από {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {trash, plural, other {# στον κάδο}}, {leave, plural, other {# αφαιρέθηκαν από {folder}}}",
+    "identity_create_failed": "Αποτυχία δημιουργίας ταυτότητας: {error}",
+    "identity_delete_failed": "Αποτυχία διαγραφής ταυτότητας: {error}",
+    "identity_set_primary": "Η κύρια ταυτότητα ενημερώθηκε",
+    "identity_update_failed": "Αποτυχία ενημέρωσης ταυτότητας: {error}"
   },
   "org_notice": {
     "label": "Ανακοίνωση",
@@ -3084,7 +3088,9 @@
       "hide_folder": "Απόκρυψη από την πλαϊνή στήλη",
       "show_folder_named": "Εμφάνιση του {name} στην πλαϊνή στήλη",
       "hide_folder_named": "Απόκρυψη του {name} από την πλαϊνή στήλη",
-      "error_subscription": "Δεν ήταν δυνατή η εμφάνιση ή απόκρυψη του φακέλου."
+      "error_subscription": "Δεν ήταν δυνατή η εμφάνιση ή απόκρυψη του φακέλου.",
+      "confirm_delete": "Είστε βέβαιοι ότι θέλετε να διαγράψετε το \"{name}\"; Τα μηνύματα ηλεκτρονικού ταχυδρομείου σε αυτόν τον φάκελο θα μετακινηθούν στον Κάδο απορριμμάτων.",
+      "delete_title": "Διαγραφή φακέλου;"
     },
     "advanced": {
       "debug_mode": {
@@ -3484,7 +3490,9 @@
         "remove_action": "Αφαίρεση: {action}",
         "more_options": "Περισσότερες επιλογές",
         "back": "Πίσω"
-      }
+      },
+      "no_rules_description": "Δημιουργήστε κανόνες για την αυτόματη οργάνωση των εισερχόμενων email σας",
+      "origin_external": "Εξωτερικός"
     },
     "templates": {
       "title": "Πρότυπα email",
@@ -4552,12 +4560,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Μη έγκυρα μηνύματα ηλεκτρονικού ταχυδρομείου: {emails}"
+      "invalid_emails": "Μη έγκυρα μηνύματα ηλεκτρονικού ταχυδρομείου: {emails}",
+      "unknown_error": "Άγνωστο σφάλμα"
     },
     "form": {
       "email_label": "Διεύθυνση email",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Ακύρωση"
+      "cancel": "Ακύρωση",
+      "bcc_label": "Αυτόματη κρυφή κοινοποίηση (προαιρετικό)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Δημιουργία...",
+      "email_immutable": "Η διεύθυνση email δεν μπορεί να αλλάξει μετά τη δημιουργία",
+      "reply_to_label": "Απάντηση σε (προαιρετικό)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Αποθήκευση",
+      "updating": "Ενημέρωση..."
     },
     "sub_address": {
       "button_tooltip": "Χρησιμοποιήστε υποδιεύθυνση",
@@ -4576,7 +4593,17 @@
     },
     "badge": {
       "sub_address_tag": "Στάλθηκε με υποδιεύθυνση: {tag}"
-    }
+    },
+    "cannot_delete": "Αυτή η ταυτότητα δεν μπορεί να διαγραφεί",
+    "delete_button": "Διαγραφή",
+    "delete_confirm": "Διαγραφή αυτής της ταυτότητας; Η ενέργεια δεν μπορεί να αναιρεθεί.",
+    "display": {
+      "bcc": "Κρυφή κοινοποίηση:",
+      "reply_to": "Απάντηση σε:",
+      "signature": "Υπογραφή:"
+    },
+    "primary_identity": "Πρωτοβάθμια",
+    "set_as_primary": "Ορισμός ως κύριος"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Προστέθηκε κατά την αποστολή",
@@ -4816,7 +4843,8 @@
       "move_to": "Μετακίνηση σε…",
       "move_title": "Μετακίνηση στο βιβλίο διευθύνσεων",
       "move_here": "Μετακινηθείτε εδώ",
-      "confirm_delete_count": "Διαγραφή του «{name}» και {count, plural, one {της επαφής που περιέχει} other {των # επαφών που περιέχει}};"
+      "confirm_delete_count": "Διαγραφή του «{name}» και {count, plural, one {της επαφής που περιέχει} other {των # επαφών που περιέχει}};",
+      "create_confirm": "Δημιουργία"
     },
     "detail": {
       "emails": "Διευθύνσεις email",
@@ -5489,7 +5517,8 @@
       "show_birthday_calendar": "Επικοινωνήστε με το ημερολόγιο γενεθλίων",
       "show_birthday_calendar_desc": "Εμφάνιση ενός εικονικού ημερολογίου με γενέθλια από τις επαφές σας",
       "birthday_address_books": "Βιβλία διευθύνσεων γενεθλίων",
-      "birthday_address_books_desc": "Επιλέξτε ποια βιβλία διευθύνσεων εμφανίζουν γενέθλια στο ημερολόγιο γενεθλίων"
+      "birthday_address_books_desc": "Επιλέξτε ποια βιβλία διευθύνσεων εμφανίζουν γενέθλια στο ημερολόγιο γενεθλίων",
+      "default_reminder": "Προεπιλεγμένη υπενθύμιση"
     },
     "days": {
       "monday": "Δευτέρα",
@@ -8291,7 +8320,12 @@
       "added": "Προστέθηκε διεύθυνση.",
       "saved": "Η διεύθυνση αποθηκεύτηκε.",
       "deleted": "Η διεύθυνση διαγράφηκε.",
-      "delete_title": "Διαγραφή αυτής της διεύθυνσης;"
+      "delete_title": "Διαγραφή αυτής της διεύθυνσης;",
+      "count": "{count, plural, =0 {Δεν υπάρχουν ακόμη διευθύνσεις} one {# διεύθυνση} other {# διευθύνσεις}}",
+      "edit": "Επεξεργασία διεύθυνσης",
+      "modal_title": "Οι διευθύνσεις email σας",
+      "offer_new_mail": "Προσφορά για νέα μηνύματα. Ανενεργό: μόνο για απαντήσεις σε μηνύματα προς αυτή τη διεύθυνση.",
+      "offer_new_mail_named": "Προσφορά του {address} για νέα μηνύματα"
     },
     "signatures": {
       "title": "Υπογραφές",
@@ -8301,7 +8335,9 @@
       "use_label": "Υπογραφή",
       "own": "Δική της υπογραφή",
       "same_as": "Ίδια με {address}",
-      "shared_note": "Χρησιμοποιεί την υπογραφή του {address}. Επεξεργαστείτε την εκεί."
+      "shared_note": "Χρησιμοποιεί την υπογραφή του {address}. Επεξεργαστείτε την εκεί.",
+      "description": "Προστίθεται στο τέλος των μηνυμάτων που γράφετε. Κάθε διεύθυνση έχει τη δική της ή χρησιμοποιεί την υπογραφή άλλης διεύθυνσης.",
+      "no_addresses": "Δεν υπάρχει ακόμα διεύθυνση για αποστολή."
     },
     "search": {
       "addresses": "ταυτότητες ταυτότητας ψευδώνυμα αποστολέας διεύθυνση αποστολέα από διεύθυνση από όνομα",
@@ -11995,5 +12031,12 @@
     "label": "Πρόσβαση για αυτόν τον διακομιστή",
     "revoke": "Πάρτε πίσω",
     "revoked": "Επιστροφή άδειας"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

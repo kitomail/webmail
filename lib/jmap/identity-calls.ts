@@ -6,7 +6,7 @@ import type { Identity, EmailAddress, VacationResponse } from "./types";
 import { sanitizeDisplayName } from "@/lib/rfc5322-mailbox";
 import type { ClientHost } from "./client-host";
 import * as identities from "./core/identities";
-import { jmapErrorType } from "./core/errors";
+import { jmapError, jmapErrorType } from "./core/errors";
 
 
 /** Refusals that stay the same however often the server is asked: this login has no identities. */
@@ -56,7 +56,7 @@ export class IdentitySteps {
       if (error.type === "forbidden") {
         throw new Error("You are not authorized to send from this email address");
       }
-      throw new Error(error.description || "Failed to create identity");
+      throw jmapError(error.description || "Failed to create identity", error);
     }
 
     const createdId = result.created?.["new-identity"]?.id;

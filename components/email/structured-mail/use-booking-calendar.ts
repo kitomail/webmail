@@ -9,6 +9,7 @@ import { canCreateEventsIn } from '@/lib/calendar-editability';
 import { takesEvents } from '@/lib/calendar-targets';
 import { getEventStartDate } from '@/lib/calendar-utils';
 import type { Calendar, CalendarEvent, Email } from '@/lib/jmap/types';
+import { newEventPrivacy } from '@/lib/kito-event-privacy';
 import {
   bookingEndsAt,
   bookingEventPatch,
@@ -265,13 +266,15 @@ export function useBookingCalendar(
 
   const createMissing = useCallback(async (calendarId: string): Promise<boolean> => {
     if (!client) return false;
+    // kitomail (r8k): private, as every new event.
+    const privacy = newEventPrivacy(targets.find((c) => c.id === calendarId));
     for (const { slot, existing } of plan.live) {
       if (existing) continue;
       // createEvent answers null both when a plugin stops it and when the
       // server refuses (the uid exists after all, say); only the latter sets
       // the store's error.
       useCalendarStore.setState({ error: null });
-      const created = await createEvent(client, { ...slot.event, calendarIds: { [calendarId]: true } });
+      const created = await createEvent(client, { privacy, ...slot.event, calendarIds: { [calendarId]: true } });
       if (!created) {
         if (useCalendarStore.getState().error) throw new Error('create failed');
         return false;
@@ -280,7 +283,7 @@ export function useBookingCalendar(
       remember(slot.uid, created);
     }
     return true;
-  }, [client, plan.live, createEvent, remember]);
+  }, [client, plan.live, targets, createEvent, remember]);
 
   const removeStale = useCallback(async (): Promise<boolean> => {
     if (!client) return false;

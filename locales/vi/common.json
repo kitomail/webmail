@@ -1674,7 +1674,11 @@
     "new_mail_count": "{count, plural, one {# thư mới} other {# thư mới}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {Đã xóa vĩnh viễn # thư}}, {leave, plural, other {đã gỡ # thư khỏi {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {Đã chuyển # thư vào thùng rác}}, {leave, plural, other {đã gỡ # thư khỏi {folder}}}",
-    "deleted_mixed_all": "{forever, plural, other {Đã xóa vĩnh viễn # thư}}, {trash, plural, other {chuyển # vào thùng rác}}, {leave, plural, other {đã gỡ # thư khỏi {folder}}}"
+    "deleted_mixed_all": "{forever, plural, other {Đã xóa vĩnh viễn # thư}}, {trash, plural, other {chuyển # vào thùng rác}}, {leave, plural, other {đã gỡ # thư khỏi {folder}}}",
+    "identity_create_failed": "Không tạo được danh tính: {error}",
+    "identity_delete_failed": "Không xóa được danh tính: {error}",
+    "identity_set_primary": "Đã cập nhật danh tính chính",
+    "identity_update_failed": "Không cập nhật được danh tính: {error}"
   },
   "org_notice": {
     "label": "Thông báo",
@@ -3084,7 +3088,9 @@
       "hide_folder": "Ẩn khỏi thanh bên",
       "show_folder_named": "Hiện {name} trong thanh bên",
       "hide_folder_named": "Ẩn {name} khỏi thanh bên",
-      "error_subscription": "Không thể hiện hoặc ẩn thư mục."
+      "error_subscription": "Không thể hiện hoặc ẩn thư mục.",
+      "confirm_delete": "Bạn có chắc chắn muốn xóa \"{name}\" không? Email trong thư mục này sẽ được chuyển vào Thùng rác.",
+      "delete_title": "Xóa thư mục?"
     },
     "advanced": {
       "debug_mode": {
@@ -3484,7 +3490,9 @@
         "remove_action": "Bỏ {action}",
         "more_options": "Tùy chọn khác",
         "back": "Quay lại"
-      }
+      },
+      "no_rules_description": "Tạo quy tắc để tự động sắp xếp các email đến của bạn",
+      "origin_external": "Bên ngoài"
     },
     "templates": {
       "title": "Mẫu email",
@@ -4552,12 +4560,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Email không hợp lệ: {emails}"
+      "invalid_emails": "Email không hợp lệ: {emails}",
+      "unknown_error": "Lỗi không xác định"
     },
     "form": {
       "email_label": "Địa chỉ email",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Hủy"
+      "cancel": "Hủy",
+      "bcc_label": "BCC tự động (tùy chọn)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Đang tạo...",
+      "email_immutable": "Địa chỉ email không thể thay đổi sau khi tạo",
+      "reply_to_label": "Địa chỉ trả lời (tùy chọn)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Lưu",
+      "updating": "Đang cập nhật..."
     },
     "sub_address": {
       "button_tooltip": "Sử dụng địa chỉ phụ",
@@ -4576,7 +4593,17 @@
     },
     "badge": {
       "sub_address_tag": "Gửi bằng địa chỉ phụ: {tag}"
-    }
+    },
+    "cannot_delete": "Danh tính này không thể bị xóa",
+    "delete_button": "Xóa",
+    "delete_confirm": "Xóa danh tính này? Điều này không thể hoàn tác được.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Reply-To:",
+      "signature": "Chữ ký:"
+    },
+    "primary_identity": "Chính",
+    "set_as_primary": "Đặt làm chính"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Đã thêm khi bạn gửi",
@@ -4816,7 +4843,8 @@
       "move_to": "Di chuyển đến…",
       "move_title": "Di chuyển đến sổ địa chỉ",
       "move_here": "Di chuyển đến đây",
-      "confirm_delete_count": "Xóa \"{name}\" và {count, plural, other {tất cả # liên hệ trong đó}}?"
+      "confirm_delete_count": "Xóa \"{name}\" và {count, plural, other {tất cả # liên hệ trong đó}}?",
+      "create_confirm": "Tạo"
     },
     "detail": {
       "emails": "Địa chỉ email",
@@ -5489,7 +5517,8 @@
       "show_birthday_calendar": "Lịch sinh nhật từ danh bạ",
       "show_birthday_calendar_desc": "Hiển thị lịch ảo với ngày sinh nhật từ danh bạ của bạn",
       "birthday_address_books": "Sổ địa chỉ sinh nhật",
-      "birthday_address_books_desc": "Chọn sổ địa chỉ hiển thị sinh nhật trong lịch sinh nhật"
+      "birthday_address_books_desc": "Chọn sổ địa chỉ hiển thị sinh nhật trong lịch sinh nhật",
+      "default_reminder": "Lời nhắc mặc định"
     },
     "days": {
       "monday": "Thứ Hai",
@@ -8291,7 +8320,12 @@
       "added": "Đã thêm địa chỉ.",
       "saved": "Đã lưu địa chỉ.",
       "deleted": "Đã xóa địa chỉ.",
-      "delete_title": "Xóa địa chỉ này?"
+      "delete_title": "Xóa địa chỉ này?",
+      "count": "{count, plural, =0 {Chưa có địa chỉ nào} other {# địa chỉ}}",
+      "edit": "Sửa địa chỉ",
+      "modal_title": "Địa chỉ email của bạn",
+      "offer_new_mail": "Đề xuất cho thư mới. Tắt: chỉ dùng để trả lời thư gửi đến địa chỉ này.",
+      "offer_new_mail_named": "Đề xuất {address} cho thư mới"
     },
     "signatures": {
       "title": "Chữ ký",
@@ -8301,7 +8335,9 @@
       "use_label": "Chữ ký",
       "own": "Chữ ký riêng",
       "same_as": "Giống {address}",
-      "shared_note": "Dùng chữ ký của {address}. Hãy sửa ở đó."
+      "shared_note": "Dùng chữ ký của {address}. Hãy sửa ở đó.",
+      "description": "Được thêm vào cuối thư bạn viết. Mỗi địa chỉ có chữ ký riêng hoặc dùng chữ ký của địa chỉ khác.",
+      "no_addresses": "Chưa có địa chỉ nào để gửi."
     },
     "search": {
       "addresses": "danh tính bí danh người gửi địa chỉ người gửi địa chỉ gửi từ identity alias sender",
@@ -11995,5 +12031,12 @@
     "label": "Quyền truy cập của máy chủ này",
     "revoke": "Thu hồi",
     "revoked": "Đã thu hồi quyền"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }
