@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z235 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z238 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -5959,3 +5959,34 @@ html.dark body .login-frame:has(#password) .login-card #totp:not(#k1){color:#FAF
 html.dark body .login-frame:has(#password) .login-card #totp:not(:focus-visible):not([aria-invalid="true"]):not(#k1){box-shadow:inset 0 0 0 1px #FFFFFF24!important}
 html body .login-frame:has(#password) .login-card #totp::placeholder{color:#5B5A60!important;opacity:1}
 html.dark body .login-frame:has(#password) .login-card #totp::placeholder{color:#AEACB3!important}
+
+/* 1z-z236 · Ordnerliste in Dateien, Auswahl-Kopf, Erinnerungen */
+@media (max-width:767px){
+  /* 1) Ordnerliste */
+  html body [data-kito-folder-list] [data-kito-row]:not(#k1):not(#k2):not(#k3):not(#k4){padding-inline-start:calc(16px + var(--kito-tiefe,0)*24px)}
+  html body [data-kito-folder-list] [data-kito-row] + [data-kito-row][data-kito-row-with-icon]:not(#k1):not(#k2):not(#k3):not(#k4){background-position:left calc(50px + var(--kito-tiefe,0)*24px) top;background-size:calc(100% - 50px - var(--kito-tiefe,0)*24px) var(--kito-haar,.5px)}
+  /* 2) Auswahl-Kopf */
+  html body[data-theme-skin="mizu"] header[data-kito-select-head]:not(#k1):not(#k2):not(#k3):not(#k4){gap:0}
+  html body [data-kito-select-head]:not(#k1):not(#k2):not(#k3) > :is(div,span).text-lg{font-size:17px!important}
+  html body [data-kito-select-head]:not(#k1):not(#k2):not(#k3) > [data-kito-select-all]{font-size:17px!important;padding-inline:10px 8px!important}
+  /* 4) Erinnerungen als erste Zeile */
+  html body [data-kito-card] > [data-kito-alert-row]:first-child:not(#k1):not(#k2){background:none}
+}
+
+/* 1z-z237 · Erinnerung im Termin, Auswahl mit Rad unter Android */
+@media (max-width:767px){
+  /* 1) Lange Werte: Erinnerung, Wiederholung */
+  html body [data-kito-select-wide] > [data-kito-row-value]:not(#k1):not(#k2):not(#k3):not(#k4){max-width:70%;padding-block:12px}
+  /* 3) Erinnerungszeilen: das Auswahlfeld bleibt in der Karte */
+  html body [data-kito-alert-pick] select:not(#k1):not(#k2):not(#k3){min-width:0;max-width:100%}
+  /* 2) Auswahl mit Rad (Android) */
+  [data-kito-wheel="choice"]{flex:1 1 auto}
+  [data-kito-wheel="choice"] > [data-kito-wheel-rows] > div{padding:0 8px;font-size:19px;text-align:center}
+  [data-kito-wheel="choice"] > [data-kito-wheel-rows] > div[data-on]{font-size:20px}
+  [data-kito-wheel="choice"] > [data-kito-wheel-rows] > div[data-long]{font-size:16px;line-height:19px;white-space:normal}
+}
+
+/* 1z-z238 · Balken in den Rädern wie die Knöpfe */
+@media (max-width:767px){
+  body[data-theme-skin="mizu"] [data-kito-wheel-row]:not(#k1)::before{background:var(--mz-karte-flaeche);box-shadow:0 0 0 var(--mz-knopf-haar) var(--mz-knopf-linie),var(--mz-taste-schatten)}
+}
