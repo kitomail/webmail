@@ -4,7 +4,7 @@ The webmail of kitomail, in use at https://mail.kitomail.com: mail, calendar,
 contacts and files in one place.
 
 This is a modified version of [Bulwark Webmail](https://github.com/bulwarkmail/webmail)
-1.22.7, licensed under AGPL-3.0-only. It has been modified since November 2026;
+1.22.8, licensed under AGPL-3.0-only. It has been modified since November 2026;
 the commit history shows what changed and when.
 
 ## What is different
