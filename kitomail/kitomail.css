@@ -1,4 +1,4 @@
-/* kitomail.css 1z-z238 – Gestaltung der kitomail Webmail */
+/* kitomail.css 1z-z239 – Gestaltung der kitomail Webmail */
 /* 1z-z73 · Mizu – zentrale Gestaltungswerte */
 [data-theme-skin="mizu"]{
   /* Maße */
@@ -5989,4 +5989,32 @@ html.dark body .login-frame:has(#password) .login-card #totp::placeholder{color:
 /* 1z-z238 · Balken in den Rädern wie die Knöpfe */
 @media (max-width:767px){
   body[data-theme-skin="mizu"] [data-kito-wheel-row]:not(#k1)::before{background:var(--mz-karte-flaeche);box-shadow:0 0 0 var(--mz-knopf-haar) var(--mz-knopf-linie),var(--mz-taste-schatten)}
+}
+
+/* 1z-z239 · Kalender: Monat größer, Jahr immer im Kopf, Symbol für „Heute“ */
+@media (max-width:767px){
+  /* 1) Monat mit Titeln */
+  body[data-theme-skin="mizu"]{--kal-mt-zahl:18.2px;--kal-mt-kreis:30px;--kal-mt-oben:5px;--kal-mt-balken:38px;--kal-mt-reihe:20px;--kal-mt-hoch:18px;--kal-mt-text:12px}
+  html body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-tag]:not(#k1):not(#k2):not(#k3){padding-top:calc(var(--kal-mt-oben) * var(--kal-t))}
+  body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-zahl]{width:calc(var(--kal-mt-kreis) * min(var(--kal-t),1.6));height:calc(var(--kal-mt-kreis) * min(var(--kal-t),1.6));font-size:calc(var(--kal-mt-zahl) * min(var(--kal-t),1.6))}
+  body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-balken]{top:calc(var(--kal-mt-balken) * var(--kal-t));grid-auto-rows:calc(var(--kal-mt-reihe) * var(--kal-t))}
+  body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-balken] > *{font-size:calc(var(--kal-mt-text) * var(--kal-t))}
+  body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-balken] > span{height:calc(var(--kal-mt-hoch) * var(--kal-t));line-height:calc(var(--kal-mt-hoch) * var(--kal-t))}
+  body[data-theme-skin="mizu"] [data-kito-kal-monat="titles"] [data-kito-kal-balken] > small{line-height:calc(16px * var(--kal-t))}
+  /* 2) Kopf: Monat und Jahr in einer Zeile */
+  body[data-theme-skin="mizu"] [data-kito-kal-mitjahr]{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow:hidden}
+  body[data-theme-skin="mizu"] [data-kito-kal-mitjahr] > span{flex:0 1 auto}
+  body[data-theme-skin="mizu"] [data-kito-kal-mitjahr] > small{flex:none}
+  /* 3) Heute als Kalenderblatt */
+  html body[data-theme-skin="mizu"] [data-kito-kal-knopf="heute"]:not(#k1):not(#k2):not(#k3):not(#k4):not(#k5){width:32px;padding:0;justify-content:center}
+  html body[data-theme-skin="mizu"] [data-kito-kal-knopf="heute"]::after{content:"";position:absolute;inset:-6px -4px}
+  html body [data-kito-kal-knopf] svg[data-kito-heute]:not(#k1):not(#k2){width:23px;height:23px;font-variant-numeric:tabular-nums}
+  /* 4) Ladebild */
+  body[data-theme-skin="mizu"] [data-kito-kal-boot-zeile] > span[data-heute]:not(.sk-shape){width:32px;padding:0;justify-content:center}
+  body[data-theme-skin="mizu"] [data-kito-kal-boot-zeile] > span[data-heute] > svg{width:23px;height:23px}
+  body[data-theme-skin="mizu"] [data-kito-kal-boot-bild] [data-sieben][data-woche]{height:142px}
+}
+@media (max-width:374px){
+  body[data-theme-skin="mizu"] [data-kito-kal-mitjahr] > span{font-size:22px}
+  body[data-theme-skin="mizu"] [data-kito-kal-mitjahr] > small{font-size:15px}
 }
