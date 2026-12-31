@@ -10,6 +10,12 @@ import { pluginErrorTracker } from '@/lib/plugin-hook-bus';
 import type { ExternalLinkContext } from '@/lib/plugin-types';
 import './helpers/noop-resize-observer';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, readerLinkStatus: true } };
+});
+
 vi.mock('@/hooks/use-media-query', () => ({
   useDeviceDetection: () => ({ isMobile: false, isTablet: false, isDesktop: true }),
   useMediaQuery: () => false,

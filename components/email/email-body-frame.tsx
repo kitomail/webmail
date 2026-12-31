@@ -27,6 +27,7 @@ import type { ExternalLinkContext } from "@/lib/plugin-types";
 import type { CardAnchor } from "./recipient-popover";
 import { watchBodySelection, type useReaderSelectionMenu } from "./reader-selection-menu";
 import { ReaderLinkStatus, type WiredFrame } from "./reader-link-status";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 /** An @mention clicked in the body, with its box in page coordinates. */
 export interface BodyMention {
@@ -536,7 +537,7 @@ export function EmailBodyFrame({
         wire(true);
       }}
     />
-    {wired?.srcDoc === srcDoc && <ReaderLinkStatus frame={wired} />}
+    {KITOMAIL_FEATURES.readerLinkStatus && wired?.srcDoc === srcDoc && <ReaderLinkStatus frame={wired} />}
     </>
   );
 }

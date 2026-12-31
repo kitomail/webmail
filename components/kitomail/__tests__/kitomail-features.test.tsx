@@ -18,6 +18,7 @@ describe('kitomail features', () => {
       bulkDeleteAsks: true,
       unifiedAcrossAccounts: false,
       topBarAccount: false,
+      readerLinkStatus: false,
     });
   });
 

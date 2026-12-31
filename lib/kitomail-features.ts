@@ -22,7 +22,7 @@ export const KITOMAIL_FEATURES: {
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
   adminProbe: boolean; settingsInMailbox: boolean; remindersPerCalendar: boolean;
   eventColor: boolean; scheduling: boolean; bulkDeleteAsks: boolean; unifiedAcrossAccounts: boolean;
-  topBarAccount: boolean;
+  topBarAccount: boolean; readerLinkStatus: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -89,4 +89,8 @@ export const KITOMAIL_FEATURES: {
   // kitomail (31.12.2026, r9b): the desktop's top bar keeps our name with several accounts too; Bulwark
   // (since 1.26) puts the address of the account there. The account stands under the avatar.
   topBarAccount: false,
+  // kitomail (31.12.2026, r9c): no bar with a link's address under a message, as before 1.26. In a newsletter
+  // nearly every spot is a link, and on a touch screen the last one touched counts as pointed at, so the bar
+  // stayed until the message was closed.
+  readerLinkStatus: false,
 };
