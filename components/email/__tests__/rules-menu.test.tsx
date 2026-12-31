@@ -213,7 +213,7 @@ describe('Rules entry of the message menu', () => {
     openRules();
     fireEvent.mouseEnter(screen.getByTestId('rules:move_sender').parentElement!);
     const iconOf = (id: string) => screen.getByTestId(`rules:move_sender:${id}`).querySelector('svg')?.getAttribute('class') ?? '';
-    expect(iconOf('junk')).toContain('tabler-icon-shield-exclamation');
+    expect(iconOf('junk')).toContain('tabler-icon-ban');
     expect(iconOf('news')).toContain('tabler-icon-folder');
   });
 

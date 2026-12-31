@@ -3,7 +3,7 @@
 import { useCollectionDefaults, writableCollection } from '@/stores/collection-defaults';
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Book, MoreVertical, Pencil, Star, Tag, Trash2, CursorText, Share } from "@/components/icons";
+import { Book, MoreVertical, Pencil, Star, Tag, Trash2, Share } from "@/components/icons";
 import { useContactStore } from "@/stores/contact-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useManagedAccountStore } from "@/stores/managed-account-store";
@@ -227,7 +227,7 @@ function BooksOfAccount() {
     // only when its owner lets this account delete it.
     const canDelete = !!client && !book.isDefault && book.myRights?.mayDelete !== false;
     const actions: Array<{ id: string; label: string; icon: typeof Pencil; run: () => void; disabled?: boolean; destructive?: boolean }> = [];
-    if (canRename) actions.push({ id: "rename", label: t("rename"), icon: CursorText, run: () => setEditingId(book.id) });
+    if (canRename) actions.push({ id: "rename", label: t("rename"), icon: Pencil, run: () => setEditingId(book.id) });
     if (canSetDefault) actions.push({ id: "default", label: t("set_default"), icon: Star, run: () => void handleSetDefault(book), disabled: isLoading });
     if (KITOMAIL_FEATURES.sharing && !book.isShared && book.myRights?.mayShare) actions.push({ id: "share", label: t("share"), icon: Share, run: () => setSharingId(book.id) });
     if (canDelete) actions.push({ id: "delete", label: t("delete"), icon: Trash2, run: () => void handleDelete(book), disabled: isLoading, destructive: true });
@@ -478,7 +478,7 @@ function BooksOfAccount() {
                     className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                     title={tContacts("rename_category")}
                   >
-                    <CursorText className="w-3.5 h-3.5" />
+                    <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"

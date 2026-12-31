@@ -4,6 +4,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Mountain View has no account line above the folders, so with more than one
 // account the top bar names the active account where the brand would stand.
 
+// kitomail: Bulwark's rule under test; ours (never the address) is the last describe.
+const features = vi.hoisted(() => ({ topBarAccount: true }));
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: new Proxy(actual.KITOMAIL_FEATURES, { get: (t, k) => (k === 'topBarAccount' ? features.topBarAccount : Reflect.get(t, k)) }) };
+});
 vi.mock('../account-switcher', () => ({ AccountSwitcher: () => null }));
 vi.mock('@/hooks/use-config', () => ({ useConfig: () => ({ appName: 'Mail' }) }));
 vi.mock('@/hooks/use-stalwart-admin', () => ({ useStalwartAdmin: () => false }));
@@ -23,6 +29,7 @@ const work = { id: 'work', email: 'nora@meridianlabs.example', username: 'nora@m
 const home = { id: 'home', email: 'nora@lindqvist.example', username: 'nora@lindqvist.example', isConnected: true };
 
 beforeEach(() => {
+  features.topBarAccount = true;
   useAccountStore.setState({ accounts: [work, home] } as never);
   useAuthStore.setState({ activeAccountId: 'home' } as never);
 });
@@ -84,5 +91,18 @@ describe('Mountain View top bar brand', () => {
       browsedAccountLabel: null,
     });
     expect(resolveMvTopBarScope('inbox', null, folders)).toEqual({ spansAccounts: false });
+  });
+});
+
+describe('kitomail: the top bar keeps our name', () => {
+  it('shows no address, whatever the list holds', () => {
+    features.topBarAccount = false;
+    for (const props of [{}, { spansAccounts: true }, { browsedAccountLabel: 'team@meridianlabs.example' }]) {
+      const { unmount } = render(<MvTopBar showMenuButton={false} {...props} />);
+      expect(screen.getByText('Mail')).toBeTruthy();
+      expect(screen.queryByTestId('mv-topbar-account')).toBeNull();
+      expect(document.body.textContent).not.toContain('@');
+      unmount();
+    }
   });
 });

@@ -3,8 +3,7 @@
 import { useState, useCallback, useMemo, useEffect, useReducer } from "react";
 import { useQuietState } from "@/hooks/use-quiet-state";
 import { cn } from "@/lib/cn";
-import { AlertTriangle, ShieldAlert } from "@/components/icons";
-import { isKitoPhone } from "@/hooks/use-kito-phone";
+import { ShieldAlert } from "@/components/icons";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useContactStore, getContactPhotoIndex, getSharedContactPhotoIndex, type ContactPhotoRef } from "@/stores/contact-store";
 import { useAccountStore } from "@/stores/account-store";
@@ -427,7 +426,7 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
         data-avatar=""
         data-sender-warning=""
       >
-        {isKitoPhone() ? <ShieldAlert className={warningIconClasses[size]} aria-hidden /> : <AlertTriangle className={warningIconClasses[size]} aria-hidden />}
+        <ShieldAlert className={warningIconClasses[size]} aria-hidden />
       </div>
     );
   }

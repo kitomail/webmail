@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { NumberInput } from "@/components/ui/number-input";
-import { Plus, X } from "@/components/icons";
+import { Plus, Trash2 } from "@/components/icons";
 import type { Calendar, CalendarEvent, CalendarEventAlert } from "@/lib/jmap/types";
 import {
   describeAlert,
@@ -150,7 +150,7 @@ export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = fals
                 className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
                 aria-label={t("alerts.remove")}
               >
-                <X className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}

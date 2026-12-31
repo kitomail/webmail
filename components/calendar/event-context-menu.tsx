@@ -167,7 +167,7 @@ export function EventContextMenu({
     ...copyTo.map((target) => (
       <ContextMenuItem
         key={target.address}
-        icon={kitoPhone ? CalendarPlus : Copy}
+        icon={CalendarPlus}
         label={tP2("copy_to_account", { address: target.address })}
         onClick={handle(target.onCopy)}
         testId="event-copy-to-account"
@@ -176,7 +176,7 @@ export function EventContextMenu({
     onCopyToCalendar && (
       <ContextMenuItem
         key="copy-to-calendar"
-        icon={kitoPhone ? CalendarPlus : Copy}
+        icon={CalendarPlus}
         label={tP2("copy_to_calendar")}
         onClick={handle(onCopyToCalendar)}
         testId="event-copy-to-calendar"

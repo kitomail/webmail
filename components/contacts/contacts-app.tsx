@@ -2,7 +2,7 @@
 
 import { AppMain, SkipLink } from "@/components/layout/app-landmarks";
 import { Suspense } from "react";
-import { ArrowLeft, Printer, Merge, UsersPlus, Lock, Mail, FolderInput, Download, Trash2 } from "@/components/icons";
+import { ArrowLeft, Printer, Merge, UsersPlus, Lock, Mail, Download, Trash2, MoveTo } from "@/components/icons";
 import { FloatingCreateButton } from "@/components/ui/floating-button";
 import { Button } from "@/components/ui/button";
 import { ContextMenuItem } from "@/components/ui/context-menu";
@@ -81,7 +81,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
   };
   const contactSelectionActions: SelectionAction[] = [
     { key: "group", label: tMenu("contacts_bulk_add_to_group"), icon: UsersPlus, onClick: guard(handleBulkAddToGroup), testId: "contact-selection-group" },
-    ...(canMoveContacts && !chosenAllReadOnly ? [{ key: "move", label: t("address_books.move_title"), icon: FolderInput, onClick: () => handleMoveContacts(chosenContacts.map((c) => c.id)), testId: "contact-selection-move" }] : []),
+    ...(canMoveContacts && !chosenAllReadOnly ? [{ key: "move", label: t("address_books.move_title"), icon: MoveTo, onClick: () => handleMoveContacts(chosenContacts.map((c) => c.id)), testId: "contact-selection-move" }] : []),
     ...(mergeable(chosenContacts) ? [{ key: "merge", label: tMerge("merge_selected"), icon: Merge, onClick: handleBulkMerge, testId: "contact-selection-merge" }] : []),
     { key: "export", label: t("context_menu.export_vcard"), icon: Download, onClick: () => { void handleBulkExport(); }, busy: exportBusy, testId: "contact-selection-export" },
     ...(!chosenAllReadOnly ? [{ key: "delete", label: t("context_menu.delete"), icon: Trash2, onClick: () => { void handleBulkDelete(); }, destructive: true, shortcut: "Del", keyshortcuts: "Delete", testId: "contact-selection-delete" }] : []),

@@ -97,7 +97,8 @@ import {
   Rows3,
   ChevronRight,
   ImageIcon,
-  TextDirectionRtl, RowInsertTop, RowInsertBottom, ColumnInsertLeft, ColumnInsertRight, RowRemove, ColumnRemove, TableOff, MoreHorizontal, MoreVertical,
+  MoreHorizontal,
+  ArrowLeftRight, Columns3, Trash2,
 } from "@/components/icons";
 
 /** A button added to the formatting toolbar from outside (a plugin's). */
@@ -1390,7 +1391,7 @@ export function RichTextEditor({
             }}
             title={tToolbar("text_direction")}
           >
-            <TextDirectionRtl className="w-4 h-4" />
+            <ArrowLeftRight className="w-4 h-4" />
           </ToolbarButton>
         )}
 
@@ -1459,10 +1460,10 @@ export function RichTextEditor({
                 className="p-2 min-w-[200px]"
               >
                 <div className="flex flex-col gap-0.5">
-                  {tableMenuItem(<RowInsertTop className="w-4 h-4" aria-hidden />, tToolbar("add_row_above"), () => editor.chain().focus().addRowBefore().run())}
-                  {tableMenuItem(<RowInsertBottom className="w-4 h-4" aria-hidden />, tToolbar("add_row_below"), () => editor.chain().focus().addRowAfter().run())}
-                  {tableMenuItem(<ColumnInsertLeft className="w-4 h-4" aria-hidden />, tToolbar("add_column_before"), () => editor.chain().focus().addColumnBefore().run())}
-                  {tableMenuItem(<ColumnInsertRight className="w-4 h-4" aria-hidden />, tToolbar("add_column_after"), () => editor.chain().focus().addColumnAfter().run())}
+                  {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("add_row_above"), () => editor.chain().focus().addRowBefore().run())}
+                  {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("add_row_below"), () => editor.chain().focus().addRowAfter().run())}
+                  {tableMenuItem(<Columns3 className="w-4 h-4" aria-hidden />, tToolbar("add_column_before"), () => editor.chain().focus().addColumnBefore().run())}
+                  {tableMenuItem(<Columns3 className="w-4 h-4" aria-hidden />, tToolbar("add_column_after"), () => editor.chain().focus().addColumnAfter().run())}
                   {/* Cell background colour - its own submenu so the
                       palette does not crowd the insert/delete items. The
                       nested popover renders inside this menu's DOM, so
@@ -1507,11 +1508,11 @@ export function RichTextEditor({
                     )}
                   </div>
                   <div className="h-px bg-border my-1" role="separator" />
-                  {tableMenuItem(<RowRemove className="w-4 h-4" aria-hidden />, tToolbar("delete_row"), () => editor.chain().focus().deleteRow().run())}
-                  {tableMenuItem(<ColumnRemove className="w-4 h-4" aria-hidden />, tToolbar("delete_column"), () => editor.chain().focus().deleteColumn().run())}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_row"), () => editor.chain().focus().deleteRow().run())}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_column"), () => editor.chain().focus().deleteColumn().run())}
                   {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("toggle_header_row"), () => editor.chain().focus().toggleHeaderRowStyled().run())}
                   <div className="h-px bg-border my-1" role="separator" />
-                  {tableMenuItem(<TableOff className="w-4 h-4" aria-hidden />, tToolbar("delete_table"), () => editor.chain().focus().deleteTable().run(), true)}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_table"), () => editor.chain().focus().deleteTable().run(), true)}
                 </div>
               </ToolbarPopover>
             ) : (
@@ -1607,7 +1608,7 @@ export function RichTextEditor({
               onClick={() => setMoreOpen((v) => !v)}
               title={tWindows("more_formatting")}
             >
-              {kitoPhone ? <MoreHorizontal className="w-4 h-4" /> : <MoreVertical className="w-4 h-4" />}
+              <MoreHorizontal className="w-4 h-4" />
             </ToolbarButton>
             {moreOpen && (
               <ToolbarPopover

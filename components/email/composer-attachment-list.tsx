@@ -1,8 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { AlertCircle, CursorText, Loader2, Pencil, X } from "@/components/icons";
-import { kitoIcon } from "@/components/kitomail/phone-icon";
+import { AlertCircle, Loader2, Pencil, X } from "@/components/icons";
 import { TOUCH_HIT_AREA } from "@/components/ui/button";
 import { attachmentIcon } from "@/components/email/attachment-chips";
 import type { ComposerAttachment } from "@/components/email/composer-attachments";
@@ -11,7 +10,6 @@ import { attachmentsForDisplay } from "@/lib/compose/attachment-order";
 import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/file-size";
 
-const RenameIcon = kitoIcon(Pencil, CursorText);
 
 type ComposerEdits = ReturnType<typeof useComposerEdits<ComposerAttachment>>;
 
@@ -162,7 +160,7 @@ export function ComposerAttachmentList({
                     aria-label={tRename('rename_named', { name: att.name })}
                     data-testid="composer-rename"
                   >
-                    <RenameIcon className="w-3 h-3" />
+                    <Pencil className="w-3 h-3" />
                   </button>
                 )}
                 {!att.uploading && !att.error && edits.canEditChip(att) && (

@@ -9,7 +9,7 @@ import { useRouter } from "@/i18n/navigation";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { PluginSidebarSections } from "@/components/plugins/plugin-sidebar-sections";
 import { Button } from "@/components/ui/button";
-import { Star, Trash2, ChevronDown, ChevronUp, FolderSync, X, PenSquare, Plus, MoreVertical, Search, PanelLeftOpen, PanelLeftClose, CursorText } from "@/components/icons";
+import { Star, Trash2, ChevronDown, ChevronUp, FolderSync, X, Plus, MoreVertical, Search, PanelLeftOpen, PanelLeftClose, Pencil } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { buildMailboxTree, MailboxNode } from "@/lib/mailbox-tree";
 import { FolderRowsSkeleton } from "@/components/boot-skeleton/mail-skeleton";
@@ -999,7 +999,7 @@ function SidebarImpl({
             title={t("compose_hint")}
             aria-label={t("compose")}
           >
-            <PenSquare className="w-6 h-6 flex-shrink-0" />
+            <Pencil className="w-6 h-6 flex-shrink-0" />
             {!isCollapsed && <span className="min-w-0 truncate text-sm font-medium">{t("compose")}</span>}
           </button>
         </div>
@@ -1330,7 +1330,7 @@ function SidebarImpl({
               position={savedSearchMenu.contextMenu.position}
               onClose={savedSearchMenu.closeContextMenu}
             >
-              <ContextMenuItem icon={CursorText} label={tSaved("rename_item")} onClick={() => runSavedSearchAction("rename")} />
+              <ContextMenuItem icon={Pencil} label={tSaved("rename_item")} onClick={() => runSavedSearchAction("rename")} />
               <ContextMenuSeparator />
               <ContextMenuItem icon={Trash2} label={tSaved("delete")} destructive onClick={() => runSavedSearchAction("delete")} />
             </ContextMenu>

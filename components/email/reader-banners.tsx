@@ -4,7 +4,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ComponentType, type HTMLAtt
 import { useTranslations } from "next-intl";
 import type { Email } from "@/lib/jmap/types";
 import { Button } from "@/components/ui/button";
-import { CalendarClock, CalendarX, FilePen, Image, Pencil, ShieldAlert } from "@/components/icons";
+import { CalendarClock, CalendarX, Image, Pencil, ShieldAlert, File } from "@/components/icons";
 import { formatScheduledSendAt } from "@/lib/scheduled-send-label";
 import { cn } from "@/lib/cn";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
@@ -147,7 +147,7 @@ export function DraftBanner() {
     <div data-notice-bar="" className="border-b border-border bg-warning/10">
       <div className="px-6 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2 text-foreground">
-          <FilePen className="w-4 h-4 text-warning" />
+          <File className="w-4 h-4 text-warning" />
           <span className="text-sm font-medium">{t('draft_banner')}</span>
         </div>
       </div>

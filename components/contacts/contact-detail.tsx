@@ -4,7 +4,7 @@ import { useEffect, useRef, useMemo, useState, type KeyboardEvent, type ReactNod
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { contactDateParts, formatContactDate } from "@/lib/contact-dates";
-import { Mail, Phone, Building, MapPin, StickyNote, Pencil, Users, UsersGroup, Copy, Globe, Cake, KeyRound, Briefcase, Heart, Languages, Calendar, UserCircle, MoreVertical, Printer, X, ArrowLeft, Check, ChevronRight } from "@/components/icons";
+import { Mail, Phone, Building, MapPin, StickyNote, Pencil, Users, Copy, Globe, Cake, KeyRound, Briefcase, Heart, Languages, Calendar, UserCircle, MoreVertical, Printer, X, ArrowLeft, Check, ChevronRight, Send } from "@/components/icons";
 import { copyWithToast } from "@/lib/clipboard";
 import { Avatar } from "@/components/ui/avatar";
 import { MailtoLink } from "@/components/ui/mailto-link";
@@ -500,7 +500,7 @@ export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (butt
           <div className="flex items-center gap-1.5 max-w-full flex-wrap">
             {email && onCompose && (
               <Button variant="outline" size="xs" onClick={onCompose} className="gap-1.5 touch-manipulation">
-                <Mail />
+                <Send />
                 {t("detail.compose_email")}
               </Button>
             )}
@@ -581,7 +581,7 @@ export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (butt
                         title={t("detail.compose_email")}
                         aria-label={t("detail.compose_email")}
                       >
-                        <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+                        <Send className="w-3.5 h-3.5 text-muted-foreground" />
                       </MailtoLink>
                       <CopyButton value={e.address} label={t("detail.copy_email")} successMsg={t("detail.copied")} failMsg={t("detail.copy_failed")} />
                     </RowActions>
@@ -753,12 +753,12 @@ export function ContactDetail({ contact, onEdit, onDelete, placeQuestion = (butt
                     onClick={() => onOpenGroup(group.id)}
                     className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-muted text-foreground hover:bg-muted/70 transition-colors touch-manipulation"
                   >
-                    <UsersGroup className="w-3 h-3" />
+                    <Users className="w-3 h-3" />
                     {groupName}
                   </button>
                 ) : (
                   <span key={group.id} className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-muted text-foreground">
-                    <UsersGroup className="w-3 h-3" />
+                    <Users className="w-3 h-3" />
                     {groupName}
                   </span>
                 );

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, GripVertical, Plus, Star, ChevronRight, ChevronUp, ChevronDown, X, ExternalLink, AlertTriangle } from '@/components/icons';
+import { Check, GripVertical, Plus, Star, ChevronRight, ChevronUp, ChevronDown, X, ExternalLink, AlertCircle } from '@/components/icons';
 import { useListReorder, type ListRowDragProps } from '@/hooks/use-list-reorder';
 import { useAuthStore } from '@/stores/auth-store';
 import { useEmailStore } from '@/stores/email-store';
@@ -460,7 +460,7 @@ function AccountRow({
         )}
         {showServer && (
           <div className="flex items-center gap-1 mt-0.5" data-testid="account-server">
-            {account.hasError && <AlertTriangle className="w-3 h-3 text-destructive" />}
+            {account.hasError && <AlertCircle className="w-3 h-3 text-destructive" />}
             <span className="text-xs text-muted-foreground truncate">
               {hostnameOf(account.serverUrl)}
             </span>

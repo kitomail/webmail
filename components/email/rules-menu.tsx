@@ -21,7 +21,8 @@ import {
   Plus,
   Settings,
   Tag,
-  User, FilterCog,
+  FilterCog,
+  UserPlus,
 } from "@/components/icons";
 import { useRouter } from "@/i18n/navigation";
 import { buildMailboxTree, type MailboxNode } from "@/lib/mailbox-tree";
@@ -460,7 +461,7 @@ function ContextRulesContent({
       )}
       {hasSenders && (
         <ContextMenuSubMenu
-          icon={User}
+          icon={UserPlus}
           label={t("rules.add_sender_to_rule", { sender: model.senderLabel })}
           title={model.senderTitle}
           disabled={locked}
@@ -866,7 +867,7 @@ function PanelContent({
       {hasSenders && (
         <PanelButton
           variant={variant}
-          icon={User}
+          icon={UserPlus}
           label={t("rules.add_sender_to_rule", { sender: model.senderLabel })}
           title={model.senderTitle}
           disabled={locked}

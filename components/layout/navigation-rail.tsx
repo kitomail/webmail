@@ -2,7 +2,7 @@
 
 import { useFolderHeaderShown } from "@/hooks/use-folder-header-shown";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Mail, Calendar, CalendarEvent, ListCheck, Users, Folder } from "@/components/icons";
+import { Mail, CalendarEvent, ListCheck, Users, Folder } from "@/components/icons";
 import { useConfig } from "@/hooks/use-config";
 import { useThemeStore } from "@/stores/theme-store";
 import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
@@ -256,16 +256,11 @@ export function NavigationRail({
 
   const navItems: NavItem[] = [
     { id: "mail", icon: Mail, labelKey: "mail", href: "/", badge: inboxUnread },
-    { id: "calendar", icon: Calendar, labelKey: "calendar", href: "/calendar", hidden: !appsShown.calendar },
+    { id: "calendar", icon: CalendarEvent, labelKey: "calendar", href: "/calendar", hidden: !appsShown.calendar },
     { id: "tasks", icon: ListCheck, labelKey: "tasks", href: "/tasks", hidden: !appsShown.tasks },
     { id: "contacts", icon: Users, labelKey: "contacts", href: "/contacts", hidden: !appsShown.contacts },
     { id: "files", icon: Folder, labelKey: "files", href: "/files", hidden: !supportsFiles || !filesEnabled },
   ];
-  // kitomail (Mizu): the phone's bar keeps the calendar's icon of the Style Guide.
-  if (mizuNav && orientation === "horizontal") {
-    const calendar = navItems.find((item) => item.id === "calendar");
-    if (calendar) calendar.icon = CalendarEvent;
-  }
 
   // When the host (e.g. the Pro shell) takes over navigation via `onNavigate`,
   // it tells us which item is active; otherwise we infer it from the URL.

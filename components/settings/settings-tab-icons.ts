@@ -17,7 +17,8 @@ import {
   Key,
   Monitor,
   Wrench,
-  type AppIcon, FilterCog, Restore, PenSquare, Folder, Share, Shield,
+  type AppIcon, FilterCog, Folder, Share, Shield,
+  Pencil, FolderOpen, RotateCcw,
 } from '@/components/icons';
 import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import type { SettingsSearchTab } from '@/lib/settings-search';
@@ -35,13 +36,13 @@ export const SETTINGS_TAB_ICONS: Record<SettingsSearchTab, AppIcon> = {
   accessibility: Accessibility,
   message_list: LayoutList,
   reading: BookOpen,
-  composing: PenSquare,
+  composing: Pencil,
   vacation: PalmtreeIcon,
   filters: FilterCog,
-  organize: Folder,
+  organize: FolderOpen,
   security: Key,
   sharing: Share,
-  recovery: Restore,
+  recovery: RotateCcw,
   calendar: Calendar,
   contacts: Users,
   files: Folder,

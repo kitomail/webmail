@@ -5,6 +5,8 @@ import { toastHooks } from "@/lib/plugin-hooks";
 import { onUndoGone, recordUndo, runUndo, undoHistory } from "@/lib/undo-history";
 
 export const UNDO_TOAST_DURATION = 8000;
+/** kitomail: how long the card with Undo stays on a wider screen (a phone's notice has none). */
+export const KITO_UNDO_TOAST_MS = 3000;
 
 export const UNDO_TOAST_GROUP = "undo";
 
@@ -97,7 +99,8 @@ export function showUndoCard(
     const { title: t, ...rest } = face(fresh);
     fresh.toastId = toast.success(t, {
       ...rest,
-      duration: UNDO_TOAST_DURATION,
+      duration: KITO_UNDO_TOAST_MS,
+      fixedDuration: true,
       group: UNDO_TOAST_GROUP,
       onLeave: () => {
         if (deck === fresh) deck = null;

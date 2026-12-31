@@ -16,7 +16,8 @@ import {
   Tag,
   Trash2,
   RefreshCw,
-  Plus, CheckCheck, TrashX, FishHook,
+  Plus, CheckCheck, TrashX,
+  Fish,
 } from "@/components/icons";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { usePhishingReport } from "@/hooks/use-phishing-report";
@@ -517,7 +518,7 @@ export function MvListToolbar({
           )}
           {phishing.available && (
             <ToolbarButton
-              icon={FishHook}
+              icon={Fish}
               label={tPhishing("action")}
               onClick={phishing.report}
               disabled={isProcessing}

@@ -29,7 +29,6 @@ import {
   CalendarClock,
   Users,
   SlidersHorizontal,
-  LayoutTemplate,
   Upload,
   Type,
   Minus,
@@ -39,11 +38,11 @@ import {
   ReplyAll,
   Reply,
   Forward,
-  
   Lock,
   CloudOff,
   UserPlus,
-  Tag, WindowMinimize, AppWindow, Folder, FolderOpen, Signature,
+  Tag, WindowMinimize, AppWindow, FolderOpen, Signature,
+  BookmarkPlus, FileText,
 } from "@/components/icons";
 import { useRouter } from "@/i18n/navigation";
 import { TagPicker } from "./tag-picker";
@@ -4749,7 +4748,7 @@ export function EmailComposer({
                   </ComposerToolbarMenuItem>
                   {filesEnabled && composerClient?.supportsFiles?.() && (
                     <ComposerToolbarMenuItem
-                      icon={kitoBar ? FolderOpen : Folder}
+                      icon={FolderOpen}
                       onSelect={() => { close(); setFilesPicker({ client: composerClient, accountId: composerAccountId }); }}
                       testId="composer-attach-from-files"
                     >
@@ -4791,13 +4790,13 @@ export function EmailComposer({
               <ComposerPluginFormatButtons surface="composer-format-actions" context={composerActionContext} />
             )}
             {templatesEnabled && (
-              <ComposerToolbarMenu icon={LayoutTemplate} label={t('templates_menu')} testId="composer-templates-menu">
+              <ComposerToolbarMenu icon={FileText} label={t('templates_menu')} testId="composer-templates-menu">
                 {(close) => <>
-                  <ComposerToolbarMenuItem icon={LayoutTemplate} onSelect={() => { close(); openTemplatePicker(); }}>
+                  <ComposerToolbarMenuItem icon={FileText} onSelect={() => { close(); openTemplatePicker(); }}>
                     {t('insert_template')}
                   </ComposerToolbarMenuItem>
                   {!personalTemplatesHidden && (
-                    <ComposerToolbarMenuItem icon={Save} onSelect={() => { close(); setShowSaveAsTemplate(true); }}>
+                    <ComposerToolbarMenuItem icon={BookmarkPlus} onSelect={() => { close(); setShowSaveAsTemplate(true); }}>
                       {t('save_as_template')}
                     </ComposerToolbarMenuItem>
                   )}

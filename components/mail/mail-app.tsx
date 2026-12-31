@@ -100,7 +100,7 @@ import { useProMultiAccountMailboxes } from "@/hooks/use-pro-multi-account-mailb
 import { openMailImport } from "@/stores/mail-transfer-store";
 import { resolveComposeAccountEmail } from "@/lib/reply-identity";
 import { useProMultiAccountIdentities } from "@/hooks/use-pro-multi-account-identities";
-import { Mail, MailOpen, CheckSquare, RefreshCw, Reply, ReplyAll, Forward, Archive, Trash2, FolderInput, ShieldAlert, ShieldCheck, SlidersHorizontal, Upload, Star } from "@/components/icons";
+import { Mail, MailOpen, CheckSquare, RefreshCw, Reply, ReplyAll, Forward, Archive, Trash2, ShieldAlert, ShieldCheck, SlidersHorizontal, Upload, Star, MoveTo } from "@/components/icons";
 import { useRegisterCommands } from "@/lib/command-registry";
 import { moveMailboxIcon } from "@/components/email/move-target-list";
 import { useDesktopWindowName } from "@/lib/desktop/window-name";
@@ -1865,7 +1865,7 @@ export function MailApp({ linkSegments: routeSegments, onFolderShown }: MailAppP
     },
     { id: 'delete', label: t('context_menu.delete'), icon: Trash2, shortcut: mailKeyHint('delete', keySet), when: hasPaletteEmail, run: () => void handleDelete(paletteEmail) },
     {
-      id: 'move', label: t('context_menu.move_to_dialog'), icon: FolderInput, keywords: [t('context_menu.move_to')],
+      id: 'move', label: t('context_menu.move_to_dialog'), icon: MoveTo, keywords: [t('context_menu.move_to')],
       when: hasPaletteEmail, run: () => { if (paletteEmail) openMoveDialogFor(paletteEmail); },
     },
     {

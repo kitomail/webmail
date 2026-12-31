@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, useId } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowUp, ArrowLeftRight, Check, Plus, LogOut, Inbox, Star, ChevronDown, GripVertical, X, Settings, Cloud, AlertTriangle } from "@/components/icons";
+import { ArrowDown, ArrowUp, ArrowLeftRight, Check, Plus, LogOut, Inbox, Star, ChevronDown, GripVertical, X, Settings, Cloud, AlertCircle } from "@/components/icons";
 import { useAnchoredPosition } from "@/hooks/use-anchored-position";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator, isContextMenuOpen } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -563,7 +563,7 @@ export function AccountSwitcher({
                         when two accounts have the same address. */}
                     {(account.hasError || sharesAddress(account)) && (
                       <div className="flex items-center gap-1 mt-0.5" data-testid="account-server">
-                        {account.hasError && <AlertTriangle className="w-3 h-3 text-destructive" />}
+                        {account.hasError && <AlertCircle className="w-3 h-3 text-destructive" />}
                         <span className="text-xs text-muted-foreground truncate">
                           {(() => { try { return toUnicodeDomain(new URL(account.serverUrl).hostname); } catch { return account.serverUrl; } })()}
                         </span>
@@ -594,7 +594,7 @@ export function AccountSwitcher({
                   router.push(`/login?mode=add-account&username=${encodeURIComponent(wait.username)}` as never);
                 }}
               >
-                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-destructive" />
+                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-destructive" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium truncate">{toUnicodeEmail(wait.label)}</span>
                   <span className="block text-xs text-foreground">{tWipe("needs_sign_in")}</span>

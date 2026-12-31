@@ -17,6 +17,7 @@ describe('kitomail features', () => {
       // Bulwark's new defaults of 1.23 and 1.24, as they were here before.
       bulkDeleteAsks: true,
       unifiedAcrossAccounts: false,
+      topBarAccount: false,
     });
   });
 

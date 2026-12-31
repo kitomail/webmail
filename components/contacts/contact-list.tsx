@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import { Search, Users, X, UserPlus, Filter, Mail, Phone, Image as ImageIcon, RotateCcw, Menu, Upload, Printer, ArrowUpDown, CheckSquare, Trash2, MoveTo, Merge, Send, MoreVertical } from "@/components/icons";
+import { Search, Users, X, UserPlus, Filter, Mail, Phone, Image as ImageIcon, RotateCcw, Menu, Upload, Printer, CheckSquare, Trash2, MoveTo, Merge, Send, MoreVertical, ArrowDownAZ } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -554,7 +554,7 @@ export function ContactList({
             {!sortHidden && (
             <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/50">
               <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
-                <ArrowUpDown className="w-3.5 h-3.5" />
+                <ArrowDownAZ className="w-3.5 h-3.5" />
                 {t("filters.sort_by")}
               </span>
               <ToggleChip

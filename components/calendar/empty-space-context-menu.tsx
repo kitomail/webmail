@@ -6,7 +6,7 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from "@/components/ui/context-menu";
-import { ListCheck, CalendarPlus, CalendarDot } from "@/components/icons";
+import { ListCheck, CalendarDot, Plus, CalendarDays } from "@/components/icons";
 import { useSettingsStore } from "@/stores/settings-store";
 
 interface Position {
@@ -46,9 +46,9 @@ export function EmptySpaceContextMenu({
 
   return (
     <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose}>
-      <ContextMenuItem icon={CalendarPlus} label={t("events.new_event")} shortcut={singleKeys ? "N" : undefined} onClick={handle(onNewEvent)} testId="grid-new-event" />
+      <ContextMenuItem icon={Plus} label={t("events.new_event")} shortcut={singleKeys ? "N" : undefined} onClick={handle(onNewEvent)} testId="grid-new-event" />
       <ContextMenuItem
-        icon={CalendarPlus}
+        icon={CalendarDays}
         label={t("events.new_all_day_event")}
         onClick={handle(onNewAllDayEvent)}
       />

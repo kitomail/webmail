@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { useContextMenu } from '@/hooks/use-context-menu';
 import { ContextMenu, ContextMenuItem } from '@/components/ui/context-menu';
-import { Eye, CursorText, Pencil, X } from '@/components/icons';
+import { Eye, Pencil, X } from '@/components/icons';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import type { useComposerEdits } from '@/hooks/use-composer-edits';
 import type { ComposerAttachment } from './composer-attachments';
@@ -101,7 +101,7 @@ export function useComposerAttachmentActions(
         return (
           <ContextMenu ref={attachmentMenu.menuRef} isOpen={attachmentMenu.contextMenu.isOpen} position={attachmentMenu.contextMenu.position} onClose={attachmentMenu.closeContextMenu}>
             {canPreviewChip(att) && <ContextMenuItem icon={Eye} label={tFiles('preview')} onClick={pick(() => setPreviewAttachment(att))} />}
-            {canRenameChip(att) && <ContextMenuItem icon={CursorText} label={tRename('rename_menu')} onClick={pick(() => { setRenameAnchor(pointAnchorRect(attachmentMenu.contextMenu.position.x, attachmentMenu.contextMenu.position.y)); setRenameIndex(index); })} />}
+            {canRenameChip(att) && <ContextMenuItem icon={Pencil} label={tRename('rename_menu')} onClick={pick(() => { setRenameAnchor(pointAnchorRect(attachmentMenu.contextMenu.position.x, attachmentMenu.contextMenu.position.y)); setRenameIndex(index); })} />}
             {canRenameChip(att) && composerEdits.canEditChip(att) && (
               <ContextMenuItem icon={Pencil} label={tEdit('edit')} onClick={pick(() => void composerEdits.startEdit(att))} />
             )}

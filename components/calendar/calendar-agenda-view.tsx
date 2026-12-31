@@ -6,7 +6,7 @@ import { useMemo, useRef, useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDisplayDateFormatter } from "@/hooks/use-display-date-formatter";
 import { addDays, format, parseISO, startOfDay } from "date-fns";
-import { MapPin, Users, CalendarEvent as CalendarEventIcon } from "@/components/icons";
+import { MapPin, Users, CalendarDays } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/cn";
@@ -280,7 +280,7 @@ export function CalendarAgendaView(props: CalendarAgendaViewProps) {
       {!hasEvents && !isLoading && (
         <EmptyState
           compact
-          icon={CalendarEventIcon}
+          icon={CalendarDays}
           title={t("events.no_events")}
           actions={onCreateEvent ? <Button size="sm" onClick={onCreateEvent}>{t("events.new_event")}</Button> : undefined}
         />

@@ -6,7 +6,7 @@ import { isDraggedItem } from "@/lib/drag-origin";
 import { useCollectionDefaults, writableCollection } from '@/stores/collection-defaults';
 import { Fragment, useMemo, useState, useCallback, useRef, type DragEvent } from "react";
 import { useTranslations } from "next-intl";
-import { Users, UsersGroup, UsersRound, Building2, User, Plus, Book, BookPlus, BookUser, UserPlus, Upload, Tag, Pencil, Trash2, Settings, Mail, Star, UsersPlus, Share, CursorText } from "@/components/icons";
+import { Users, UsersRound, Building2, User, Plus, Book, BookPlus, BookUser, UserPlus, Upload, Tag, Pencil, Trash2, Settings, Mail, Star, UsersPlus, Share } from "@/components/icons";
 import { splitOwnedAndShared, type OwnedAndShared } from "@/lib/owned-and-shared";
 import { usePersistedState } from "@/hooks/use-persisted-state";
 import { accountDisplayLabel } from "@/lib/account-utils";
@@ -150,7 +150,7 @@ export function ContactsSidebar({
       <ContextMenuItem icon={UserPlus} label={t("create_new")} onClick={() => { close(); onCreateContact(); }} />
       <ContextMenuItem icon={kitoPhone ? UsersRound : UsersPlus} label={t("groups.create")} onClick={() => { close(); onCreateGroup(); }} />
       {onCreateAddressBook && (
-        <ContextMenuItem icon={kitoPhone ? BookPlus : Book} label={tx("new_address_book_menu")} onClick={() => { close(); onCreateAddressBook(); }} />
+        <ContextMenuItem icon={BookPlus} label={tx("new_address_book_menu")} onClick={() => { close(); onCreateAddressBook(); }} />
       )}
       {onImport && (
         <>
@@ -470,7 +470,7 @@ export function ContactsSidebar({
                   <KitoSidebarItem kind="menu" icon={<Users />} label={groupName} count={memberCountByGroup[group.id] || 0} isSelected={groupSelected} current="true" onSelect={() => onSelectCategory({ groupId: group.id })} menu={groupMenu} />
                 ) : (
                   <SidebarItem
-                    icon={<UsersGroup />}
+                    icon={<Users />}
                     label={groupName}
                     count={memberCountByGroup[group.id] || 0}
                     isSelected={groupSelected}
@@ -595,7 +595,7 @@ export function ContactsSidebar({
             )}
             {canRename && (
               <ContextMenuItem
-                icon={kitoPhone ? Pencil : CursorText}
+                icon={Pencil}
                 label={t("address_books.rename")}
                 onClick={() => {
                   closeBookContextMenu();
@@ -649,7 +649,7 @@ export function ContactsSidebar({
         >
           {onRenameKeyword && (
             <ContextMenuItem
-              icon={CursorText}
+              icon={Pencil}
               label={t("rename_category")}
               onClick={() => {
                 const kw = keywordContextMenu.data!;

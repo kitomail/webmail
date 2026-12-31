@@ -7,7 +7,7 @@ import { stringSetFormat, usePersistedState } from "@/hooks/use-persisted-state"
 import { sidebarIconStart } from "@/components/layout/sidebar/sidebar-look";
 import { SidebarHeading, SidebarItem, type SidebarItemMenu } from "@/components/layout/sidebar/sidebar-parts";
 import { useTranslations } from "next-intl";
-import { Check, EyeOff, Pencil, RefreshCw, Star, Trash2, Cake, User, Palette, RotateCcw, Shuffle, ListCheck, Rss, CalendarPlus, TrashX, Share, CursorText, Eraser, Globe, Plus } from "@/components/icons";
+import { Check, EyeOff, Pencil, RefreshCw, Star, Trash2, Cake, User, Palette, RotateCcw, Shuffle, ListCheck, CalendarPlus, TrashX, Share, Eraser, Plus, Globe } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/date-format";
 import type { Calendar } from "@/lib/jmap/types";
@@ -346,7 +346,6 @@ export function CalendarSidebarPanel({
 
   // kitomail: the drawer's own rows and headings on the phone (kito-calendar-sidebar.tsx).
   const kitoPhone = useKitoPhone();
-  const SubscriptionIcon = kitoPhone ? Globe : Rss;
   const subheading = (label: string, icon?: ReactNode) => (
     kitoPhone ? <KitoCalendarSubheading>{icon}<span className="truncate">{label}</span></KitoCalendarSubheading> : <SidebarHeading sub label={label} />
   );
@@ -406,7 +405,7 @@ export function CalendarSidebarPanel({
       <>
         {isSubscriptionCalendar(cal.id) && (
           <>
-            <SubscriptionIcon className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+            <Globe className="w-3 h-3 text-muted-foreground flex-shrink-0" />
             {refreshingSubId === getSubscriptionForCalendar(cal)?.id && (
               <RefreshCw className="w-3 h-3 text-muted-foreground flex-shrink-0 animate-spin [animation-direction:reverse]" />
             )}
@@ -536,7 +535,7 @@ export function CalendarSidebarPanel({
         )}
         {canRename && (
           <ContextMenuItem
-            icon={kitoPhone ? Pencil : CursorText}
+            icon={Pencil}
             label={tUx('rename_calendar')}
             onClick={() => { closeContextMenu(); setRenaming(cal); }}
           />

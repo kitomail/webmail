@@ -23,12 +23,10 @@ import {
   Loader2,
   MapPin,
   Repeat,
-  User,
   Users,
   X,
 } from '@/components/icons';
 import { RecipientPopover } from './recipient-popover';
-import { isKitoPhone } from '@/hooks/use-kito-phone';
 import { NOTICE_ICON_CLASS, ReaderNotice, ReaderNoticeAction } from './reader-banners';
 import { getParticipationTone } from './invitation-banner-labels';
 import type { InvitationChangeItem } from './invitation-proposal';
@@ -160,7 +158,7 @@ export function renderInvitationDetails({
     {/* Organizer row (clickable, left-aligned) */}
     {showDetails && summary?.organizer && (
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground min-w-0">
-        {isKitoPhone() ? <Users className="w-3.5 h-3.5 flex-shrink-0" /> : <User className="w-3.5 h-3.5 flex-shrink-0" />}
+        <Users className="w-3.5 h-3.5 flex-shrink-0" />
         <span className="flex-shrink-0">{t('organizer_label')}</span>
         {summary.organizerEmail ? (
           <RecipientPopover

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { DateField } from "@/components/ui/date-field";
-import { X, Trash2, Pencil, Repeat, Bell, Flag, Subtask, Mail, ExternalLink, CalendarDue } from "@/components/icons";
+import { X, Trash2, Pencil, Repeat, Bell, Flag, Subtask, Mail, ExternalLink, CalendarDays } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { parseISO } from "date-fns";
 import { formStart, formatDateInput, formatTimeInput } from "@/lib/calendar-event-form-values";
@@ -506,7 +506,7 @@ function TaskDates({ form }: { form: TaskForm }) {
       {/* Due Date */}
       <div className="space-y-2">
         <label htmlFor={`${id}-due`} id={`${id}-due-label`} className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-          <CalendarDue className="h-3.5 w-3.5" />
+          <CalendarDays className="h-3.5 w-3.5" />
           {t("tasks.due_date")}
         </label>
         <div className="flex flex-wrap items-center gap-2">

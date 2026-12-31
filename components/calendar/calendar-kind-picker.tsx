@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarEvent, Layers, ListCheck } from "@/components/icons";
+import { Layers, ListCheck, Calendar } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { TermInfo } from "@/components/ui/term";
 import type { CalendarComponentType } from "@/lib/jmap/types";
@@ -19,8 +19,8 @@ export const CALENDAR_KIND_COMPONENTS: Record<CalendarKind, CalendarComponentTyp
   both: ["VEVENT", "VTODO"],
 };
 
-const KINDS: { kind: CalendarKind; icon: typeof CalendarEvent }[] = [
-  { kind: "events", icon: CalendarEvent },
+const KINDS: { kind: CalendarKind; icon: typeof Calendar }[] = [
+  { kind: "events", icon: Calendar },
   { kind: "tasks", icon: ListCheck },
   { kind: "both", icon: Layers },
 ];

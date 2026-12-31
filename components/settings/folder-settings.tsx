@@ -16,7 +16,8 @@ import {
   Bell, Zap, Globe, Lock, Eye, MessageSquare, Mail,
   NotebookPen, CalendarClock, CheckSquare, Square,
   MoreVertical, ListOrdered, EyeOff,
-  type AppIcon, AlarmSnooze, FilePen, LabelImportant, CursorText, Icons,
+  type AppIcon,
+  AlertTriangle, BellOff, Pencil, Palette,
 } from '@/components/icons';
 import { SIDEBAR_COUNT_UNREAD, SIDEBAR_INDENT_STEP } from '@/components/layout/sidebar/sidebar-look';
 import { Button } from '@/components/ui/button';
@@ -60,16 +61,16 @@ const TOP_LEVEL = '__top__';
 
 const ROLE_ICONS: Record<string, AppIcon> = {
   inbox: Inbox,
-  drafts: FilePen,
+  drafts: FileText,
   sent: Send,
   trash: Trash2,
   junk: ShieldAlert,
   archive: Archive,
   shared: Users,
-  important: LabelImportant,
+  important: AlertTriangle,
   memos: NotebookPen,
   scheduled: CalendarClock,
-  snoozed: AlarmSnooze,
+  snoozed: BellOff,
 };
 
 const ICON_CHOICES: { name: string; icon: AppIcon }[] = [
@@ -785,7 +786,7 @@ function FoldersOfAccount() {
                 onClick={() => startEdit(mb)}
                 className="text-muted-foreground"
               >
-                <CursorText />
+                <Pencil />
               </IconButton>
             )}
             {!mb.myRights?.mayRename && actionColumns.rename && <span aria-hidden className="w-8 flex-shrink-0" />}
@@ -843,11 +844,11 @@ function FoldersOfAccount() {
           <ContextMenuItem icon={FolderPlus} label={t('create_subfolder')} onClick={run(() => startCreateSubfolder(mb.id))} />
         )}
         {mb.myRights?.mayRename && (
-          <ContextMenuItem icon={CursorText} label={t('rename')} onClick={run(() => startEdit(mb))} />
+          <ContextMenuItem icon={Pencil} label={t('rename')} onClick={run(() => startEdit(mb))} />
         )}
         {/* kitomail (09.12.2026): fixed icons and counters, no hiding by subscription. */}
         {folderIconsAllowed && !KITOMAIL_FEATURES.fewSettings && (
-          <ContextMenuItem icon={Icons} label={t('change_icon')} onClick={run(() => setIconPickerId(mb.id))} />
+          <ContextMenuItem icon={Palette} label={t('change_icon')} onClick={run(() => setIconPickerId(mb.id))} />
         )}
         {!KITOMAIL_FEATURES.fewSettings && (
         <ContextMenuSubMenu icon={ListOrdered} label={t('counter')}>

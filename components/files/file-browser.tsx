@@ -8,7 +8,8 @@ import { useTranslations } from "next-intl";
 import {
   Upload, FolderPlus, Download, Trash2, Pencil, Copy, Clipboard, Scissors, Info, Pin, PinOff,
   FilePlus, CopyPlus, AlertCircle, FolderUp, Eye, FolderOpen,
-  RefreshCw, Star, StarOff, CheckSquare, File, RotateCcw, FolderInput, ExternalLink, UserPlus, TrashX, CalendarPlus, Share, CursorText,
+  RefreshCw, Star, StarOff, CheckSquare, File, RotateCcw, ExternalLink, UserPlus, TrashX, CalendarPlus, Share,
+  MoveTo, SquarePen,
 } from "@/components/icons";
 import { useIsFullDesktop, useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { flagFormat, usePersistedState } from "@/hooks/use-persisted-state";
@@ -1013,7 +1014,7 @@ export function FileBrowser({
       return (
         <>
           {canMove && (
-            <ContextMenuItem icon={FolderInput} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names }); }} />
+            <ContextMenuItem icon={MoveTo} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names }); }} />
           )}
           {(fileCount > 0 || withFolders) && !downloadsOff && (
             <ContextMenuItem
@@ -1088,7 +1089,7 @@ export function FileBrowser({
                 <ContextMenuItem key="preview" icon={Eye} label={t("preview")} onClick={() => { closeMenu(); previewResource(resource); }} />
               ),
               isFile && officeEditable && onEditFile && (
-                <ContextMenuItem key="edit" icon={Pencil} label={t("office_edit")} onClick={() => { closeMenu(); onEditFile(resource.name); }} />
+                <ContextMenuItem key="edit" icon={SquarePen} label={t("office_edit")} onClick={() => { closeMenu(); onEditFile(resource.name); }} />
               ),
               // Neither previewed nor edited here: Open shows what there is (pim-16).
               isFile && !isFilePreviewable(resource.name) && !(officeEditable && onEditFile) && onShowFileInfo && (
@@ -1107,8 +1108,8 @@ export function FileBrowser({
               ),
             ],
             [
-              <ContextMenuItem key="rename" icon={CursorText} label={t("rename")} shortcut="F2" onClick={() => { closeMenu(); startRename(resource); }} />,
-              canMove && <ContextMenuItem key="move" icon={FolderInput} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names: [resource.name] }); }} />,
+              <ContextMenuItem key="rename" icon={Pencil} label={t("rename")} shortcut="F2" onClick={() => { closeMenu(); startRename(resource); }} />,
+              canMove && <ContextMenuItem key="move" icon={MoveTo} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names: [resource.name] }); }} />,
               resource.isDirectory && !resource.isShared && (
                 <ContextMenuItem key="star" icon={starred ? StarOff : Star} label={starred ? t("unstar") : t("star")} onClick={() => { closeMenu(); onToggleFavorite(path); }} />
               ),
@@ -1376,7 +1377,7 @@ export function FileBrowser({
         actions: [], del,
       };
     }
-    const move: SelectionAction | null = canMove ? { key: "move", icon: FolderInput, label: t("move_to"), onClick: () => setMoveTarget({ names }), testId: "files-pane-move" } : null;
+    const move: SelectionAction | null = canMove ? { key: "move", icon: MoveTo, label: t("move_to"), onClick: () => setMoveTarget({ names }), testId: "files-pane-move" } : null;
     // Move to does Cut's job; where items can't move (a shared folder), Cut and Paste still can.
     const cut: SelectionAction | null = !canMove ? { key: "cut", icon: Scissors, label: t("cut"), shortcut: formatShortcutCombo("Mod + X"), onClick: () => onCut(names) } : null;
     const copy: SelectionAction | null = selectedList.some((r) => !r.isSymlink)
@@ -1403,7 +1404,7 @@ export function FileBrowser({
     const primary: SelectionAction | null = one.isDirectory
       ? { key: "open", icon: FolderOpen, label: t("open"), onClick: () => openResource(one), testId: "files-pane-open" }
       : one.isSymlink ? null
-        : isOfficeEditable?.(one.name) && onEditFile ? { key: "edit", icon: Pencil, label: t("office_edit"), onClick: () => onEditFile(one.name), testId: "files-pane-edit" }
+        : isOfficeEditable?.(one.name) && onEditFile ? { key: "edit", icon: SquarePen, label: t("office_edit"), onClick: () => onEditFile(one.name), testId: "files-pane-edit" }
           : isFilePreviewable(one.name) ? { key: "preview", icon: Eye, label: t("preview"), onClick: () => previewResource(one), testId: "files-pane-preview" }
             : onShowFileInfo ? { key: "open", icon: File, label: t("open"), onClick: () => onShowFileInfo(one.name), testId: "files-pane-open" }
               : null;
@@ -1417,7 +1418,7 @@ export function FileBrowser({
       canShare(one) && { key: "share", icon: Share, label: tMenu("files_share"), onClick: () => setShareTargetId(one.id), testId: "files-pane-share" },
       one.isDirectory && !one.isShared && { key: "star", icon: starred ? StarOff : Star, label: starred ? t("unstar") : t("star"), onClick: () => onToggleFavorite(path) },
       canKeepOffline(one) && { key: "offline", icon: keptOffline.has(one.id) ? PinOff : Pin, label: keptOffline.has(one.id) ? tOffline("unpin") : tOffline("keep_offline"), onClick: () => void toggleKeptOffline(one) },
-      { key: "rename", icon: CursorText, label: t("rename"), shortcut: "F2", onClick: () => startRename(one), testId: "files-pane-rename" },
+      { key: "rename", icon: Pencil, label: t("rename"), shortcut: "F2", onClick: () => startRename(one), testId: "files-pane-rename" },
       isFile && { key: "duplicate", icon: CopyPlus, label: t("duplicate"), onClick: () => void onDuplicate(one.name) },
       move, cut, copy,
     ];

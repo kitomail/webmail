@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Pencil, Trash2, Star, Copy, CopyPlus, Eye, LayoutTemplate } from '@/components/icons';
+import { Pencil, Trash2, Star, Copy, CopyPlus, Eye, FileText } from '@/components/icons';
 import { SearchField } from '@/components/ui/search-field';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
@@ -222,7 +222,7 @@ export function TemplateManagerModal({ isOpen, onClose, accountId }: TemplateMan
         {note && <div className="mb-4" data-testid="template-source-note">{note}</div>}
 
         {!source && (
-          <EmptyState icon={LayoutTemplate} title={tSettings('no_templates')} />
+          <EmptyState icon={FileText} title={tSettings('no_templates')} />
         )}
 
         {source && !formOpen && (
@@ -384,7 +384,7 @@ export function TemplateManagerModal({ isOpen, onClose, accountId }: TemplateMan
 
           {source && filtered.length === 0 && !isCreating && (
             <EmptyState
-              icon={LayoutTemplate}
+              icon={FileText}
               title={searchQuery ? t('no_results') : tSettings('no_templates')}
               actions={searchQuery || !editable ? undefined : (
                 <Button size="sm" onClick={() => { setIsCreating(true); setError(null); }}>{tSettings('add')}</Button>

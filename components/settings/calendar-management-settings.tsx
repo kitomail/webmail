@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { getActiveAccountSlotHeaders } from '@/lib/auth/active-account-slot';
 import { toast } from '@/stores/toast-store';
 import { SettingsSection, SettingItem, ToggleSwitch } from './settings-section';
-import { Plus, Pencil, Trash2, Calendar as CalendarIcon, Copy, Link, Upload, RefreshCw, Bell, ArrowUp, ArrowDown, GripVertical, MoreVertical, Eye, EyeOff, TrashX, Rss, Share } from '@/components/icons';
+import { Plus, Pencil, Trash2, Calendar as CalendarIcon, Copy, Link, Upload, RefreshCw, Bell, ArrowUp, ArrowDown, GripVertical, MoreVertical, Eye, EyeOff, TrashX, Share, Globe } from '@/components/icons';
 import { usePolicyStore } from '@/stores/policy-store';
 import { IconButton } from '@/components/ui/icon-button';
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
@@ -1096,7 +1096,7 @@ export function CalendarManagementSettings() {
                 onClick={() => setShowSubscriptionModal(true)}
                 className="flex items-center gap-2 py-2.5 px-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md border border-dashed border-border transition-colors whitespace-nowrap"
               >
-                <Rss className="w-4 h-4" />
+                <Globe className="w-4 h-4" />
                 {tSub('title')}
               </button>
             )}
@@ -1143,7 +1143,7 @@ export function CalendarManagementSettings() {
         <div className="mt-6 space-y-2">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
-              <Rss className="w-4 h-4 text-muted-foreground" />
+              <Globe className="w-4 h-4 text-muted-foreground" />
               {tSub('section_title')}
             </h4>
             <TermInfo id="icalendar" />
@@ -1158,7 +1158,7 @@ export function CalendarManagementSettings() {
                   className="w-5 h-5 rounded-full shrink-0"
                   style={{ backgroundColor: sub.color }}
                 />
-                <Rss className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <Globe className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-medium truncate block">{sub.name}</span>
                   {(() => {

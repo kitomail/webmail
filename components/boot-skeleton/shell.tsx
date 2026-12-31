@@ -18,7 +18,7 @@ import {
   PenSquare,
   Plus,
   Search,
-  Settings, Calendar, CalendarEvent, ListCheck, Users, Shield, Folder,
+  Settings, CalendarEvent, ListCheck, Users, Shield, Folder,
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { Bar, Block, Circle, repeat, SkeletonRegion } from "./kit";
@@ -74,7 +74,7 @@ const RAIL_PLUGIN_PAGES = 12;
 
 const APPS = [
   { id: "mail", icon: Mail },
-  { id: "calendar", icon: Calendar },
+  { id: "calendar", icon: CalendarEvent },
   { id: "tasks", icon: ListCheck },
   { id: "contacts", icon: Users },
   { id: "files", icon: Folder },
@@ -235,8 +235,7 @@ export function BottomBarSkeleton({
           overflow (it takes the free width once a hint says there are plugin
           pages, app/boot-skeleton.css); Settings stays outside it. */}
       <div data-sk-tab-scroll="" className="flex items-center min-w-0 overflow-hidden" style={{ flex: "4 1 208px" }}>
-        {/* kitomail: the calendar's icon of the phone's bar (navigation-rail.tsx). */}
-        {items.map(({ id, icon }) => tab(id, id === "calendar" ? CalendarEvent : icon))}
+        {items.map(({ id, icon }) => tab(id, icon))}
         {/* The plugins' pages, after the apps (the rail's order). */}
         {active !== "admin" ? (
           <span className="contents">

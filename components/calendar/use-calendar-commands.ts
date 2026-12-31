@@ -7,14 +7,13 @@ import {
   RefreshCw,
   Search,
   ListCheck,
-  CalendarPlus,
   CalendarDot,
-  Rss,
   Columns1,
   Columns3,
   LayoutGrid,
   LayoutList,
   type AppIcon,
+  Globe, Plus,
 } from "@/components/icons";
 import type { CalendarViewMode } from "@/stores/calendar/types";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -140,7 +139,7 @@ export function useCalendarCommands(
     { id: "new-task", label: t("events.new_task"), icon: ListCheck, shortcut: "n", run: openCreateTaskModal },
     { id: "refresh", label: tCommon("refresh"), icon: RefreshCw, shortcut: "F5", run: () => { void refreshCalendar(); } },
   ] : [
-    { id: "new-event", label: t("events.new_event"), icon: CalendarPlus, shortcut: "n", run: () => openCreateModal() },
+    { id: "new-event", label: t("events.new_event"), icon: Plus, shortcut: "n", run: () => openCreateModal() },
     { id: "new-task", label: t("events.new_task"), icon: ListCheck, run: openCreateTaskModal, when: () => enableCalendarTasks },
     { id: "search-events", label: t("search.title"), icon: Search, shortcut: "/", run: openSearch },
     { id: "today", label: t("events.go_to_today"), icon: CalendarDot, shortcut: "t", run: goToToday, when: () => normalizedViewMode !== "tasks" },
@@ -153,7 +152,7 @@ export function useCalendarCommands(
       when: () => mode !== normalizedViewMode && (mode !== "tasks" || enableCalendarTasks),
     })),
     { id: "import", label: t("toolbar.import"), icon: Upload, run: () => setShowImportModal(true), when: () => !demoMode },
-    { id: "subscribe", label: t("toolbar.subscribe"), icon: Rss, run: () => setShowSubscriptionModal(true), when: () => canSubscribe },
+    { id: "subscribe", label: t("toolbar.subscribe"), icon: Globe, run: () => setShowSubscriptionModal(true), when: () => canSubscribe },
     { id: "refresh", label: tCommon("refresh"), icon: RefreshCw, shortcut: "F5", run: () => { void refreshCalendar(); } },
   ], inFront);
 

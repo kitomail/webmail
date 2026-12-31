@@ -32,10 +32,11 @@ import {
   ArrowUp,
   ArrowDown,
   Star,
-  StarOff, TrashX, CursorText, Share, Icons,
+  StarOff, TrashX, Share,
   AppWindow,
   Columns2,
   PanelTop,
+  Pencil, Palette,
 } from "@/components/icons";
 import type { FolderRef } from "@/components/layout/sidebar/folder-tabs";
 import { FolderRulesSubMenu, UnifiedRulesSubMenu } from "@/components/email/rules-menu";
@@ -257,7 +258,7 @@ export function MailboxContextMenu({
         onChangeSharedAccountIcon && (
           <ContextMenuItem
             key="icon"
-            icon={Icons}
+            icon={Palette}
             label={t("change_shared_account_icon")}
             onClick={() => handleAction(() => onChangeSharedAccountIcon(accountId))}
             disabled={offline}
@@ -332,7 +333,7 @@ export function MailboxContextMenu({
     renamable && favorites.rename && (
       <ContextMenuItem
         key="rename"
-        icon={CursorText}
+        icon={Pencil}
         label={t("rename_favorite")}
         onClick={() => handleAction(() => favorites.rename?.(id))}
         testId="mailbox-rename-favorite"
@@ -605,7 +606,7 @@ export function MailboxContextMenu({
             !isSystem && (
               <ContextMenuItem
                 key="rename"
-                icon={CursorText}
+                icon={Pencil}
                 label={t("rename")}
                 onClick={() => handleAction(() => onRenameFolder?.(mailbox.id))}
                 disabled={!onRenameFolder || !canRename || offline}

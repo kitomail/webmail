@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useTranslations } from "next-intl";
 import {
   Menu, MoreVertical, ChevronRight, ChevronDown, Search, ArrowUpDown, LayoutGrid, LayoutList,
-  PanelRight, Eye, EyeOff, Clipboard, MoreHorizontal, FolderOpen, Folder, RefreshCw, TrashX, Info, Plus, Upload,
+  Eye, EyeOff, Clipboard, MoreHorizontal, FolderOpen, Folder, RefreshCw, TrashX, Info, Plus, Upload,
 } from "@/components/icons";
 import { Button, TOUCH_HIT_AREA } from "@/components/ui/button";
 import { ToolbarButton, ToolbarSearch, TOOLBAR_ACTIVE } from "@/components/ui/toolbar";
@@ -276,7 +276,7 @@ function BulwarkFilesHeader({
         ? <ContextMenuItem icon={LayoutGrid} label={t("grid_view")} onClick={() => { close(); onViewModeChange("grid"); }} />
         : <ContextMenuItem icon={LayoutList} label={t("list_view")} onClick={() => { close(); onViewModeChange("list"); }} />}
       <ContextMenuCheckItem icon={showHidden ? Eye : EyeOff} label={t("show_hidden_files")} checked={showHidden} onClick={() => { close(); onToggleShowHidden(); }} />
-      <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />
+      <ContextMenuItem icon={Info} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />
     </>
   );
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { FilePen, Pencil, Trash2 } from "@/components/icons";
+import { Pencil, Trash2, File } from "@/components/icons";
 
 export interface ReplyDraft {
   preview?: string;
@@ -25,7 +25,7 @@ export function ReplyDraftRow({ draft }: { draft: ReplyDraft }) {
     <div className="relative -mt-px flex items-center border-y border-border bg-background hover:bg-[color-mix(in_oklab,var(--color-muted)_40%,var(--color-background))] transition-colors">
       <button type="button" onClick={draft.onEdit} data-testid="reply-draft-open" className="flex flex-1 min-w-0 items-center gap-4 py-3 ps-6 text-start">
         <span className="grid w-10 h-10 shrink-0 place-items-center text-muted-foreground">
-          <FilePen className="w-5 h-5" />
+          <File className="w-5 h-5" />
         </span>
         <span className="flex min-w-0 flex-1 items-baseline gap-2 text-sm">
           <span className="shrink-0">{tList("draft")}</span>

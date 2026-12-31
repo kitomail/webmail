@@ -3,7 +3,7 @@
 import { droppedChip, startChipDrag } from './recipient-chip-drag';
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, ArrowLeftRight, Check, Loader2, Pencil, Search, UsersGroup, X } from "@/components/icons";
+import { AlertCircle, ArrowLeftRight, Check, Loader2, Pencil, Search, X, UserPen, Users } from "@/components/icons";
 import { useIsShellDrag } from "@/components/email/use-is-shell-drag";
 import type { RecipientAutocomplete, SuggestionItem } from "@/components/email/use-recipient-autocomplete";
 import { TOUCH_HIT_AREA } from "@/components/ui/button";
@@ -61,7 +61,7 @@ const AutocompleteDropdown = React.forwardRef<HTMLDivElement, {
         >
           {r.group ? (
             <span className="shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-              <UsersGroup className="w-3.5 h-3.5 text-primary" aria-hidden />
+              <Users className="w-3.5 h-3.5 text-primary" aria-hidden />
             </span>
           ) : (
             <Avatar name={r.name} email={r.email} size="sm" className="shrink-0 w-6 h-6 text-3xs" />
@@ -676,7 +676,7 @@ export function RecipientChipInput({
                   className="inline-flex items-center gap-1 min-w-0 max-w-[200px]"
                   title={chip.group ? chip.group.members.map(m => m.email).join(', ') : formatChipFull(chip)}
                 >
-                  {chip.group && <UsersGroup className="w-3 h-3 shrink-0" aria-hidden />}
+                  {chip.group && <Users className="w-3 h-3 shrink-0" aria-hidden />}
                   <span className="truncate">{chipDisplay}</span>
                   {/* Screen readers still hear the address the chip no longer shows. */}
                   {!chip.group && chipDisplay !== chip.email && <span className="sr-only">{` (${chip.email})`}</span>}
@@ -796,7 +796,7 @@ export function RecipientChipInput({
             {!contextMenu.data.recipient.group && (
               <ContextMenuItem icon={Pencil} label={t('recipient_edit_email')} onClick={handleEditEmail} />
             )}
-            <ContextMenuItem icon={Pencil} label={t('recipient_edit_name')} onClick={handleEditName} />
+            <ContextMenuItem icon={UserPen} label={t('recipient_edit_name')} onClick={handleEditName} />
             <ContextMenuSeparator />
             {/* Moving between fields without dragging (WCAG 2.5.7). */}
             {(['to', 'cc', 'bcc'] as const).filter((target) => target !== field).map((target) => (

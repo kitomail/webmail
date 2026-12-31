@@ -18,10 +18,11 @@ import {
   Merge,
   Printer,
   CheckSquare, ClipboardCopy, Copy, CopyPlus, Users, UsersPlus,
+  MoveTo,
 } from "@/components/icons";
 import type { ContactCard } from "@/lib/jmap/types";
 import { copyWithToast } from "@/lib/clipboard";
-import { kitoIcon, MoveIcon } from "@/components/kitomail/phone-icon";
+import { kitoIcon } from "@/components/kitomail/phone-icon";
 import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { getContactPrimaryEmail, getContactPrimaryPhone } from "@/stores/contact-store";
 import { exportContact, useContactExportBusy } from "./contact-export";
@@ -155,7 +156,7 @@ export function ContactContextMenu({
           onClick={handle(() => onBatchAddToGroup?.())}
         />
         {onBatchMoveTo && (
-          <ContextMenuItem icon={MoveIcon} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
+          <ContextMenuItem icon={MoveTo} label={t("address_books.move_to")} onClick={handle(onBatchMoveTo)} />
         )}
         {onBatchMerge && (
           <ContextMenuItem icon={Merge} label={tMerge("merge_selected")} onClick={handle(onBatchMerge)} />
@@ -205,7 +206,7 @@ export function ContactContextMenu({
           [
             onAddToGroup && <ContextMenuItem key="group" icon={GroupIcon} label={tMenu("contacts_add_to_group")} onClick={handle(onAddToGroup)} />,
             ...(kitoPhone ? rest : []),
-            onMoveTo && !readOnly && <ContextMenuItem key="move" icon={MoveIcon} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />,
+            onMoveTo && !readOnly && <ContextMenuItem key="move" icon={MoveTo} label={t("address_books.move_to")} onClick={handle(onMoveTo)} />,
             email && <ContextMenuItem key="copy-email" icon={CopyIcon} label={t("detail.copy_email")} onClick={handle(() => handleCopy(email))} />,
             phone && <ContextMenuItem key="copy-phone" icon={CopyIcon} label={t("detail.copy_phone")} onClick={handle(() => handleCopy(phone))} />,
             ...(kitoPhone ? files : []),

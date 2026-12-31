@@ -9,7 +9,7 @@ import {
   ContextMenuSeparator,
   ContextMenuSubMenu,
 } from "@/components/ui/context-menu";
-import { Calendar as CalendarIcon, CalendarDue, CalendarX, Check, Eye, RotateCcw, Subtask, Sun, Trash2, CalendarDot, CalendarWeek } from "@/components/icons";
+import { Calendar as CalendarIcon, CalendarX, Check, Eye, RotateCcw, Subtask, Sun, Trash2, MoveTo, CalendarDays, CalendarEvent, Briefcase } from "@/components/icons";
 import {
   displayNow,
   getEffectiveTimeZone,
@@ -20,7 +20,6 @@ import { taskDueDisplayDate } from "@/lib/calendar-tasks";
 import { isRecurringTask } from "@/lib/calendar-task-scope";
 import type { Calendar, CalendarTask } from "@/lib/jmap/types";
 import { useCollectionNames } from "@/hooks/use-collection-names";
-import { MoveIcon } from "@/components/kitomail/phone-icon";
 
 /** What the menu's Due date items set: a day, or no date. */
 export type TaskDueChoice = "today" | "tomorrow" | "next-week" | "none";
@@ -89,17 +88,17 @@ export function TaskContextMenu({ task, position, isOpen, onClose, menuRef, onOp
       <ContextMenuItem icon={done ? RotateCcw : Check} label={done ? t("tasks.mark_incomplete") : t("tasks.mark_complete")} onClick={handle(onToggleComplete)} testId="task-menu-toggle" />
       {onAddSubtask && <ContextMenuItem icon={Subtask} label={t("tasks.add_subtask")} onClick={handle(onAddSubtask)} testId="task-menu-add-subtask" />}
       {onSetDue && (
-        <ContextMenuSubMenu icon={CalendarDue} label={t("tasks.due_date")} testId="task-menu-due">
-          <ContextMenuItem icon={CalendarDot} label={t("tasks.due_today")} onClick={handle(() => onSetDue("today"))} />
+        <ContextMenuSubMenu icon={CalendarDays} label={t("tasks.due_date")} testId="task-menu-due">
+          <ContextMenuItem icon={CalendarEvent} label={t("tasks.due_today")} onClick={handle(() => onSetDue("today"))} />
           <ContextMenuItem icon={Sun} label={t("tasks.due_tomorrow")} onClick={handle(() => onSetDue("tomorrow"))} />
-          <ContextMenuItem icon={CalendarWeek} label={tPc("due_next_week")} onClick={handle(() => onSetDue("next-week"))} />
+          <ContextMenuItem icon={Briefcase} label={tPc("due_next_week")} onClick={handle(() => onSetDue("next-week"))} />
           {task.due && !isRecurringTask(task) && <ContextMenuItem icon={CalendarX} label={tPc("due_none")} onClick={handle(() => onSetDue("none"))} />}
           <ContextMenuSeparator />
           <ContextMenuItem icon={CalendarIcon} label={tPc("due_pick")} onClick={handle(onOpen)} />
         </ContextMenuSubMenu>
       )}
       {onMoveTo && moveTargets.length > 1 && (
-        <ContextMenuSubMenu icon={MoveIcon} label={tPc("move_to_list")} testId="task-menu-move">
+        <ContextMenuSubMenu icon={MoveTo} label={tPc("move_to_list")} testId="task-menu-move">
           {moveTargets.map((list) => (
             <ContextMenuCheckItem
               key={list.id}

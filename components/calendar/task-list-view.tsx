@@ -13,7 +13,7 @@ import {
 } from "@/lib/timezone";
 import { taskDueDisplayDate } from "@/lib/calendar-tasks";
 import { isComposingKey } from "@/lib/composing-key";
-import { Check, Flag, Plus, X, ListCheck, CalendarDue } from "@/components/icons";
+import { Check, Flag, Plus, X, ListCheck, CalendarDays } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import type { CalendarTask, Calendar } from "@/lib/jmap/types";
 import type { TaskViewFilter } from "@/stores/task-store";
@@ -156,7 +156,7 @@ function QuickAddTask({ onQuickCreate }: { onQuickCreate: (title: string, due: s
             data-testid="quick-task-due"
             className="flex flex-shrink-0 items-center gap-1 rounded-full bg-primary/10 ps-2 pe-0.5 py-0.5 text-xs text-primary"
           >
-            <CalendarDue className="h-3 w-3" aria-hidden="true" />
+            <CalendarDays className="h-3 w-3" aria-hidden="true" />
             {tUx("quick_task_due", { date: formatDate(parseISO(parsed.due), { weekday: "short", month: "short", day: "numeric" }) })}
             <button
               type="button"
@@ -418,7 +418,7 @@ export function TaskListView({
                   <span className="flex items-center gap-2 mt-0.5">
                     {dueDateInfo && (
                       <span className={cn("text-xs flex items-center gap-1", dueDateInfo.className)}>
-                        <CalendarDue className="h-3 w-3" />
+                        <CalendarDays className="h-3 w-3" />
                         {dueDateInfo.label}
                       </span>
                     )}

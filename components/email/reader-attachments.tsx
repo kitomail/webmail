@@ -3,7 +3,7 @@
 import type { DocumentPlaceEntry } from "@/hooks/use-document-places";
 import { useEffect, useId, useState, type DragEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, ChevronRight, ChevronUp, CloudUpload, Copy, Download, FolderInput, Loader2, Paperclip, Eye, Pencil, Save, CursorText } from "@/components/icons";
+import { ChevronDown, ChevronRight, ChevronUp, CloudUpload, Copy, Download, FolderInput, Loader2, Paperclip, Eye, Pencil, Save } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ContextMenu, ContextMenuItem } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -143,7 +143,6 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
   const tRename = useTranslations("attachment_rename");
   // kitomail: on the phone the cards of the Style Guide - the line above also over one file, no menu on a long press.
   const kitoPhone = useKitoPhone();
-  const RenameIcon = kitoPhone ? Pencil : CursorText;
   const menu = useContextMenu<T>();
   const target = useMenuTarget(menu);
   const [desktopMenu, setDesktopMenu] = useState(false);
@@ -214,7 +213,7 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
             )}
             {!downloadsOff && onRename && shows("rename") && (
               <IconButton label={tRename("rename_named", { name })} title={tRename("rename")} className="text-muted-foreground hover:text-foreground" onClick={() => onRename(attachment)}>
-                <RenameIcon className="h-4 w-4" />
+                <Pencil className="h-4 w-4" />
               </IconButton>
             )}
             {pluginMenu?.(attachment)}
@@ -364,7 +363,7 @@ export function ReaderAttachments<T extends ReaderAttachmentItem>({
             <ContextMenuItem icon={desktopMenu ? Save : Download} label={desktopMenu ? tDesktop("save_as") : t("download")} onClick={() => { menu.closeContextMenu(); onDownload(menuTarget); }} />
           )}
           {!downloadsOff && onRename && (
-            <ContextMenuItem icon={CursorText} label={tRename("rename_menu")} onClick={() => { menu.closeContextMenu(); onRename(menuTarget); }} />
+            <ContextMenuItem icon={Pencil} label={tRename("rename_menu")} onClick={() => { menu.closeContextMenu(); onRename(menuTarget); }} />
           )}
           {!downloadsOff && onEdit && canEdit?.(menuTarget) && (
             <ContextMenuItem icon={Pencil} label={tEdit("edit")} onClick={() => { menu.closeContextMenu(); onEdit(menuTarget); }} />

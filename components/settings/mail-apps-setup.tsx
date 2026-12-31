@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Copy, Loader2, PlugConnected } from '@/components/icons';
+import { Check, Copy, Loader2, Monitor } from '@/components/icons';
 import { useAuthStore } from '@/stores/auth-store';
 import { useIdentityStore } from '@/stores/identity-store';
 import { fetchMailClientConfig, type MailClientConfig, type MailSocketSecurity } from '@/lib/mail-client-config';
@@ -133,7 +133,7 @@ export function MailAppsSetup() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <PlugConnected className="w-4 h-4 text-muted-foreground" />
+        <Monitor className="w-4 h-4 text-muted-foreground" />
         <h4 data-search-label={tSecurity('email_client.title')} className="text-sm font-medium text-foreground">
           {tSecurity('email_client.title')}
         </h4>

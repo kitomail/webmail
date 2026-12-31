@@ -28,7 +28,8 @@ import {
   RefreshCw,
   Search,
   Settings,
-  Square, PanelLeftClose, PanelLeftOpen, Calendar, Users, PenSquare,
+  Square, PanelLeftClose, PanelLeftOpen, Users,
+  Pencil, CalendarEvent,
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { SIDEBAR_CHEVRON_SLOT, SIDEBAR_HEADING, SIDEBAR_HEADING_FIRST, SIDEBAR_ROW_BASE, SIDEBAR_ROW_INSET, SIDEBAR_ROW_STYLE, sidebarRowPad } from "@/components/layout/sidebar/sidebar-look";
@@ -155,7 +156,7 @@ function SidebarSkeleton({ embedded }: { embedded: boolean }) {
       {!embedded && (
         <div className="hidden desk:mv:block pt-2 pb-3 px-3">
           <span className="flex w-fit items-center gap-3 ps-4 pe-6 h-[var(--mv-compose-h,56px)] rounded-2xl bg-[var(--mv-compose-bg)] text-[var(--mv-compose-fg)]">
-            <PenSquare className="w-6 h-6 flex-shrink-0" />
+            <Pencil className="w-6 h-6 flex-shrink-0" />
             <TextLine className="text-sm w-14 desk:max-lg:hidden" w="100%" />
           </span>
         </div>
@@ -676,7 +677,7 @@ function MvSidePanelSkeleton() {
   return (
     <div aria-hidden="true" className="hidden desk:mv:flex boot-no-mv-side:hidden w-14 shrink-0 flex-col items-center gap-2 pt-3">
       <span className="grid h-10 w-10 place-items-center rounded-full boot-no-calendar:hidden">
-        <Calendar className="h-5 w-5 text-[#1a73e8]" />
+        <CalendarEvent className="h-5 w-5 text-[#1a73e8]" />
       </span>
       <span className="grid h-10 w-10 place-items-center rounded-full boot-no-contacts:hidden">
         <Users className="h-5 w-5 text-[#1a73e8]" />

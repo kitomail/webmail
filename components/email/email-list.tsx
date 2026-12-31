@@ -30,7 +30,7 @@ import { useCopyToAccount, useEmailExport, requestPrint } from "@/hooks/use-mess
 import { BatchTagButton } from "./batch-tag-button";
 import { cn } from "@/lib/cn";
 import { cleanMailListPreview } from "@/lib/mail-list-preview";
-import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, CheckSquare, ShieldCheck, ShieldAlert, Archive, MoreVertical, MoveTo, X, FolderX, FolderInput, FishHook } from "@/components/icons";
+import { Trash2, Mail, MailX, MailOpen, Loader2, SearchX, AlertTriangle, CalendarClock, CheckSquare, ShieldCheck, ShieldAlert, Archive, MoreVertical, MoveTo, X, FolderX, Fish } from "@/components/icons";
 import { createPortal } from "react-dom";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { MoveFolderList, moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
@@ -1123,7 +1123,7 @@ export const EmailList = memo(function EmailList({
             disabled={isProcessing}
             data-testid="batch-move"
           >
-            {phoneViewport ? <MoveTo /> : <FolderInput />}
+            <MoveTo />
           </IconButton>
         )}
         <IconButton
@@ -1658,7 +1658,7 @@ export const EmailList = memo(function EmailList({
                 disabled={isProcessing}
                 data-testid="batch-report-phishing"
               >
-                <FishHook />
+                <Fish />
               </IconButton>
             )}
             <IconButton

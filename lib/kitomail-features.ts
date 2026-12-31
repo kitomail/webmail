@@ -22,6 +22,7 @@ export const KITOMAIL_FEATURES: {
   sieveEditor: boolean; commandPalette: boolean; vacationForward: boolean; sharing: boolean; spamSiege: boolean;
   adminProbe: boolean; settingsInMailbox: boolean; remindersPerCalendar: boolean;
   eventColor: boolean; scheduling: boolean; bulkDeleteAsks: boolean; unifiedAcrossAccounts: boolean;
+  topBarAccount: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -85,4 +86,7 @@ export const KITOMAIL_FEATURES: {
   // Undo), and the "All ..." views show the account on screen, not every login's mail together.
   bulkDeleteAsks: true,
   unifiedAcrossAccounts: false,
+  // kitomail (31.12.2026, r9b): the desktop's top bar keeps our name with several accounts too; Bulwark
+  // (since 1.26) puts the address of the account there. The account stands under the avatar.
+  topBarAccount: false,
 };

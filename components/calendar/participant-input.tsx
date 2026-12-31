@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, forwardRef, useImperativeHandle } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { X, UsersGroup, Loader2 } from "@/components/icons";
+import { X, Loader2, Users } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { looksLikeEmailAddress } from "@/lib/validation";
 import { isComposingKey } from "@/lib/composing-key";
@@ -223,7 +223,7 @@ export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantIn
               >
                 {s.group ? (
                   <span title={tContacts("directory.type.group")} className="shrink-0 w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
-                    <UsersGroup className="w-4 h-4 text-primary" aria-hidden />
+                    <Users className="w-4 h-4 text-primary" aria-hidden />
                   </span>
                 ) : (
                   <Avatar name={s.name} email={s.email} size="sm" className="shrink-0 w-7 h-7 text-3xs" />

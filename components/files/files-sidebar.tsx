@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   File, Folder, FolderOpen, Star, StarOff,
-  Upload, FolderUp, FolderPlus, Trash2, TrashX, Download, Eye, X, FolderInput, Share, CursorText,
+  Upload, FolderUp, FolderPlus, Trash2, TrashX, Download, Eye, X, Share,
   Clock, FolderSearch, HardDrive, MoveTo, Pencil,
 } from "@/components/icons";
 import { isTrashLocation } from "@/lib/files-trash";
@@ -524,9 +524,9 @@ export function FilesSidebar({
                 [<ContextMenuItem key="open" icon={FolderOpen} label={t("open")} onClick={() => run(() => onNavigate(path, folder.id))} />],
                 [
                   writable && newFolderItem(path, folder.id),
-                  mayRename && <ContextMenuItem key="rename" icon={CursorText} label={t("rename")} onClick={() => run(() => onRenameFolder(folder))} />,
+                  mayRename && <ContextMenuItem key="rename" icon={Pencil} label={t("rename")} onClick={() => run(() => onRenameFolder(folder))} />,
                   onMoveFolder && !folder.isShared && mayRename && (
-                    <ContextMenuItem key="move" icon={FolderInput} label={t("move_to")} onClick={() => run(() => onMoveFolder(folder))} />
+                    <ContextMenuItem key="move" icon={MoveTo} label={t("move_to")} onClick={() => run(() => onMoveFolder(folder))} />
                   ),
                   !folder.isShared && (
                     <ContextMenuItem key="star" icon={starred ? StarOff : Star} label={starred ? t("unstar") : t("star")} onClick={() => run(() => onToggleFavorite(path))} />
@@ -550,7 +550,7 @@ export function FilesSidebar({
         {menuTarget?.kind === "recent" && (
           <>
             <ContextMenuItem icon={Eye} label={t("open")} onClick={() => run(() => onOpenRecent(menuTarget.id))} />
-            <ContextMenuItem icon={kitoPhone ? FolderSearch : FolderOpen} label={t("show_in_folder")} onClick={() => run(() => onRevealRecent(menuTarget.id))} />
+            <ContextMenuItem icon={FolderSearch} label={t("show_in_folder")} onClick={() => run(() => onRevealRecent(menuTarget.id))} />
             {onDownloadRecent && (
               <ContextMenuItem icon={Download} label={t("download")} onClick={() => run(() => onDownloadRecent(menuTarget.id))} />
             )}

@@ -6,7 +6,7 @@ import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useFormatter, useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import * as OTPAuth from 'otpauth';
-import { Shield, Smartphone, Lock, Trash2, Plus, Eye, EyeOff, Copy, Check, Loader2, ChevronDown, Unlock, KeyRound, Password } from '@/components/icons';
+import { Shield, Smartphone, Lock, Trash2, Plus, Eye, EyeOff, Copy, Check, Loader2, ChevronDown, Unlock, KeyRound } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DateField } from '@/components/ui/date-field';
@@ -106,7 +106,7 @@ function PasswordChangeSection({ formId, onCanSubmitChange, onDone }: KitoFormSh
 
   return (
     <div className="space-y-4" data-kito-form={sheet ? '' : undefined}>
-      {!sheet && <SectionTitle icon={Password} title={t('password.title')} className="mb-2" />}
+      {!sheet && <SectionTitle icon={Key} title={t('password.title')} className="mb-2" />}
       <form id={formId} onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label htmlFor={labelFor("current")} className={labelCls}>{t('password.current')}</label>
@@ -701,7 +701,7 @@ function AppPasswordsSection() {
   const { appPasswords, createAppPassword, removeAppPassword } = useAccountSecurityStore();
   return (
     <CredentialSection
-      icon={Password}
+      icon={Smartphone}
       i18nNamespace="app_passwords"
       entries={appPasswords}
       onCreate={createAppPassword}

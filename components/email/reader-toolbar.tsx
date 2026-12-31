@@ -20,7 +20,6 @@ import {
   CalendarClock,
   CalendarX,
   ExternalLink,
-  FolderInput,
   Inbox,
   Mail,
   MailOpen,
@@ -28,7 +27,6 @@ import {
   Minimize2,
   Moon,
   MoreVertical,
-  MoveTo,
   Pencil,
   Printer,
   Send,
@@ -38,6 +36,7 @@ import {
   Tag,
   Trash2,
   Undo,
+  MoveTo,
 } from "@/components/icons";
 import type { MessageActionKey, MessageActionOptions } from "./message-actions";
 import { MoveFolderList, type useMoveMenu } from "./move-target-list";
@@ -530,7 +529,6 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
     kitoPhone, tCommon, newFolderForMove,
   } = p;
   // kitomail: on a phone the Style Guide's icon for Move, as in the menus.
-  const MoveIcon = kitoPhone ? MoveTo : FolderInput;
   const shownActions = () => toolbarShownActions(toolbarRef.current, { toolbarPosition, mvViewer, isMobile, mvMobileViewer });
   const hiddenPluginActions = () => toolbarHiddenPluginActions(toolbarRef.current);
   // Inside the message's header: the main actions only, the rest under ⋮.
@@ -788,7 +786,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
               aria-expanded={moveMenuOpen}
               data-reader-move=""
             >
-              <MoveIcon className="w-4 h-4" />
+              <MoveTo className="w-4 h-4" />
               {showToolbarLabels && <span data-toolbar-label="primary" className="text-3xs leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('move')}</span>}
             </Button>
             <ContextMenu ref={moveMenu.menuRef} isOpen={moveMenuOpen} position={moveMenu.contextMenu.position} onClose={closeMoveMenu} label={t('move_to')} sheet={{ title: t('move_to'), closeLabel: tCommon('close') }}>
@@ -815,7 +813,7 @@ export function renderReaderToolbarItems(p: ReaderToolbarProps, showBackButton: 
               aria-label={`${t('move_to')}. ${moveUnavailableHint}`}
               data-testid="reader-move-unavailable"
             >
-              <MoveIcon className="w-4 h-4" />
+              <MoveTo className="w-4 h-4" />
               {showToolbarLabels && <span data-toolbar-label="primary" className="text-3xs leading-tight sm:hidden sm:text-sm sm:whitespace-nowrap sm:@[30rem]/reader-toolbar:inline">{t('move')}</span>}
             </Button>
           </div>
