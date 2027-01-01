@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ContactCard } from '@/lib/jmap/types';
 
@@ -122,12 +122,5 @@ describe('the contact list on the phone draws only what is on screen', () => {
     expect(document.querySelector('[data-kito-contact-group]')).toBeNull();
     expect(rows().length).toBeGreaterThan(8);
     expect(rows().length).toBeLessThan(60);
-  });
-
-  it('the wider layout keeps drawing all of them', () => {
-    phone = false;
-    render(<ContactList {...props()} />);
-    expect(screen.getAllByRole('option')).toHaveLength(1040);
-    expect(rows()[0]).not.toHaveAttribute('aria-posinset');
   });
 });

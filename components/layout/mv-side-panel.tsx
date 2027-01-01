@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { addDays, isSameDay, startOfDay } from "date-fns";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   CalendarDot,
   CalendarEvent as CalendarIcon,
@@ -42,6 +43,8 @@ import { usePanelAccounts, usePanelEventColor, usePanelEvents } from "@/hooks/us
 import { usePersistedState, type StoredFormat } from "@/hooks/use-persisted-state";
 import { usePanelEventMenu } from "@/components/layout/panel-event-menu";
 import { useAddressMenu } from "@/components/email/address-context-menu";
+import { measureVisibleRow } from "@/lib/virtual-row-measure";
+import { observeShownRect } from "@/components/contacts/kito-contact-window";
 import { PanelTaskRows } from "@/components/layout/panel-task-rows";
 import { useSidePanelState } from "@/components/layout/side-panel-toggle";
 import { TodayView } from "@/components/layout/today-view";
@@ -539,6 +542,9 @@ function writeTo(email: string): void {
   navigateInApp("/");
 }
 
+/** A contact's row: the picture (36 px) with 8 px above and below. Measured once it is drawn. */
+const PANEL_CONTACT_HEIGHT = 52;
+
 /** The address book, searchable; a contact opens a new message to them. */
 function ContactsPanel({ onClose }: { onClose?: () => void }) {
   const t = useTranslations("sidebar");
@@ -563,6 +569,24 @@ function ContactsPanel({ onClose }: { onClose?: () => void }) {
       .filter((r) => !q || r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q))
       .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
   }, [contacts, query]);
+
+  // kitomail (r9h, 01.01.2027): only the rows on screen and some around them, as in Contacts.
+  const list = useRef<HTMLDivElement>(null);
+  const virtualizer = useVirtualizer<HTMLDivElement, HTMLButtonElement>({
+    count: rows.length,
+    getScrollElement: () => list.current,
+    estimateSize: () => PANEL_CONTACT_HEIGHT,
+    getItemKey: (index) => rows[index]?.c.id ?? index,
+    overscan: 10,
+    initialRect: { width: 0, height: typeof window === "undefined" ? 0 : window.innerHeight },
+    observeElementRect: observeShownRect,
+    measureElement: measureVisibleRow,
+  });
+  const drawn = virtualizer.getVirtualItems();
+  const before = drawn[0]?.start ?? 0;
+  const after = drawn.length > 0 ? virtualizer.getTotalSize() - drawn[drawn.length - 1].end : 0;
+  // Another search starts at its first hit.
+  useEffect(() => { list.current?.scrollTo?.({ top: 0 }); }, [query]);
 
   return (
     <>
@@ -596,26 +620,33 @@ function ContactsPanel({ onClose }: { onClose?: () => void }) {
         <Plus className="h-5 w-5" />
         {tContacts("create_new")}
       </Link>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-3">
-        {rows.map(({ c, name, email }) => (
-          <button
-            key={c.id}
-            type="button"
-            disabled={!email}
-            onClick={() => writeTo(email)}
-            className="flex w-full items-center gap-3 px-4 py-2 text-start hover:bg-muted/50 disabled:cursor-default"
-            title={email || undefined}
-            data-mv-panel-contact=""
-            {...(email ? person({ name, email }) : {})}
-            data-side-panel-person=""
-          >
-            <Avatar name={name} email={email} size="md" className="h-9 w-9 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm">{name || email}</span>
-              {name && email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
-            </span>
-          </button>
-        ))}
+      <div ref={list} className="min-h-0 flex-1 overflow-y-auto pb-3">
+        {before > 0 && <div aria-hidden="true" style={{ height: before }} />}
+        {drawn.map(({ index, key }) => {
+          const { name, email } = rows[index];
+          return (
+            <button
+              key={key}
+              ref={virtualizer.measureElement}
+              data-index={index}
+              type="button"
+              disabled={!email}
+              onClick={() => writeTo(email)}
+              className="flex w-full items-center gap-3 px-4 py-2 text-start hover:bg-muted/50 disabled:cursor-default"
+              title={email || undefined}
+              data-mv-panel-contact=""
+              {...(email ? person({ name, email }) : {})}
+              data-side-panel-person=""
+            >
+              <Avatar name={name} email={email} size="md" className="h-9 w-9 shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm">{name || email}</span>
+                {name && email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
+              </span>
+            </button>
+          );
+        })}
+        {after > 0 && <div aria-hidden="true" style={{ height: after }} />}
         {addressMenu}
       </div>
     </>

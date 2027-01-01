@@ -94,6 +94,26 @@ describe('MvSidePanel', () => {
     }
   });
 
+  // kitomail (r9h): 1,831 contacts at once kept the browser busy for a second.
+  it('draws only the contacts on screen, as tall as with all of them', () => {
+    const before = useContactStore.getState();
+    useContactStore.setState({ contacts: Array.from({ length: 800 }, (_, i) => ({ id: `c${i}`, name: { full: `Name ${String(i).padStart(3, '0')}` }, emails: { e: { address: `c${i}@example.org` } } })) as never });
+    useAuthStore.setState({ client: { supportsContacts: () => true } as never });
+    try {
+      const { container } = render(<MvSidePanel />);
+      fireEvent.click(screen.getByRole('button', { name: 'contacts' }));
+      const rows = [...container.querySelectorAll<HTMLElement>('[data-mv-panel-contact]')];
+      expect(rows[0]).toHaveTextContent('Name 000');
+      expect(rows.length).toBeGreaterThan(10);
+      expect(rows.length).toBeLessThan(60);
+      const below = rows.at(-1)!.nextElementSibling as HTMLElement;
+      expect(rows.length * 52 + parseFloat(below.style.height)).toBe(800 * 52);
+    } finally {
+      useContactStore.setState(before, true);
+      useAuthStore.setState({ client: null });
+    }
+  });
+
   it("draws the calendar's now line at the time in the zone set in Settings", () => {
     vi.useFakeTimers({ now: Date.UTC(2026, 10, 14, 23, 0) });
     try {

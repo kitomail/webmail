@@ -33,6 +33,7 @@ import { useKitoStep } from "@/hooks/use-kito-step";
 import { MobileHeader } from "@/components/layout/mobile-header";
 import { KitoContactFilterSheet } from "./kito-contact-filter-sheet";
 import { KitoContactWindow, type KitoContactRowPlace, type KitoContactWindowHandle } from "./kito-contact-window";
+import { KitoContactWindowWide } from "./kito-contact-window-wide";
 
 function cycleTri(v: TriState): TriState {
   return v === null ? true : v === true ? false : null;
@@ -220,7 +221,7 @@ export function ContactList({
   const cursorId = focusedId && sortedIds.includes(focusedId)
     ? focusedId
     : selectedContactId && sortedIds.includes(selectedContactId) ? selectedContactId : sortedIds[0] ?? null;
-  // kitomail (r7s): on the phone only the rows around the screen are on the page.
+  // kitomail (r7s, r9h): only the rows around the screen are on the page.
   const kitoWindow = useRef<KitoContactWindowHandle>(null);
   const focusRow = useCallback((id: string) => {
     setFocusedId(id);
@@ -708,19 +709,16 @@ export function ContactList({
                 />
               );
             }
-            return groupByLetter ? (
-              <div>
-                {groupedSections.map(({ letter, items }) => (
-                  <section key={letter} role="group" aria-label={letter}>
-                    <div aria-hidden data-contact-letter="" className="sticky top-0 z-10 px-4 py-0.5 bg-background/90 backdrop-blur-sm text-2xs font-medium text-muted-foreground">
-                      {letter}
-                    </div>
-                    {items.map((contact) => renderItem(contact))}
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div>{sorted.map((contact) => renderItem(contact))}</div>
+            // kitomail (r9h): the same on a wider screen, in Bulwark's look (kito-contact-window-wide.tsx).
+            return (
+              <KitoContactWindowWide
+                ref={kitoWindow}
+                sections={kitoSections}
+                letters={groupByLetter}
+                density={density}
+                keep={cursorId}
+                renderRow={renderItem}
+              />
             );
           })()
         )}

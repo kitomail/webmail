@@ -17,7 +17,7 @@ const ROW_GUESS = 66.72;
 /** The room above a letter's first row, but for the list's first (kitomail.css, 1z-z57). */
 const GAP_GUESS = 10;
 
-type ContactVirtualizer = Virtualizer<HTMLDivElement, HTMLDivElement>;
+export type ContactVirtualizer = Virtualizer<HTMLDivElement, HTMLDivElement>;
 
 /** What a row needs to be one of many that are not all drawn. */
 export interface KitoContactRowPlace {
@@ -37,7 +37,7 @@ export interface KitoContactWindowHandle {
 const heights = new Map<string, number>();
 
 /** Which lines a contact's row has (contact-list-item.tsx). */
-function rowShape(contact: ContactCard, density: string): string {
+export function contactRowShape(contact: ContactCard, density: string): string {
   const name = getContactDisplayName(contact);
   const email = getContactPrimaryEmail(contact);
   const org = contact.organizations ? Object.values(contact.organizations)[0]?.name : undefined;
@@ -48,7 +48,7 @@ function rowShape(contact: ContactCard, density: string): string {
  * What scrolls: the box around the listbox. Taken from the page and not from the list's ref: when
  * both come up together, React fills in the ref of the outer one only after the effects in here.
  */
-function scrollerOf(root: HTMLElement | null): HTMLDivElement | null {
+export function contactScrollerOf(root: HTMLElement | null): HTMLDivElement | null {
   return root?.closest<HTMLDivElement>('[role="listbox"]')?.parentElement as HTMLDivElement | null ?? null;
 }
 
@@ -60,7 +60,7 @@ export function kitoContactRange({ startIndex, endIndex, overscan, count }: Rang
 }
 
 /** Keeps the last size while the list is hidden (no size), as Mail's list does on the phone. */
-function observeShownRect(instance: ContactVirtualizer, onRect: (rect: { width: number; height: number }) => void) {
+export function observeShownRect<TItem extends Element>(instance: Virtualizer<HTMLDivElement, TItem>, onRect: (rect: { width: number; height: number }) => void) {
   return observeElementRect(instance, (rect) => { if (rect.height > 0) onRect(rect); });
 }
 
@@ -99,7 +99,7 @@ export function KitoContactWindow({ sections, letters, density, startAt, renderR
     }
     return { rows: all, firsts: starts, heads };
   }, [sections]);
-  const shapes = useMemo(() => rows.map((contact) => rowShape(contact, density)), [rows, density]);
+  const shapes = useMemo(() => rows.map((contact) => contactRowShape(contact, density)), [rows, density]);
 
   const estimateSize = useCallback(
     (index: number) => (heights.get(shapes[index]) ?? ROW_GUESS) + (firsts.has(index) ? gap.current : 0),
@@ -136,7 +136,7 @@ export function KitoContactWindow({ sections, letters, density, startAt, renderR
   const [margin, setMargin] = useState(0);
   // Another place on the page (the head pill's room, the line about duplicates) moves the rows.
   useLayoutEffect(() => {
-    const list = scrollerOf(root.current);
+    const list = contactScrollerOf(root.current);
     if (!list || !root.current || list.clientHeight === 0) return;
     const top = root.current.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
     setMargin((known) => (Math.abs(known - top) < 1 ? known : top));
@@ -148,7 +148,7 @@ export function KitoContactWindow({ sections, letters, density, startAt, renderR
 
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
     count: rows.length,
-    getScrollElement: () => scrollerOf(root.current),
+    getScrollElement: () => contactScrollerOf(root.current),
     estimateSize,
     getItemKey: itemKey,
     overscan: KITO_CONTACT_OVERSCAN,
