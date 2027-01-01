@@ -3,6 +3,7 @@ import { TRUSTED_SENDERS_BOOK_NAME, useContactStore } from '@/stores/contact-sto
 import { useCalendarStore } from '@/stores/calendar-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { clearAllStores, getRegisteredAccountStore, restoreAccount, snapshotAccount } from '@/lib/account-state-manager';
+import { usePolicyStore } from '@/stores/policy-store';
 
 vi.mock('@/stores/toast-store', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
@@ -25,6 +26,8 @@ function deferred<T>() {
 const RANGE = ['2026-10-19T00:00:00', '2026-10-26T00:00:00'] as const;
 
 beforeEach(() => {
+  // kitomail (r9i): the settings for everybody are in (lib/contacts/kito-trusted-book.ts).
+  usePolicyStore.setState({ source: 'server', partial: false });
   clearAllStores();
   useAuthStore.setState({ activeAccountId: 'acct-A' });
 });

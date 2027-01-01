@@ -6,6 +6,7 @@ import { settleSettingsLoad, writeSettingsOwner } from '../settings-owner';
 import { useSettingsStore } from '../settings-store';
 import { TRUSTED_SENDERS_BOOK_NAME, useContactStore } from '../contact-store';
 import type { ContactCard } from '@/lib/jmap/types';
+import { usePolicyStore } from '@/stores/policy-store';
 
 // "Keep the list in your address book" is on by default. Existing users who
 // never chose get it on; an Off they chose stays. Turning it on files the
@@ -56,6 +57,8 @@ const resetBookCache = () =>
   });
 
 beforeEach(() => {
+  // kitomail (r9i): the settings for everybody are in (lib/contacts/kito-trusted-book.ts).
+  usePolicyStore.setState({ source: 'server', partial: false });
   useSettingsStore.getState().resetToDefaults();
   resetBookCache();
 });

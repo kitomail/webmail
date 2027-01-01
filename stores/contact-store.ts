@@ -18,6 +18,7 @@ import { scopedId } from '@/lib/jmap/scoped-ids';
 import { prefixAddressBooksWithLocalAccount, prefixContactsWithLocalAccount, resolveRawAddressBookIds, serverRef, sharedAccountCard } from '@/stores/contacts/routing';
 import { getActiveClient } from './client-registry';
 import { usePolicyStore } from './policy-store';
+import { onceTrustedBookPolicyKnown, trustedBookMayBeWritten, trustedBookPolicyKnown } from '@/lib/contacts/kito-trusted-book';
 import { MAX_SUGGESTIONS, matchRank, normalizeSuggestions, type RecipientSuggestion } from '@/lib/contacts/recipient-suggestions';
 import { recipientsOf, sentMailboxOf, sharedSentMailboxOf } from '@/lib/contacts/sent-recipients';
 import { collectContactEmails, consolidateTrustedSenderBooks, isBareTrustCard, mergeLocalTrustedSenders } from '@/lib/contacts/trusted-senders-book';
@@ -472,6 +473,8 @@ function trustedBookOfOtherLogin(client: IJMAPClient): Promise<{ id: string; add
     if (existing) {
       return { id: existing.id, addresses: new Set(collectContactEmails(await client.getContacts(existing.id, { throwOnError: true, batch: true }))) };
     }
+    // kitomail (r9i): only where the settings for everybody allow it (lib/contacts/kito-trusted-book.ts).
+    if (!trustedBookMayBeWritten()) throw new Error('The sender could not be added to the trusted senders: that account has no address book for them.');
     const made = await client.createAddressBook(TRUSTED_SENDERS_BOOK_NAME);
     // Read before the book was there: back on screen, that login would make a second one.
     resolvedOwnAddressBooks.delete(client);
@@ -1977,6 +1980,14 @@ export const useContactStore = create<ContactStore>()(
           return;
         }
         set({ trustedSendersLoading: true });
+        // kitomail (r9i): until the settings for everybody are in, a book is read but never made or
+        // written to, and the list stays where it is (lib/contacts/kito-trusted-book.ts).
+        const askAgain = () => {
+          if (trustedBookPolicyKnown()) return;
+          onceTrustedBookPolicyKnown(() => {
+            if (current() && getActiveClient() === client && trustedBookMayBeWritten()) void get().loadTrustedSendersBook(client);
+          });
+        };
 
         const load = (async () => {
           try {
@@ -2008,6 +2019,12 @@ export const useContactStore = create<ContactStore>()(
 
             let book = matches[0];
             let created = false;
+            if (!book && !trustedBookMayBeWritten()) {
+              if (!current()) return;
+              askAgain();
+              set({ trustedSendersLoaded: true, trustedSendersLoading: false, trustedSendersBookUnavailable: true });
+              return;
+            }
             if (!book) {
               debug.log('contacts', 'Creating new trusted senders address book');
               book = await client.createAddressBook(TRUSTED_SENDERS_BOOK_NAME);
@@ -2021,7 +2038,7 @@ export const useContactStore = create<ContactStore>()(
             debug.log('contacts', 'Loaded', contacts.length, 'trusted sender contacts');
             let emails = collectContactEmails(contacts);
 
-            if (matches.length > 1) {
+            if (matches.length > 1 && trustedBookMayBeWritten()) {
               debug.log('contacts', 'Found', matches.length, 'trusted senders books, merging duplicates');
               emails = await consolidateTrustedSenderBooks(client, bookId, matches.slice(1), emails);
             }
@@ -2032,7 +2049,9 @@ export const useContactStore = create<ContactStore>()(
             // The list kept on this device goes into the book, and what the
             // book now holds leaves the device's list (it syncs to the
             // other devices, which then have nothing left to file).
-            if (useSettingsStore.getState().trustedSendersAddressBook) {
+            if (!trustedBookMayBeWritten()) {
+              askAgain();
+            } else {
               const own = deviceSendersAreOwn();
               const merged = await mergeLocalTrustedSenders(client, bookId, contacts, emails, own ? useSettingsStore.getState().trustedSenders : []);
               if (!current()) return;

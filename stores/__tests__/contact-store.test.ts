@@ -52,6 +52,8 @@ const defaultState = {
 
 describe('contact-store', () => {
   beforeEach(() => {
+    // kitomail (r9i): the settings for everybody are in (lib/contacts/kito-trusted-book.ts).
+    usePolicyStore.setState({ source: 'server', partial: false });
     useContactStore.setState(defaultState);
   });
 

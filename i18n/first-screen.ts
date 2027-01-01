@@ -21,6 +21,8 @@ export const FIRST_SCREEN_MESSAGES: readonly string[] = [
   'shortcuts', 'sidebar', 'sidebar_apps', 'threads', 'top_bar', 'uxs_login', 'login_a11y', 'welcome',
   // The sign-in page's notices: why the session ended, a wipe, mail the outbox lost.
   'offlineWipe', 'session_limits',
+  // kitomail (r9i): the window for a plan's limit is on every page (components/kitomail/limit-dialog.tsx).
+  'kitomail_limits',
   // The keys the first screen draws from the big ones.
   'calendar.notifications.alert_title',
   'email_viewer.compose', 'email_viewer.compose_hint',

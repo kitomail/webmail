@@ -7,6 +7,7 @@ import { useAuthStore } from '../auth-store';
 import { TRUSTED_SENDERS_BOOK_NAME, useContactStore } from '../contact-store';
 import { settleSettingsLoad } from '../settings-owner';
 import { useSettingsStore } from '../settings-store';
+import { usePolicyStore } from '@/stores/policy-store';
 
 // kitomail r8u (29.12.2026): two accounts in one browser. After an account was added or switched
 // to, the "To" field offered the people the account before had written to, and pictures loaded
@@ -45,6 +46,8 @@ const suggested = (query: string) => contacts().getAutocomplete(query).map((s) =
 const show = (client: IJMAPClient | null) => useAuthStore.setState({ client });
 
 beforeEach(() => {
+  // kitomail (r9i): the settings for everybody are in (lib/contacts/kito-trusted-book.ts).
+  usePolicyStore.setState({ source: 'server', partial: false });
   show(null);
   clearAllStores();
   useSettingsStore.getState().resetToDefaults();
