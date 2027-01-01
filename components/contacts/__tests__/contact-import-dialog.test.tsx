@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AddressBook, ContactCard } from '@/lib/jmap/types';
 import { membersOfGroup } from '@/lib/contacts/merge';
 import { useOfflineStore } from '@/lib/offline/state';
+import { CONTACT_IMPORT_MAX_BYTES, ContactImportDialog } from '../contact-import-dialog';
 import type { ContactsBeforeImport, NotImported } from '@/stores/contact-store';
 import { toast } from '@/stores/toast-store';
-import { ContactImportDialog } from '../contact-import-dialog';
 
 afterEach(() => {
   useOfflineStore.setState({ browserOffline: false, downServers: [] });
@@ -35,9 +35,11 @@ describe('ContactImportDialog with an initial file', () => {
   });
 
   it('applies the size limit to it', async () => {
-    const big = new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'big.vcf');
+    // kitomail r4s: 50 MB.
+    const big = new File(['x'], 'big.vcf');
+    Object.defineProperty(big, 'size', { value: CONTACT_IMPORT_MAX_BYTES + 1 });
     render(<ContactImportDialog existingContacts={[]} onImport={vi.fn()} onClose={vi.fn()} initialFile={big} />);
-    expect(await screen.findByText('import.file_too_large')).toBeInTheDocument();
+    expect(await screen.findByText('import.file_too_large_size')).toBeInTheDocument();
   });
 
   it('shows a file input that takes .csv without one', () => {
@@ -200,15 +202,21 @@ describe('ContactImportDialog when not every contact got through', () => {
   it('says on its page how many are missing and to repeat the import', async () => {
     render(<ContactImportDialog existingContacts={[]} onImport={partly(1)} onClose={vi.fn()} initialFile={vcf(PEOPLE)} />);
     await importAll();
-    expect(await screen.findByText('import.success')).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('import.not_imported. import_again');
+    // kitomail (r8f): no check mark and "imported" while some are missing, but how many of how many.
+    expect(await screen.findByRole('alert')).toHaveTextContent('import.not_imported. import_again');
+    expect(screen.getByText('import.progress')).toBeInTheDocument();
   });
 
-  it('says it in a toast when the dialog closes', async () => {
+  it('stays open and says it there, instead of a toast when the dialog closes (kitomail r8f)', async () => {
     const error = vi.spyOn(toast, 'error');
-    render(<ContactImportDialog existingContacts={[]} onImport={partly(1)} onClose={vi.fn()} onImported={vi.fn()} initialFile={vcf(PEOPLE)} />);
+    const onClose = vi.fn();
+    const onImported = vi.fn();
+    render(<ContactImportDialog existingContacts={[]} onImport={partly(1)} onClose={onClose} onImported={onImported} initialFile={vcf(PEOPLE)} />);
     await importAll();
-    await waitFor(() => expect(error).toHaveBeenCalledExactlyOnceWith('import.not_imported', 'import_again'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('import.not_imported. import_again');
+    expect(error).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onImported).not.toHaveBeenCalled();
   });
 
   describe('while an account doesn\'t answer', () => {
@@ -306,10 +314,9 @@ describe('ContactImportDialog when not every contact got through', () => {
   });
 
   it('gives the server\'s reason instead when it refused them', async () => {
-    const error = vi.spyOn(toast, 'error');
     render(<ContactImportDialog existingContacts={[]} onImport={partly(1, 'Address book full')} onClose={vi.fn()} onImported={vi.fn()} initialFile={vcf(PEOPLE)} />);
     await importAll();
-    await waitFor(() => expect(error).toHaveBeenCalledExactlyOnceWith('import.not_imported', 'Address book full'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('import.not_imported. Address book full');
   });
 
   it('stays open when none got through, and leaves out on the next try what is there after all', async () => {
@@ -387,7 +394,7 @@ describe('ContactImportDialog, pass 3 (pim-p3-15)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'import.import_button' }));
     await waitFor(() => expect(onImported).toHaveBeenCalledWith(1, undefined));
     expect(onImport).not.toHaveBeenCalled();
-    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })]);
+    expect(onUpdateExisting).toHaveBeenCalledWith([expect.objectContaining({ existingId: 'c-anna' })], expect.any(Function), expect.any(AbortSignal));
     const card = onUpdateExisting.mock.calls[0][0][0].card;
     expect(Object.values(card.phones ?? {})[0]?.number).toBe('+49 170 1234567');
   });
@@ -435,7 +442,7 @@ describe('ContactImportDialog, pass 3 (pim-p3-15)', () => {
     expect(onUpdateExisting).toHaveBeenCalledWith([
       expect.objectContaining({ existingId: 'c-anna' }),
       expect.objectContaining({ existingId: 'c-bob' }),
-    ]);
+    ], expect.any(Function), expect.any(AbortSignal));
   });
 
   const groupVcf = [

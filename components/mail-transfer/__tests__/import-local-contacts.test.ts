@@ -18,7 +18,8 @@ it('tells how many Thunderbird contacts are missing, and the next import adds on
   const left = vi.fn();
 
   createContact.mockImplementationOnce(async (c) => ({ ...c, id: 'new-1' }) as ContactCard)
-    .mockRejectedValueOnce(new TypeError('Failed to fetch')).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    // kitomail (r8f): without a connection the import stops there instead of trying every card.
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'));
   expect(await importLocalContacts(vcards, left)).toBe(1);
   expect(left).toHaveBeenCalledExactlyOnceWith({ count: 2 });
 

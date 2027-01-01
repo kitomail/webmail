@@ -1,18 +1,16 @@
 "use client";
 
 import { toast } from "@/stores/toast-store";
-import { CalendarViewSkeleton, calendarSkeletonText } from "@/components/boot-skeleton/calendar-skeleton";
+import { calendarSkeletonText } from "@/components/boot-skeleton/calendar-skeleton";
 import { TasksListSkeleton, tasksSkeletonText } from "@/components/boot-skeleton/tasks-skeleton";
-import { CalendarMonthView } from "@/components/calendar/calendar-month-view";
-import { CalendarWeekView } from "@/components/calendar/calendar-week-view";
-import { CalendarDayView } from "@/components/calendar/calendar-day-view";
-import { CalendarAgendaView } from "@/components/calendar/calendar-agenda-view";
+import { KitoCalMonth as CalendarMonthView } from "@/components/kitomail/calendar/kito-cal-month";
+import { KitoCalWeekOf as CalendarWeekView, KitoCalDayOf as CalendarDayView, KitoCalAgendaOf as CalendarAgendaView, KitoCalViewSkeletonOf as CalendarViewSkeleton } from "@/components/kitomail/calendar/kito-cal-views";
 import { CalendarTeamView } from "@/components/calendar/calendar-team-view";
 import { useCalendarPlaceMenu } from "@/components/calendar/calendar-place-menu";
 import { TaskChipMenuContext } from "@/components/calendar/task-chip";
-import { TaskListView, defaultTaskList, useTaskMenu, type TaskMenuActions } from "@/components/calendar/task-list-view";
+import { defaultTaskList, useTaskMenu, type TaskMenuActions } from "@/components/calendar/task-list-view";
 import { CalendarLoadErrorNotice } from "@/components/calendar/calendar-load-error-notice";
-import { TaskToolbar } from "@/components/calendar/task-toolbar";
+import { KitoCalTaskToolbar as TaskToolbar, KitoCalTaskListOf as TaskListView } from "@/components/kitomail/calendar/kito-cal-tasks";
 import { PluginTaskView } from "@/components/plugins/plugin-task-view";
 import { TASKS_LOAD_ERROR } from "@/stores/task-store";
 import { CalendarOwnersContext } from "@/hooks/use-reply-emails";
@@ -43,13 +41,16 @@ function CalendarTaskList({ page }: { page: CalendarPage }) {
   const { writableTaskCalendars } = page.create;
   const { displayCalendars, pluginTaskView, listedTaskIds } = page.visible;
   const { deleteAsk } = page.editors;
+  // kitomail: none on the phone, a sheet asks there (calendar-dialogs.tsx).
+  const rowQuestion = questionAt(page, "task", "row", "px-4");
   const taskList = (
     <TaskListView
+      isMobile={isMobile}
       tasks={taskStore.tasks}
       calendars={displayCalendars}
       filter={taskStore.filter}
       {...taskMenuActions(page, page.tasks.askDeleteTaskInRow)}
-      asking={deleteAsk?.at === "row" ? { taskId: deleteAsk.task.id, question: questionAt(page, "task", "row", "px-4"), onGone: () => page.editors.setDeleteAsk((ask) => (ask?.at === "row" ? null : ask)) } : null}
+      asking={deleteAsk?.at === "row" && rowQuestion ? { taskId: deleteAsk.task.id, question: rowQuestion, onGone: () => page.editors.setDeleteAsk((ask) => (ask?.at === "row" ? null : ask)) } : null}
       onQuickCreate={(title, due) => {
         // Into the first task-only list, else the default calendar,
         // else the first the user may write to (pim-8).
@@ -150,7 +151,7 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
     selectedEventId,
     onMoveEvent: handleMoveEvent,
   };
-  const timed = { ...grid, timeFormat, onCreateAtTime: handleGridCreate, revealAt };
+  const timed = { ...grid, timeFormat, onCreateAtTime: handleGridCreate, revealAt, onJump: jumpTo };
   switch (normalizedViewMode) {
     case "month":
       return (
@@ -160,6 +161,8 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
           onOpenDay={handleOpenDay}
           onCreateAllDay={canCreateEvents ? handleGridCreateAllDay : undefined}
           onCreateRange={canCreateEvents ? handleGridCreateDays : undefined}
+          onCreateAtTime={canCreateEvents ? handleGridCreate : undefined}
+          onJump={jumpTo}
           recentEventId={justSaved?.id ?? null}
           highlightEventId={justSaved?.marked ? justSaved.id : null}
         />
@@ -187,6 +190,10 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
           layout={isMobile ? "phone" : "list"}
           weekStartsOn={weekStartsOn}
           onPickDay={jumpTo}
+          isMobile={isMobile}
+          selectedDate={selectedDate}
+          onJump={jumpTo}
+          onCreateAtTime={canCreateEvents ? handleGridCreate : undefined}
         />
       );
     case "team-week":
@@ -199,7 +206,7 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
 }
 
 export function CalendarView({ page }: { page: CalendarPage }) {
-  const { tasksSurface, t, tSidebar } = page.shell;
+  const { tasksSurface, t, tSidebar, isMobile } = page.shell;
   const { events, isLoading, isLoadingEvents, eventsLoadError, calendars } = page.data;
   const { normalizedViewMode } = page.mode;
   const taskMenu = useTaskMenu(page.data.taskStore.tasks, taskMenuActions(page, page.tasks.askDeleteTaskFromGrid));
@@ -212,7 +219,7 @@ export function CalendarView({ page }: { page: CalendarPage }) {
     const skeletonText = calendarSkeletonText(t);
     const tasksText = tasksSurface ? tasksSkeletonText(t, tSidebar) : undefined;
     if (tasksSurface) return <TasksListSkeleton label={t("status.loading_calendars")} text={tasksText} />;
-    return <CalendarViewSkeleton view={normalizedViewMode} label={t("status.loading_calendars")} text={skeletonText} />;
+    return <CalendarViewSkeleton isMobile={isMobile} view={normalizedViewMode} label={t("status.loading_calendars")} text={skeletonText} />;
   }
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">

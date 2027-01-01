@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarToolbar } from "@/components/calendar/calendar-toolbar";
+import { useMemo } from "react";
+import { KitoCalToolbar as CalendarToolbar } from "@/components/kitomail/calendar/kito-cal-toolbar";
 import { PluginActions, PluginMenuSection } from "@/components/plugins/plugin-actions";
 import { CalendarSearchField } from "@/components/calendar/calendar-search";
 import { IS_DESKTOP_BUILD } from "@/lib/desktop/flag";
@@ -10,6 +11,8 @@ import { openAdminConsole } from "@/lib/admin/open-console";
 import { requestPrint } from "@/stores/print-store";
 import type { CalendarPage } from "@/components/calendar/use-calendar-page";
 import { isTeamView } from "@/lib/team-availability";
+import { BIRTHDAY_CALENDAR_ID } from "@/lib/birthday-calendar";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 export function CalendarPageToolbar({ page }: { page: CalendarPage }) {
   const { tasksSurface, printOff, appName, setBookingOpen, demoMode, meetingPollsEnabled,
@@ -25,9 +28,11 @@ export function CalendarPageToolbar({ page }: { page: CalendarPage }) {
   const { refreshCalendar } = page.refresh;
   const { openCreateForView, createLabel } = page.create;
   const { leaveSearch } = page.commands;
-  const { taskPluginContext } = page.visible;
+  const { taskPluginContext, searchResults, allCalendars, shownCalendarIds, toggleShownCalendar } = page.visible;
+  // kitomail: the calendars the phone's "My calendars" lists; birthdays are switched in the sidebar.
+  const listed = useMemo(() => allCalendars.filter((c) => c.id !== BIRTHDAY_CALENDAR_ID), [allCalendars]);
   const { sidePanel } = page.answers;
-  const schedulingShown = !IS_DESKTOP_BUILD && !IS_LITE && !demoMode && !tasksSurface && pollSlot !== undefined;
+  const schedulingShown = KITOMAIL_FEATURES.scheduling && !IS_DESKTOP_BUILD && !IS_LITE && !demoMode && !tasksSurface && pollSlot !== undefined;
   const openSchedulingSettings = canTurnOnScheduling
     ? () => openAdminConsole(`${adminPath('settings')}#scheduling`) : undefined;
   return (
@@ -85,6 +90,10 @@ export function CalendarPageToolbar({ page }: { page: CalendarPage }) {
       ) : null}
       onCloseSearch={leaveSearch}
       panelToggle={sidePanel.toggle}
+      found={!!searchResults && normalizedViewMode !== "tasks"}
+      calendars={listed}
+      selectedCalendarIds={shownCalendarIds}
+      onToggleVisibility={toggleShownCalendar}
     />
   );
 }

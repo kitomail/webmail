@@ -1,4 +1,5 @@
 import { ArrowLeft, LogOut, MoreVertical, Search } from "@/components/icons";
+import { KITO_PHONE_TAB_ICONS } from "@/components/settings/kito-phone-tab-icons";
 import { SETTINGS_NAV_GROUPS, SETTINGS_TAB_ICONS } from "@/components/settings/settings-tab-icons";
 import type { SettingsSearchTab } from "@/lib/settings-search";
 import { cn } from "@/lib/cn";
@@ -69,7 +70,7 @@ function PageRows({ phone }: { phone?: boolean }) {
       {tabs.map((tab) => (
         <SidebarRowSkeleton
           key={tab}
-          icon={SETTINGS_TAB_ICONS[tab]}
+          icon={(phone ? KITO_PHONE_TAB_ICONS : SETTINGS_TAB_ICONS)[tab]}
           // The open page, from data-boot-settings-tab (app/boot-skeleton.css).
           tab={phone ? undefined : tab}
           className={cn("text-muted-foreground", !phone && "boot-settings-active:bg-primary/12 boot-settings-active:text-foreground", OPTIONAL[tab])}
@@ -165,7 +166,7 @@ function PhoneHeader({ list }: { list: boolean }) {
       </span>
       <Line className="text-base" bar="h-3.5" w={list ? "5rem" : "7rem"} />
       <span className="flex items-center gap-1 flex-shrink-0 ms-auto">
-        <span className="grid place-items-center h-11 w-11">
+        <span data-sk-head-menu="" className="grid place-items-center h-11 w-11">
           <MoreVertical className="w-5 h-5" />
         </span>
         <span className="flex items-center justify-center w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11">

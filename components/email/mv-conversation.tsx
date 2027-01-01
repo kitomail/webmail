@@ -5,7 +5,10 @@ import { Fragment, useState, useEffect, useMemo, useRef } from "react";
 import { Email, ContactCard } from "@/lib/jmap/types";
 import { ConversationMessageMenu, useConversationMessageSource } from "./conversation-message-menu";
 import { EmailSourceView } from "./email-source-view";
+import { KitoSourceSheet } from "./kito-source-sheet";
 import { useSourceView } from "@/hooks/use-source-view";
+import { KITO_DESIGN_MIZU, useKitoDesign } from "@/hooks/use-kito-design";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { CONVERSATION_MESSAGE_ATTR, printConversationMessage, printLabels } from "./conversation-print";
 import { Avatar } from "@/components/ui/avatar";
 import { type MessageActionKey } from "./message-actions";
@@ -234,6 +237,9 @@ export function MvExpandedConversationCard({
   const t = useTranslations('email_viewer');
   const keyTip = useKeyTip();
   const tSidebar = useTranslations('sidebar');
+  // kitomail (r7m, 23.12.2026, variant B): on the phone with Mizu it reads like the open message.
+  const likeOpenMessage = useKitoDesign() === KITO_DESIGN_MIZU && !!compact;
+  const kitoPhone = useKitoPhone();
   const externalContent = useConversationExternalContent();
   // A plugin may show another sender than From (onSenderResolve, #633).
   const pluginSender = usePluginSender(email);
@@ -276,7 +282,7 @@ export function MvExpandedConversationCard({
   return (
     // Focusable by a click (tabIndex -1), so Ctrl+P and File > Print know
     // which message of the conversation the user is in.
-    <div className="border-t border-border outline-none" data-mv-conversation-expanded="" data-email-id={email.id} {...{ [CONVERSATION_MESSAGE_ATTR]: email.id }} tabIndex={-1}>
+    <div className="border-t border-border outline-none" data-mv-conversation-expanded="" data-kito-like-open={likeOpenMessage ? "" : undefined} data-email-id={email.id} {...{ [CONVERSATION_MESSAGE_ATTR]: email.id }} tabIndex={-1}>
       <div
         role="button"
         tabIndex={0}
@@ -296,16 +302,16 @@ export function MvExpandedConversationCard({
         {...drag}
         data-mv-conversation-header=""
         data-plugin-list-avoid=""
-        className={cn("flex flex-wrap items-start pt-3 pb-2 cursor-pointer", compact ? "gap-3 px-4" : "gap-4 px-6")}
+        className={cn("flex items-start pt-3 pb-2 cursor-pointer", !likeOpenMessage && "flex-wrap", compact ? "gap-3 px-4" : "gap-4 px-6")}
       >
         <Avatar name={sender?.name} email={sender?.email} size="md" className="w-10 h-10 flex-shrink-0" senderWarning={senderWarning} brandDomain={brandDomain} brandExact={brandExact} />
         {/* In a narrow pane the buttons go under the sender and recipients rather than squeezing them. */}
-        <span className="flex-[1_1_12rem] min-w-0">
-          <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className={cn("min-w-0", likeOpenMessage ? "flex-1" : "flex-[1_1_12rem]")}>
+          <span className={cn("flex items-baseline gap-x-2", !likeOpenMessage && "flex-wrap")}>
             <SenderNameLine
               className="text-sm font-semibold"
               name={sender?.name || sender?.email || ''}
-              address={sender?.email}
+              address={likeOpenMessage ? null : sender?.email}
               badge={<BrandVerifiedBadge domain={brandDomain} exact={brandExact} />}
             />
             {email.isScheduled && (
@@ -393,7 +399,9 @@ export function MvExpandedConversationCard({
       )}
       <SenderCheckNotice email={email} padding={compact ? "px-4" : "ps-[80px] pe-6"} />
       {noticesWanted && <PluginReaderNotices email={email} padding={compact ? "px-4" : "ps-[80px] pe-6"} />}
-      {sourceShown ? (
+      {/* kitomail: on the phone the source is a sheet over the message, which stays. */}
+      {sourceShown && kitoPhone && <KitoSourceSheet email={email} source={source} onClose={sourceView.close} />}
+      {sourceShown && !kitoPhone ? (
         <EmailSourceView email={email} source={source} onClose={sourceView.close} />
       ) : hasBody ? (
         <ConversationEmailBody
@@ -406,8 +414,9 @@ export function MvExpandedConversationCard({
           trustHeldBack={externalContent.trustHeldBack(email)}
           onDownloadAttachment={onDownloadAttachment}
           blobSource={blobSource}
-          className={cn("pb-4", compact ? "px-4" : "ps-[80px] pe-6")}
+          className={cn(!likeOpenMessage && "pb-4", compact ? "px-4" : "ps-[80px] pe-6")}
           bodyStyle={{ paddingBlock: '0.25rem 0.5rem' }}
+          likeOpenMessage={likeOpenMessage}
           onCard={onCard}
         />
       ) : (

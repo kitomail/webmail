@@ -7,6 +7,7 @@ import { useGlobalSearchStore } from "@/stores/global-search-store";
 import { LazyKeyboardShortcutsModal } from "@/components/lazy-keyboard-shortcuts-modal";
 import { lazyComponent } from "@/lib/lazy-component";
 import { isContextMenuOpen } from "@/components/ui/context-menu";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { COMMAND_PALETTE_OPEN_EVENT, KEYBOARD_SHORTCUTS_OPEN_EVENT } from "@/lib/app-commands";
 import { isEditableEventTarget, isKeyboardLayerOpen, shortcutKey } from "@/lib/keyboard";
 import { isSingleKeyShortcutOff } from "@/lib/single-key-shortcuts";
@@ -24,6 +25,8 @@ const CommandPalette = lazyComponent(() => import("./command-palette-modal").the
 export function CommandPaletteHost() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  // kitomail (10.12.2026): no command palette. The shortcuts help stays here.
+  const paletteEnabled = isAuthenticated && KITOMAIL_FEATURES.commandPalette;
   const open = useGlobalSearchStore((s) => s.isOpen);
   const { openPalette, closePalette, togglePalette } = useGlobalSearchStore.getState();
   const proShell = useSelectedLayoutSegment() === "pro";
@@ -31,7 +34,7 @@ export function CommandPaletteHost() {
   // From inside a field as well, but not when something closer took the key: Ctrl+K in
   // the composer's text is Insert link.
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!paletteEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey) return;
       const key = shortcutKey(event);
@@ -50,12 +53,12 @@ export function CommandPaletteHost() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener(COMMAND_PALETTE_OPEN_EVENT, onOpen);
     };
-  }, [isAuthenticated, proShell, openPalette, togglePalette]);
+  }, [paletteEnabled, proShell, openPalette, togglePalette]);
 
   useEffect(() => {
-    if (!isAuthenticated) closePalette();
+    if (!paletteEnabled) closePalette();
     return closePalette;
-  }, [isAuthenticated, closePalette]);
+  }, [paletteEnabled, closePalette]);
 
   // `?` opens the keyboard shortcuts in every app (R8), on the app's own
   // section. Captured before the apps' own key handlers, so Mail's doesn't
@@ -85,7 +88,7 @@ export function CommandPaletteHost() {
 
   return (
     <>
-      {isAuthenticated && open && <CommandPalette proShell={proShell} onClose={closePalette} onShowShortcuts={() => setShowShortcuts(true)} />}
+      {paletteEnabled && open && <CommandPalette proShell={proShell} onClose={closePalette} onShowShortcuts={() => setShowShortcuts(true)} />}
       <LazyKeyboardShortcutsModal isOpen={showShortcuts} onClose={() => setShowShortcuts(false)} />
     </>
   );

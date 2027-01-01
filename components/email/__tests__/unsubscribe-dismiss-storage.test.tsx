@@ -39,7 +39,7 @@ const email = {
   headers: { 'List-Unsubscribe': '<mailto:unsubscribe@example.com>' }, messageId: 'unsub-1',
 } as unknown as Email;
 
-const offer = (container: HTMLElement) => container.querySelector('[data-mobile-unsubscribe]');
+const offer = (container: HTMLElement) => container.querySelector('[data-testid="unsubscribe-card"]');
 
 beforeEach(() => {
   useSettingsStore.setState({ interfaceLayout: 'default', markAsReadDelay: -1 });
@@ -65,12 +65,12 @@ describe('dismissed unsubscribe offers with storage blocked', () => {
     const notice = offer(container) as HTMLElement;
     expect(notice).not.toBeNull();
 
-    // No login to send the unsubscribe mail from: it fails, and the error is the dismiss button.
+    // No login to send the unsubscribe mail from: it fails, and kitomail's card can be put away.
     fireEvent.click(within(notice).getByText('email_viewer.unsubscribe_banner.button'));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'email_viewer.unsubscribe_banner.confirm_button' }));
     });
-    const dismiss = await screen.findByText('email_viewer.unsubscribe_banner.error');
+    const dismiss = await screen.findByText('email_viewer.unsubscribe_banner.dismiss');
     expect(() => fireEvent.click(dismiss)).not.toThrow();
     expect(offer(container)).toBeNull();
   });
@@ -84,7 +84,7 @@ describe('dismissed unsubscribe offers with storage blocked', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'email_viewer.unsubscribe_banner.confirm_button' }));
     });
-    fireEvent.click(await screen.findByText('email_viewer.unsubscribe_banner.error'));
+    fireEvent.click(await screen.findByText('email_viewer.unsubscribe_banner.dismiss'));
     expect(offer(container)).toBeNull();
     rerender(reader('m2'));
     expect(offer(container)).not.toBeNull();

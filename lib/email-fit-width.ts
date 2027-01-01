@@ -42,6 +42,8 @@ export interface FitOptions {
   enabled?: boolean;
   /** Iframes at least this wide are left at 1:1. */
   viewportMax?: number;
+  /** kitomail (lib/kito-quote-fit.ts): a layout that would get smaller than this stays at 1:1. */
+  minScale?: number;
   /**
    * The reading width is "About 80 characters": the body is held to that
    * column (mailFrameCss), and a layout wider than it is let out.
@@ -57,7 +59,7 @@ export interface FitOptions {
 export function computeFitScale(
   contentWidth: number,
   viewportWidth: number,
-  { viewportMax = FIT_VIEWPORT_MAX }: FitOptions = {},
+  { viewportMax = FIT_VIEWPORT_MAX, minScale = FIT_MIN_SCALE }: FitOptions = {},
 ): number {
   if (!(contentWidth > 0) || !(viewportWidth > 0)) return 1;
   if (viewportWidth > viewportMax) return 1;
@@ -65,7 +67,7 @@ export function computeFitScale(
   // hair over clientWidth on content that visually fits.
   if (contentWidth <= viewportWidth + 1) return 1;
   const scale = viewportWidth / contentWidth;
-  return scale < FIT_MIN_SCALE ? 1 : scale;
+  return scale < minScale ? 1 : scale;
 }
 
 /** Undo a fit, leaving the body laid out at the iframe's own width. */
@@ -75,8 +77,20 @@ function clearFit(body: HTMLElement): void {
   body.style.boxSizing = '';
 }
 
+/**
+ * kitomail (r7m): the edge a frame keeps free left and right of the mail, as padding on <html>
+ * (hooks/use-kito-mail-edge.ts); 0 everywhere else. It stays outside the body, so a mail that
+ * is scaled down keeps it at full size on both sides.
+ */
+function frameEdge(doc: Document): number {
+  const style = doc.defaultView?.getComputedStyle(doc.documentElement);
+  return (parseFloat(style?.paddingLeft ?? '') || 0) + (parseFloat(style?.paddingRight ?? '') || 0);
+}
+
 /** Widest thing in the document. */
 function measureContentWidth(doc: Document): number {
+  // With an edge, <html> is as wide as the frame, edge included: only the body counts.
+  if (frameEdge(doc) > 0) return doc.body.scrollWidth;
   return Math.max(doc.body.scrollWidth, doc.documentElement.scrollWidth);
 }
 
@@ -182,7 +196,7 @@ export function fitEmailBodyWidth(doc: Document, options: FitOptions = {}): numb
   releaseFixedWidthTables(doc);
   if (options.enabled === false) return 1;
 
-  const viewport = doc.documentElement.clientWidth;
+  const viewport = doc.documentElement.clientWidth - frameEdge(doc);
   let content = measureContentWidth(doc);
   let scale = computeFitScale(content, viewport, options);
   if (scale === 1) return 1;

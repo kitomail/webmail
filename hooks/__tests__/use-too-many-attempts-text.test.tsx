@@ -41,6 +41,6 @@ describe('a sign-in refused with 429', () => {
   });
 
   it('says it in German', () => {
-    expect(lineFor('900', 'de')).toBe('Zu viele Anmeldeversuche. Versuchen Sie es in 15 Minuten erneut.');
+    expect(lineFor('900', 'de')).toBe('Zu viele Anmeldeversuche. Versuch es in 15 Minuten erneut.');
   });
 });

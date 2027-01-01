@@ -10,7 +10,7 @@ import { useRouter } from "@/i18n/navigation";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { PluginSidebarSections } from "@/components/plugins/plugin-sidebar-sections";
 import { Button } from "@/components/ui/button";
-import { Star, Trash2, ChevronDown, ChevronUp, FolderSync, X, PenSquare, Plus, MoreVertical, Search, PanelLeftOpen, PanelLeftClose, CursorText, Settings } from "@/components/icons";
+import { Star, Trash2, ChevronDown, ChevronUp, FolderSync, X, Plus, MoreVertical, Search, PanelLeftOpen, PanelLeftClose, Pencil, Settings } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { buildMailboxTree, MailboxNode } from "@/lib/mailbox-tree";
 import { FolderRowsSkeleton } from "@/components/boot-skeleton/mail-skeleton";
@@ -30,6 +30,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import type { SavedSearch } from "@/lib/jmap/search-utils";
 import { MailboxContextMenu } from "./mailbox-context-menu";
+import { KitoDrawerHead, KitoDrawerFoot } from "./kito-drawer-head";
+import { kitoDrawerName } from "@/lib/kito-drawer-name";
 import { useAccountStore } from '@/stores/account-store';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { canDropFolderOnTarget, FOLDER_DRAG_THRESHOLD_PX, FOLDER_MOVE_DRAG_MIME } from '@/lib/folder-tree-dnd';
@@ -52,6 +54,7 @@ import { useEmailStore } from "@/stores/email-store";
 import { toast } from "@/stores/toast-store";
 import { AccountSwitcher } from "./account-switcher";
 import { isAllAccountsMailbox, useAllAccountsReachable } from "@/hooks/use-all-accounts";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useIsEmbedded } from "@/hooks/use-is-embedded";
 import { usePaneId } from "@/hooks/use-pane-context";
 import { FolderTabMenuContext, openFolderInTab, type FolderRef } from "@/components/layout/sidebar/folder-tabs";
@@ -304,7 +307,9 @@ function SidebarImpl({
   const hiddenSharedMailAccounts = useSettingsStore(s => s.hiddenSharedMailAccounts);
   const sharedMailAccountOrder = useSettingsStore(s => s.sharedMailAccountOrder);
   // Mountain View draws its navigation icons in the text colour.
-  const colorfulSidebarIcons = useSettingsStore(s => s.colorfulSidebarIcons) && !mvShell;
+  // kitomail (decided 08.12.2026): no coloured folder icons anywhere; blue, red and green
+  // are not kitomail colours. The setting stays but has no effect.
+  const colorfulSidebarIcons = false;
   const tagCounts = useEmailStore(s => s.tagCounts);
   const accounts = useAccountStore(s => s.accounts);
   const connectedAccounts = accounts.filter(a => a.isConnected);
@@ -338,7 +343,9 @@ function SidebarImpl({
   // of the account's own, and they are no longer a block above the account's.
   // Mountain View has its own merged inbox in its account popover, and the
   // Pro panes list every account side by side.
-  const allAccountsChoice = useAllAccountsReachable() && !mvShell && !multiAccountMode;
+  // kitomail: on the phone the merged folders stay a block of their own above the account's.
+  const kitoPhone = useKitoPhone();
+  const allAccountsChoice = useAllAccountsReachable() && !mvShell && !multiAccountMode && !kitoPhone;
   const allAccountsView = allAccountsChoice && !selectedKeyword && isAllAccountsMailbox(selectedMailbox);
   // While the other logins are still reconnecting after a load, the unified
   // counts cover only the ones already back: say how many, so a partial total
@@ -989,6 +996,7 @@ function SidebarImpl({
       data-side-pane={mvShell ? undefined : ""}
       data-folder-rail-labels={railLabels ? "" : undefined}
       data-mv-rail-peek={hoverExpanded && mvShell ? "" : undefined}
+      data-kito-drawer={isDrawer && !isEmbedded && !mvShell ? "" : undefined}
       data-folder-peek={isFolderDrawer ? "" : undefined}
       data-folder-drawer={isFolderDrawer ? "" : undefined}
       data-window-drawer={isFolderDrawer && !isEmbedded ? "" : undefined}
@@ -1021,7 +1029,14 @@ function SidebarImpl({
     >
       {/* Header - hidden in the Pro shell, which owns its own chrome and
           would otherwise render an empty strip (no collapse, no switcher). */}
-      {!isEmbedded && !mvShell && (
+      {/* kitomail: the phone's drawer has its own head (logo, login, X). */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerHead
+          login={kitoDrawerName(activeAccountEntry)}
+          onClose={onSidebarClose}
+        />
+      )}
+      {!isEmbedded && !mvShell && !isDrawer && (
         // Border lives on the wrapper (outside the h-14 box) so the bar's total
         // height matches the search/reply toolbars, which border-b their wrapper too.
         <div className="border-b border-border" data-sidebar-head="">
@@ -1083,7 +1098,7 @@ function SidebarImpl({
             title={t("compose_hint")}
             aria-label={t("compose")}
           >
-            <PenSquare className="w-6 h-6 flex-shrink-0" />
+            <Pencil className="w-6 h-6 flex-shrink-0" />
             {!isCollapsed && <span className="min-w-0 truncate text-sm font-medium">{t("compose")}</span>}
           </button>
         </div>
@@ -1376,16 +1391,19 @@ function SidebarImpl({
                     <Plus className="w-5 h-5" />
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={openOrganizeSettings}
-                  className="grid place-items-center w-8 h-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-[var(--mv-nav-hover)] transition-colors"
-                  title={t("settings")}
-                  aria-label={t("settings")}
-                  data-testid="mv-labels-settings"
-                >
-                  <Settings className="w-4 h-4" />
-                </button>
+                {/* kitomail: not in the phone's drawer, which has Settings in the bar below. */}
+                {!kitoPhone && (
+                  <button
+                    type="button"
+                    onClick={openOrganizeSettings}
+                    className="grid place-items-center w-8 h-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-[var(--mv-nav-hover)] transition-colors"
+                    title={t("settings")}
+                    aria-label={t("settings")}
+                    data-testid="mv-labels-settings"
+                  >
+                    <Settings className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
             {newRootFolderField(folderNaming)}
@@ -1420,6 +1438,7 @@ function SidebarImpl({
               <InlineNameField
                 key={search.id}
                 label={tSaved("rename")}
+                sheet={{ title: tSaved("rename"), confirmText: tSaved("rename") }}
                 placeholder={tSaved("name")}
                 defaultValue={search.name}
                 onSave={(name) => onRenameSavedSearch?.(search, name)}
@@ -1457,7 +1476,7 @@ function SidebarImpl({
               position={savedSearchMenu.contextMenu.position}
               onClose={savedSearchMenu.closeContextMenu}
             >
-              <ContextMenuItem icon={CursorText} label={tSaved("rename_item")} onClick={() => runSavedSearchAction("rename")} />
+              <ContextMenuItem icon={Pencil} label={tSaved("rename_item")} onClick={() => runSavedSearchAction("rename")} />
               <ContextMenuSeparator />
               <ContextMenuItem icon={Trash2} label={tSaved("delete")} destructive onClick={() => runSavedSearchAction("delete")} />
             </ContextMenu>
@@ -1467,6 +1486,11 @@ function SidebarImpl({
         {!isCollapsed && <PluginSlot name="sidebar-widget" className="border-t border-border" />}
       </nav>
       </RailLabelsContext.Provider>
+
+      {/* kitomail: the build at the drawer's foot, a link to Settings > About. */}
+      {!isEmbedded && !mvShell && isDrawer && (
+        <KitoDrawerFoot onOpenAbout={() => { onSidebarClose?.(); router.push(buildSettingsPath('about')); }} />
+      )}
 
       {/* Folded: the whole tree, subfolders included, one click away (p2-9). */}
       {isCollapsed && !mvShell && (

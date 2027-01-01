@@ -10,7 +10,8 @@ import {
   Puzzle,
   Settings,
   Shield,
-  Calendar, ListCheck, Users, Filter, Folder,
+  ListCheck, Users, Folder,
+  CalendarEvent, SlidersHorizontal,
 } from "@/components/icons";
 import { NamedIcon } from "@/components/icons/use-named-icon";
 import type { AppIcon as AppIconType } from "@/components/icons";
@@ -19,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useAccountStore } from "@/stores/account-store";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { toUnicodeEmail } from "@/lib/idn";
 import { useConfig } from "@/hooks/use-config";
 import { usePolicyStore } from "@/stores/policy-store";
@@ -166,7 +168,7 @@ export function MvTopBar({
   const activeAccount = accounts.length > 1 && !spansAccounts && browsedAccountLabel === undefined
     ? accounts.find((a) => a.id === activeAccountId)
     : undefined;
-  const accountAddress = accounts.length > 1 && !spansAccounts
+  const accountAddress = KITOMAIL_FEATURES.topBarAccount && accounts.length > 1 && !spansAccounts
     ? (browsedAccountLabel !== undefined
       ? (browsedAccountLabel ? toUnicodeEmail(browsedAccountLabel) : "")
       : (activeAccount ? toUnicodeEmail(activeAccount.email || activeAccount.username) : ""))
@@ -210,7 +212,7 @@ export function MvTopBar({
   const apps: Array<{ id: string; icon: AppIconType; label: string; href: string }> = [
     { id: "mail", icon: Mail, label: t("mail"), href: "/" },
     ...(supportsCalendar && calendarEnabled
-      ? [{ id: "calendar", icon: Calendar, label: t("calendar"), href: "/calendar" }]
+      ? [{ id: "calendar", icon: CalendarEvent, label: t("calendar"), href: "/calendar" }]
       : []),
     ...(supportsCalendar && calendarEnabled && tasksAppShown
       ? [{ id: "tasks", icon: ListCheck, label: t("tasks"), href: "/tasks" }]
@@ -339,7 +341,7 @@ export function MvTopBar({
             title={tSearch("toggle_filters")}
             aria-label={tSearch("toggle_filters")}
           >
-            <Filter className="w-5 h-5" />
+            <SlidersHorizontal className="w-5 h-5" />
             {!search.filtersOpen && search.activeFilterCount > 0 && (
               <span className="absolute top-1.5 end-1.5 grid place-items-center w-4 h-4 text-3xs font-bold rounded-full bg-primary text-primary-foreground">
                 {search.activeFilterCount}

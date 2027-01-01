@@ -66,6 +66,6 @@ describe('the reasons why others were not told', () => {
     const { result } = renderHook(() => useCalendarErrorMessage(), { wrapper });
     const refused = new SchedulingDeniedError('x', true, { code: 'tooMany', limit: 100, told: ['ben@example.org'], description: 'x' });
     expect(result.current(refused, 'Termin konnte nicht gespeichert werden'))
-      .toBe('Termin konnte nicht gespeichert werden. Einladungen gehen an höchstens 100 Personen pro Stunde. Versuchen Sie es später erneut. Die Nachricht ging bereits an ben@example.org.');
+      .toBe('Termin konnte nicht gespeichert werden. Einladungen gehen an höchstens 100 Personen pro Stunde. Versuch es später erneut. Die Nachricht ging bereits an ben@example.org.');
   });
 });

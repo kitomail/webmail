@@ -1,32 +1,32 @@
 import {
-  AlarmSnooze,
+  AlertTriangle,
   Archive,
+  Ban,
+  BellOff,
   CalendarClock,
-  FilePen,
+  File,
   Inbox,
-  LabelImportant,
   NotebookPen,
   Send,
-  ShieldAlert,
   Star,
   Trash2,
   Users,
   type AppIcon,
 } from "@/components/icons";
 
-/** The icon of each JMAP mailbox role, as the folder list shows it. */
+/** The icon of each JMAP mailbox role, as the folder list shows it (kitomail: those of the Style Guide, on every screen). */
 const ROLE_ICONS: Record<string, AppIcon> = {
   inbox: Inbox,
   sent: Send,
-  drafts: FilePen,
+  drafts: File,
   trash: Trash2,
-  junk: ShieldAlert,
+  junk: Ban,
   archive: Archive,
   shared: Users,
-  important: LabelImportant,
+  important: AlertTriangle,
   memos: NotebookPen,
   scheduled: CalendarClock,
-  snoozed: AlarmSnooze,
+  snoozed: BellOff,
   flagged: Star,
 };
 

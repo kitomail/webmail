@@ -5,7 +5,8 @@ import { useTranslations } from "next-intl";
 import { Check, X } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { nameSelectionRange } from "@/components/ui/prompt-dialog";
+import { PromptDialog, nameSelectionRange } from "@/components/ui/prompt-dialog";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { firstStrongDirection } from "@/lib/bidi";
 import { cn } from "@/lib/cn";
 import { toast } from "@/stores/toast-store";
@@ -39,6 +40,8 @@ export interface InlineNameFieldProps {
   returnFocusTo?: () => HTMLElement | null | undefined;
   className?: string;
   testId?: string;
+  /** kitomail: the head, the line under it and the check mark's name of the phone's sheet. Default: `label`. */
+  sheet?: { title: string; message?: string; confirmText?: string };
 }
 
 /**
@@ -50,8 +53,42 @@ export interface InlineNameFieldProps {
  * ```tsx
  * {creating && <InlineNameField label={…} validate={…} onSave={create} onClose={() => setCreating(false)} />}
  * ```
+ *
+ * kitomail (30.12.2026): on the phone every name is typed in the sheet of the Style Guide
+ * ("Formular-Blatt"), wherever Bulwark puts the field into the list.
  */
-export function InlineNameField({
+export function InlineNameField(props: InlineNameFieldProps) {
+  return useKitoPhone() ? <KitoNameSheet {...props} /> : <NameFieldInPlace {...props} />;
+}
+
+function KitoNameSheet({ label, defaultValue = "", placeholder, validate, onSave, onClose, selectBaseName, suffix = "", sheet }: InlineNameFieldProps) {
+  const before = defaultValue.trim();
+  const save = async (name: string) => {
+    if (name === before) return;
+    const reason = await onSave(name);
+    if (reason) toast.error(reason);
+  };
+  // The sheet stands in the row it is about, which opens on a tap: its taps stay its own.
+  return (
+    <div className="contents" onClick={(e) => e.stopPropagation()}>
+      <PromptDialog
+        isOpen
+        title={sheet?.title ?? label}
+        message={sheet?.message}
+        confirmText={sheet?.confirmText}
+        placeholder={placeholder}
+        defaultValue={defaultValue}
+        validate={validate && ((name) => (name === before + suffix ? null : validate(name)))}
+        selectBaseName={selectBaseName}
+        suffix={suffix}
+        onSubmit={(name) => void save(name)}
+        onClose={onClose}
+      />
+    </div>
+  );
+}
+
+function NameFieldInPlace({
   label, defaultValue = "", placeholder, validate, onSave, onClose, selectBaseName = false, suffix = "", saveElsewhere = true,
   icon, indent, returnFocusTo, className, testId,
 }: InlineNameFieldProps) {

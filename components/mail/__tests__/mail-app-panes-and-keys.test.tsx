@@ -150,6 +150,8 @@ beforeEach(() => {
   useSettingsStore.setState({
     enableUnifiedMailbox: false, interfaceLayout: 'default', mailLayout: 'split', disableThreading: true,
     singleKeyShortcuts: true, markAsReadDelay: -1, clearSearchOnFolderChange: false, proInterface: false,
+    // kitomail asks before a bulk delete (KITOMAIL_FEATURES.bulkDeleteAsks); these keys are tested without.
+    confirmBulkDelete: false,
   } as never);
   useUIStore.setState({ activeView: 'list', sidebarOpen: false });
   toggleStar = vi.fn().mockResolvedValue(true);
@@ -246,18 +248,18 @@ describe('panes on a phone', () => {
     await waitFor(() => expect(deleteEmail).toHaveBeenCalledWith(client, 'm2', false, expect.any(String)));
   });
 
-  it('clears the conversation when closing Reply with X on a phone, so Delete does not target a hidden or mismatched mail', async () => {
+  // kitomail (r8h): X goes back to what was answered, where Bulwark goes to the list. What is
+  // selected is then on screen, so a key never means a hidden mail.
+  it('shows the conversation again when Reply is closed with X on a phone, and another message after that alone', async () => {
     render(<MailApp />);
     await ready();
     const m1 = await openThread('m1');
     await act(async () => { await (seen.conversation!.onReply as (e: Email) => Promise<void>)(m1); });
     await screen.findByTestId('composer');
 
-    // Close the composer with X: returns to the list with nothing open behind it.
     act(() => { (seen.composer!.onClose as () => void)(); });
-    expect(pane()).toBe('list');
-    await press('Delete');
-    expect(deleteEmail).not.toHaveBeenCalled();
+    expect(pane()).toBe('viewer');
+    expect(await screen.findByTestId('thread')).toBeInTheDocument();
 
     // Now open single message m2: reader must show m2 (not old conversation m1).
     await open('m2');

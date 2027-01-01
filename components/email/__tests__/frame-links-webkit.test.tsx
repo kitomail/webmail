@@ -6,6 +6,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, within } from '@testing-library/react';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, readerLinkStatus: true } };
+});
+
 const t = Object.assign((k: string) => k, { raw: (k: string) => k, rich: (k: string) => k });
 vi.mock('next-intl', () => ({
   useTranslations: () => t,

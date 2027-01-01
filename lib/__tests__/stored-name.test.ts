@@ -10,6 +10,8 @@ import { resetLocalStoreForTests } from '@/lib/shared-store/local';
 
 // The name settings, connected accounts, the account list and devices are filed
 // under, through the real routes and files; only the mail server is made up.
+// kitomail (29.12.2026): settings and devices go by the main address the mail
+// server names now (lib/kito-settings-account.ts), and settings never move.
 
 vi.mock('@/lib/auth/session-secret', () => ({ getSessionSecret: () => 's'.repeat(64), hasSessionSecret: () => true }));
 const warned = vi.hoisted(() => [] as string[]);
@@ -111,7 +113,6 @@ async function under(name: string) {
   };
 }
 const of = (name: string) => ({ settings: name, account: `of ${name}` });
-const NOTHING = { settings: undefined, account: undefined };
 
 beforeEach(() => {
   dir = mkdtempSync(path.join(tmpdir(), 'bw-stored-name-'));
@@ -155,7 +156,9 @@ describe('a token sign-in under one of the account\'s addresses', () => {
     await keep('asmith');
     await signIn('team@example.org');
     mail.up = false;
-    expect((await settings('team@example.org')).settings).toEqual({ of: 'asmith' });
+    expect((await accounts()).labels).toEqual(['of asmith']);
+    // kitomail: settings ask the server, whose main address may have changed.
+    expect((await settings('team@example.org')).status).toBe(503);
   });
 });
 
@@ -205,8 +208,10 @@ describe('a cookie from before the update', () => {
     await oldCookie('team@example.org');
     expect((await settings('team@example.org')).settings).toEqual({ of: 'asmith' });
     expect((await accounts()).labels).toEqual(['of asmith']);
-    // Asked once, and remembered for this credential only.
-    expect(mail.asked).toBe(1);
+    // Asked once each (kitomail: settings ask for themselves), and remembered for this credential only.
+    expect((await settings('team@example.org')).settings).toEqual({ of: 'asmith' });
+    expect((await accounts()).labels).toEqual(['of asmith']);
+    expect(mail.asked).toBe(2);
     mail.user = 'other';
     await oldCookie('team@example.org', `${token}x`);
     expect((await settings('team@example.org')).settings).toBeNull();
@@ -225,24 +230,24 @@ describe('a cookie from before the update', () => {
 });
 
 describe('a password sign-in', () => {
-  it.each([['an alias', 'sales@example.org'], ['a short name', 'alice'], ['another spelling', 'Alice@Example.org']])('with %s takes what lies under it to the server\'s name, once', async (_what, typed) => {
+  it.each([['an alias', 'sales@example.org'], ['a short name', 'alice'], ['another spelling', 'Alice@Example.org']])('with %s takes the connected accounts under it to the server\'s name, once, and leaves settings', async (_what, typed) => {
     mail.user = 'alice@example.org';
     await keep(typed);
     await signIn(typed, password(typed));
-    expect((await settings(typed)).settings).toEqual({ of: typed });
+    expect((await settings(typed)).settings).toBeNull();
     expect(await accounts()).toEqual({ status: 200, labels: [`of ${typed}`], renamed: undefined });
-    expect(await under('alice@example.org')).toEqual(of(typed));
-    expect(await under(typed)).toEqual(NOTHING);
+    expect(await under('alice@example.org')).toEqual({ ...of(typed), settings: undefined });
+    expect(await under(typed)).toEqual({ settings: typed, account: undefined });
   });
 
-  it('skips what can\'t be read, and takes what lies under another name', async () => {
+  it('leaves what lies under the server\'s spelling of the main address, read or not', async () => {
     mail.user = 'Alice@example.org';
-    await keep('alice');
     const { getSettingsDir, settingsId } = await import('@/lib/settings-sync');
+    await keep('alice@example.org');
     const unreadable = path.join(getSettingsDir(), `${settingsId('Alice@example.org', SERVER)}.enc`);
     writeFileSync(unreadable, Buffer.alloc(80, 7));
     await signIn('alice', password('alice'));
-    expect((await settings('alice')).settings).toEqual({ of: 'alice' });
+    expect((await settings('alice')).settings).toEqual({ of: 'alice@example.org' });
     expect(readFileSync(unreadable)).toEqual(Buffer.alloc(80, 7));
   });
 
@@ -252,16 +257,15 @@ describe('a password sign-in', () => {
     await signIn('alice', password('alice'));
     const answers = await Promise.all([settings('alice'), settings('alice'), accounts(), accounts()]);
     expect(answers.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
-    expect(await under('alice@example.org')).toEqual(of('alice'));
-    expect(await under('alice')).toEqual(NOTHING);
+    expect(await under('alice@example.org')).toEqual({ ...of('alice'), settings: undefined });
+    expect(await under('alice')).toEqual({ settings: 'alice', account: undefined });
   });
 
-  it('finds the settings of a server address written with a slash at its end', async () => {
+  it('finds the settings when the page writes the server address with a slash at its end', async () => {
     mail.user = 'alice@example.org';
-    const { updateUserSettings } = await import('@/lib/settings-sync');
-    await updateUserSettings('alice', `${SERVER}/`, () => ({ of: 'alice' }));
+    await keep('alice@example.org');
     await signIn('alice', password('alice'));
-    expect((await settings('alice', `${SERVER}/`)).settings).toEqual({ of: 'alice' });
+    expect((await settings('alice', `${SERVER}/`)).settings).toEqual({ of: 'alice@example.org' });
   });
 
   it('never overwrites what is there already, and leaves the other where it is', async () => {
@@ -284,14 +288,16 @@ describe('a password sign-in', () => {
 });
 
 describe('one spelling per name', () => {
-  it('is one place for every spelling, and a token\'s earlier one comes along', async () => {
+  it('is one place for every spelling, and a token\'s earlier connected accounts come along', async () => {
     mail.user = 'Alice@example.org';
     await keep('ALICE@example.org');
     await signIn('ALICE@example.org');
-    expect((await settings('ALICE@example.org')).settings).toEqual({ of: 'ALICE@example.org' });
+    expect((await accounts()).labels).toEqual(['of ALICE@example.org']);
+    expect(await saveSettings('ALICE@example.org', { of: 'alice' })).toBe(200);
     mail.user = 'alice@example.org';
     await signIn('alice@example.org', `${token}b`);
-    expect((await settings('alice@example.org')).settings).toEqual({ of: 'ALICE@example.org' });
+    expect((await settings('alice@example.org')).settings).toEqual({ of: 'alice' });
+    expect((await accounts()).labels).toEqual(['of ALICE@example.org']);
   });
 
   it('takes over nothing for a token that names no domain: another john can have signed in with it', async () => {
@@ -350,7 +356,9 @@ describe('a support sign-in', () => {
     await keep('alice@example.org');
     await keep('alice@example.org%master');
     await oldCookie('alice@example.org%master', password('alice@example.org%master'));
-    expect((await settings('alice@example.org%master')).settings).toEqual({ of: 'alice@example.org%master' });
+    expect((await settings('alice@example.org%master')).status).toBe(403);
+    expect(await saveSettings('alice@example.org%master', { of: 'support' })).toBe(403);
+    expect((await register()).status).toBe(401);
     expect((await accounts()).labels).toEqual(['of alice@example.org%master']);
 
     // A hand-off names the mailbox; under an alias it reached nothing of the target's either.
@@ -358,8 +366,11 @@ describe('a support sign-in', () => {
     const handoff = password('sales@example.org');
     await rememberSupportCredential(handoff);
     await oldCookie('sales@example.org', handoff);
-    expect((await settings('sales@example.org')).settings).toBeNull();
+    expect((await settings('sales@example.org')).status).toBe(403);
+    expect(await saveSettings('sales@example.org', { of: 'support' })).toBe(403);
+    expect((await register()).status).toBe(401);
     expect((await accounts()).labels).toEqual([]);
+    expect((await under('alice@example.org')).settings).toBe('alice@example.org');
   });
 });
 
@@ -367,19 +378,19 @@ describe('a mail server that names no user', () => {
   it('keeps nothing for a token, and says so once', async () => {
     mail.addresses = ['alice@example.org'];
     await signIn('alice@example.org');
-    expect((await settings('alice@example.org')).status).toBe(404);
-    expect(await saveSettings('alice@example.org', { of: 'x' })).toBe(404);
+    expect((await settings('alice@example.org')).status).toBe(503);
+    expect(await saveSettings('alice@example.org', { of: 'x' })).toBe(503);
     expect(await accounts()).toEqual({ status: 200, labels: [], renamed: undefined });
     expect((await archive('alice@example.org')).status).toBe(404);
-    expect(await register()).toEqual({ status: 200, wipe: null });
+    expect((await register()).status).toBe(503);
     expect(readdirSync(dir)).toEqual([]);
     expect(warned.filter((text) => text.includes('names no user'))).toHaveLength(1);
   });
 
-  it('keeps a password sign-in\'s things under the typed name', async () => {
+  it('keeps a password sign-in\'s connected accounts under the typed name, and no settings', async () => {
     await keep('alice@example.org');
     await signIn('alice@example.org', password('alice@example.org'));
-    expect((await settings('alice@example.org')).settings).toEqual({ of: 'alice@example.org' });
+    expect((await settings('alice@example.org')).status).toBe(503);
     expect((await accounts()).labels).toEqual(['of alice@example.org']);
   });
 });

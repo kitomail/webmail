@@ -5,6 +5,7 @@ const apiFetch = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/browser-navigation', () => ({ apiFetch }));
 
 import { readLocalSettingStamps } from '../settings-sync';
+import { onSettingsLoadSettled } from '../settings-owner';
 import { useSettingsStore } from '../settings-store';
 import { useTemplateStore } from '../template-store';
 import { useCalendarStore } from '../calendar-store';
@@ -242,6 +243,182 @@ describe('template push after a server load', () => {
     addLocal();
 
     expect(await login()).toHaveLength(0);
+  });
+});
+
+// kitomail (28.12.2026): signing in to a second account in the same browser. Sync
+// stood on the first one until enableSync, after the second one's settings were in.
+describe('a second account in the same browser', () => {
+  const SERVER = 'https://mail.example.com';
+  type Blob = Record<string, unknown>;
+  let files: Record<string, Blob | null>;
+  let pushed: Array<{ username: string; settings: Blob }>;
+  let refuse: string | null;
+
+  beforeEach(() => {
+    localStorage.removeItem('settings-sync-stamps');
+    localStorage.removeItem('settings-sync-owner');
+    files = {
+      'mia@example.com': { trustedSenders: ['friend-of-mia@example.org'], explicitSettings: ['trustedSenders'] },
+      'ben@example.com': { trustedSenders: ['friend-of-ben@example.org'], explicitSettings: ['trustedSenders'] },
+    };
+    pushed = [];
+    refuse = null;
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async (_url: string, init: RequestInit) => {
+      if (init.method === 'POST') {
+        const body = JSON.parse(init.body as string);
+        if (refuse === body.username) return new Response('{}', { status: 403 });
+        pushed.push(body);
+        return new Response(JSON.stringify({ ok: true }), { status: 200 });
+      }
+      const name = (init.headers as Record<string, string>)['x-settings-username'];
+      return new Response(JSON.stringify({ settings: files[name] }), { status: 200 });
+    });
+    useSettingsStore.getState().disableSync();
+    useSettingsStore.setState({ settingsSyncDisabled: false });
+  });
+
+  const signIn = async (username: string) => {
+    const settings = useSettingsStore.getState();
+    await settings.loadFromServer(username, SERVER).finally(() => settings.enableSync(username, SERVER));
+  };
+
+  it('never sends the second one\'s settings to the first one\'s file', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    // A setting that changes as soon as the second account's settings are in.
+    const stop = onSettingsLoadSettled((id) => {
+      if (id.startsWith('ben')) useSettingsStore.getState().updateSetting('sendDelaySeconds', 30);
+    });
+    await signIn('ben@example.com');
+    await useSettingsStore.getState().flushSync();
+    stop();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+    expect(pushed[0].settings).toMatchObject({ trustedSenders: ['friend-of-ben@example.org'], sendDelaySeconds: 30 });
+  });
+
+  it('still sends the first one\'s last change, to its own file', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 5);
+    await signIn('ben@example.com');
+    await vi.waitFor(() => expect(pushed).toHaveLength(1));
+    expect(pushed[0].username).toBe('mia@example.com');
+    expect(pushed[0].settings).toMatchObject({ trustedSenders: ['friend-of-mia@example.org'], sendDelaySeconds: 5 });
+  });
+
+  it('keeps the second one\'s sync on when the first one\'s last push is refused', async () => {
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    refuse = 'mia@example.com';
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 5);
+    await signIn('ben@example.com');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 10);
+    await useSettingsStore.getState().flushSync();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+  });
+
+  it('starts a new second account from the defaults, not from the first one\'s settings', async () => {
+    files['ben@example.com'] = null;
+    await signIn('mia@example.com');
+    await useSettingsStore.getState().flushSync();
+    pushed = [];
+    await signIn('ben@example.com');
+    useSettingsStore.getState().updateSetting('sendDelaySeconds', 30);
+    await useSettingsStore.getState().flushSync();
+    expect(pushed.map((push) => push.username)).toEqual(['ben@example.com']);
+    expect(pushed[0].settings.trustedSenders).toEqual([]);
+  });
+});
+
+// kitomail (28.12.2026): the push that switches sync off empties the account's file
+// on the server (lib/kito-settings-account), so it has to arrive.
+describe('switching settings sync off', () => {
+  const OK = () => new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  const pushes = () => apiFetch.mock.calls
+    .filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST')
+    .map(([, init]) => JSON.parse((init as RequestInit).body as string).settings);
+
+  beforeEach(() => {
+    localStorage.removeItem('settings-sync-stamps');
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async () => OK());
+    useSettingsStore.getState().disableSync();
+    useSettingsStore.setState({ settingsSyncDisabled: false });
+    localStorage.removeItem('settings-sync-stamps');
+    useTemplateStore.setState({ templates: [], recentTemplateIds: [], deletedTemplateIds: {} });
+  });
+
+  it('is sent once, with the time of the choice, and nothing after it', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+    expect(pushes()[0].settingsModifiedAt.settingsSyncDisabled).toBeGreaterThan(0);
+
+    settings.updateSetting('sendDelaySeconds', 30);
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+  });
+
+  it('is sent again when the connection comes back', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    apiFetch.mockImplementation(async () => { throw new TypeError('offline'); });
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async () => OK());
+
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(pushes()).toHaveLength(1));
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Taken: from now on nothing goes up.
+    window.dispatchEvent(new Event('online'));
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+  });
+
+  it('is sent on the next start when it never arrived', async () => {
+    const settings = useSettingsStore.getState();
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    apiFetch.mockImplementation(async () => { throw new TypeError('offline'); });
+    settings.updateSetting('settingsSyncDisabled', true);
+    await settings.flushSync();
+    settings.disableSync();
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async (_url: string, init?: RequestInit) => (init?.method === 'POST'
+      ? OK()
+      : new Response(JSON.stringify({ settings: { settingsSyncDisabled: false, trustedSenders: ['x@example.org'] } }), { status: 200 })));
+
+    await settings.loadFromServer('a@example.com', 'https://mail-a.example.com');
+    expect(useSettingsStore.getState().settingsSyncDisabled).toBe(true);
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(1);
+    expect(pushes()[0].settingsSyncDisabled).toBe(true);
+  });
+
+  it('reads the emptied file as "off" and changes no other setting', async () => {
+    const settings = useSettingsStore.getState();
+    useSettingsStore.setState({ sendDelaySeconds: 30, groupListByDate: true });
+    apiFetch.mockImplementation(async () => new Response(JSON.stringify({
+      settings: { settingsSyncDisabled: true, explicitSettings: ['settingsSyncDisabled'], settingsModifiedAt: { settingsSyncDisabled: Date.now() + 1000 } },
+    }), { status: 200 }));
+    await settings.loadFromServer('a@example.com', 'https://mail-a.example.com');
+    expect(useSettingsStore.getState()).toMatchObject({ settingsSyncDisabled: true, sendDelaySeconds: 30, groupListByDate: true });
+    settings.enableSync('a@example.com', 'https://mail-a.example.com');
+    await settings.flushSync();
+    expect(pushes()).toHaveLength(0);
   });
 });
 

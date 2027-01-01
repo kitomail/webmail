@@ -25,6 +25,8 @@ export interface JmapCoreHooks {
   discoveryBase?: (serverUrl: string) => string;
   /** The origin the session's URLs are moved onto; the server URL's own by default. */
   sessionOrigin?: (serverUrl: string) => string;
+  /** kitomail (r9e): the origin of the download and upload URLs, where it is not the session's. */
+  fileOrigin?: (serverUrl: string) => string;
   /** The URLs the session names, once read. */
   onSession?: (serverUrl: string, urls: { apiUrl: string; downloadUrl: string; uploadUrl?: string; eventSourceUrl?: string }) => void;
   /** Whether a push stream may be held open to this server; polling stands in otherwise. */
@@ -729,10 +731,10 @@ export abstract class SessionConnection {
     return `${this.hooks.discoveryBase?.(this.serverUrl) ?? this.serverUrl}/.well-known/jmap`;
   }
 
-  protected rewriteSessionUrl(url: string): string {
+  protected rewriteSessionUrl(url: string, file = false): string {
     if (!url) return url;
     try {
-      const origin = this.hooks.sessionOrigin?.(this.serverUrl) ?? new URL(this.serverUrl).origin;
+      const origin = (file ? this.hooks.fileOrigin : undefined)?.(this.serverUrl) ?? this.hooks.sessionOrigin?.(this.serverUrl) ?? new URL(this.serverUrl).origin;
       if (!/^(https?:)?\/\//i.test(url)) {
         return origin + (url.startsWith('/') ? url : '/' + url);
       }
@@ -752,15 +754,15 @@ export abstract class SessionConnection {
    */
   protected rewriteSessionUrls(session: JmapSession): void {
     const reportedOrigin = absoluteOrigin(session.apiUrl);
-    const rewrite = (url: string): string => {
+    const rewrite = (url: string, file = false): string => {
       const origin = absoluteOrigin(url);
       const hostedElsewhere = !!origin && !!reportedOrigin && origin !== reportedOrigin && origin.startsWith('https:');
-      return hostedElsewhere ? url : this.rewriteSessionUrl(url);
+      return hostedElsewhere ? url : this.rewriteSessionUrl(url, file);
     };
     session.apiUrl = this.rewriteSessionUrl(session.apiUrl);
-    session.downloadUrl = rewrite(session.downloadUrl);
+    session.downloadUrl = rewrite(session.downloadUrl, true);
     if (session.uploadUrl) {
-      session.uploadUrl = rewrite(session.uploadUrl);
+      session.uploadUrl = rewrite(session.uploadUrl, true);
     }
     if (session.eventSourceUrl) {
       session.eventSourceUrl = rewrite(session.eventSourceUrl);

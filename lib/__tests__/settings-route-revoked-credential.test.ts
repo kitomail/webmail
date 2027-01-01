@@ -86,12 +86,13 @@ beforeEach(async () => {
   resetStoredCredentialBudgetForTests();
   const { resetCredentialLivenessForTests } = await import('@/lib/stalwart/credential-liveness');
   resetCredentialLivenessForTests();
+  (await import('@/lib/kito-settings-account')).forgetSettingsAccountsForTests();
   fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     if (serverDown) throw new TypeError('fetch failed');
     expect(String(input)).toBe(`${SERVER}/.well-known/jmap`);
     const auth = new Headers(init?.headers).get('authorization') ?? '';
     const ok = validTokens.has(auth) || [...valid].some((pass) => basic(pass) === auth);
-    return new Response(ok ? '{}' : '', { status: ok ? 200 : 401 });
+    return new Response(ok ? JSON.stringify({ apiUrl: `${SERVER}/jmap/`, username: USER, accounts: {} }) : '', { status: ok ? 200 : 401 });
   });
 });
 
@@ -105,8 +106,9 @@ describe('settings sync with a stored app password (GHSA-pgpj-r2xr-985r)', () =>
     await signIn(basic('app-pass'));
     expect((await write({ theme: 'dark' })).status).toBe(200);
     expect(await (await read()).json()).toEqual({ settings: { theme: 'dark' } });
-    // Seen working once: the next calls in the window don't ask again.
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    // Asked whether the password works and whose it is; the next calls in the
+    // window don't ask again.
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
   it('refuses reads and writes once the app password is revoked', async () => {
@@ -132,7 +134,8 @@ describe('settings sync with a stored app password (GHSA-pgpj-r2xr-985r)', () =>
     await signIn('Bearer tok');
     expect((await write({ theme: 'light' })).status).toBe(200);
     expect((await read()).status).toBe(200);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    // Whether the token works and (kitomail) whose it is.
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
     await signIn('Bearer revoked');
     expect((await read()).status).toBe(403);
     expect((await write({ theme: 'dark' })).status).toBe(403);

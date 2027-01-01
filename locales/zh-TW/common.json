@@ -595,7 +595,9 @@
       "previous": "上一頁",
       "next": "下一頁",
       "position": "{more, select, yes {第 {page} 頁，共 {pages} 頁或更多} other {第 {page} 頁，共 {pages} 頁}}"
-    }
+    },
+    "no_more_emails": "沒有更多郵件可載入",
+    "group_by_date": "依日期分組"
   },
   "category_tab_strip": {
     "earlier": "上一組分類",
@@ -609,7 +611,8 @@
     "moved_to_trash": "已移至垃圾桶",
     "moved_to": "已移至 {mailbox}",
     "moved_count_to": "{count, plural, other {已將 # 封郵件移至 {mailbox}}}",
-    "new_folder_title": "新增信件匣"
+    "new_folder_title": "新增信件匣",
+    "new_subfolder_title": "新增子信件匣"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {已封存 # 個對話串}}",
@@ -1714,7 +1717,11 @@
     "new_mail_count": "{count, plural, other {# 封新郵件}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {# 封已永久刪除}}，{leave, plural, other {# 封已從{folder}移除}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {# 封已移至垃圾桶}}，{leave, plural, other {# 封已從{folder}移除}}",
-    "deleted_mixed_all": "{forever, plural, other {# 封已永久刪除}}，{trash, plural, other {# 封已移至垃圾桶}}，{leave, plural, other {# 封已從{folder}移除}}"
+    "deleted_mixed_all": "{forever, plural, other {# 封已永久刪除}}，{trash, plural, other {# 封已移至垃圾桶}}，{leave, plural, other {# 封已從{folder}移除}}",
+    "identity_create_failed": "無法建立寄件身分：{error}",
+    "identity_delete_failed": "無法刪除寄件身分：{error}",
+    "identity_set_primary": "已更新主要寄件身分",
+    "identity_update_failed": "無法更新寄件身分：{error}"
   },
   "org_notice": {
     "label": "公告",
@@ -1799,7 +1806,9 @@
     "hours_ago": "{count} 小時前",
     "hours_ago_plural": "{count} 小時前",
     "days_ago": "{count} 天前",
-    "days_ago_plural": "{count} 天前"
+    "days_ago_plural": "{count} 天前",
+    "this_month": "本月",
+    "this_week": "本週"
   },
   "language": {
     "title": "語言",
@@ -3164,7 +3173,9 @@
       "hide_folder": "從側邊欄隱藏",
       "show_folder_named": "在側邊欄顯示 {name}",
       "hide_folder_named": "從側邊欄隱藏 {name}",
-      "error_subscription": "無法顯示或隱藏該資料夾。"
+      "error_subscription": "無法顯示或隱藏該資料夾。",
+      "confirm_delete": "您確定要刪除「{name}」嗎？此信件匣中的郵件將移至垃圾桶。",
+      "delete_title": "刪除信件匣?"
     },
     "advanced": {
       "debug_mode": {
@@ -3571,7 +3582,9 @@
         "remove_action": "移除{action}",
         "more_options": "更多選項",
         "back": "返回"
-      }
+      },
+      "no_rules_description": "建立規則以自動整理收到的郵件",
+      "origin_external": "外部"
     },
     "templates": {
       "title": "郵件範本",
@@ -4530,7 +4543,9 @@
     "mark_all_confirm": "要將您個人帳號中的所有未讀郵件標示為已讀嗎？此動作無法復原。",
     "name_in": "{parent} 中的新信件匣",
     "name_rename": "{name} 的新名稱",
-    "name_taken": "已有同名的信件匣。"
+    "name_taken": "已有同名的信件匣。",
+    "prompt_new_subfolder": "請輸入新子信件匣的名稱。",
+    "prompt_rename": "請輸入此信件匣的新名稱。"
   },
   "mail_p2_folders": {
     "all_folders": "所有信件匣",
@@ -4648,12 +4663,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "無效電子郵件地址：{emails}"
+      "invalid_emails": "無效電子郵件地址：{emails}",
+      "unknown_error": "未知錯誤"
     },
     "form": {
       "email_label": "電子郵件地址",
       "email_placeholder": "your.email@example.com",
-      "cancel": "取消"
+      "cancel": "取消",
+      "bcc_label": "自動密件副本（選填）",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "正在建立…",
+      "email_immutable": "寄件身分建立後，無法變更電子郵件地址",
+      "reply_to_label": "回覆地址（選填）",
+      "reply_to_placeholder": "reply@example.com",
+      "save": "儲存寄件身分",
+      "updating": "正在更新…"
     },
     "sub_address": {
       "button_tooltip": "使用子地址",
@@ -4672,7 +4696,17 @@
     },
     "badge": {
       "sub_address_tag": "使用子地址傳送：{tag}"
-    }
+    },
+    "cannot_delete": "無法刪除此寄件身分",
+    "delete_button": "刪除",
+    "delete_confirm": "要刪除此寄件身分嗎？此動作無法復原。",
+    "display": {
+      "bcc": "密件副本：",
+      "reply_to": "回覆地址：",
+      "signature": "簽名檔："
+    },
+    "primary_identity": "主要",
+    "set_as_primary": "設為主要"
   },
   "org_signature": {
     "disclaimer_added_on_send": "傳送時加入",
@@ -4912,7 +4946,8 @@
       "move_to": "移至…",
       "move_title": "移至通訊錄",
       "move_here": "移到這裡",
-      "confirm_delete_count": "要刪除「{name}」及{count, plural, other {其中的 # 位聯絡人}}嗎？"
+      "confirm_delete_count": "要刪除「{name}」及{count, plural, other {其中的 # 位聯絡人}}嗎？",
+      "create_confirm": "建立"
     },
     "detail": {
       "emails": "電子郵件地址",
@@ -5099,7 +5134,13 @@
       "online_service_url": "地址",
       "anniversary_date": "日期",
       "anniversary_kind": "場合",
-      "personal_info_kind": "類型"
+      "personal_info_kind": "類型",
+      "discard_title": "要捨棄變更嗎？",
+      "discard_message": "你的變更尚未儲存。",
+      "discard": "捨棄",
+      "keep_editing": "繼續編輯",
+      "addresses": "地址",
+      "section_address_book": "通訊錄"
     },
     "groups": {
       "create": "新增群組",
@@ -5125,7 +5166,8 @@
       "send_email_cc": "副本",
       "send_email_bcc": "密件副本",
       "no_member_emails": "此群組沒有具有電子郵件地址的成員。",
-      "contacts_kept": "其中的聯絡人會保留。"
+      "contacts_kept": "其中的聯絡人會保留。",
+      "delete_message": "此群組將被刪除。其中的聯絡人會保留。"
     },
     "import": {
       "title": "匯入聯絡人",
@@ -5163,7 +5205,8 @@
       "adding_contacts": "正在新增{count, plural, one {1 位聯絡人} other {# 位聯絡人}}",
       "moving_contacts": "正在移動{count, plural, one {1 位聯絡人} other {# 位聯絡人}}",
       "added_to_group": "聯絡人已新增至群組",
-      "clear": "清除選取"
+      "clear": "清除選取",
+      "delete": "刪除"
     },
     "toast": {
       "created": "已建立聯絡人",
@@ -5222,7 +5265,8 @@
       "open": "開啟聯絡人",
       "menu": "開啟聯絡人選單"
     },
-    "category_taken": "已有同名的類別。"
+    "category_taken": "已有同名的類別。",
+    "delete_details_message": "電子郵件地址、電話號碼、備註及所有其他資訊都將被刪除。此動作無法復原。"
   },
   "ux_pim_contact": {
     "context_private": "住家",
@@ -5365,7 +5409,8 @@
       "expand": "展開",
       "restore_size": "還原",
       "find_a_time": "尋找時間",
-      "description_example": "議程、連結、備註"
+      "description_example": "議程、連結、備註",
+      "all_day_event": "全天活動"
     },
     "participants": {
       "availability": {
@@ -5403,7 +5448,8 @@
       "limit_warning": "參與者（含主辦人）超過 {max, plural, other {# 位}}：伺服器可能會拒絕儲存此活動。管理員可以提高此限制。",
       "count": "{count, plural, one {# 位參與者} other {# 位參與者}}",
       "optional": "選擇性",
-      "optional_role": "選擇性"
+      "optional_role": "選擇性",
+      "respond_below": "使用下方按鈕回覆"
     },
     "recurrence": {
       "title": "重複",
@@ -5487,7 +5533,11 @@
       "delete_all_tasks": "刪除所有工作"
     },
     "discard": {
-      "done": "已捨棄變更"
+      "done": "已捨棄變更",
+      "title": "要捨棄變更嗎？",
+      "message": "你的變更尚未儲存。",
+      "keep": "繼續編輯",
+      "confirm": "捨棄"
     },
     "delete_dialog": {
       "event_title": "要刪除活動嗎？",
@@ -5496,7 +5546,8 @@
       "task_message": "「{title}」將被刪除，且無法復原。",
       "subscription_title": "要取消訂閱行事曆嗎？",
       "confirm": "刪除",
-      "others_cancellation": "從這裡邀請的所有人都會收到取消通知。"
+      "others_cancellation": "從這裡邀請的所有人都會收到取消通知。",
+      "task_title": "要刪除任務嗎？"
     },
     "attachments": {
       "title": "附件",
@@ -5590,7 +5641,8 @@
       "show_birthday_calendar": "聯絡人生日行事曆",
       "show_birthday_calendar_desc": "顯示包含聯絡人生日的虛擬行事曆",
       "birthday_address_books": "生日通訊錄",
-      "birthday_address_books_desc": "選擇要在生日行事曆中顯示生日的通訊錄"
+      "birthday_address_books_desc": "選擇要在生日行事曆中顯示生日的通訊錄",
+      "default_reminder": "預設提醒"
     },
     "days": {
       "monday": "週一",
@@ -5959,7 +6011,8 @@
     "caldav_title": "其他應用程式使用的地址 (CalDAV)",
     "caldav_hint": "在 Thunderbird、Apple 行事曆或 DAVx⁵ 中加入此地址即可同步行事曆。",
     "caldav_shared_by": "{name} 分享：",
-    "freebusy_description": "分享對象能看到你何時忙碌，看不到活動內容。「尋找時間」會用到它。"
+    "freebusy_description": "分享對象能看到你何時忙碌，看不到活動內容。「尋找時間」會用到它。",
+    "rename_confirm": "重新命名"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "清單",
@@ -6661,7 +6714,10 @@
     "fit_width": "符合寬度",
     "pdf_password": "此 PDF 受密碼保護。",
     "pdf_damaged": "此 PDF 已損毀，無法顯示。",
-    "always_open_account": "一律開啟此帳號"
+    "always_open_account": "一律開啟此帳號",
+    "rename_title": "重新命名",
+    "sidebar_hint": "將資料夾加入我的最愛或開啟檔案後，就能在這裡找到它們。",
+    "selection_actions": "所選項目的動作"
   },
   "ux_pim_files": {
     "conflict_title": "{name} 已存在。",
@@ -8463,7 +8519,13 @@
       "added": "已新增地址。",
       "saved": "已儲存地址。",
       "deleted": "已刪除地址。",
-      "delete_title": "要刪除這個地址嗎?"
+      "delete_title": "要刪除這個地址嗎?",
+      "count": "{count, plural, =0 {還沒有地址} other {# 個地址}}",
+      "edit": "編輯地址",
+      "modal_title": "你的電子郵件地址",
+      "offer_new_mail": "用於新郵件。關閉後：只在回覆寄到此地址的郵件時使用。",
+      "offer_new_mail_named": "將 {address} 用於新郵件",
+      "label": "你的地址"
     },
     "signatures": {
       "title": "簽名",
@@ -8475,7 +8537,9 @@
       "same_as": "與 {address} 相同",
       "shared_note": "使用 {address} 的簽名。請在那裡編輯。",
       "embed_images_label": "在寄出的郵件中嵌入圖片",
-      "embed_images_hint": "簽名中的 https 圖片會被下載並附加到從網頁郵件寄出的每封郵件中，即使收件人封鎖了外部內容也能顯示。"
+      "embed_images_hint": "簽名中的 https 圖片會被下載並附加到從網頁郵件寄出的每封郵件中，即使收件人封鎖了外部內容也能顯示。",
+      "description": "加在你所寫郵件的結尾。每個地址都有自己的簽名，或使用另一個地址的簽名。",
+      "no_addresses": "還沒有可以寄信的地址。"
     },
     "search": {
       "addresses": "身分 別名 寄件者 寄件者地址 寄件地址 identity alias sender",
@@ -12177,5 +12241,12 @@
     "label": "此伺服器的存取權",
     "revoke": "收回",
     "revoked": "已收回許可"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

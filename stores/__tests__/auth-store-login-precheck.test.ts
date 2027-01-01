@@ -2,7 +2,8 @@ import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { JMAPClient } from '@/lib/jmap/client';
 import { RateLimitError } from '@/lib/jmap/core/errors';
 import { useAuthStore } from '../auth-store';
-import { useAccountStore } from '../account-store';
+import { signInName } from '@/stores/auth/kito-sign-in-name';
+import { useAccountStore, type AccountEntry } from '../account-store';
 
 type FetchInput = Parameters<typeof fetch>[0];
 type FetchInit = Parameters<typeof fetch>[1];
@@ -84,6 +85,28 @@ describe('auth-store login Basic-auth pre-check (#969)', () => {
     const [, init] = fetchMock.mock.calls[0];
     expect(JSON.parse(String(init?.body)).username).toBe('alice@xn--bcher-kva.de');
     expect(connectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  // kitomail (28.12.2026): an account here is named by its login, so each spelling was one more.
+  it('signs in with the name in lower case, however it was typed', async () => {
+    const fetchMock = stubVerify(async () => ({ ok: true, json: async () => ({ result: 'inconclusive' }) }));
+    await useAuthStore.getState().login(SERVER, ' Alice@Example.COM ', 'PassWord');
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({ serverUrl: SERVER, username: 'alice@example.com', password: 'PassWord' });
+  });
+
+  it('keeps the spelling of an account this browser already has', () => {
+    const entry = (username: string) => ({ id: `${username}@mail.example.com`, username, serverUrl: SERVER, awaitingSignIn: true }) as AccountEntry;
+    const seed = (...names: string[]) => useAccountStore.setState({ accounts: names.map(entry) });
+    seed('Alice@example.com');
+    expect(signInName('ALICE@example.com', SERVER)).toBe('Alice@example.com');
+    seed('ALICE@example.com', 'alice@example.com');
+    expect(signInName('ALICE@example.com', SERVER)).toBe('alice@example.com');
+    // Another server's account of that name is another account.
+    expect(signInName('ALICE@example.com', 'https://other.example.org')).toBe('alice@example.com');
+    seed('Alice@example.com');
+    expect(signInName('ALICE@example.com', 'https://other.example.org')).toBe('alice@example.com');
+    expect(signInName('ALICE@example.com', SERVER, entry('Alice@example.com'))).toBe('Alice@example.com');
+    expect(signInName('ben@example.com', SERVER, entry('Alice@example.com'))).toBe('ben@example.com');
   });
 
   it('falls through to the browser-side connect when the pre-check is inconclusive', async () => {

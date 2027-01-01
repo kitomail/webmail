@@ -595,7 +595,9 @@
       "previous": "Προηγούμενη σελίδα",
       "next": "Επόμενη σελίδα",
       "position": "{more, select, yes {Σελίδα {page} από τουλάχιστον {pages}} other {Σελίδα {page} από {pages}}}"
-    }
+    },
+    "no_more_emails": "Δεν υπάρχουν άλλα μηνύματα",
+    "group_by_date": "Ομαδοποίηση κατά ημερομηνία"
   },
   "category_tab_strip": {
     "earlier": "Προηγούμενες κατηγορίες",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Μετακινήθηκε στον Κάδο",
     "moved_to": "Μετακινήθηκε στον φάκελο {mailbox}",
     "moved_count_to": "{count, plural, one {# μήνυμα μετακινήθηκε στον φάκελο {mailbox}} other {# μηνύματα μετακινήθηκαν στον φάκελο {mailbox}}}",
-    "new_folder_title": "Νέος φάκελος"
+    "new_folder_title": "Νέος φάκελος",
+    "new_subfolder_title": "Νέος υποφάκελος"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {Αρχειοθετήθηκε # συνομιλία} other {Αρχειοθετήθηκαν # συνομιλίες}}",
@@ -1717,7 +1720,11 @@
     "new_mail_count": "{count, plural, one {# νέο μήνυμα} other {# νέα μηνύματα}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {leave, plural, one {# αφαιρέθηκε από {folder}} other {# αφαιρέθηκαν από {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# μήνυμα μετακινήθηκε στον κάδο} other {# μηνύματα μετακινήθηκαν στον κάδο}}, {leave, plural, one {# αφαιρέθηκε από {folder}} other {# αφαιρέθηκαν από {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {trash, plural, one {# στον κάδο} other {# στον κάδο}}, {leave, plural, one {# αφαιρέθηκε από {folder}} other {# αφαιρέθηκαν από {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# μήνυμα διαγράφηκε οριστικά} other {# μηνύματα διαγράφηκαν οριστικά}}, {trash, plural, one {# στον κάδο} other {# στον κάδο}}, {leave, plural, one {# αφαιρέθηκε από {folder}} other {# αφαιρέθηκαν από {folder}}}",
+    "identity_create_failed": "Αποτυχία δημιουργίας ταυτότητας: {error}",
+    "identity_delete_failed": "Αποτυχία διαγραφής ταυτότητας: {error}",
+    "identity_set_primary": "Η κύρια ταυτότητα ενημερώθηκε",
+    "identity_update_failed": "Αποτυχία ενημέρωσης ταυτότητας: {error}"
   },
   "org_notice": {
     "label": "Ανακοίνωση",
@@ -1802,7 +1809,9 @@
     "hours_ago": "Πριν από {count} ώρα",
     "hours_ago_plural": "Πριν από {count} ώρες",
     "days_ago": "Πριν από {count} ημέρα",
-    "days_ago_plural": "Πριν από {count} ημέρες"
+    "days_ago_plural": "Πριν από {count} ημέρες",
+    "this_month": "Αυτόν τον μήνα",
+    "this_week": "Αυτή την εβδομάδα"
   },
   "language": {
     "title": "Γλώσσα",
@@ -3167,7 +3176,9 @@
       "hide_folder": "Απόκρυψη από την πλαϊνή στήλη",
       "show_folder_named": "Εμφάνιση του {name} στην πλαϊνή στήλη",
       "hide_folder_named": "Απόκρυψη του {name} από την πλαϊνή στήλη",
-      "error_subscription": "Δεν ήταν δυνατή η εμφάνιση ή απόκρυψη του φακέλου."
+      "error_subscription": "Δεν ήταν δυνατή η εμφάνιση ή απόκρυψη του φακέλου.",
+      "confirm_delete": "Είστε βέβαιοι ότι θέλετε να διαγράψετε το \"{name}\"; Τα μηνύματα ηλεκτρονικού ταχυδρομείου σε αυτόν τον φάκελο θα μετακινηθούν στον Κάδο απορριμμάτων.",
+      "delete_title": "Διαγραφή φακέλου;"
     },
     "advanced": {
       "debug_mode": {
@@ -3574,7 +3585,9 @@
         "remove_action": "Αφαίρεση: {action}",
         "more_options": "Περισσότερες επιλογές",
         "back": "Πίσω"
-      }
+      },
+      "no_rules_description": "Δημιουργήστε κανόνες για την αυτόματη οργάνωση των εισερχόμενων email σας",
+      "origin_external": "Εξωτερικός"
     },
     "templates": {
       "title": "Πρότυπα email",
@@ -4533,7 +4546,9 @@
     "mark_all_confirm": "Να σημανθούν όλα τα μη αναγνωσμένα μηνύματα στον προσωπικό σας λογαριασμό ως αναγνωσμένα; Η ενέργεια δεν μπορεί να αναιρεθεί.",
     "name_in": "Νέος φάκελος στο {parent}",
     "name_rename": "Νέο όνομα για: {name}",
-    "name_taken": "Υπάρχει ήδη φάκελος με αυτό το όνομα."
+    "name_taken": "Υπάρχει ήδη φάκελος με αυτό το όνομα.",
+    "prompt_new_subfolder": "Εισαγάγετε όνομα για τον νέο υποφάκελο.",
+    "prompt_rename": "Εισαγάγετε νέο όνομα για αυτόν τον φάκελο."
   },
   "mail_p2_folders": {
     "all_folders": "Όλοι οι φάκελοι",
@@ -4651,12 +4666,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Μη έγκυρα μηνύματα ηλεκτρονικού ταχυδρομείου: {emails}"
+      "invalid_emails": "Μη έγκυρα μηνύματα ηλεκτρονικού ταχυδρομείου: {emails}",
+      "unknown_error": "Άγνωστο σφάλμα"
     },
     "form": {
       "email_label": "Διεύθυνση email",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Ακύρωση"
+      "cancel": "Ακύρωση",
+      "bcc_label": "Αυτόματη κρυφή κοινοποίηση (προαιρετικό)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Δημιουργία...",
+      "email_immutable": "Η διεύθυνση email δεν μπορεί να αλλάξει μετά τη δημιουργία",
+      "reply_to_label": "Απάντηση σε (προαιρετικό)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Αποθήκευση",
+      "updating": "Ενημέρωση..."
     },
     "sub_address": {
       "button_tooltip": "Χρησιμοποιήστε υποδιεύθυνση",
@@ -4675,7 +4699,17 @@
     },
     "badge": {
       "sub_address_tag": "Στάλθηκε με υποδιεύθυνση: {tag}"
-    }
+    },
+    "cannot_delete": "Αυτή η ταυτότητα δεν μπορεί να διαγραφεί",
+    "delete_button": "Διαγραφή",
+    "delete_confirm": "Διαγραφή αυτής της ταυτότητας; Η ενέργεια δεν μπορεί να αναιρεθεί.",
+    "display": {
+      "bcc": "Κρυφή κοινοποίηση:",
+      "reply_to": "Απάντηση σε:",
+      "signature": "Υπογραφή:"
+    },
+    "primary_identity": "Πρωτοβάθμια",
+    "set_as_primary": "Ορισμός ως κύριος"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Προστέθηκε κατά την αποστολή",
@@ -4915,7 +4949,8 @@
       "move_to": "Μετακίνηση σε…",
       "move_title": "Μετακίνηση στο βιβλίο διευθύνσεων",
       "move_here": "Μετακινηθείτε εδώ",
-      "confirm_delete_count": "Διαγραφή του «{name}» και {count, plural, one {της επαφής που περιέχει} other {των # επαφών που περιέχει}};"
+      "confirm_delete_count": "Διαγραφή του «{name}» και {count, plural, one {της επαφής που περιέχει} other {των # επαφών που περιέχει}};",
+      "create_confirm": "Δημιουργία"
     },
     "detail": {
       "emails": "Διευθύνσεις email",
@@ -5102,7 +5137,13 @@
       "online_service_url": "Διεύθυνση",
       "anniversary_date": "Ημερομηνία",
       "anniversary_kind": "Περίσταση",
-      "personal_info_kind": "Ευγενική"
+      "personal_info_kind": "Ευγενική",
+      "discard_title": "Απόρριψη αλλαγών;",
+      "discard_message": "Οι αλλαγές σας δεν έχουν αποθηκευτεί.",
+      "discard": "Απόρριψη",
+      "keep_editing": "Συνέχεια επεξεργασίας",
+      "addresses": "Διευθύνσεις",
+      "section_address_book": "Βιβλίο διευθύνσεων"
     },
     "groups": {
       "create": "Νέα ομάδα",
@@ -5128,7 +5169,8 @@
       "send_email_cc": "Κοινοποίηση",
       "send_email_bcc": "Κρυφή κοινοποίηση",
       "no_member_emails": "Αυτή η ομάδα δεν έχει μέλη με διεύθυνση email.",
-      "contacts_kept": "Οι επαφές σε αυτό διατηρούνται."
+      "contacts_kept": "Οι επαφές σε αυτό διατηρούνται.",
+      "delete_message": "Η ομάδα θα διαγραφεί. Οι επαφές σε αυτό διατηρούνται."
     },
     "import": {
       "title": "Εισαγωγή επαφών",
@@ -5166,7 +5208,8 @@
       "adding_contacts": "Προσθήκη {count, plural, one {1 επαφής} other {# επαφών}}",
       "moving_contacts": "Μετακίνηση {count, plural, one {1 επαφής} other {# επαφών}}",
       "added_to_group": "Οι επαφές προστέθηκαν στην ομάδα",
-      "clear": "Εκκαθάριση επιλογής"
+      "clear": "Εκκαθάριση επιλογής",
+      "delete": "Διαγραφή"
     },
     "toast": {
       "created": "Δημιουργήθηκε η επαφή",
@@ -5225,7 +5268,8 @@
       "open": "Ανοίξτε την επαφή",
       "menu": "Ανοίξτε το μενού της επαφής"
     },
-    "category_taken": "Υπάρχει ήδη κατηγορία με αυτό το όνομα."
+    "category_taken": "Υπάρχει ήδη κατηγορία με αυτό το όνομα.",
+    "delete_details_message": "Οι διευθύνσεις email, οι αριθμοί τηλεφώνου, οι σημειώσεις και όλες οι άλλες λεπτομέρειες θα διαγραφούν. Δεν μπορείτε να το αναιρέσετε."
   },
   "ux_pim_contact": {
     "context_private": "Σπίτι",
@@ -5368,7 +5412,8 @@
       "expand": "Μεγέθυνση",
       "restore_size": "Επαναφορά μεγέθους",
       "find_a_time": "Εύρεση ώρας",
-      "description_example": "Ατζέντα, σύνδεσμοι, σημειώσεις"
+      "description_example": "Ατζέντα, σύνδεσμοι, σημειώσεις",
+      "all_day_event": "Ολοήμερη εκδήλωση"
     },
     "participants": {
       "availability": {
@@ -5406,7 +5451,8 @@
       "limit_warning": "Περισσότεροι από {max, plural, one {# συμμετέχοντα} other {# συμμετέχοντες}}, μαζί με τον διοργανωτή: ο διακομιστής ενδέχεται να αρνηθεί την αποθήκευση του συμβάντος. Ο διαχειριστής μπορεί να αυξήσει το όριο.",
       "count": "{count, plural, one {# συμμετέχων} other {# συμμετέχοντες}}",
       "optional": "Προαιρετικός",
-      "optional_role": "προαιρετικός"
+      "optional_role": "προαιρετικός",
+      "respond_below": "Απαντήστε χρησιμοποιώντας τα παρακάτω κουμπιά"
     },
     "recurrence": {
       "title": "Υποτροπή",
@@ -5490,7 +5536,11 @@
       "delete_all_tasks": "Διαγραφή όλων των εργασιών"
     },
     "discard": {
-      "done": "Οι αλλαγές απορρίφθηκαν"
+      "done": "Οι αλλαγές απορρίφθηκαν",
+      "title": "Απόρριψη αλλαγών;",
+      "message": "Οι αλλαγές σας δεν έχουν αποθηκευτεί.",
+      "keep": "Συνέχεια επεξεργασίας",
+      "confirm": "Απόρριψη"
     },
     "delete_dialog": {
       "event_title": "Διαγραφή συμβάντος;",
@@ -5499,7 +5549,8 @@
       "task_message": "Το \"{title}\" θα διαγραφεί. Αυτό δεν μπορεί να αναιρεθεί.",
       "subscription_title": "Απεγγραφή από το ημερολόγιο;",
       "confirm": "Διαγραφή",
-      "others_cancellation": "Όσοι προσκλήθηκαν από εδώ λαμβάνουν ακύρωση."
+      "others_cancellation": "Όσοι προσκλήθηκαν από εδώ λαμβάνουν ακύρωση.",
+      "task_title": "Διαγραφή εργασίας;"
     },
     "attachments": {
       "title": "Συνημμένα",
@@ -5593,7 +5644,8 @@
       "show_birthday_calendar": "Επικοινωνήστε με το ημερολόγιο γενεθλίων",
       "show_birthday_calendar_desc": "Εμφάνιση ενός εικονικού ημερολογίου με γενέθλια από τις επαφές σας",
       "birthday_address_books": "Βιβλία διευθύνσεων γενεθλίων",
-      "birthday_address_books_desc": "Επιλέξτε ποια βιβλία διευθύνσεων εμφανίζουν γενέθλια στο ημερολόγιο γενεθλίων"
+      "birthday_address_books_desc": "Επιλέξτε ποια βιβλία διευθύνσεων εμφανίζουν γενέθλια στο ημερολόγιο γενεθλίων",
+      "default_reminder": "Προεπιλεγμένη υπενθύμιση"
     },
     "days": {
       "monday": "Δευτέρα",
@@ -5962,7 +6014,8 @@
     "caldav_title": "Διεύθυνση για άλλες εφαρμογές (CalDAV)",
     "caldav_hint": "Προσθέστε αυτήν τη διεύθυνση στο Thunderbird, το Apple Calendar ή το DAVx⁵ για να συγχρονίσετε τα ημερολόγιά σας.",
     "caldav_shared_by": "Κοινή χρήση από {name}:",
-    "freebusy_description": "Όποιος μοιράζεστε μαζί του βλέπει πότε είστε απασχολημένοι, όχι ποιες είναι οι εκδηλώσεις σας. Η «Εύρεση ώρας» το χρησιμοποιεί."
+    "freebusy_description": "Όποιος μοιράζεστε μαζί του βλέπει πότε είστε απασχολημένοι, όχι ποιες είναι οι εκδηλώσεις σας. Η «Εύρεση ώρας» το χρησιμοποιεί.",
+    "rename_confirm": "Μετονομασία"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Λίστα",
@@ -6664,7 +6717,10 @@
     "fit_width": "Προσαρμογή στο πλάτος",
     "pdf_password": "Αυτό το PDF προστατεύεται με κωδικό πρόσβασης.",
     "pdf_damaged": "Αυτό το PDF είναι κατεστραμμένο και δεν μπορεί να εμφανιστεί.",
-    "always_open_account": "Πάντα άνοιγμα αυτού του λογαριασμού"
+    "always_open_account": "Πάντα άνοιγμα αυτού του λογαριασμού",
+    "rename_title": "Μετονομασία",
+    "sidebar_hint": "Αστερίσκο φακέλους και ανοίξτε αρχεία για να τα βρείτε εδώ.",
+    "selection_actions": "Ενέργειες για επιλεγμένα στοιχεία"
   },
   "ux_pim_files": {
     "conflict_title": "Το {name} υπάρχει ήδη.",
@@ -8466,7 +8522,13 @@
       "added": "Προστέθηκε διεύθυνση.",
       "saved": "Η διεύθυνση αποθηκεύτηκε.",
       "deleted": "Η διεύθυνση διαγράφηκε.",
-      "delete_title": "Διαγραφή αυτής της διεύθυνσης;"
+      "delete_title": "Διαγραφή αυτής της διεύθυνσης;",
+      "count": "{count, plural, =0 {Δεν υπάρχουν ακόμη διευθύνσεις} one {# διεύθυνση} other {# διευθύνσεις}}",
+      "edit": "Επεξεργασία διεύθυνσης",
+      "modal_title": "Οι διευθύνσεις email σας",
+      "offer_new_mail": "Προσφορά για νέα μηνύματα. Ανενεργό: μόνο για απαντήσεις σε μηνύματα προς αυτή τη διεύθυνση.",
+      "offer_new_mail_named": "Προσφορά του {address} για νέα μηνύματα",
+      "label": "Οι διευθύνσεις σας"
     },
     "signatures": {
       "title": "Υπογραφές",
@@ -8478,7 +8540,9 @@
       "same_as": "Ίδια με {address}",
       "shared_note": "Χρησιμοποιεί την υπογραφή του {address}. Επεξεργαστείτε την εκεί.",
       "embed_images_label": "Ενσωμάτωση εικόνων στα απεσταλμένα μηνύματα",
-      "embed_images_hint": "Οι εικόνες https της υπογραφής λαμβάνονται και επισυνάπτονται σε κάθε μήνυμα που αποστέλλεται από το webmail, ώστε να εμφανίζονται ακόμη και όταν ο παραλήπτης αποκλείει το εξωτερικό περιεχόμενο."
+      "embed_images_hint": "Οι εικόνες https της υπογραφής λαμβάνονται και επισυνάπτονται σε κάθε μήνυμα που αποστέλλεται από το webmail, ώστε να εμφανίζονται ακόμη και όταν ο παραλήπτης αποκλείει το εξωτερικό περιεχόμενο.",
+      "description": "Προστίθεται στο τέλος των μηνυμάτων που γράφετε. Κάθε διεύθυνση έχει τη δική της ή χρησιμοποιεί την υπογραφή άλλης διεύθυνσης.",
+      "no_addresses": "Δεν υπάρχει ακόμα διεύθυνση για αποστολή."
     },
     "search": {
       "addresses": "ταυτότητες ταυτότητας ψευδώνυμα αποστολέας διεύθυνση αποστολέα από διεύθυνση από όνομα",
@@ -12180,5 +12244,12 @@
     "label": "Πρόσβαση για αυτόν τον διακομιστή",
     "revoke": "Πάρτε πίσω",
     "revoked": "Επιστροφή άδειας"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

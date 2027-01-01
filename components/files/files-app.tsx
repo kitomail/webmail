@@ -21,17 +21,18 @@ import { AppTopBannerSlot } from "@/components/plugins/app-top-banner-slot";
 import { Loader2, Lock } from "@/components/icons";
 import { MvTopBar } from "@/components/layout/mv-top-bar";
 import { FilesSkeleton, FilesSkeletonBody } from "@/components/boot-skeleton/files-skeleton";
+import { KitoQuerContext } from "@/hooks/use-kito-quer";
 import { useFilesPage } from "./use-files-page";
 import type { FilesAppProps } from "./use-files-shell";
 
 export function FilesApp(props: FilesAppProps = {}) {
   const page = useFilesPage(props);
-  const { addRecentFile, ask, cancelUpload, clearSelection, closeAppsModal, closeInlineApp, copyResources, currentPath, cutResources, documents, error, favorites, filesEnabled, getFileContent, getImageUrl, handleInlineApp, handleManageApps, infoFile, inlineApp, isAuthenticated, isEmbedded, isLoading, isMobile, isOfficeEditable, logout, migrationProgress, mvShell, previewFile, previewImage, quota, recentFiles, refresh, removeRecentFile, resources, selectedResources, setInfoFile, setListedNames, setPreviewFile, setPreviewImage, setSelection, showAppsModal, skeleton, supportsFiles, t, tShell, tSidebar, toggleFavorite, toggleSelect, uploadProgress, wopiStatus, shareResource } = page.shell;
+  const { addRecentFile, ask, cancelUpload, clearSelection, closeAppsModal, closeInlineApp, copyResources, currentPath, cutResources, documents, error, favorites, filesEnabled, getFileContent, getImageUrl, handleInlineApp, handleManageApps, infoFile, inlineApp, isAuthenticated, isEmbedded, isLoading, isMobile, isOfficeEditable, logout, migrationProgress, mvShell, previewFile, quota, recentFiles, refresh, removeRecentFile, resources, selectedResources, setInfoFile, setListedNames, setPreviewFile, setPreviewImage, setSelection, showAppsModal, skeleton, supportsFiles, t, tShell, tSidebar, toggleFavorite, toggleSelect, uploadProgress, wopiStatus, shareResource } = page.shell;
   const { refreshIndicator, storeClient } = page.links;
   const { conflictQuestion, handleCreateFolder, handleNavigate, handleUploadFiles, handleUploadFolder } = page.uploads;
   const { canOpenInApp, handleBatchDelete, handleBatchDownload, handleCreateFile, handleDelete, handleDownload, handleDownloadToFolder, handleDownloadZip, handleDuplicate, handleEmptyTrash, handleMoveNode, handleMoveTo, handleOpenInApp, handlePaste, handlePreviewFile, handlePreviewImage, handleRename, handleRestore, handleShowFileInfo, ownClipboard, pasteBlocked } = page.actions;
   const { appActionFor, filesDownloadsOff, handleDeleteNode, handleDownloadNode, handleOpenRecent, handleRenameNode, handleRevealNode, importEml, setImportEml } = page.nodeActions;
-  const { accountFolders, canTakeDrops, currentAccountLabel, currentFilesAccountId, dropRootRef, dropUploadRef, filesAccountId, handleSelectAccount, handleShared, isAccountPicker, previewNeighbours, previewedView, sharingEnabled } = page.sharing;
+  const { accountFolders, canTakeDrops, currentAccountLabel, currentFilesAccountId, dropRootRef, dropUploadRef, filesAccountId, handleSelectAccount, handleShared, isAccountPicker, kitoPreview, previewNeighbours, previewedView, sharingEnabled } = page.sharing;
   if (!isAuthenticated) {
     return isEmbedded
       ? <FilesSkeletonBody embedded />
@@ -192,11 +193,14 @@ export function FilesApp(props: FilesAppProps = {}) {
         )}
       </div>
 
-      {/* Image preview modal */}
-      {previewImage && (
+      <KitoQuerContext.Provider value={kitoPreview.quer}>
+      {/* Image preview modal - kitomail (r5n, 17.12.2026): on the phone PDFs too, page by
+          page like the photos; the same modal stays when a swipe goes from a photo to a PDF. */}
+      {kitoPreview.slidesName && (
         <ImagePreviewModal
-          name={previewImage}
-          onClose={() => setPreviewImage(null)}
+          name={kitoPreview.slidesName}
+          onClose={() => { setPreviewImage(null); setPreviewFile(null); }}
+          getPdfBlob={kitoPreview.getPdfBlob}
           onDownload={filesDownloadsOff ? undefined : handleDownload}
           getImageUrl={getImageUrl}
           file={previewedView}
@@ -205,7 +209,7 @@ export function FilesApp(props: FilesAppProps = {}) {
       )}
 
       {/* File preview modal (text, PDF, audio, video, markdown) */}
-      {previewFile && (
+      {previewFile && previewFile !== kitoPreview.slidesName && (
         <FilePreviewModal
           name={previewFile}
           onClose={() => setPreviewFile(null)}
@@ -236,6 +240,8 @@ export function FilesApp(props: FilesAppProps = {}) {
           />
         );
       })()}
+
+      </KitoQuerContext.Provider>
 
       {/* Legacy file migration progress (issue #379) */}
       {migrationProgress && (

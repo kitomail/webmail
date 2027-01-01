@@ -595,7 +595,9 @@
       "previous": "Página anterior",
       "next": "Próxima página",
       "position": "{more, select, yes {Página {page} de {pages} ou mais} other {Página {page} de {pages}}}"
-    }
+    },
+    "no_more_emails": "Não há mais e-mails para carregar",
+    "group_by_date": "Agrupar por data"
   },
   "category_tab_strip": {
     "earlier": "Categorias anteriores",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Movido para a lixeira",
     "moved_to": "Movido para {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail movido para {mailbox}} other {# e-mails movidos para {mailbox}}}",
-    "new_folder_title": "Nova pasta"
+    "new_folder_title": "Nova pasta",
+    "new_subfolder_title": "Nova subpasta"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversa arquivada} other {# conversas arquivadas}}",
@@ -1718,7 +1721,11 @@
     "new_mail_count": "{count, plural, one {# mensagem nova} other {# mensagens novas}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# mensagem excluída permanentemente} other {# mensagens excluídas permanentemente}}, {leave, plural, one {# removida de {folder}} other {# removidas de {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# mensagem movida para a lixeira} other {# mensagens movidas para a lixeira}}, {leave, plural, one {# removida de {folder}} other {# removidas de {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# mensagem excluída permanentemente} other {# mensagens excluídas permanentemente}}, {trash, plural, one {# movida para a lixeira} other {# movidas para a lixeira}}, {leave, plural, one {# removida de {folder}} other {# removidas de {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# mensagem excluída permanentemente} other {# mensagens excluídas permanentemente}}, {trash, plural, one {# movida para a lixeira} other {# movidas para a lixeira}}, {leave, plural, one {# removida de {folder}} other {# removidas de {folder}}}",
+    "identity_create_failed": "Falha ao criar identidade: {error}",
+    "identity_delete_failed": "Falha ao excluir identidade: {error}",
+    "identity_set_primary": "Identidade principal atualizada",
+    "identity_update_failed": "Falha ao atualizar identidade: {error}"
   },
   "org_notice": {
     "label": "Aviso",
@@ -1803,7 +1810,9 @@
     "hours_ago": "{count} hora atrás",
     "hours_ago_plural": "{count} horas atrás",
     "days_ago": "{count} dia atrás",
-    "days_ago_plural": "{count} dias atrás"
+    "days_ago_plural": "{count} dias atrás",
+    "this_month": "Este mês",
+    "this_week": "Esta semana"
   },
   "language": {
     "title": "Idioma",
@@ -3161,7 +3170,9 @@
       "hide_folder": "Ocultar da barra lateral",
       "show_folder_named": "Mostrar {name} na barra lateral",
       "hide_folder_named": "Ocultar {name} da barra lateral",
-      "error_subscription": "Não foi possível mostrar nem ocultar a pasta."
+      "error_subscription": "Não foi possível mostrar nem ocultar a pasta.",
+      "confirm_delete": "Tem certeza de que deseja excluir \"{name}\"? Os e-mails nesta pasta serão movidos para a Lixeira.",
+      "delete_title": "Excluir a pasta?"
     },
     "advanced": {
       "debug_mode": {
@@ -3568,7 +3579,9 @@
         "remove_action": "Remover {action}",
         "more_options": "Mais opções",
         "back": "Voltar"
-      }
+      },
+      "no_rules_description": "Crie regras para organizar automaticamente seus e-mails recebidos",
+      "origin_external": "Externo"
     },
     "templates": {
       "title": "Modelos de e-mail",
@@ -4534,7 +4547,9 @@
     "mark_all_confirm": "Marcar todas as mensagens não lidas da sua conta pessoal como lidas? Não é possível desfazer.",
     "name_in": "Nova pasta em {parent}",
     "name_rename": "Novo nome para {name}",
-    "name_taken": "Já existe uma pasta com este nome."
+    "name_taken": "Já existe uma pasta com este nome.",
+    "prompt_new_subfolder": "Digite um nome para a nova subpasta.",
+    "prompt_rename": "Digite um novo nome para esta pasta."
   },
   "mail_p2_folders": {
     "all_folders": "Todas as pastas",
@@ -4652,12 +4667,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "E-mails inválidos: {emails}"
+      "invalid_emails": "E-mails inválidos: {emails}",
+      "unknown_error": "Erro desconhecido"
     },
     "form": {
       "email_label": "Endereço de e-mail",
       "email_placeholder": "seu.email@example.com",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "bcc_label": "CCO automático (opcional)",
+      "bcc_placeholder": "arquivo@example.com",
+      "creating": "Criando...",
+      "email_immutable": "O endereço de e-mail não pode ser alterado após a criação",
+      "reply_to_label": "Responder para (opcional)",
+      "reply_to_placeholder": "diferente@example.com",
+      "save": "Salvar",
+      "updating": "Atualizando..."
     },
     "sub_address": {
       "button_tooltip": "Usar subendereço",
@@ -4676,7 +4700,17 @@
     },
     "badge": {
       "sub_address_tag": "Enviado usando o subendereço: {tag}"
-    }
+    },
+    "cannot_delete": "Esta identidade não pode ser excluída",
+    "delete_button": "Excluir",
+    "delete_confirm": "Excluir esta identidade? Isso não pode ser desfeito.",
+    "display": {
+      "bcc": "CCO:",
+      "reply_to": "Responder para:",
+      "signature": "Assinatura:"
+    },
+    "primary_identity": "Principal",
+    "set_as_primary": "Definir como principal"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Adicionado ao enviar",
@@ -4914,7 +4948,8 @@
       "move_to": "Mover para…",
       "move_title": "Mover para catálogo de endereços",
       "move_here": "Mover para cá",
-      "confirm_delete_count": "Excluir \"{name}\" e {count, plural, one {o contato nele} other {todos os # contatos nele}}?"
+      "confirm_delete_count": "Excluir \"{name}\" e {count, plural, one {o contato nele} other {todos os # contatos nele}}?",
+      "create_confirm": "Criar"
     },
     "detail": {
       "emails": "Endereços de e-mail",
@@ -5101,7 +5136,13 @@
       "online_service_url": "Endereço",
       "anniversary_date": "Data",
       "anniversary_kind": "Ocasião",
-      "personal_info_kind": "Tipo"
+      "personal_info_kind": "Tipo",
+      "discard_title": "Descartar alterações?",
+      "discard_message": "Suas alterações não foram salvas.",
+      "discard": "Descartar",
+      "keep_editing": "Continuar editando",
+      "addresses": "Endereços",
+      "section_address_book": "Catálogo de endereços"
     },
     "groups": {
       "create": "Novo grupo",
@@ -5127,7 +5168,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Cco",
       "no_member_emails": "Este grupo não tem membros com endereço de e-mail.",
-      "contacts_kept": "Os contatos nele são mantidos."
+      "contacts_kept": "Os contatos nele são mantidos.",
+      "delete_message": "O grupo será excluído. Os contatos nele são mantidos."
     },
     "import": {
       "title": "Importar contatos",
@@ -5165,7 +5207,8 @@
       "adding_contacts": "Adicionando {count, plural, one {1 contato} other {# contatos}}",
       "moving_contacts": "Movendo {count, plural, one {1 contato} other {# contatos}}",
       "added_to_group": "Contatos adicionados ao grupo",
-      "clear": "Limpar seleção"
+      "clear": "Limpar seleção",
+      "delete": "Excluir"
     },
     "toast": {
       "created": "Contato criado",
@@ -5226,7 +5269,8 @@
     },
     "open_categories": "Abrir categorias",
     "row_actions": "Ações para {name}",
-    "category_taken": "Já existe uma categoria com este nome."
+    "category_taken": "Já existe uma categoria com este nome.",
+    "delete_details_message": "Endereços de e-mail, telefones, notas e todos os outros dados serão excluídos. Não é possível desfazer."
   },
   "ux_pim_contact": {
     "context_private": "Residencial",
@@ -5369,7 +5413,8 @@
       "expand": "Expandir",
       "restore_size": "Restaurar tamanho",
       "find_a_time": "Encontrar um horário",
-      "description_example": "Pauta, links, notas"
+      "description_example": "Pauta, links, notas",
+      "all_day_event": "Evento de dia inteiro"
     },
     "participants": {
       "availability": {
@@ -5407,7 +5452,8 @@
       "limit_warning": "Mais de {max, plural, one {# participante} other {# participantes}}, incluindo o organizador: o servidor pode se recusar a salvar este evento. Um administrador pode aumentar o limite.",
       "count": "{count, plural, one {# participante} other {# participantes}}",
       "optional": "Opcional",
-      "optional_role": "opcional"
+      "optional_role": "opcional",
+      "respond_below": "Responda com os botões abaixo"
     },
     "recurrence": {
       "title": "Recorrência",
@@ -5491,7 +5537,11 @@
       "delete_all_tasks": "Excluir todas as tarefas"
     },
     "discard": {
-      "done": "Alterações descartadas"
+      "done": "Alterações descartadas",
+      "title": "Descartar alterações?",
+      "message": "Suas alterações não foram salvas.",
+      "keep": "Continuar editando",
+      "confirm": "Descartar"
     },
     "delete_dialog": {
       "event_title": "Excluir evento?",
@@ -5500,7 +5550,8 @@
       "task_message": "\"{title}\" será excluída. Isso não pode ser desfeito.",
       "subscription_title": "Cancelar assinatura do calendário?",
       "confirm": "Excluir",
-      "others_cancellation": "Todas as pessoas convidadas daqui recebem um cancelamento."
+      "others_cancellation": "Todas as pessoas convidadas daqui recebem um cancelamento.",
+      "task_title": "Excluir tarefa?"
     },
     "attachments": {
       "title": "Anexos",
@@ -5594,7 +5645,8 @@
       "show_birthday_calendar": "Calendário de aniversários dos contatos",
       "show_birthday_calendar_desc": "Mostrar um calendário virtual com os aniversários dos seus contatos",
       "birthday_address_books": "Catálogos de endereços de aniversários",
-      "birthday_address_books_desc": "Escolha quais catálogos de endereços mostram aniversários no calendário de aniversários"
+      "birthday_address_books_desc": "Escolha quais catálogos de endereços mostram aniversários no calendário de aniversários",
+      "default_reminder": "Lembrete padrão"
     },
     "days": {
       "monday": "Segunda-feira",
@@ -5963,7 +6015,8 @@
     "caldav_title": "Endereço para outros apps (CalDAV)",
     "caldav_hint": "Adicione este endereço no Thunderbird, no Calendário da Apple ou no DAVx⁵ para sincronizar os seus calendários.",
     "caldav_shared_by": "Compartilhado por {name}:",
-    "freebusy_description": "Quem recebe o compartilhamento vê quando você está ocupado, não quais são seus eventos. “Encontrar um horário” usa isso."
+    "freebusy_description": "Quem recebe o compartilhamento vê quando você está ocupado, não quais são seus eventos. “Encontrar um horário” usa isso.",
+    "rename_confirm": "Renomear"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lista",
@@ -6300,7 +6353,10 @@
     "fit_width": "Ajustar à largura",
     "pdf_password": "Este PDF está protegido por uma palavra-passe.",
     "pdf_damaged": "Este PDF está danificado e não pode ser mostrado.",
-    "always_open_account": "Abrir sempre esta conta"
+    "always_open_account": "Abrir sempre esta conta",
+    "rename_title": "Renomear",
+    "sidebar_hint": "Adicione estrelas a pastas e abra arquivos para encontrá-los aqui.",
+    "selection_actions": "Ações para os itens selecionados"
   },
   "ux_pim_files": {
     "conflict_title": "{name} já existe.",
@@ -8467,7 +8523,13 @@
       "added": "Endereço adicionado.",
       "saved": "Endereço salvo.",
       "deleted": "Endereço excluído.",
-      "delete_title": "Excluir este endereço?"
+      "delete_title": "Excluir este endereço?",
+      "count": "{count, plural, =0 {Nenhum endereço ainda} one {# endereço} other {# endereços}}",
+      "edit": "Editar endereço",
+      "modal_title": "Seus endereços de e-mail",
+      "offer_new_mail": "Oferecer para e-mails novos. Desligado: só para responder a e-mails enviados para este endereço.",
+      "offer_new_mail_named": "Oferecer {address} para e-mails novos",
+      "label": "Seus endereços"
     },
     "signatures": {
       "title": "Assinaturas",
@@ -8479,7 +8541,9 @@
       "same_as": "A mesma de {address}",
       "shared_note": "Usa a assinatura de {address}. Edite-a lá.",
       "embed_images_label": "Incorporar as imagens nas mensagens enviadas",
-      "embed_images_hint": "As imagens https da assinatura são transferidas e anexadas a cada mensagem enviada a partir do webmail, para que apareçam mesmo quando o destinatário bloqueia conteúdo externo."
+      "embed_images_hint": "As imagens https da assinatura são transferidas e anexadas a cada mensagem enviada a partir do webmail, para que apareçam mesmo quando o destinatário bloqueia conteúdo externo.",
+      "description": "Adicionada ao final das mensagens que você escreve. Cada endereço tem a sua ou usa a assinatura de outro endereço.",
+      "no_addresses": "Ainda não há nenhum endereço a partir do qual enviar."
     },
     "search": {
       "addresses": "identidade identidades alias remetente endereço do remetente endereço de envio identity sender",
@@ -12181,5 +12245,12 @@
     "label": "Acesso para este servidor",
     "revoke": "Revogar",
     "revoked": "Permissão revogada"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import "./composer.css";
 import React, { useEffect, useCallback, useLayoutEffect, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useEditor, useEditorState, EditorContent, type Editor } from "@tiptap/react";
@@ -70,6 +69,7 @@ export { withLinkScheme };
 import { useSettingsStore } from "@/stores/settings-store";
 import { createTextCheckExtension, type TextCheckOptions } from "@/components/email/proofreading/text-check-extension";
 import { useTranslations } from "next-intl";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   Bold,
   Italic,
@@ -96,7 +96,8 @@ import {
   Rows3,
   ChevronRight,
   ImageIcon,
-  TextDirectionRtl, RowInsertTop, RowInsertBottom, ColumnInsertLeft, ColumnInsertRight, RowRemove, ColumnRemove, TableOff, MoreVertical,
+  MoreHorizontal,
+  ArrowLeftRight, Columns3, Trash2,
 } from "@/components/icons";
 
 /** A button added to the formatting toolbar from outside (a plugin's). */
@@ -200,6 +201,8 @@ interface RichTextEditorProps {
    * pasted or dropped still need onImageUpload.
    */
   pictureFromWeb?: boolean;
+  /** kitomail: false leaves out the numbered list (the signature's short toolbar, 09.12.2026). */
+  orderedList?: boolean;
   /** The editing area's accessible name ("Message"). */
   ariaLabel?: string;
   /** The body failed validation: exposed as aria-invalid on the editing area. */
@@ -394,6 +397,7 @@ export function RichTextEditor({
   onChange,
   onImageUpload,
   pictureFromWeb = false,
+  orderedList = true,
   placeholder,
   className,
   hasError,
@@ -880,6 +884,7 @@ export function RichTextEditor({
   }, [hasEditor, rtlEditingSupport, extraCount]);
 
   useOutsidePress(moreOpen, [moreWrapperRef], () => setMoreOpen(false));
+  const kitoPhone = useKitoPhone();
   useOutsidePress(fontSizeMenuOpen, [fontSizeWrapperRef], () => setFontSizeMenuOpen(false));
   useOutsidePress(fontMenuOpen, [fontWrapperRef], () => setFontMenuOpen(false));
   useOutsidePress(colorMenuOpen, [colorWrapperRef], () => setColorMenuOpen(false));
@@ -909,6 +914,8 @@ export function RichTextEditor({
 
   // A group that doesn't fit renders in the "More formatting" panel instead, in row order.
   const folded = new Set<FoldableGroup>(FOLDABLE_GROUPS.slice(0, foldCount).map((group) => group.id));
+  // kitomail: on the phone underline and strikethrough stay in the row (it may wrap), as before.
+  if (kitoPhone) folded.delete("marks");
   const overflow: React.ReactNode[] = [];
   const short = toolbar === 'short';
   const place = (group: FoldableGroup, node: React.ReactNode) => {
@@ -1108,7 +1115,8 @@ export function RichTextEditor({
           )}
         </div>
 
-        {place("font", <div ref={fontWrapperRef} className="relative">
+        {/* kitomail: choosing a font is new in Bulwark 1.26 and not offered on the phone (yet). */}
+        {!kitoPhone && place("font", <div ref={fontWrapperRef} className="relative">
           <ToolbarButton
             ref={fontButtonRef}
             item="font"
@@ -1312,6 +1320,7 @@ export function RichTextEditor({
         >
           <List className="w-4 h-4" />
         </ToolbarButton>
+        {orderedList && (
         <ToolbarButton
           item="ordered-list"
           pressed={editor.isActive("orderedList")}
@@ -1320,6 +1329,7 @@ export function RichTextEditor({
         >
           <ListOrdered className="w-4 h-4" />
         </ToolbarButton>
+        )}
         {place("blocks", <>
         <ToolbarButton
           item="quote"
@@ -1380,7 +1390,7 @@ export function RichTextEditor({
             }}
             title={tToolbar("text_direction")}
           >
-            <TextDirectionRtl className="w-4 h-4" />
+            <ArrowLeftRight className="w-4 h-4" />
           </ToolbarButton>
         )}
 
@@ -1449,10 +1459,10 @@ export function RichTextEditor({
                 className="p-2 min-w-[200px]"
               >
                 <div className="flex flex-col gap-0.5">
-                  {tableMenuItem(<RowInsertTop className="w-4 h-4" aria-hidden />, tToolbar("add_row_above"), () => editor.chain().focus().addRowBefore().run())}
-                  {tableMenuItem(<RowInsertBottom className="w-4 h-4" aria-hidden />, tToolbar("add_row_below"), () => editor.chain().focus().addRowAfter().run())}
-                  {tableMenuItem(<ColumnInsertLeft className="w-4 h-4" aria-hidden />, tToolbar("add_column_before"), () => editor.chain().focus().addColumnBefore().run())}
-                  {tableMenuItem(<ColumnInsertRight className="w-4 h-4" aria-hidden />, tToolbar("add_column_after"), () => editor.chain().focus().addColumnAfter().run())}
+                  {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("add_row_above"), () => editor.chain().focus().addRowBefore().run())}
+                  {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("add_row_below"), () => editor.chain().focus().addRowAfter().run())}
+                  {tableMenuItem(<Columns3 className="w-4 h-4" aria-hidden />, tToolbar("add_column_before"), () => editor.chain().focus().addColumnBefore().run())}
+                  {tableMenuItem(<Columns3 className="w-4 h-4" aria-hidden />, tToolbar("add_column_after"), () => editor.chain().focus().addColumnAfter().run())}
                   {/* Cell background colour - its own submenu so the
                       palette does not crowd the insert/delete items. The
                       nested popover renders inside this menu's DOM, so
@@ -1497,11 +1507,11 @@ export function RichTextEditor({
                     )}
                   </div>
                   <div className="h-px bg-border my-1" role="separator" />
-                  {tableMenuItem(<RowRemove className="w-4 h-4" aria-hidden />, tToolbar("delete_row"), () => editor.chain().focus().deleteRow().run())}
-                  {tableMenuItem(<ColumnRemove className="w-4 h-4" aria-hidden />, tToolbar("delete_column"), () => editor.chain().focus().deleteColumn().run())}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_row"), () => editor.chain().focus().deleteRow().run())}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_column"), () => editor.chain().focus().deleteColumn().run())}
                   {tableMenuItem(<Rows3 className="w-4 h-4" aria-hidden />, tToolbar("toggle_header_row"), () => editor.chain().focus().toggleHeaderRowStyled().run())}
                   <div className="h-px bg-border my-1" role="separator" />
-                  {tableMenuItem(<TableOff className="w-4 h-4" aria-hidden />, tToolbar("delete_table"), () => editor.chain().focus().deleteTable().run(), true)}
+                  {tableMenuItem(<Trash2 className="w-4 h-4" aria-hidden />, tToolbar("delete_table"), () => editor.chain().focus().deleteTable().run(), true)}
                 </div>
               </ToolbarPopover>
             ) : (
@@ -1597,7 +1607,7 @@ export function RichTextEditor({
               onClick={() => setMoreOpen((v) => !v)}
               title={tWindows("more_formatting")}
             >
-              <MoreVertical className="w-4 h-4" />
+              <MoreHorizontal className="w-4 h-4" />
             </ToolbarButton>
             {moreOpen && (
               <ToolbarPopover

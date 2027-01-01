@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { dropSendersOfOtherLogin } from './contact-store';
 import { setActiveClientLookup, setClientLookup } from './client-registry';
 import { useAccountStore } from './account-store';
 import { usePolicyStore } from './policy-store';
+import { useNotificationCenterStore } from './notification-center-store';
+import { useSearchHistoryStore } from './search-history-store';
 import { policySubjectForClient } from '@/lib/admin/policy-subject';
 import { getDesktopPolicy, onDesktopPolicyChange } from '@/lib/desktop/policy';
 import { planForRefusedAccounts } from '@/lib/desktop/refused-accounts';
@@ -106,6 +109,19 @@ export const useAuthStore = create<AuthState>()(
 // shared registry - see [[stores/client-registry]] for rationale.
 setClientLookup((accountId) => useAuthStore.getState().getClientForAccount(accountId));
 setActiveClientLookup(() => useAuthStore.getState().client);
+
+// kitomail (r8u): while a login is added or switched to, the page still loads with the client of
+// the one before. What came in that way goes before the next login shows.
+useAuthStore.subscribe((state, prev) => {
+  if (state.client !== prev.client) dropSendersOfOtherLogin(state.client);
+});
+
+// kitomail (r8v): the search offers the last terms of the account on screen. And (r9g) the bell lists its notifications.
+useAuthStore.subscribe((state, prev) => {
+  if (state.activeAccountId === prev.activeAccountId) return;
+  useSearchHistoryStore.getState().showAccount(state.activeAccountId);
+  useNotificationCenterStore.getState().showAccount(state.activeAccountId);
+});
 
 // A page somebody is signed in to holds to the strict device rules when it can't
 // get the organisation's policy; the sign-in page and the demo don't.

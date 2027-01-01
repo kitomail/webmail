@@ -99,7 +99,8 @@ beforeEach(async () => {
     getClientForAccount: ((id: string) => (id === 'me' ? client : undefined)) as never,
     getAllConnectedClients: (() => new Map([['me', client]])) as never,
   });
-  useSettingsStore.setState({ enableUnifiedMailbox: false, keySet: 'bulwark', showConversationInReader: true, disableThreading: false, mailLayout: 'split', deleteAction: 'trash', confirmDelete: false, returnToListAfterAction: false, markAsReadDelay: -1 } as never);
+  // kitomail's defaults differ for the merged views and the question before a bulk delete.
+  useSettingsStore.setState({ unifiedCrossAccount: true, confirmBulkDelete: false, enableUnifiedMailbox: false, keySet: 'bulwark', showConversationInReader: true, disableThreading: false, mailLayout: 'split', deleteAction: 'trash', confirmDelete: false, returnToListAfterAction: false, markAsReadDelay: -1 } as never);
   useEmailStore.setState({
     ...useEmailStore.getInitialState(), emails: lists.inbox.map((email) => ({ ...email })), selectedMailbox: 'inbox', mailboxes: folders,
     fetchMailboxes: vi.fn().mockResolvedValue(undefined), fetchQuota: vi.fn().mockResolvedValue(undefined),

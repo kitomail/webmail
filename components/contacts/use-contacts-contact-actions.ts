@@ -1,5 +1,6 @@
 "use client";
 
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import type { ContactCard } from "@/lib/jmap/types";
@@ -83,7 +84,8 @@ export function useContactsContactActions(shell: ContactsShell, editorGuard: Con
     return confirm({
       at,
       title: name ? t("delete_named_title", { name }) : t("bulk.delete_confirm", { count: ids.length }),
-      message: tConfirm("cannot_undo"),
+      // kitomail: on the phone it says what goes, as before Bulwark 1.26.
+      message: isKitoPhone() ? t("delete_details_message") : tConfirm("cannot_undo"),
       confirmText: t("form.delete"),
       variant: "destructive",
     });
@@ -94,7 +96,7 @@ export function useContactsContactActions(shell: ContactsShell, editorGuard: Con
     return confirm({
       at,
       title: name ? t("delete_named_title", { name }) : t("groups.delete_confirm_title"),
-      message: `${t("groups.contacts_kept")} ${tConfirm("cannot_undo")}`,
+      message: isKitoPhone() ? t("groups.delete_message") : `${t("groups.contacts_kept")} ${tConfirm("cannot_undo")}`,
       confirmText: t("form.delete"),
       variant: "destructive",
     });

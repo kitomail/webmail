@@ -595,7 +595,9 @@
       "previous": "Previous page",
       "next": "Next page",
       "position": "{more, select, yes {Page {page} of {pages} or more} other {Page {page} of {pages}}}"
-    }
+    },
+    "no_more_emails": "No more emails to load",
+    "group_by_date": "Group by date"
   },
   "category_tab_strip": {
     "earlier": "Previous categories",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Moved to Trash",
     "moved_to": "Moved to {mailbox}",
     "moved_count_to": "{count, plural, one {# email moved to {mailbox}} other {# emails moved to {mailbox}}}",
-    "new_folder_title": "New folder"
+    "new_folder_title": "New folder",
+    "new_subfolder_title": "New subfolder"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversation archived} other {# conversations archived}}",
@@ -1717,7 +1720,11 @@
     "new_mail_count": "{count, plural, one {# new message} other {# new messages}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# message deleted forever} other {# messages deleted forever}}, {leave, plural, other {# removed from {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# message moved to Trash} other {# messages moved to Trash}}, {leave, plural, other {# removed from {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# message deleted forever} other {# messages deleted forever}}, {trash, plural, other {# moved to Trash}}, {leave, plural, other {# removed from {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# message deleted forever} other {# messages deleted forever}}, {trash, plural, other {# moved to Trash}}, {leave, plural, other {# removed from {folder}}}",
+    "identity_create_failed": "Failed to create identity: {error}",
+    "identity_delete_failed": "Failed to delete identity: {error}",
+    "identity_set_primary": "Primary identity updated",
+    "identity_update_failed": "Failed to update identity: {error}"
   },
   "org_notice": {
     "label": "Announcement",
@@ -1802,7 +1809,9 @@
     "hours_ago": "{count} hour ago",
     "hours_ago_plural": "{count} hours ago",
     "days_ago": "{count} day ago",
-    "days_ago_plural": "{count} days ago"
+    "days_ago_plural": "{count} days ago",
+    "this_month": "This month",
+    "this_week": "This week"
   },
   "language": {
     "title": "Language",
@@ -2131,6 +2140,14 @@
         "label": "Text size and motion",
         "description": "Text size, fonts, spacing and reduced motion are on the Accessibility page.",
         "button": "Accessibility"
+      },
+      "kito_mz_nav_pinned": {
+        "label": "Always show navigation",
+        "description": "The bars at the bottom stay in place while you scroll."
+      },
+      "kito_mz_head_pinned": {
+        "label": "Always show search bar",
+        "description": "The search bar at the top stays in place while you scroll."
       }
     },
     "keywords": {
@@ -2890,7 +2907,7 @@
       },
       "totp": {
         "section_title": "Two-factor authentication",
-        "label": "Two-step sign-in",
+        "label": "2FA - Two-step sign-in",
         "description": "Add an extra layer of security with a time-based one-time password",
         "active": "Enabled",
         "inactive": "Disabled",
@@ -2898,14 +2915,15 @@
         "disabled": "Two-factor authentication disabled",
         "enable_error": "Failed to enable 2FA",
         "disable_error": "Failed to disable 2FA",
-        "setup_instructions": "Copy this URL into your authenticator app (Google Authenticator, Authy, etc.):",
+        "setup_instructions": "Copy this link into your authenticator app.",
         "verification_code": "Verification code",
         "confirm": "Confirm",
         "disable": "Disable",
         "disable_confirm_prompt": "Enter your password to disable two-factor authentication.",
         "password_required": "Password is required",
         "code_required": "Verification code is required",
-        "code_invalid": "Invalid verification code. Check your authenticator app and try again."
+        "code_invalid": "Invalid verification code. Check your authenticator app and try again.",
+        "kito_open_in_app": "Open in authenticator app"
       },
       "app_passwords": {
         "title": "App passwords",
@@ -2990,7 +3008,8 @@
         "jmap_username_label": "User name",
         "copy": "Copy",
         "copied": "Copied",
-        "password_instructions": "For the password, use an app password, not your normal one. You can create one in the section below."
+        "password_instructions": "Enter your address and password in your mail app. If you've turned on two-step sign-in (2FA), you need an app password instead.",
+        "kito_title": "Connection details"
       },
       "link_device": {
         "title": "Link the mobile app",
@@ -3167,7 +3186,9 @@
       "hide_folder": "Hide from sidebar",
       "show_folder_named": "Show {name} in the sidebar",
       "hide_folder_named": "Hide {name} from the sidebar",
-      "error_subscription": "Couldn't show or hide the folder."
+      "error_subscription": "Couldn't show or hide the folder.",
+      "confirm_delete": "Are you sure you want to delete \"{name}\"? Emails in this folder will be moved to Trash.",
+      "delete_title": "Delete folder?"
     },
     "advanced": {
       "debug_mode": {
@@ -3574,7 +3595,9 @@
         "remove_action": "Remove {action}",
         "more_options": "More options",
         "back": "Back"
-      }
+      },
+      "no_rules_description": "Create rules to automatically organize your incoming emails",
+      "origin_external": "External"
     },
     "templates": {
       "title": "Email templates",
@@ -4533,7 +4556,9 @@
     "mark_all_confirm": "Mark every unread message in your personal account as read? You can't undo this.",
     "name_in": "New folder in {parent}",
     "name_rename": "New name for {name}",
-    "name_taken": "There is already a folder with this name."
+    "name_taken": "There is already a folder with this name.",
+    "prompt_new_subfolder": "Enter a name for the new subfolder.",
+    "prompt_rename": "Enter a new name for this folder."
   },
   "mail_p2_folders": {
     "all_folders": "All folders",
@@ -4651,12 +4676,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Invalid emails: {emails}"
+      "invalid_emails": "Invalid emails: {emails}",
+      "unknown_error": "Unknown error"
     },
     "form": {
       "email_label": "Email address",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "bcc_label": "Auto BCC (optional)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Creating...",
+      "email_immutable": "Email address cannot be changed after creation",
+      "reply_to_label": "Reply-To (optional)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Save",
+      "updating": "Updating..."
     },
     "sub_address": {
       "button_tooltip": "Use sub-address",
@@ -4675,13 +4709,23 @@
     },
     "badge": {
       "sub_address_tag": "Sent using sub-address: {tag}"
-    }
+    },
+    "cannot_delete": "This identity cannot be deleted",
+    "delete_button": "Delete",
+    "delete_confirm": "Delete this identity? This cannot be undone.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Reply-To:",
+      "signature": "Signature:"
+    },
+    "primary_identity": "Primary",
+    "set_as_primary": "Set as primary"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Added when you send",
     "identity_signature_label": "Signature",
     "identity_no_signature": "No signature",
-    "identity_default": "Leave both signatures empty to send your organisation's signature from this address.",
+    "identity_default": "Leave this empty to use the kitomail signature.",
     "details": {
       "title": "Your details",
       "description": "Your organisation's signature shows these. Fill them in once; every address you send from uses them.",
@@ -4915,7 +4959,8 @@
       "move_to": "Move to…",
       "move_title": "Move to address book",
       "move_here": "Move here",
-      "confirm_delete_count": "Delete \"{name}\" and {count, plural, one {the contact in it} other {all # contacts in it}}?"
+      "confirm_delete_count": "Delete \"{name}\" and {count, plural, one {the contact in it} other {all # contacts in it}}?",
+      "create_confirm": "Create"
     },
     "detail": {
       "emails": "Email addresses",
@@ -5102,7 +5147,14 @@
       "online_service_url": "Address",
       "anniversary_date": "Date",
       "anniversary_kind": "Occasion",
-      "personal_info_kind": "Kind"
+      "personal_info_kind": "Kind",
+      "kito_online": "Online",
+      "discard_title": "Discard changes?",
+      "discard_message": "Your changes haven't been saved.",
+      "discard": "Discard",
+      "keep_editing": "Keep editing",
+      "addresses": "Addresses",
+      "section_address_book": "Address book"
     },
     "groups": {
       "create": "New group",
@@ -5128,7 +5180,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "This group has no members with an email address.",
-      "contacts_kept": "The contacts in it are kept."
+      "contacts_kept": "The contacts in it are kept.",
+      "delete_message": "The group will be deleted. The contacts in it are kept."
     },
     "import": {
       "title": "Import contacts",
@@ -5148,7 +5201,9 @@
       "not_all_read": "Not every address book could be read, so some duplicates may not be marked here.",
       "failed": "Import failed",
       "close": "Close",
-      "file_too_large": "File is too large (max 5 MB)"
+      "file_too_large": "File is too large (max 5 MB)",
+      "file_too_large_size": "This file is {size}; files up to {max} can be read. Export your contacts in smaller parts and import them one after another.",
+      "progress": "{done, number} of {total, number} imported"
     },
     "export": {
       "title": "Export contacts",
@@ -5166,7 +5221,8 @@
       "adding_contacts": "Adding {count, plural, one {1 contact} other {# contacts}}",
       "moving_contacts": "Moving {count, plural, one {1 contact} other {# contacts}}",
       "added_to_group": "Contacts added to group",
-      "clear": "Clear selection"
+      "clear": "Clear selection",
+      "delete": "Delete"
     },
     "toast": {
       "created": "Contact created",
@@ -5225,7 +5281,8 @@
       "open": "Open the contact",
       "menu": "Open the contact's menu"
     },
-    "category_taken": "There is already a category with this name."
+    "category_taken": "There is already a category with this name.",
+    "delete_details_message": "Email addresses, phone numbers, notes and all other details will be deleted. You can't undo this."
   },
   "ux_pim_contact": {
     "context_private": "Home",
@@ -5286,7 +5343,10 @@
       "today": "Today",
       "team_week": "Team week",
       "team_month": "Team month",
-      "tasks": "Tasks"
+      "tasks": "Tasks",
+      "kito_month_year": "Year",
+      "kito_month_titles": "Month: titles",
+      "kito_month_list": "Month: list"
     },
     "events": {
       "hidden_before": "{count, plural, one {# earlier event} other {# earlier events}}",
@@ -5368,7 +5428,8 @@
       "expand": "Expand",
       "restore_size": "Restore",
       "find_a_time": "Find a time",
-      "description_example": "Agenda, links, notes"
+      "description_example": "Agenda, links, notes",
+      "all_day_event": "All-day event"
     },
     "participants": {
       "availability": {
@@ -5406,7 +5467,8 @@
       "limit_warning": "More than {max, plural, one {# participant} other {# participants}}, including the organizer: the server may refuse to save this event. An administrator can raise the limit.",
       "count": "{count, plural, one {# participant} other {# participants}}",
       "optional": "Optional",
-      "optional_role": "optional"
+      "optional_role": "optional",
+      "respond_below": "Respond using the buttons below"
     },
     "recurrence": {
       "title": "Recurrence",
@@ -5490,7 +5552,11 @@
       "delete_all_tasks": "Delete all tasks"
     },
     "discard": {
-      "done": "Changes discarded"
+      "done": "Changes discarded",
+      "title": "Discard changes?",
+      "message": "Your changes haven't been saved.",
+      "keep": "Keep editing",
+      "confirm": "Discard"
     },
     "delete_dialog": {
       "event_title": "Delete event?",
@@ -5499,7 +5565,8 @@
       "task_message": "\"{title}\" will be deleted. This can't be undone.",
       "subscription_title": "Unsubscribe from calendar?",
       "confirm": "Delete",
-      "others_cancellation": "Everyone invited from here gets a cancellation."
+      "others_cancellation": "Everyone invited from here gets a cancellation.",
+      "task_title": "Delete task?"
     },
     "attachments": {
       "title": "Attachments",
@@ -5535,7 +5602,10 @@
       "other": "{count, plural, one {# other reminder} other {# other reminders}}",
       "calendar_defaults": "Calendar defaults",
       "customize": "Customize",
-      "use_defaults": "Use calendar defaults"
+      "use_defaults": "Use calendar defaults",
+      "kito_on_day": "On the day of the event",
+      "kito_at_nine": "{label}, 9:00 AM",
+      "kito_default_hint": "Applies to all your calendars. New events get this reminder unless you change it in the event. Events you already have stay as they are."
     },
     "settings": {
       "limit_hours": "Limit visible hours",
@@ -5593,7 +5663,8 @@
       "show_birthday_calendar": "Contact birthday calendar",
       "show_birthday_calendar_desc": "Show a virtual calendar with birthdays from your contacts",
       "birthday_address_books": "Birthday address books",
-      "birthday_address_books_desc": "Choose which address books show birthdays in the birthday calendar"
+      "birthday_address_books_desc": "Choose which address books show birthdays in the birthday calendar",
+      "default_reminder": "Default reminder"
     },
     "days": {
       "monday": "Monday",
@@ -5962,7 +6033,8 @@
     "caldav_title": "Address for other apps (CalDAV)",
     "caldav_hint": "Add this address in Thunderbird, Apple Calendar or DAVx⁵ to sync your calendars.",
     "caldav_shared_by": "Shared by {name}:",
-    "freebusy_description": "Whoever you share with sees when you’re busy, not what your events are. Find a time uses it."
+    "freebusy_description": "Whoever you share with sees when you’re busy, not what your events are. Find a time uses it.",
+    "rename_confirm": "Rename"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "List",
@@ -6439,7 +6511,8 @@
     "any_size": "Any size",
     "larger_than_mb": "Larger than {size} MB",
     "custom_size": "Custom size",
-    "name_or_address": "Name or address"
+    "name_or_address": "Name or address",
+    "except_spam_trash_short": "All folders except Spam and Trash"
   },
   "welcome": {
     "title": "Welcome to your mailbox",
@@ -6664,7 +6737,10 @@
     "fit_width": "Fit width",
     "pdf_password": "This PDF is protected with a password.",
     "pdf_damaged": "This PDF is damaged and can't be shown.",
-    "always_open_account": "Always open this account"
+    "always_open_account": "Always open this account",
+    "rename_title": "Rename",
+    "sidebar_hint": "Star folders and open files to find them here.",
+    "selection_actions": "Actions for selected items"
   },
   "ux_pim_files": {
     "conflict_title": "{name} already exists.",
@@ -6806,7 +6882,7 @@
     "keep_folders": "Recreate the folders from the file",
     "keep_folders_hint": "Folders with the same name are used again.",
     "resume": "Continue where the last import of these files stopped (messages already done: {count})",
-    "quota_note": "Many servers take only about 1000 messages or 50 MB an hour from one user. A larger import pauses and then goes on by itself.",
+    "quota_note": "The server limits how much you can import per hour. A larger import pauses and then goes on by itself.",
     "start": "Import",
     "cancel": "Cancel",
     "running_title": "Importing mail",
@@ -8466,7 +8542,13 @@
       "added": "Address added.",
       "saved": "Address saved.",
       "deleted": "Address deleted.",
-      "delete_title": "Delete this address?"
+      "delete_title": "Delete this address?",
+      "count": "{count, plural, =0 {No addresses yet} one {# address} other {# addresses}}",
+      "edit": "Edit address",
+      "modal_title": "Your email addresses",
+      "offer_new_mail": "Offer for new mail. Off: only used to reply to mail sent to this address.",
+      "offer_new_mail_named": "Offer {address} for new mail",
+      "label": "Your addresses"
     },
     "signatures": {
       "title": "Signatures",
@@ -8478,7 +8560,9 @@
       "same_as": "Same as {address}",
       "shared_note": "Uses the signature of {address}. Edit it there.",
       "embed_images_label": "Embed images in sent messages",
-      "embed_images_hint": "The signature's https images are downloaded and attached to every message sent from the webmail, so they show even when the recipient blocks remote content."
+      "embed_images_hint": "The signature's https images are downloaded and attached to every message sent from the webmail, so they show even when the recipient blocks remote content.",
+      "description": "Added at the end of the messages you write. Each address has its own, or uses the signature of another address.",
+      "no_addresses": "There is no address to send from yet."
     },
     "search": {
       "addresses": "identity identities alias aliases sender sender address from address from name",
@@ -12180,5 +12264,12 @@
     "label": "Access for this server",
     "revoke": "Take back",
     "revoked": "Permission taken back"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

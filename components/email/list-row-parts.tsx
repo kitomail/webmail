@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import { Archive, CheckSquare, MailOpen, MoreVertical, ShieldAlert, Square, Star, Trash2 } from "@/components/icons";
 import type { AppIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
@@ -143,7 +144,7 @@ export function useRowSwipe({ swipeRows, rightAction, leftAction, run, longPress
   const hasRight = !!actionFor(rightAction);
   const hasLeft = !!actionFor(leftAction);
   const enabled = swipeRows && (hasLeft || hasRight);
-  const { swipeHandlers, offsetX, side, willCommit, consumeTap } = useSwipeActions({
+  const { swipeHandlers, offsetX, side, willCommit, consumeTap, dragging, open, commitOpen } = useSwipeActions({
     enabled,
     hasLeft,
     hasRight,
@@ -159,27 +160,54 @@ export function useRowSwipe({ swipeRows, rightAction, leftAction, run, longPress
         onTouchCancel: () => { longPress.onTouchCancel(); swipeHandlers.onTouchCancel(); },
       }
     : longPress;
-  return { swipeEnabled: enabled, touchHandlers, offsetX, side, willCommit, consumeTap, meta };
+  return { swipeEnabled: enabled, touchHandlers, offsetX, side, willCommit, consumeTap, meta, dragging, open: open !== null, commitOpen, action: activeAction };
+}
+
+/** kitomail: the name of a swipe action, for the button an open row shows (the hover actions' names). */
+function swipeActionName(action: SwipeAction, tHover: (key: string) => string): string {
+  switch (action) {
+    case 'archive': return tHover('archive');
+    case 'delete': return tHover('delete');
+    case 'markRead': return tHover('mark_read');
+    case 'star': return tHover('star');
+    case 'spam': return tHover('spam');
+    default: return '';
+  }
 }
 
 /**
  * The swipe's reveal on the physically exposed edge. That edge follows the
  * (physical) translate direction, not text direction, so it is forced LTR to
  * keep justify-start/-end as physical left/right (otherwise the icon flips to
- * the wrong side under RTL).
+ * the wrong side under RTL). kitomail: an open row's icon is the button that
+ * runs the action.
  */
-export function SwipeReveal({ meta, side, willCommit }: {
+export function SwipeReveal({ meta, side, willCommit, open, action, onCommit }: {
   meta: { icon: AppIcon; bg: string };
   side: 'left' | 'right' | null;
   willCommit: boolean;
+  /** The row stands open on its button. */
+  open: boolean;
+  action: SwipeAction;
+  onCommit: () => void;
 }) {
+  const tHover = useTranslations('settings.email_behavior.hover_actions');
   return (
     <div
-      aria-hidden
+      aria-hidden={open ? undefined : true}
       dir="ltr"
-      className={cn('absolute inset-0 z-0 flex items-center px-5 text-white', meta.bg, side === 'right' ? 'justify-start' : 'justify-end')}
+      className={cn('absolute inset-0 z-0 flex items-stretch text-white', meta.bg, side === 'right' ? 'justify-start' : 'justify-end')}
     >
-      <meta.icon className={cn('h-5 w-5 transition-transform', willCommit ? 'scale-110' : 'scale-90 opacity-80')} />
+      <button
+        type="button"
+        tabIndex={open ? 0 : -1}
+        aria-label={swipeActionName(action, tHover)}
+        data-swipe-action={action}
+        className="flex w-20 items-center justify-center"
+        onClick={(e) => { e.stopPropagation(); onCommit(); }}
+      >
+        <meta.icon className={cn('h-5 w-5 transition-transform', willCommit || open ? 'scale-110' : 'scale-90 opacity-80')} />
+      </button>
     </div>
   );
 }

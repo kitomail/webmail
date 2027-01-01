@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TimeField } from "@/components/ui/time-field";
 import { DateField } from "@/components/ui/date-field";
-import { X, Trash2, Pencil, Repeat, Bell, Flag, Subtask, Mail, ExternalLink, CalendarDue } from "@/components/icons";
+import { X, Trash2, Pencil, Repeat, Bell, Flag, Subtask, Mail, ExternalLink, CalendarDays } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { parseISO } from "date-fns";
 import { formStart, formatDateInput, formatTimeInput } from "@/lib/calendar-event-form-values";
@@ -38,6 +38,9 @@ import { SeriesScopeField, useScopeSeen, useSeriesSaveLabel } from "@/components
 import type { RecurrenceEditScope } from "@/components/calendar/recurrence-scope-dialog";
 import { isRecurringTask } from "@/lib/calendar-task-scope";
 import { cn } from "@/lib/cn";
+import { useIsPaneScoped } from "@/hooks/use-pane-context";
+import { KitoTaskForm } from "@/components/calendar/kito-task-form";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useRecurrenceField, RecurrenceSelect, selectedRecurrenceRule, type RecurrenceOption } from "@/components/calendar/recurrence-field";
 
 /** What a task editor held when it closed, for Undo (TaskModal's `restore`). */
@@ -192,6 +195,7 @@ function useTaskFields({
   const id = useId();
   const isEdit = !!task;
   const titleRef = useRef<HTMLInputElement>(null);
+  const isPaneScoped = useIsPaneScoped();
   // task-detail-section: the saved task, for an existing task only.
   const pluginTaskProps = useMemo(() => (task ? { task: taskToView(task) } : null), [task]);
 
@@ -275,7 +279,9 @@ function useTaskFields({
     setScope(held.scope);
   }, [restoreRecurrence]);
 
-  const autoFocusRef = useRef(autoFocus);
+  // kitomail: on the phone the task is a form sheet (kito-task-form.tsx), and that opens without the keyboard.
+  const kitoSheet = useKitoPhone() && isMobile && !isPaneScoped;
+  const autoFocusRef = useRef(autoFocus && !kitoSheet);
   useEffect(() => {
     if (autoFocusRef.current) titleRef.current?.focus();
   }, []);
@@ -288,12 +294,11 @@ function useTaskFields({
     calendarOptions, recurrenceField, recurrence, customRule, recurrenceTouched,
     showRecurrenceEditor, setShowRecurrenceEditor, handleRecurrenceEditorSave,
     handleRecurrenceEditorCancel, alertOption, setAlertOption, alertTouched, setAlertTouched,
-    saving, setSaving, onDraftChange, question, isDirty, repeats, scope, setScope,
+    saving, setSaving, onDraftChange, question, isDirty, repeats, scope, setScope, kitoSheet,
   };
 }
 
-
-type TaskForm = ReturnType<typeof useTaskFields>;
+export type TaskForm = ReturnType<typeof useTaskFields>;
 
 function taskChanges(form: TaskForm) {
   const {
@@ -384,7 +389,7 @@ function useTaskActions(form: TaskForm) {
   const seen = useScopeSeen(scoped);
   // The shortcut can come again, or repeat, while a save is still running.
   const savingRef = useRef(false);
-  const handleSave = async () => {
+  const handleSave = async (forScope: RecurrenceEditScope = scope) => {
     if (savingRef.current || question || !title.trim()) return;
     // Nothing to save, and nothing to say which occurrences it would be for.
     if (repeats && !isDirty) { onClose(); return; }
@@ -396,7 +401,7 @@ function useTaskActions(form: TaskForm) {
     savingRef.current = true;
     setSaving(true);
     try {
-      if ((await (repeats ? onSave(taskChanges(form), scope) : onSave(taskChanges(form)))) === false) return;
+      if ((await (repeats ? onSave(taskChanges(form), forScope) : onSave(taskChanges(form)))) === false) return;
       onDraftChange?.(null);
       onClose();
     } finally {
@@ -501,7 +506,7 @@ function TaskDates({ form }: { form: TaskForm }) {
       {/* Due Date */}
       <div className="space-y-2">
         <label htmlFor={`${id}-due`} id={`${id}-due-label`} className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-          <CalendarDue className="h-3.5 w-3.5" />
+          <CalendarDays className="h-3.5 w-3.5" />
           {t("tasks.due_date")}
         </label>
         <div className="flex flex-wrap items-center gap-2">
@@ -683,6 +688,7 @@ export function TaskModal(props: TaskModalProps) {
     saving, onClose, question, scope, setScope,
   } = form;
   const saveSeries = useSeriesSaveLabel("task", scope);
+  if (form.kitoSheet) return <KitoTaskForm form={form} scoped={scoped} onSave={(forScope) => { void handleSave(forScope); }} />;
   const close = (
     <IconButton label={tCommon("close")} onClick={onClose}>
       <X />

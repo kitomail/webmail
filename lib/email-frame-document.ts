@@ -3,6 +3,7 @@ import { DARK_PENDING_CLASS, emailColorScheme, emailDarkModeCss, resolveColorSch
 import { HELD_LINK_CSS, holdFrameLinks } from './email-frame-links';
 import { framePolicyStyle, restrictMediaControls } from './device-frame';
 import { hasFullBleedCanvas } from './email-full-bleed';
+import { kitoMailFrameCss, mailDropsGutter } from './kito-mail-frame';
 import { namesTag } from './html-nesting';
 import { protectOwnParts } from './own-body-parts';
 import { htmlDirection } from './text-direction';
@@ -39,6 +40,10 @@ export interface EmailFrameDocument {
   spacing: MessageSpacing;
   noPrint: boolean;
   noDownloads: boolean;
+  /** kitomail: the phone's edge in pixels (hooks/use-kito-mail-edge.ts); null or left out where it does not apply. */
+  kitoEdge?: string | null;
+  /** kitomail: the mail's own spacing where `spacing` is 'edge' for the card around it. */
+  kitoSpacing?: MessageSpacing;
 }
 
 /**
@@ -78,6 +83,8 @@ export function buildEmailFrameDocument(frame: EmailFrameDocument): string {
   const autoDropsGutter =
     frame.spacing === 'auto' && frame.hasStyleTag && !wordHtml && hasFullBleedCanvas(frame.html);
   const dropGutter = frame.spacing === 'edge' || autoDropsGutter;
+  // kitomail (r7m): the phone's one left edge, inside the frame, so a mail with a canvas of its own still runs to the screen's edge.
+  const kitoEdge = frame.kitoEdge && !mailDropsGutter(frame.html, frame.hasStyleTag, frame.kitoSpacing ?? frame.spacing) ? frame.kitoEdge : null;
   const bodyPadding = dropGutter ? '0' : '1rem 1.25rem';
   const mobileBodyPaddingX = dropGutter ? '0' : '0.75rem';
 
@@ -87,7 +94,7 @@ export function buildEmailFrameDocument(frame: EmailFrameDocument): string {
   const ownStyled = protectOwnParts(restrictMediaControls(frame.html, frame.noDownloads), {
     // A mail with a style sheet often sets the page's margins to nothing; the card brings its own.
     padding: frame.spacing === 'edge' ? '8px 0' : namesTag(frame.html, 'style') ? '16px 20px' : '0',
-    gutter: unpadded ? undefined : { wide: bodyPadding, narrow: mobileBodyPaddingX },
+    gutter: kitoEdge ? { wide: `16px ${kitoEdge}`, narrow: kitoEdge } : unpadded ? undefined : { wide: bodyPadding, narrow: mobileBodyPaddingX },
     text: frame.ownText,
   });
   const html = ownStyled.html;
@@ -131,6 +138,9 @@ ${framePolicyStyle(frame.noPrint, frame.noDownloads)}${ownStyled.css}<style>
      shrinks the whole body to the screen width after load and only content too
      wide to stay legible when scaled keeps scrolling. */
   html { overflow: hidden; height: auto !important; }
+  /* kitomail (r6a, 18.12.2026): iOS enlarges the text of a frame without this once the
+     phone has been turned on its side and back (text autosizing); the app itself has it (preflight). */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Some emails put height:100% on a full-bleed wrapper table/div (not html/body),
      which - with body's overflow:hidden - clips the content to a sliver, and the
      scrollHeight-based auto-resize then locks the iframe short (a Box.co.il
@@ -139,6 +149,7 @@ ${framePolicyStyle(frame.noPrint, frame.noDownloads)}${ownStyled.css}<style>
   [style*="height:100%"], [style*="height: 100%"] { height: auto !important; }
   body { margin: 0; padding: ${bodyPadding}; overflow-x: auto; overflow-y: hidden; height: auto !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.875rem; line-height: 1.6; color: #1a1a1a; background: ${recolorDark ? 'transparent' : '#ffffff'}; word-wrap: break-word; overflow-wrap: break-word; }
   @media (max-width: 640px) { body { padding-left: ${mobileBodyPaddingX}; padding-right: ${mobileBodyPaddingX}; } }
+  ${kitoEdge ? kitoMailFrameCss(kitoEdge) : ''}
   /* Only force the cap on images that set no width of their own: an
      !important 100% also overrides a sender's inline max-width, and an
      image sized by max-width + max-height + width:100% then grows to

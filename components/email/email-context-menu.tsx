@@ -21,6 +21,7 @@ import { useDeviceDetection } from "@/hooks/use-media-query";
 import { useAuthStore } from "@/stores/auth-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { toast } from "@/stores/toast-store";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { FLAG_COLORS, FLAG_COLOR_STAR_CLASS, flagColorChanges, flagColorOf, type FlagColor } from "@/lib/flag-colors";
 import { cn } from "@/lib/cn";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
@@ -523,7 +524,8 @@ export function EmailContextMenu({
   // A starred message's flag color (RFC 9979), under Unstar: the star and
   // exactly that color's bits, in the message's own account.
   const flagColor = flagColorOf(email.keywords);
-  const flagColorMenu = email.keywords?.$flagged && client ? (
+  // kitomail: new in Bulwark 1.26, not offered on the phone (yet).
+  const flagColorMenu = email.keywords?.$flagged && client && !isKitoPhone() ? (
     <ContextMenuSubMenu key="flag-color" icon={Palette} label={tFlag("menu")} testId="ctx-flag-color" disabled={!canChangeMail}>
       {FLAG_COLORS.map((color) => (
         <ContextMenuCheckItem

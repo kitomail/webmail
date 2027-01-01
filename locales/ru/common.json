@@ -595,7 +595,9 @@
       "previous": "Предыдущая страница",
       "next": "Следующая страница",
       "position": "{more, select, yes {Страница {page} из {pages} или больше} other {Страница {page} из {pages}}}"
-    }
+    },
+    "no_more_emails": "Больше писем нет",
+    "group_by_date": "Группировать по дате"
   },
   "category_tab_strip": {
     "earlier": "Предыдущие категории",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Перемещено в корзину",
     "moved_to": "Перемещено в {mailbox}",
     "moved_count_to": "{count, plural, one {# письмо перемещено в {mailbox}} few {# письма перемещены в {mailbox}} many {# писем перемещено в {mailbox}} other {# письма перемещено в {mailbox}}}",
-    "new_folder_title": "Новая папка"
+    "new_folder_title": "Новая папка",
+    "new_subfolder_title": "Новая вложенная папка"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# беседа перемещена в архив} few {# беседы перемещены в архив} many {# бесед перемещено в архив} other {# беседы перемещено в архив}}",
@@ -1718,7 +1721,11 @@
     "new_mail_count": "{count, plural, one {# новое сообщение} few {# новых сообщения} many {# новых сообщений} other {# новых сообщения}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# письмо удалено навсегда} few {# письма удалены навсегда} many {# писем удалено навсегда} other {# писем удалено навсегда}}, {leave, plural, one {# убрано из «{folder}»} few {# убрано из «{folder}»} many {# убрано из «{folder}»} other {# убрано из «{folder}»}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# письмо перемещено в корзину} few {# письма перемещены в корзину} many {# писем перемещено в корзину} other {# писем перемещено в корзину}}, {leave, plural, one {# убрано из «{folder}»} few {# убрано из «{folder}»} many {# убрано из «{folder}»} other {# убрано из «{folder}»}}",
-    "deleted_mixed_all": "{forever, plural, one {# письмо удалено навсегда} few {# письма удалены навсегда} many {# писем удалено навсегда} other {# писем удалено навсегда}}, {trash, plural, one {# в корзину} few {# в корзину} many {# в корзину} other {# в корзину}}, {leave, plural, one {# убрано из «{folder}»} few {# убрано из «{folder}»} many {# убрано из «{folder}»} other {# убрано из «{folder}»}}"
+    "deleted_mixed_all": "{forever, plural, one {# письмо удалено навсегда} few {# письма удалены навсегда} many {# писем удалено навсегда} other {# писем удалено навсегда}}, {trash, plural, one {# в корзину} few {# в корзину} many {# в корзину} other {# в корзину}}, {leave, plural, one {# убрано из «{folder}»} few {# убрано из «{folder}»} many {# убрано из «{folder}»} other {# убрано из «{folder}»}}",
+    "identity_create_failed": "Не удалось создать удостоверение: {error}",
+    "identity_delete_failed": "Не удалось удалить удостоверение: {error}",
+    "identity_set_primary": "Основное удостоверение обновлено",
+    "identity_update_failed": "Не удалось обновить удостоверение: {error}"
   },
   "org_notice": {
     "label": "Объявление",
@@ -1803,7 +1810,9 @@
     "hours_ago": "{count} час назад",
     "hours_ago_plural": "{count} часов назад",
     "days_ago": "{count} день назад",
-    "days_ago_plural": "{count} дней назад"
+    "days_ago_plural": "{count} дней назад",
+    "this_month": "В этом месяце",
+    "this_week": "На этой неделе"
   },
   "language": {
     "title": "Язык",
@@ -3161,7 +3170,9 @@
       "hide_folder": "Скрыть с боковой панели",
       "show_folder_named": "Показать {name} на боковой панели",
       "hide_folder_named": "Скрыть {name} с боковой панели",
-      "error_subscription": "Не удалось показать или скрыть папку."
+      "error_subscription": "Не удалось показать или скрыть папку.",
+      "confirm_delete": "Вы уверены, что хотите удалить \"{name}\"? Письма в этой папке будут перемещены в корзину.",
+      "delete_title": "Удалить папку?"
     },
     "advanced": {
       "debug_mode": {
@@ -3568,7 +3579,9 @@
         "remove_action": "Убрать: {action}",
         "more_options": "Другие параметры",
         "back": "Назад"
-      }
+      },
+      "no_rules_description": "Создайте правила для автоматической организации входящей почты",
+      "origin_external": "Внешнее"
     },
     "templates": {
       "title": "Шаблоны писем",
@@ -4534,7 +4547,9 @@
     "mark_all_confirm": "Отметить все непрочитанные сообщения в вашем личном аккаунте как прочитанные? Это нельзя отменить.",
     "name_in": "Новая папка в «{parent}»",
     "name_rename": "Новое имя для «{name}»",
-    "name_taken": "Папка с таким именем уже есть."
+    "name_taken": "Папка с таким именем уже есть.",
+    "prompt_new_subfolder": "Введите имя для новой вложенной папки.",
+    "prompt_rename": "Введите новое имя для этой папки."
   },
   "mail_p2_folders": {
     "all_folders": "Все папки",
@@ -4652,12 +4667,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Неверные адреса: {emails}"
+      "invalid_emails": "Неверные адреса: {emails}",
+      "unknown_error": "Неизвестная ошибка"
     },
     "form": {
       "email_label": "Адрес электронной почты",
       "email_placeholder": "user@пример.рф",
-      "cancel": "Отмена"
+      "cancel": "Отмена",
+      "bcc_label": "Авто СК (необязательно)",
+      "bcc_placeholder": "archive@пример.рф",
+      "creating": "Создание...",
+      "email_immutable": "Адрес электронной почты нельзя изменить после создания",
+      "reply_to_label": "Ответить на (необязательно)",
+      "reply_to_placeholder": "other@example.com",
+      "save": "Сохранить идентификацию",
+      "updating": "Обновление..."
     },
     "sub_address": {
       "button_tooltip": "Использовать суб-адрес",
@@ -4676,7 +4700,17 @@
     },
     "badge": {
       "sub_address_tag": "Отправлено через суб-адрес: {tag}"
-    }
+    },
+    "cannot_delete": "Эту идентификацию нельзя удалить",
+    "delete_button": "Удалить",
+    "delete_confirm": "Удалить эту идентификацию? Это действие нельзя отменить.",
+    "display": {
+      "bcc": "СК:",
+      "reply_to": "Ответить на:",
+      "signature": "Подпись:"
+    },
+    "primary_identity": "Основная",
+    "set_as_primary": "Сделать основной"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Добавляется при отправке",
@@ -4914,7 +4948,8 @@
       "move_to": "Переместить в…",
       "move_title": "Переместить в адресную книгу",
       "move_here": "Переместить сюда",
-      "confirm_delete_count": "Удалить «{name}» и {count, plural, one {# контакт в ней} few {все # контакта в ней} many {все # контактов в ней} other {все # контакта в ней}}?"
+      "confirm_delete_count": "Удалить «{name}» и {count, plural, one {# контакт в ней} few {все # контакта в ней} many {все # контактов в ней} other {все # контакта в ней}}?",
+      "create_confirm": "Создать"
     },
     "detail": {
       "emails": "Адреса электронной почты",
@@ -5101,7 +5136,13 @@
       "online_service_url": "Адрес",
       "anniversary_date": "Дата",
       "anniversary_kind": "Повод",
-      "personal_info_kind": "Вид"
+      "personal_info_kind": "Вид",
+      "discard_title": "Отменить изменения?",
+      "discard_message": "Ваши изменения не сохранены.",
+      "discard": "Отменить изменения",
+      "keep_editing": "Продолжить редактирование",
+      "addresses": "Адреса",
+      "section_address_book": "Адресная книга"
     },
     "groups": {
       "create": "Новая группа",
@@ -5127,7 +5168,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "В этой группе нет участников с адресом электронной почты.",
-      "contacts_kept": "Контакты из неё сохранятся."
+      "contacts_kept": "Контакты из неё сохранятся.",
+      "delete_message": "Группа будет удалена. Контакты из неё сохранятся."
     },
     "import": {
       "title": "Импорт контактов",
@@ -5165,7 +5207,8 @@
       "adding_contacts": "Добавляем {count, plural, one {# контакт} few {# контакта} many {# контактов} other {# контактов}}",
       "moving_contacts": "Перемещение {count, plural, one {# контакта} other {# контактов}}",
       "added_to_group": "Контакты добавлены в группу",
-      "clear": "Очистить выбор"
+      "clear": "Очистить выбор",
+      "delete": "Удалить"
     },
     "toast": {
       "created": "Контакт создан",
@@ -5226,7 +5269,8 @@
     },
     "open_categories": "Открыть категории",
     "row_actions": "Действия для {name}",
-    "category_taken": "Категория с таким именем уже есть."
+    "category_taken": "Категория с таким именем уже есть.",
+    "delete_details_message": "Адреса электронной почты, номера телефонов, заметки и все остальные данные будут удалены. Это действие нельзя отменить."
   },
   "ux_pim_contact": {
     "context_private": "Домашний",
@@ -5369,7 +5413,8 @@
       "expand": "Развернуть",
       "restore_size": "Свернуть",
       "find_a_time": "Подобрать время",
-      "description_example": "Повестка, ссылки, заметки"
+      "description_example": "Повестка, ссылки, заметки",
+      "all_day_event": "Событие на весь день"
     },
     "participants": {
       "availability": {
@@ -5407,7 +5452,8 @@
       "limit_warning": "Больше {max, plural, one {# участника} few {# участников} many {# участников} other {# участника}}, включая организатора: сервер может отказаться сохранить это событие. Администратор может увеличить лимит.",
       "count": "{count, plural, one {# участник} few {# участника} many {# участников} other {# участников}}",
       "optional": "Необязательно",
-      "optional_role": "необязательно"
+      "optional_role": "необязательно",
+      "respond_below": "Ответьте с помощью кнопок ниже"
     },
     "recurrence": {
       "title": "Повторение",
@@ -5491,7 +5537,11 @@
       "delete_all_tasks": "Удалить все задачи"
     },
     "discard": {
-      "done": "Изменения отменены"
+      "done": "Изменения отменены",
+      "title": "Отменить изменения?",
+      "message": "Ваши изменения не сохранены.",
+      "keep": "Продолжить редактирование",
+      "confirm": "Отменить изменения"
     },
     "delete_dialog": {
       "event_title": "Удалить событие?",
@@ -5500,7 +5550,8 @@
       "task_message": "«{title}» будет удалена. Это действие нельзя отменить.",
       "subscription_title": "Отписаться от календаря?",
       "confirm": "Удалить",
-      "others_cancellation": "Все, кто приглашён отсюда, получат уведомление об отмене."
+      "others_cancellation": "Все, кто приглашён отсюда, получат уведомление об отмене.",
+      "task_title": "Удалить задачу?"
     },
     "attachments": {
       "title": "Вложения",
@@ -5594,7 +5645,8 @@
       "show_birthday_calendar": "Календарь дней рождения",
       "show_birthday_calendar_desc": "Показать виртуальный календарь с днями рождения из ваших контактов",
       "birthday_address_books": "Адресные книги дней рождения",
-      "birthday_address_books_desc": "Выберите адресные книги, из которых показывать дни рождения в календаре"
+      "birthday_address_books_desc": "Выберите адресные книги, из которых показывать дни рождения в календаре",
+      "default_reminder": "Напоминание по умолчанию"
     },
     "days": {
       "monday": "Понедельник",
@@ -5963,7 +6015,8 @@
     "caldav_title": "Адрес для других приложений (CalDAV)",
     "caldav_hint": "Добавьте этот адрес в Thunderbird, Календарь Apple или DAVx⁵, чтобы синхронизировать календари.",
     "caldav_shared_by": "Поделился {name}:",
-    "freebusy_description": "Те, с кем вы поделились, видят, когда вы заняты, но не видят ваши события. Это использует функция «Подобрать время»."
+    "freebusy_description": "Те, с кем вы поделились, видят, когда вы заняты, но не видят ваши события. Это использует функция «Подобрать время».",
+    "rename_confirm": "Переименовать"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Список",
@@ -6300,7 +6353,10 @@
     "fit_width": "По ширине",
     "pdf_password": "Этот PDF защищён паролем.",
     "pdf_damaged": "Этот PDF повреждён, показать его нельзя.",
-    "always_open_account": "Всегда открывать этот аккаунт"
+    "always_open_account": "Всегда открывать этот аккаунт",
+    "rename_title": "Переименовать",
+    "sidebar_hint": "Добавляйте папки в избранное и открывайте файлы, чтобы они появлялись здесь.",
+    "selection_actions": "Действия с выбранными элементами"
   },
   "ux_pim_files": {
     "conflict_title": "{name} уже существует.",
@@ -8467,7 +8523,13 @@
       "added": "Адрес добавлен.",
       "saved": "Адрес сохранён.",
       "deleted": "Адрес удалён.",
-      "delete_title": "Удалить этот адрес?"
+      "delete_title": "Удалить этот адрес?",
+      "count": "{count, plural, =0 {Адресов пока нет} one {# адрес} few {# адреса} many {# адресов} other {# адреса}}",
+      "edit": "Изменить адрес",
+      "modal_title": "Ваши адреса электронной почты",
+      "offer_new_mail": "Предлагать для новых писем. Выкл.: только для ответов на письма, отправленные на этот адрес.",
+      "offer_new_mail_named": "Предлагать {address} для новых писем",
+      "label": "Ваши адреса"
     },
     "signatures": {
       "title": "Подписи",
@@ -8479,7 +8541,9 @@
       "same_as": "Как у {address}",
       "shared_note": "Использует подпись адреса {address}. Изменяйте её там.",
       "embed_images_label": "Встраивать изображения в отправляемые письма",
-      "embed_images_hint": "Изображения подписи с адресом https загружаются и прикрепляются к каждому письму, отправленному из веб-почты, поэтому они отображаются, даже если получатель блокирует внешнее содержимое."
+      "embed_images_hint": "Изображения подписи с адресом https загружаются и прикрепляются к каждому письму, отправленному из веб-почты, поэтому они отображаются, даже если получатель блокирует внешнее содержимое.",
+      "description": "Добавляется в конце ваших писем. У каждого адреса своя подпись, или он использует подпись другого адреса.",
+      "no_addresses": "Пока нет адреса, с которого можно отправлять."
     },
     "search": {
       "addresses": "идентичность личность псевдоним алиас отправитель адрес отправителя адрес от identity alias sender",
@@ -12181,5 +12245,12 @@
     "label": "Доступ для этого сервера",
     "revoke": "Отозвать",
     "revoked": "Разрешение отозвано"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

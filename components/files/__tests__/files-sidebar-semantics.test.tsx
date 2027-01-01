@@ -74,3 +74,32 @@ describe('right-click menus of the Files sidebar', () => {
     expect(labels()).toEqual(['open']);
   });
 });
+
+describe('Files sidebar - the phone drawer like Mail (kitomail r6s)', () => {
+  it('keeps Bulwark\'s head without kitoDrawer', () => {
+    const { container } = renderSidebar({ canCreate: true });
+    expect(container.querySelector('[data-kito-drawer]')).toBeNull();
+    expect(container.querySelector('[data-kito-drawer-head]')).toBeNull();
+  });
+
+  it('has Mail\'s head with the app\'s name, a + with the New menu, the X, and marks the chosen row', () => {
+    const onClose = vi.fn();
+    const { container } = renderSidebar({ canCreate: true, kitoDrawer: { onClose, onOpenAbout: vi.fn(), newMenu: () => <button type="button" role="menuitem">files_new_folder</button> } });
+    expect(container.querySelector('[data-kito-drawer]')).not.toBeNull();
+    expect(container.querySelector('[data-kito-drawer-login]')?.textContent).toBe('title');
+    expect(container.querySelector('[data-kito-drawer-body]')).not.toBeNull();
+    const plus = container.querySelector('[data-kito-drawer-create]') as HTMLElement;
+    fireEvent.click(plus);
+    expect(screen.getAllByRole('menuitem').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    const chosen = container.querySelectorAll('[data-kito-row][data-selected="true"]');
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0].textContent).toContain('Docs');
+  });
+
+  it('has no + when nothing can be made here', () => {
+    const { container } = renderSidebar({ canCreate: false, kitoDrawer: { onClose: vi.fn(), onOpenAbout: vi.fn(), newMenu: () => <button type="button" role="menuitem">files_new_folder</button> } });
+    expect(container.querySelector('[data-kito-drawer-create]')).toBeNull();
+  });
+});

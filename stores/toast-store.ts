@@ -149,6 +149,8 @@ interface ToastOptions {
   tertiaryAction?: ToastAction;
   duration?: number;
   pauseOnHover?: boolean;
+  /** kitomail: see Toast.fixedDuration. */
+  fixedDuration?: boolean;
   srHint?: string;
   /** A plugin's toast: see Toast.pluginId. */
   pluginId?: string;
@@ -174,6 +176,7 @@ function showToast(type: Toast["type"], title: string, options?: string | ToastO
     tertiaryAction: opts?.tertiaryAction,
     duration: opts?.duration ?? defaultDuration,
     pauseOnHover: opts?.pauseOnHover,
+    ...(opts?.fixedDuration ? { fixedDuration: true } : {}),
     srHint: opts?.srHint,
     ...(opts?.pluginId ? { pluginId: opts.pluginId, pluginName: opts.pluginName, ...(opts.unprompted ? { unprompted: true } : {}) } : {}),
     ...(opts?.path ? { path: opts.path } : {}),

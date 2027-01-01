@@ -19,12 +19,12 @@ vi.mock('@/stores/auth-store', () => {
   };
 });
 
-const ACCOUNT_TEAL = { id: 'acct-teal', avatarColor: '#0d9488', label: 'Teal account' };
-const ACCOUNT_OTHER = { id: 'acct-other', avatarColor: '#dc2626', label: 'Other account' };
-const accountState = {
-  accounts: [ACCOUNT_TEAL, ACCOUNT_OTHER] as { id: string }[],
-  getAccountById: (id: string) => (id === ACCOUNT_TEAL.id ? ACCOUNT_TEAL : undefined),
-};
+// Hoisted: the bell's list asks for the login on screen as it is imported (kitomail r9g).
+const { ACCOUNT_TEAL, ACCOUNT_OTHER, accountState } = vi.hoisted(() => {
+  const teal = { id: 'acct-teal', avatarColor: '#0d9488', label: 'Teal account' };
+  const other = { id: 'acct-other', avatarColor: '#dc2626', label: 'Other account' };
+  return { ACCOUNT_TEAL: teal, ACCOUNT_OTHER: other, accountState: { accounts: [teal, other] as { id: string }[], getAccountById: (id: string) => (id === teal.id ? teal : undefined) } };
+});
 vi.mock('@/stores/account-store', () => ({
   useAccountStore: Object.assign(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { wipeWholeDevice } from '@/lib/offline/device-wipe';
 import { unsentForWipe } from '@/lib/offline/offline-mode';
+import { KitoCard, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { usePolicyStore } from '@/stores/policy-store';
 
 /** The question doesn't wait as long for the count as the wipe itself does. */
 const QUESTION_WAIT_MS = 2_000;
@@ -14,12 +17,16 @@ const QUESTION_WAIT_MS = 2_000;
  * "Remove everything from this device", for someone giving a computer away or
  * selling it. It signs out, so the question says exactly what goes.
  */
-export function WipeDeviceSection() {
+export function WipeDeviceSection({ phone }: { phone?: boolean } = {}) {
   const t = useTranslations('offlineWipe');
   const [asking, setAsking] = useState(false);
   // Null: the store couldn't say, which isn't the same as none.
   const [unsent, setUnsent] = useState<number | null>(0);
   const [wiping, setWiping] = useState(false);
+  // kitomail (decided 09.12.2026): name keys and plugin data only where they can exist –
+  // S/MIME lives in the hidden Encryption section, OpenPGP only comes with plugins.
+  const plugins = usePolicyStore((s) => s.isFeatureEnabled('pluginsEnabled'));
+  const keys = KITOMAIL_FEATURES.encryptionAtRest || plugins;
 
   const ask = async () => {
     setUnsent(await unsentForWipe('all', QUESTION_WAIT_MS).catch(() => null));
@@ -31,6 +38,43 @@ export function WipeDeviceSection() {
     setWiping(true);
     void wipeWholeDevice('user').finally(() => setWiping(false));
   };
+
+  const confirm = (
+    <ConfirmDialog
+        isOpen={asking}
+        onClose={() => setAsking(false)}
+        onConfirm={confirmed}
+        title={t('confirm_title')}
+        message={t('confirm_message')}
+        details={(
+          <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground" data-testid="wipe-device-details">
+            <li>{t('confirm_mail')}</li>
+            {unsent === null && <li className="font-medium text-foreground">{t('confirm_unsent_unknown')}</li>}
+            {unsent !== null && unsent > 0 && <li className="font-medium text-foreground">{t('confirm_unsent', { count: unsent })}</li>}
+            {keys && <li>{t('confirm_keys')}</li>}
+            {plugins && <li>{t('confirm_plugins')}</li>}
+            <li>{t('confirm_files')}</li>
+            <li>{t('confirm_templates')}</li>
+            <li>{t('confirm_accounts')}</li>
+          </ul>
+        )}
+        confirmText={t('confirm_button')}
+        variant="destructive"
+      />
+  );
+
+  if (phone) {
+    // kitomail (phone): a red row in a card, what it does as a hint; the question as an action sheet.
+    return (
+      <>
+        <KitoCard>
+          <KitoRowButton label={wiping ? t('settings_wiping') : t('settings_button')} tone="danger" onClick={() => { if (!wiping) void ask(); }} testId="wipe-device-button" />
+        </KitoCard>
+        <KitoHint>{t('settings_description')}</KitoHint>
+        {confirm}
+      </>
+    );
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3" data-testid="wipe-device-section" data-search-label={t('settings_title')}>
@@ -49,27 +93,7 @@ export function WipeDeviceSection() {
       >
         {wiping ? t('settings_wiping') : t('settings_button')}
       </Button>
-      <ConfirmDialog
-        isOpen={asking}
-        onClose={() => setAsking(false)}
-        onConfirm={confirmed}
-        title={t('confirm_title')}
-        message={t('confirm_message')}
-        details={(
-          <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground" data-testid="wipe-device-details">
-            <li>{t('confirm_mail')}</li>
-            {unsent === null && <li className="font-medium text-foreground">{t('confirm_unsent_unknown')}</li>}
-            {unsent !== null && unsent > 0 && <li className="font-medium text-foreground">{t('confirm_unsent', { count: unsent })}</li>}
-            <li>{t('confirm_keys')}</li>
-            <li>{t('confirm_plugins')}</li>
-            <li>{t('confirm_files')}</li>
-            <li>{t('confirm_templates')}</li>
-            <li>{t('confirm_accounts')}</li>
-          </ul>
-        )}
-        confirmText={t('confirm_button')}
-        variant="destructive"
-      />
+      {confirm}
     </div>
   );
 }

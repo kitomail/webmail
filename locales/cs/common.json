@@ -595,7 +595,9 @@
       "previous": "Předchozí stránka",
       "next": "Další stránka",
       "position": "{more, select, yes {Stránka {page} z {pages} nebo více} other {Stránka {page} z {pages}}}"
-    }
+    },
+    "no_more_emails": "Žádné další zprávy k načtení",
+    "group_by_date": "Seskupit podle data"
   },
   "category_tab_strip": {
     "earlier": "Předchozí kategorie",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Přesunuto do koše",
     "moved_to": "Přesunuto do složky {mailbox}",
     "moved_count_to": "{count, plural, one {# zpráva přesunuta do složky {mailbox}} few {# zprávy přesunuty do složky {mailbox}} many {# zprávy přesunuto do složky {mailbox}} other {# zpráv přesunuto do složky {mailbox}}}",
-    "new_folder_title": "Nová složka"
+    "new_folder_title": "Nová složka",
+    "new_subfolder_title": "Nová podsložka"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# konverzace archivována} few {# konverzace archivovány} many {# konverzace archivováno} other {# konverzací archivováno}}",
@@ -1715,7 +1718,11 @@
     "new_mail_count": "{count, plural, one {# nová zpráva} few {# nové zprávy} other {# nových zpráv}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# zpráva smazána navždy} few {# zprávy smazány navždy} other {# zpráv smazáno navždy}}, {leave, plural, one {# odebrána ze složky {folder}} few {# odebrány ze složky {folder}} other {# odebráno ze složky {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# zpráva přesunuta do koše} few {# zprávy přesunuty do koše} other {# zpráv přesunuto do koše}}, {leave, plural, one {# odebrána ze složky {folder}} few {# odebrány ze složky {folder}} other {# odebráno ze složky {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# zpráva smazána navždy} few {# zprávy smazány navždy} other {# zpráv smazáno navždy}}, {trash, plural, one {# do koše} few {# do koše} other {# do koše}}, {leave, plural, one {# odebrána ze složky {folder}} few {# odebrány ze složky {folder}} other {# odebráno ze složky {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# zpráva smazána navždy} few {# zprávy smazány navždy} other {# zpráv smazáno navždy}}, {trash, plural, one {# do koše} few {# do koše} other {# do koše}}, {leave, plural, one {# odebrána ze složky {folder}} few {# odebrány ze složky {folder}} other {# odebráno ze složky {folder}}}",
+    "identity_create_failed": "Vytvoření identity selhalo: {error}",
+    "identity_delete_failed": "Odstranění identity selhalo: {error}",
+    "identity_set_primary": "Hlavní identita byla aktualizována",
+    "identity_update_failed": "Aktualizace identity selhala: {error}"
   },
   "org_notice": {
     "label": "Oznámení",
@@ -1800,7 +1807,9 @@
     "hours_ago": "před {count} hodinou",
     "hours_ago_plural": "před {count} hodinami",
     "days_ago": "před {count} dnem",
-    "days_ago_plural": "před {count} dny"
+    "days_ago_plural": "před {count} dny",
+    "this_month": "Tento měsíc",
+    "this_week": "Tento týden"
   },
   "language": {
     "title": "Jazyk",
@@ -3158,7 +3167,9 @@
       "hide_folder": "Skrýt z postranního panelu",
       "show_folder_named": "Zobrazit {name} v postranním panelu",
       "hide_folder_named": "Skrýt {name} z postranního panelu",
-      "error_subscription": "Složku se nepodařilo zobrazit ani skrýt."
+      "error_subscription": "Složku se nepodařilo zobrazit ani skrýt.",
+      "confirm_delete": "Opravdu chcete odstranit složku „{name}“? Zprávy v této složce budou přesunuty do Koše.",
+      "delete_title": "Odstranit složku?"
     },
     "advanced": {
       "debug_mode": {
@@ -3565,7 +3576,9 @@
         "remove_action": "Odebrat {action}",
         "more_options": "Další možnosti",
         "back": "Zpět"
-      }
+      },
+      "no_rules_description": "Vytvářejte pravidla pro automatickou organizaci příchozích e-mailů",
+      "origin_external": "Externí"
     },
     "templates": {
       "title": "E-mailové šablony",
@@ -4531,7 +4544,9 @@
     "mark_all_confirm": "Označit všechny nepřečtené zprávy ve vašem osobním účtu jako přečtené? Nelze to vrátit zpět.",
     "name_in": "Nová složka v {parent}",
     "name_rename": "Nový název pro {name}",
-    "name_taken": "Složka s tímto názvem už existuje."
+    "name_taken": "Složka s tímto názvem už existuje.",
+    "prompt_new_subfolder": "Zadejte název nové podsložky.",
+    "prompt_rename": "Zadejte nový název této složky."
   },
   "mail_p2_folders": {
     "all_folders": "Všechny složky",
@@ -4649,12 +4664,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Neplatné e-mailové adresy: {emails}"
+      "invalid_emails": "Neplatné e-mailové adresy: {emails}",
+      "unknown_error": "Neznámá chyba"
     },
     "form": {
       "email_label": "E-mailová adresa",
       "email_placeholder": "vas.email@example.com",
-      "cancel": "Zrušit"
+      "cancel": "Zrušit",
+      "bcc_label": "Automatická skrytá kopie (volitelně)",
+      "bcc_placeholder": "archiv@example.com",
+      "creating": "Vytváření...",
+      "email_immutable": "E-mailovou adresu nelze po vytvoření změnit",
+      "reply_to_label": "Odpovědět na (volitelně)",
+      "reply_to_placeholder": "jiny@example.com",
+      "save": "Uložit identitu",
+      "updating": "Aktualizování..."
     },
     "sub_address": {
       "button_tooltip": "Použít subadresu",
@@ -4673,7 +4697,17 @@
     },
     "badge": {
       "sub_address_tag": "Odesláno pomocí subadresy: {tag}"
-    }
+    },
+    "cannot_delete": "Tuto identitu nelze odstranit",
+    "delete_button": "Odstranit",
+    "delete_confirm": "Odstranit tuto identitu? Tuto akci nelze vrátit zpět.",
+    "display": {
+      "bcc": "Skrytá kopie:",
+      "reply_to": "Odpovědět na:",
+      "signature": "Podpis:"
+    },
+    "primary_identity": "Hlavní",
+    "set_as_primary": "Nastavit jako hlavní"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Přidá se při odeslání",
@@ -4911,7 +4945,8 @@
       "move_to": "Přesunout do…",
       "move_title": "Přesunout do adresáře",
       "move_here": "Přesunout sem",
-      "confirm_delete_count": "Smazat „{name}“ a {count, plural, one {kontakt v něm} few {všechny # kontakty v něm} other {všech # kontaktů v něm}}?"
+      "confirm_delete_count": "Smazat „{name}“ a {count, plural, one {kontakt v něm} few {všechny # kontakty v něm} other {všech # kontaktů v něm}}?",
+      "create_confirm": "Vytvořit"
     },
     "detail": {
       "emails": "E-mailové adresy",
@@ -5098,7 +5133,13 @@
       "online_service_url": "Adresa",
       "anniversary_date": "Datum",
       "anniversary_kind": "Příležitost",
-      "personal_info_kind": "Druh"
+      "personal_info_kind": "Druh",
+      "discard_title": "Zahodit změny?",
+      "discard_message": "Vaše změny nebyly uloženy.",
+      "discard": "Zahodit",
+      "keep_editing": "Pokračovat v úpravách",
+      "addresses": "Adresy",
+      "section_address_book": "Adresář"
     },
     "groups": {
       "create": "Nová skupina",
@@ -5124,7 +5165,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Tato skupina nemá žádné členy s e-mailovou adresou.",
-      "contacts_kept": "Kontakty v ní zůstanou zachovány."
+      "contacts_kept": "Kontakty v ní zůstanou zachovány.",
+      "delete_message": "Skupina bude smazána. Kontakty v ní zůstanou zachovány."
     },
     "import": {
       "title": "Importovat kontakty",
@@ -5162,7 +5204,8 @@
       "adding_contacts": "Přidávání {count, plural, one {1 kontaktu} few {# kontaktů} other {# kontaktů}}",
       "moving_contacts": "Přesouvání {count, plural, one {1 kontaktu} few {# kontaktů} other {# kontaktů}}",
       "added_to_group": "Kontakty byly přidány do skupiny",
-      "clear": "Zrušit výběr"
+      "clear": "Zrušit výběr",
+      "delete": "Odstranit"
     },
     "toast": {
       "created": "Kontakt byl vytvořen",
@@ -5223,7 +5266,8 @@
     },
     "open_categories": "Otevřít kategorie",
     "row_actions": "Akce pro {name}",
-    "category_taken": "Kategorie s tímto názvem už existuje."
+    "category_taken": "Kategorie s tímto názvem už existuje.",
+    "delete_details_message": "Smažou se e-mailové adresy, telefonní čísla, poznámky a všechny další údaje. Tuto akci nelze vrátit."
   },
   "ux_pim_contact": {
     "context_private": "Domácí",
@@ -5366,7 +5410,8 @@
       "expand": "Zvětšit",
       "restore_size": "Obnovit velikost",
       "find_a_time": "Najít čas",
-      "description_example": "Program, odkazy, poznámky"
+      "description_example": "Program, odkazy, poznámky",
+      "all_day_event": "Celodenní událost"
     },
     "participants": {
       "availability": {
@@ -5404,7 +5449,8 @@
       "limit_warning": "Více než {max, plural, one {# účastník} few {# účastníci} many {# účastníka} other {# účastníků}} včetně organizátora: server může uložení této události odmítnout. Správce může limit zvýšit.",
       "count": "{count, plural, one {1 účastník} few {# účastníci} other {# účastníků}}",
       "optional": "Nepovinný",
-      "optional_role": "nepovinný"
+      "optional_role": "nepovinný",
+      "respond_below": "Odpovězte pomocí tlačítek níže"
     },
     "recurrence": {
       "title": "Opakování",
@@ -5488,7 +5534,11 @@
       "delete_all_tasks": "Odstranit všechny úkoly"
     },
     "discard": {
-      "done": "Změny zahozeny"
+      "done": "Změny zahozeny",
+      "title": "Zahodit změny?",
+      "message": "Vaše změny nebyly uloženy.",
+      "keep": "Pokračovat v úpravách",
+      "confirm": "Zahodit"
     },
     "delete_dialog": {
       "event_title": "Odstranit událost?",
@@ -5497,7 +5547,8 @@
       "task_message": "Úkol \"{title}\" bude odstraněn. Tuto akci nelze vrátit.",
       "subscription_title": "Zrušit odběr kalendáře?",
       "confirm": "Odstranit",
-      "others_cancellation": "Všichni, kdo byli pozváni odtud, dostanou oznámení o zrušení."
+      "others_cancellation": "Všichni, kdo byli pozváni odtud, dostanou oznámení o zrušení.",
+      "task_title": "Odstranit úkol?"
     },
     "attachments": {
       "title": "Přílohy",
@@ -5591,7 +5642,8 @@
       "show_birthday_calendar": "Kalendář narozenin",
       "show_birthday_calendar_desc": "Zobrazovat virtuální kalendář s narozeninami z vašich kontaktů",
       "birthday_address_books": "Adresáře narozenin",
-      "birthday_address_books_desc": "Vyberte, ze kterých adresářů se mají zobrazovat narozeniny v kalendáři narozenin"
+      "birthday_address_books_desc": "Vyberte, ze kterých adresářů se mají zobrazovat narozeniny v kalendáři narozenin",
+      "default_reminder": "Výchozí připomenutí"
     },
     "days": {
       "monday": "Pondělí",
@@ -5960,7 +6012,8 @@
     "caldav_title": "Adresa pro jiné aplikace (CalDAV)",
     "caldav_hint": "Přidejte tuto adresu do Thunderbirdu, Kalendáře Apple nebo DAVx⁵ a kalendáře se budou synchronizovat.",
     "caldav_shared_by": "Sdílí {name}:",
-    "freebusy_description": "Ten, s kým sdílíte, vidí, kdy jste obsazeni, ne jaké máte události. Používá to funkce Najít čas."
+    "freebusy_description": "Ten, s kým sdílíte, vidí, kdy jste obsazeni, ne jaké máte události. Používá to funkce Najít čas.",
+    "rename_confirm": "Přejmenovat"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Seznam",
@@ -6297,7 +6350,10 @@
     "fit_width": "Přizpůsobit šířce",
     "pdf_password": "Toto PDF je chráněno heslem.",
     "pdf_damaged": "Tento soubor PDF je poškozený a nelze ho zobrazit.",
-    "always_open_account": "Vždy otevřít tento účet"
+    "always_open_account": "Vždy otevřít tento účet",
+    "rename_title": "Přejmenovat",
+    "sidebar_hint": "Zde najdete oblíbené složky a otevřené soubory.",
+    "selection_actions": "Akce pro vybrané položky"
   },
   "ux_pim_files": {
     "conflict_title": "{name} už existuje.",
@@ -8464,7 +8520,13 @@
       "added": "Adresa přidána.",
       "saved": "Adresa uložena.",
       "deleted": "Adresa smazána.",
-      "delete_title": "Smazat tuto adresu?"
+      "delete_title": "Smazat tuto adresu?",
+      "count": "{count, plural, =0 {Zatím žádné adresy} one {# adresa} few {# adresy} many {# adresy} other {# adres}}",
+      "edit": "Upravit adresu",
+      "modal_title": "Vaše e-mailové adresy",
+      "offer_new_mail": "Nabízet pro nové e-maily. Vypnuto: jen pro odpovědi na poštu poslanou na tuto adresu.",
+      "offer_new_mail_named": "Nabízet {address} pro nové e-maily",
+      "label": "Vaše adresy"
     },
     "signatures": {
       "title": "Podpisy",
@@ -8476,7 +8538,9 @@
       "same_as": "Stejný jako {address}",
       "shared_note": "Používá podpis adresy {address}. Upravte ho tam.",
       "embed_images_label": "Vkládat obrázky do odeslaných zpráv",
-      "embed_images_hint": "Obrázky podpisu s adresou https se stáhnou a přiloží ke každé zprávě odeslané z webmailu, takže se zobrazí i příjemci, který blokuje externí obsah."
+      "embed_images_hint": "Obrázky podpisu s adresou https se stáhnou a přiloží ke každé zprávě odeslané z webmailu, takže se zobrazí i příjemci, který blokuje externí obsah.",
+      "description": "Přidá se na konec zpráv, které píšete. Každá adresa má svůj vlastní, nebo používá podpis jiné adresy.",
+      "no_addresses": "Zatím nemáte adresu, ze které lze odesílat."
     },
     "search": {
       "addresses": "identita identity alias aliasy odesílatel adresa odesílatele adresa od identity alias sender",
@@ -12178,5 +12242,12 @@
     "label": "Přístup tohoto serveru",
     "revoke": "Odvolat",
     "revoked": "Povolení bylo odvoláno"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

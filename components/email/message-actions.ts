@@ -23,6 +23,7 @@ import { useIdentityStore } from "@/stores/identity-store";
 import { attachedFiles } from "./composer-attachments";
 import { nativeSaveAvailable } from "@/lib/desktop/save-as";
 import { shownSender } from "@/lib/sender-name";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import {
   Reply,
   ReplyAll,
@@ -35,7 +36,6 @@ import {
   PinOff,
   Trash2,
   Archive,
-  FolderInput,
   FolderX,
   Tag,
   ShieldAlert,
@@ -56,7 +56,8 @@ import {
   Code,
   Undo,
   Inbox,
-  CalendarPlus, MailForward, FilterCog, FishHook,
+  CalendarPlus, MailForward, FilterCog,
+  MoveTo, FilePen, BookmarkPlus, Fish,
 } from "@/components/icons";
 import { useCreateEventFromMail } from "./use-create-event-from-mail";
 import { useSaveAsTemplate } from "./use-save-as-template";
@@ -199,6 +200,11 @@ export interface MessageActionOptions {
 
 const SEPARATOR: MessageActionEntry = { kind: "separator" };
 
+/** kitomail (30.12.2026): actions new in Bulwark 1.26 that kitomail's phone menus do not offer (yet). */
+export const KITO_PHONE_LATER: ReadonlySet<MessageActionKey> = new Set<MessageActionKey>([
+  "reply_with_attachments", "reply_all_with_attachments", "move_conversation", "open_tab", "open_side",
+]);
+
 /** Whether the message has files a reply could take along. A list row whose parts aren't loaded goes by the server's flag. */
 function hasAttachedFiles(email: Email): boolean {
   if (!email.attachments) return !!email.hasAttachment;
@@ -245,6 +251,8 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
   const copyLink = useCopyLink();
   const archiveEnabled = useArchiveActionEnabled();
   const mountainView = useSettingsStore((state) => state.interfaceLayout === "mountain-view");
+  // kitomail (12.12.2026): no "Export as .eml" on a phone.
+  const phone = useKitoPhone();
   const { email } = o;
   // Reply all keeps a group identity of the user in To/Cc (#2514).
   const activeClient = useAuthStore((s) => s.client);
@@ -331,7 +339,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
       }),
       // Reuse any message as a new one (#1781, #2327).
       ...(o.onEditAsNew && !isDraft
-        ? [item("edit_as_new", Pencil, t("edit_as_new"), o.onEditAsNew, { testId: "ctx-edit-as-new" })]
+        ? [item("edit_as_new", FilePen, t("edit_as_new"), o.onEditAsNew, { testId: "ctx-edit-as-new" })]
         : []),
       SEPARATOR,
     ];
@@ -353,7 +361,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
       : [];
     // Its subject and body as one of the user's templates, as from the composer.
     const template = saveAsTemplate
-      ? [item("save_as_template", Save, tComposer("save_as_template"), () => saveAsTemplate(email), { testId: "ctx-save-as-template" })]
+      ? [item("save_as_template", BookmarkPlus, tComposer("save_as_template"), () => saveAsTemplate(email), { testId: "ctx-save-as-template" })]
       : [];
     // In Trash the first thing after answering: getting it back.
     const restore = o.onRestore && o.currentMailboxRole === "trash"
@@ -377,13 +385,13 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
     });
     const move: MessageActionEntry[] = [
       ...(o.canMove
-        ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to" } as const]
+        ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to" } as const]
         : o.moveUnavailableHint
-          ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint } as const]
+          ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint } as const]
           : []),
       // Right under Move: the whole conversation, where the host offers it.
       ...(o.onMoveConversation
-        ? [item("move_conversation", FolderInput, t("move_conversation"), o.onMoveConversation, { testId: "ctx-move-conversation" })]
+        ? [item("move_conversation", MoveTo, t("move_conversation"), o.onMoveConversation, { testId: "ctx-move-conversation" })]
         : []),
       ...(o.canRemoveFromFolder && o.onRemoveFromFolder
         ? [item("remove_from_folder", FolderX, t("remove_from_folder"), o.onRemoveFromFolder, { testId: "ctx-remove-from-folder" })]
@@ -406,7 +414,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
         })]
       : [];
     const reportPhishing = phishing.available
-      ? [item("report_phishing", FishHook, tPhishing("action"), phishing.report, { testId: "ctx-report-phishing" })]
+      ? [item("report_phishing", Fish, tPhishing("action"), phishing.report, { testId: "ctx-report-phishing" })]
       : [];
     const sender = shownSender(email.from?.[0]);
     const find = o.onFindFromSender && sender?.email
@@ -426,7 +434,7 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
     const views = o.views ?? [];
     const file = [
       // The desktop app saves through the OS's Save dialog (lib/desktop/save-as.ts): Save as…, as File > Save as….
-      ...(o.onExport ? [nativeSaveAvailable()
+      ...(o.onExport && !phone ? [nativeSaveAvailable()
         ? item("export", Save, tSave("menu_save_as"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })
         : item("export", Download, tViewer("export_email"), o.onExport, { disabled: !email.blobId, testId: "ctx-export" })] : []),
       ...(o.onPrint ? [item("print", Printer, tViewer("print"), o.onPrint, { testId: "ctx-print" })] : []),
@@ -453,6 +461,8 @@ export function useMessageActionList(o: MessageActionOptions): MessageActionEntr
         ];
   }
 
+  // "Edit as new" stays with sent mail there, as before.
+  if (phone) list = list.filter((entry) => entry.kind === "separator" || !(KITO_PHONE_LATER.has(entry.key) || (entry.key === "edit_as_new" && o.currentMailboxRole !== "sent")));
   if (o.omit && o.omit.size > 0) {
     const omit = o.omit;
     list = list.filter((entry) => entry.kind === "separator" || !omit.has(entry.key));
@@ -580,9 +590,9 @@ export function useSelectionActionList(o: SelectionActionOptions): { top: Messag
     testId: "ctx-delete",
   });
   const move: MessageActionEntry[] = o.canMove
-    ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to" }]
+    ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to" }]
     : o.moveUnavailableHint
-      ? [{ kind: "submenu", key: "move", icon: FolderInput, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint }]
+      ? [{ kind: "submenu", key: "move", icon: MoveTo, label: t("move_to"), testId: "ctx-move-to", disabled: true, hint: o.moveUnavailableHint }]
       : [];
   // A selection of read and unread mail gets both.
   const read = [
@@ -620,7 +630,7 @@ export function useSelectionActionList(o: SelectionActionOptions): { top: Messag
       ? [item("remove_from_folder", FolderX, t("remove_from_folder"), o.onRemoveFromFolder, { testId: "ctx-remove-from-folder" })]
       : []),
     ...(phishing.available
-      ? [SEPARATOR, item("report_phishing", FishHook, tPhishing("action"), phishing.report, { testId: "ctx-batch-report-phishing" })]
+      ? [SEPARATOR, item("report_phishing", Fish, tPhishing("action"), phishing.report, { testId: "ctx-batch-report-phishing" })]
       : []),
   ]);
   return { top, more };

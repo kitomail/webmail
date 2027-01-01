@@ -13,6 +13,12 @@ import { emailHooks } from '@/lib/plugin-hooks';
 import { buildQuoteHeader } from '@/lib/quote-header';
 import type { EmailTemplate } from '@/lib/template-types';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, subAddressing: true } };
+});
+
 // What leaves the composer, recorded as it is: the message handed to onSend,
 // the draft handed to createDraft, and the state handed to the next host on
 // unmount. Escaping, signatures, quote headers and recipient formatting run

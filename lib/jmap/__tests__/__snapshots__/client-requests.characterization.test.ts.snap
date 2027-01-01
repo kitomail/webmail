@@ -4375,7 +4375,10 @@ exports[`JMAPClient requests, server mode errnodesc > getQuota 1`] = `
     },
   ],
   "result": {
-    "value": null,
+    "error": {
+      "message": "Quota/get failed",
+      "name": "Error",
+    },
   },
 }
 `;
@@ -12359,7 +12362,10 @@ exports[`JMAPClient requests, server mode error > getQuota 1`] = `
     },
   ],
   "result": {
-    "value": null,
+    "error": {
+      "message": "Quota/get failed",
+      "name": "Error",
+    },
   },
 }
 `;
@@ -30584,7 +30590,10 @@ exports[`JMAPClient requests, server mode http500 > getQuota 1`] = `
     },
   ],
   "result": {
-    "value": null,
+    "error": {
+      "message": "Request failed: 500 - {"type":"about:blank","status":500,"detail":"Internal server error"}",
+      "name": "Error",
+    },
   },
 }
 `;
@@ -38459,7 +38468,10 @@ exports[`JMAPClient requests, server mode missing > getQuota 1`] = `
     },
   ],
   "result": {
-    "value": null,
+    "error": {
+      "message": "Quota/get failed",
+      "name": "Error",
+    },
   },
 }
 `;
@@ -42710,6 +42722,7 @@ exports[`JMAPClient requests, server mode notset > createAddressBook 1`] = `
   ],
   "result": {
     "error": {
+      "jmapType": "forbidden",
       "message": "AddressBook/set refused",
       "name": "Error",
     },
@@ -53681,6 +53694,7 @@ exports[`JMAPClient requests, server mode notsetnodesc > createAddressBook 1`] =
   ],
   "result": {
     "error": {
+      "jmapType": "forbidden",
       "message": "Failed to create address book",
       "name": "Error",
     },
@@ -92491,7 +92505,10 @@ exports[`JMAPClient requests, server mode throw > getQuota 1`] = `
     },
   ],
   "result": {
-    "value": null,
+    "error": {
+      "message": "Failed to fetch",
+      "name": "TypeError",
+    },
   },
 }
 `;

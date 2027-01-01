@@ -62,7 +62,7 @@ describe('folder icons', () => {
       );
 
       expect(iconOf('spamhaus')).toContain('tabler-icon-folder');
-      expect(iconOf('spamhaus')).not.toContain('tabler-icon-shield-exclamation');
+      expect(iconOf('spamhaus')).not.toContain('tabler-icon-ban');
       expect(iconOf('consent')).toContain('tabler-icon-folder');
     });
 
@@ -74,7 +74,7 @@ describe('folder icons', () => {
         />,
       );
 
-      expect(iconOf('junk')).toContain('tabler-icon-shield-exclamation');
+      expect(iconOf('junk')).toContain('tabler-icon-ban');
     });
   });
 });

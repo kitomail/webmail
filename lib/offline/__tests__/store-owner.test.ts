@@ -855,7 +855,8 @@ describe('what is kept beside the store', () => {
     sessionStorage.setItem('bulwark.heldAnswers', JSON.stringify([{ key: 'h', sendAt: '', answer: {}, sent: { emailId: 'e', login: ALICE } }]));
     keepRescuedDraft({ composerLogin: ALICE, subject: 'Draft' } as never);
     useProTabStore.getState().openEmailTab({ emailId: 'm1', clientAccountId: ALICE, title: 'Letter' } as never);
-    useNotificationCenterStore.setState({ entries: [bell] });
+    // kitomail (r9g): kept for the login it came up under.
+    useNotificationCenterStore.getState().bring([bell], ALICE);
   });
   const seen = () => ({
     templates: useAccountTemplatesStore.getState().personal[ALICE]?.templates.length ?? 0,
@@ -865,7 +866,7 @@ describe('what is kept beside the store', () => {
     trash: (JSON.parse(localStorage.getItem('bulwark.trashOrigin.v2') ?? '[]') as string[][]).filter(([login]) => login === ALICE).length,
     answers: (JSON.parse(sessionStorage.getItem('bulwark.heldAnswers') ?? '[]') as Array<{ sent: { login: string } }>).filter(({ sent }) => sent.login === ALICE).length,
     tabs: useProTabStore.getState().tabs.filter((tab) => tab.kind === 'email').length,
-    bell: useNotificationCenterStore.getState().entries.length,
+    bell: (JSON.parse(localStorage.getItem('notification-center') ?? '[]') as { account?: string }[]).filter((entry) => entry.account === ALICE).length,
   });
   const NOTHING = { templates: 0, drafts: 0, plugin: null, starred: undefined, trash: 0, answers: 0, tabs: 0, bell: 0 };
 

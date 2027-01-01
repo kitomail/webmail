@@ -2,6 +2,7 @@ import { CALENDAR_SECTIONS } from "./calendar";
 import { CONTACTS_SECTIONS } from "./contacts";
 import { FILES_SECTIONS } from "./files";
 import { MAIL_SECTIONS } from "./mail";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { THUNDERBIRD_MAIL_SECTIONS } from "./thunderbird";
 import { isApplePlatform } from "@/lib/shortcut-keys";
 import type { KeySet } from "@/stores/settings-state";
@@ -37,7 +38,8 @@ export function sectionsOf(app: ShortcutApp, keySet: KeySet): readonly ShortcutS
  */
 export const GENERAL_SHORTCUTS: readonly ShortcutEntry[] = [
   { key: "Mod + K", description: "shortcuts.global.global_search", shell: "pro" },
-  { key: "Mod + K", description: "command_palette.open", shell: "standard" },
+  // kitomail (10.12.2026): no command palette, so no Ctrl/⌘+K in the standard shell.
+  ...(KITOMAIL_FEATURES.commandPalette ? [{ key: "Mod + K", description: "command_palette.open", shell: "standard" } as ShortcutEntry] : []),
   { key: "?", description: "shortcuts.global.help" },
   // components/layout/account-shortcuts.tsx (#2021)
   { key: "Alt + 1 … 9", description: "shortcuts.global.switch_account" },

@@ -14,10 +14,11 @@ import {
   Keyboard,
   Mail,
   Menu,
+  MoreVertical,
   PenSquare,
   Plus,
   Search,
-  Settings, Calendar, ListCheck, Users, Shield, Folder,
+  Settings, CalendarEvent, ListCheck, Users, Shield, Folder,
 } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { Bar, Block, Circle, repeat, SkeletonRegion } from "./kit";
@@ -73,7 +74,7 @@ const RAIL_PLUGIN_PAGES = 12;
 
 const APPS = [
   { id: "mail", icon: Mail },
-  { id: "calendar", icon: Calendar },
+  { id: "calendar", icon: CalendarEvent },
   { id: "tasks", icon: ListCheck },
   { id: "contacts", icon: Users },
   { id: "files", icon: Folder },
@@ -222,6 +223,8 @@ export function BottomBarSkeleton({
   return (
     <div
       aria-hidden="true"
+      // kitomail (r4v, r7c): kitomail.css draws it as Mizu's floating navigation.
+      data-sk-bottom-bar=""
       className={cn(
         "items-center bg-background border-t border-border shrink-0 overflow-hidden pb-[calc(env(safe-area-inset-bottom)/2)]",
         "mv:min-h-16 mv:border-t-0 mv:bg-secondary mv:shadow-[0_-1px_3px_rgb(0_0_0/0.08)]",
@@ -246,6 +249,10 @@ export function BottomBarSkeleton({
         ) : null}
       </div>
       {tab("settings", Settings)}
+      {/* kitomail (r7d): the page's ⋮ at the end of Mizu's navigation; kitomail.css shows it. */}
+      <span data-sk-nav-menu="" className="hidden">
+        <span><MoreVertical className="w-5 h-5" /></span>
+      </span>
     </div>
   );
 }

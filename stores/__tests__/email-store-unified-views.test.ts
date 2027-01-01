@@ -19,6 +19,12 @@ import type { Email, Mailbox } from '@/lib/jmap/types';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import { freshStores } from './helpers/fresh-stores';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, bulkDeleteAsks: false, unifiedAcrossAccounts: true } };
+});
+
 const { inbox: UNIFIED_INBOX } = UNIFIED_MAILBOX_IDS;
 const { all: CROSS_ALL, unread: CROSS_UNREAD, starred: CROSS_STARRED } = CROSS_VIEW_IDS;
 

@@ -1,6 +1,5 @@
 "use client";
 
-import "./composer.css";
 import { hasSignature, withSignatureContent } from "@/lib/compose/signature-content";
 import React, { useState, useEffect, useRef, useCallback, useMemo, type Dispatch, type SetStateAction } from "react";
 import { useCloseBesideControls } from "@/hooks/use-close-beside-controls";
@@ -16,6 +15,10 @@ import { useComposingSurface } from "@/hooks/use-composing-surface";
 import { useIsTabInFront, useOwnsKeyboard } from "@/hooks/use-pane-context";
 import { useTimeoutWhileMounted } from "@/hooks/use-timeout-while-mounted";
 import { usePersistedState, type StoredFormat } from "@/hooks/use-persisted-state";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
+import { useKitoComposeWander } from "@/hooks/use-kito-compose-wander";
+import { useKitoAttachmentInView } from "@/hooks/use-kito-attachment-in-view";
 import { Input } from "@/components/ui/input";
 import {
   X,
@@ -25,7 +28,6 @@ import {
   CalendarClock,
   Users,
   SlidersHorizontal,
-  LayoutTemplate,
   Upload,
   Type,
   Minus,
@@ -35,14 +37,17 @@ import {
   ReplyAll,
   Reply,
   Forward,
-  
   Lock,
   CloudOff,
   UserPlus,
-  Tag, WindowMinimize, AppWindow, Folder, Signature,
+  Tag, WindowMinimize, AppWindow, FolderOpen, Signature,
+  BookmarkPlus, FileText,
 } from "@/components/icons";
 import { useRouter } from "@/i18n/navigation";
 import { TagPicker } from "./tag-picker";
+import { KitoCcBccToggle, kitoCcBccNext, kitoCcBccOpen, kitoFromLabel, kitoSharedFromAddresses } from "./kito-composer-head";
+import { KitoComposerFormatButton, KitoComposerOptions, KitoComposerSend } from "./kito-composer-phone";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { useActivity } from "@/lib/activity";
 import { getEmailTagIds } from "@/lib/thread-utils";
 import { tagScopeOf } from "@/hooks/use-account-tags";
@@ -816,7 +821,7 @@ function ComposerSession({
   const { isFeatureEnabled } = usePolicyStore();
   const templatesEnabled = isFeatureEnabled('templatesEnabled');
   const filesEnabled = isFeatureEnabled('filesEnabled');
-  const subAddressingEnabled = isFeatureEnabled('subAddressingEnabled');
+  const subAddressingEnabled = KITOMAIL_FEATURES.subAddressing && isFeatureEnabled('subAddressingEnabled');
   const customFromEnabled = isFeatureEnabled('customFromEnabled');
 
   // The signature identity used when embedding the signature into the initial
@@ -1161,7 +1166,12 @@ function ComposerSession({
 
   // The formatting toolbar is folded away behind Formatting, with a small bar
   // over selected text instead; opened, it stays open on this device.
-  const [showFormatting, setFormattingBar] = usePersistedState(FORMATTING_BAR_KEY, false, formattingBarFormat);
+  const [storedFormattingBar, storeFormattingBar] = usePersistedState(FORMATTING_BAR_KEY, false, formattingBarFormat);
+  // kitomail: on the phone the toolbar is folded away in every new message, as it always was.
+  const kitoPhone = useKitoPhone();
+  const [phoneFormattingBar, setPhoneFormattingBar] = useState(false);
+  const showFormatting = kitoPhone ? phoneFormattingBar : storedFormattingBar;
+  const setFormattingBar = kitoPhone ? setPhoneFormattingBar : storeFormattingBar;
   const composerSendFooter = useSettingsStore((s) => s.composerSendFooter);
   // With composerSendFooter on, the formatting toolbar starts open inside the
   // editor frame without writing to the user's own persisted toggle.
@@ -1179,7 +1189,21 @@ function ComposerSession({
   const [maximized, setMaximized] = useState(false);
   const canMaximize = !ownWindow && !mvWindow;
   const dockCompact = docked && !maximized;
-  const sendInFooter = composerSendFooter && !mvWindow && !dockCompact;
+  // kitomail (19.12.2026, phone, variant B): From shows the address alone; the name only where
+  // two senders share the address (components/email/kito-composer-head.tsx).
+  const kitoFromShared = kitoSharedFromAddresses(identities);
+  // kitomail (r6t, 20.12.2026, phone, Mizu): the subject as the title over the fields, wandering
+  // into the head with the scroll (hooks/use-kito-compose-wander.ts); the head lies over the content
+  // as the reader's glass band, and title, fields and text scroll as one - the layout the keyboard
+  // work (kito-keyboard-host.tsx) already runs on while the keyboard is up, now without switching.
+  const kitoMizu = useKitoDesign() === KITO_DESIGN_MIZU;
+  const kitoWanderCompose = phoneLayout && kitoPhone && kitoMizu && !dockCompact && !mvWindow;
+  // kitomail (19.12.2026, phone, variant A): one chevron in the To row instead of Contacts, Cc and Bcc.
+  const kitoHeadChevron = kitoPhone && !dockCompact;
+  // kitomail (Style Guide, Verfassen, phone): the bar stays at the bottom with Attach, Format, Tags,
+  // Bin and ⋮; Send is a round button in the head.
+  const kitoBar = kitoPhone && !mvWindow;
+  const sendInFooter = composerSendFooter && !mvWindow && !dockCompact && !kitoBar;
   const formattingVisible = sendInFooter ? footerFormattingOpen : showFormatting;
   const setFormattingVisible = (next: boolean) => {
     if (sendInFooter) setFooterFormattingOpen(next);
@@ -2228,7 +2252,9 @@ function ComposerSession({
   const composerFieldsRef = useRef<HTMLDivElement>(null);
   // The tools row's tools, measured for whether their words fit (composer-bar-labels.ts).
   const footerToolsRef = useRef<HTMLDivElement>(null);
-  const barLabelsFit = useBarLabelsFit(footerToolsRef, !dockCompact && !mvWindow);
+  const measuredLabelsFit = useBarLabelsFit(footerToolsRef, !dockCompact && !mvWindow && !kitoBar);
+  // kitomail: only symbols on the phone.
+  const barLabelsFit = kitoBar ? false : measuredLabelsFit;
 
   // Suggestions under To, Cc and Bcc while the user types.
   const autocomplete = useRecipientAutocomplete({
@@ -2290,6 +2316,12 @@ function ComposerSession({
     update();
     return () => observer.disconnect();
   }, []);
+
+  // kitomail (r6t): on the phone with Mizu the fields never stay pinned (see kitoWanderCompose).
+  const fieldsPinned = pinFields && !kitoWanderCompose;
+  // kitomail (r6t): the composer's title on the phone - the subject as it is typed, Bulwark's
+  // "New message" while there is none.
+  const composeTitle = subject.trim() || t('new_message');
 
   // Switch this one message between rich text and plain text (#1022). The
   // body is converted in place and the embedded signature survives in the
@@ -2933,6 +2965,8 @@ function ComposerSession({
   // The plugin buttons of the header, the tools row and the format row that
   // didn't fit are listed at the end of the Options menu.
   const composerRootRef = useMemo(() => ({ current: composerRootEl as HTMLElement | null }), [composerRootEl]);
+  useKitoComposeWander({ enabled: kitoWanderCompose, host: composerRootEl, header: composerHeader, main: composerMainRef.current, subjectKey: composeTitle });
+  useKitoAttachmentInView(kitoWanderCompose, composerMainRef.current, composerHeader, attachments.length);
 
   // The desktop app: files dropped or pasted anywhere on the window come here, if this one's on screen.
   const loadAttachmentForEdit = useCallback(async (att: ComposerAttachment): Promise<Blob> => {
@@ -3049,7 +3083,7 @@ function ComposerSession({
   }, [filesPicker, t]);
 
   const attachmentActions = useComposerAttachmentActions(
-    attachments, composerClient, composerEdits, removeAttachment, renameAttachment,
+    attachments, composerClient, composerEdits, removeAttachment, renameAttachment, kitoWanderCompose,
   );
 
   // Auto-save draft functionality
@@ -4552,12 +4586,22 @@ function ComposerSession({
   const offlineLabel = !browserOnline ? (
     <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground" title={offlineHint} data-testid="composer-offline">
       <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
-      <span className="max-md:sr-only">{tComposeWindows('offline')}</span>
+      <span className={kitoPhone ? undefined : "max-md:sr-only"}>{tComposeWindows('offline')}</span>
       <span className="sr-only">{offlineHint}</span>
     </span>
   ) : null;
   const discardControl = <ComposerDiscardButton mvWindow={!!mvWindow} handleDiscardClick={handleDiscardClick} />;
-  const sendControl = (
+  const sendControl = kitoBar ? (
+    <KitoComposerSend
+      disabled={!canSend || isSending || isSavingAndClosing}
+      tooltip={getSendTooltip()}
+      onSend={sendOrSayOffline}
+      arrow={composerClient?.hasDelayedSend() || hasSendMenuActions ? {
+        label: composerClient?.hasDelayedSend() ? t('schedule_send') : tViewer('more_actions'), clock: !!composerClient?.hasDelayedSend(),
+        schedules: sendArrowSchedules, open: showSendMenu, onClick: handleSendArrow,
+      } : undefined}
+    />
+  ) : (
     <ComposerSendButton
       mvWindow={!!mvWindow}
       disabled={!canSend || isSending || isSavingAndClosing}
@@ -4569,6 +4613,14 @@ function ComposerSession({
       } : undefined}
     />
   );
+  const deliveryOptions = {
+    plain: { checked: plainTextMode, toggle: () => { pickedRef.current = true; togglePlainTextMode(); } },
+    receipt: { checked: requestReadReceipt, toggle: () => { pickedRef.current = true; setRequestReadReceipt(v => !v); } },
+    dsn: dsnOffered ? { checked: requestDsn, toggle: () => { pickedRef.current = true; setRequestDsn(v => !v); } } : undefined,
+    tls: tlsOffered && (showAdvancedSettings || requireTlsDefault || requireTls)
+      ? { checked: requireTls, toggle: () => { pickedRef.current = true; setRequireTls(!requireTls); } } : undefined,
+  };
+  const optionsActive = [plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn;
   const pluginRow = (pluginToolbarOffers.length > 0 || pluginAttachmentSourceOffers.length > 0) ? (
           <div className="flex flex-wrap items-center gap-1 border-t border-border px-4 py-1.5 bg-background shrink-0" data-composer-plugin-row="">
             <PluginSlot name="composer-toolbar" extraProps={pluginToolbarProps} />
@@ -4599,21 +4651,198 @@ function ComposerSession({
             )}
           </div>
         ) : null;
+  // kitomail (r6v, 21.12.2026, phone, Mizu): From stands under To (Cc, Bcc) and above Subject, as
+  // in Apple Mail - in the page itself, not only on the screen: the keys above the keyboard
+  // (⌃ ⌄) and VoiceOver go in this order. Elsewhere From stays first, as in Bulwark.
+  const fromBlock = (
+    <>
+          {/* From field */}
+          <div className={cn("flex items-center gap-2 px-4 py-2.5 border-b border-border/50", dockCompact && "py-1", dockCompact && !dockFromShown && "hidden")} data-composer-from="">
+            <span className="text-sm text-muted-foreground min-w-12 md:min-w-16 shrink-0 whitespace-nowrap">{t('from')}:</span>
+            <div className={cn("flex-1 flex items-center gap-1 min-w-0", fromOverrideEnabled && "flex-wrap")}>
+              {sendingAccount && (
+                <span
+                  data-composer-from-account={sendingAccount.id}
+                  title={t('from_account', { name: accountNameOf(sendingAccount.id) })}
+                  className={cn("inline-flex items-center gap-1.5 shrink-0 max-w-[40%] md:max-w-[14rem] me-1",
+                    kitoPhone ? "rounded-full border border-border bg-muted/60 ps-1.5 pe-2 py-0.5 text-xs text-foreground" : "text-sm text-muted-foreground")}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: accountDotColor(sendingAccount.avatarColor) }}
+                  />
+                  {/* An account named by its address would repeat the From
+                      address next to it: then the colour alone says which. */}
+                  {(kitoPhone || !sameAddress(accountNameOf(sendingAccount.id), currentIdentity?.email ? toUnicodeEmail(currentIdentity.email) : '')) && (
+                    <span aria-hidden="true" className="truncate" dir="auto">{accountNameOf(sendingAccount.id)}</span>
+                  )}
+                  <span className="sr-only">{t('from_account', { name: accountNameOf(sendingAccount.id) })}</span>
+                </span>
+              )}
+              {fromOverrideEnabled ? (
+                // Both fields need room to type in: on a narrow composer they take a
+                // line of their own, or a line each, rather than squeeze to nothing.
+                <div className="flex-1 flex flex-wrap items-center gap-1 min-w-52">
+                  <Input
+                    value={fromOverrideName}
+                    onChange={(e) => { markSenderEdited(); setFromOverrideName(e.target.value); }}
+                    placeholder={t('from_override.name_placeholder')}
+                    className="h-7 text-sm flex-1 min-w-32 md:flex-none md:w-40"
+                    aria-label={t('from_override.name_label')}
+                  />
+                  <Input
+                    value={fromOverrideEmail}
+                    onChange={(e) => { markSenderEdited(); setFromOverrideEmail(e.target.value); }}
+                    placeholder={t('from_override.email_placeholder')}
+                    type="email"
+                    className="h-7 text-sm flex-[2] min-w-32 font-mono"
+                    aria-label={t('from_override.email_label')}
+                  />
+                </div>
+              ) : identities.length > 0 ? (
+                <select
+                  ref={fromSelectRef}
+                  data-testid="composer-from"
+                  aria-label={t('from')}
+                  value={fromFieldId || ''}
+                  onChange={(e) => {
+                    // The sender's rarer options sit at the end of the list.
+                    if (e.target.value === FROM_SUB_ADDRESS) {
+                      setSubAddressOpen(true);
+                      return;
+                    }
+                    if (e.target.value === FROM_EDIT_SENDER) {
+                      startFromOverride();
+                      return;
+                    }
+                    markSenderEdited();
+                    setSelectedIdentityId(e.target.value);
+                    setIdentityPickedByUser(true);
+                    notifyIdentitySelected(identities, e.target.value);
+                  }}
+                  // As wide as the address, not the row: in a wide composer
+                  // the arrow sat a screen away from what it changes.
+                  className={cn("bg-transparent text-sm text-foreground outline-none cursor-pointer hover:text-muted-foreground transition-colors min-w-0 truncate",
+                    kitoPhone ? "flex-1" : "flex-initial max-w-[40rem]")}
+                >
+                  {/* The chosen address of a login that left the list: still
+                      shown as the sender, and not to be picked again. And the
+                      sender while its login's addresses are still read. */}
+                  {!currentIdentity && composerAccountIdRef.current && (
+                    <option value="" disabled dir="ltr">
+                      {toUnicodeEmail(accountEntries.find((a) => a.id === composerAccountIdRef.current)?.email ?? composerAccountIdRef.current)}
+                    </option>
+                  )}
+                  {currentIdentity && !identities.some((identity) => identity.id === fromFieldId) && (
+                    <option value={currentIdentity.id} disabled={composerFrom.unlisted} dir="ltr" data-composer-from-unlisted="">
+                      {currentIdentity.email
+                        ? kitoFromLabel(currentIdentity, toUnicodeEmail(currentIdentity.email), kitoPhone, kitoFromShared)
+                        : toUnicodeEmail(useAccountStore.getState().getAccountById(identityLogin ?? '')?.email ?? identityLogin ?? '')}
+                    </option>
+                  )}
+                  <ComposerIdentityOptions
+                    groups={identityGroups}
+                    identities={identities}
+                    listedInFrom={listedInFrom}
+                    subAddressTag={subAddressTag}
+                    subAddressDelimiter={subAddressDelimiter}
+                    label={(identity, displayEmail) => kitoFromLabel(identity, displayEmail, kitoPhone, kitoFromShared)}
+                  />
+                  {subAddressingEnabled && <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>}
+                  {customFromEnabled && <option value={FROM_EDIT_SENDER}>{tUx('from_edit_sender')}</option>}
+                </select>
+              ) : (
+                <span data-testid="composer-from" className="text-sm text-foreground flex-1 truncate">
+                  {subAddressTag ? (
+                    <span className="font-mono">
+                      {toUnicodeEmail(generateSubAddress(primaryIdentity?.email || '', subAddressTag, subAddressDelimiter))}
+                    </span>
+                  ) : (
+                    <bdi>
+                      {primaryIdentity?.name
+                        ? `${primaryIdentity.name} <${toUnicodeEmail(primaryIdentity.email)}>`
+                        : toUnicodeEmail(primaryIdentity?.email || '')}
+                    </bdi>
+                  )}
+                </span>
+              )}
+              {subAddressingEnabled && !fromOverrideEnabled && (
+                <SubAddressHelper
+                  hideTrigger={identities.length > 0}
+                  open={identities.length > 0 ? subAddressOpen : undefined}
+                  onOpenChange={setSubAddressOpen}
+                  baseEmail={
+                    (selectedIdentityId
+                      ? identities.find(id => id.id === selectedIdentityId)?.email
+                      : primaryIdentity?.email) || ''
+                  }
+                  recipientEmails={withInput(to, toInput).map(r => r.email)}
+                  onSelectTag={(tag) => { markSenderEdited(); setSubAddressTag(tag); }}
+                />
+              )}
+              {!fromOverrideEnabled && subAddressTag && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => { markSenderEdited(); setSubAddressTag(''); }}
+                  className="h-6 px-2 text-xs"
+                  title={t('remove_sub_address')}
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              )}
+              {customFromEnabled && (fromOverrideEnabled || identities.length === 0) && (
+                <Button
+                  type="button"
+                  variant={fromOverrideEnabled ? 'outline' : 'ghost'}
+                  size="sm"
+                  onClick={() => {
+                    if (fromOverrideEnabled) {
+                      markSenderEdited();
+                      setFromOverrideEnabled(false);
+                    } else {
+                      startFromOverride();
+                    }
+                  }}
+                  className="h-6 px-2 text-xs shrink-0"
+                  title={t('from_override.toggle_tooltip')}
+                >
+                  {fromOverrideEnabled ? t('from_override.toggle_on') : t('from_override.toggle_off')}
+                </Button>
+              )}
+            </div>
+          </div>
+          {overrideEnvelopeFallback && (
+            <p className="ps-[4.5rem] md:ps-[5.5rem] pe-4 py-1.5 text-xs text-muted-foreground border-b border-border/50">
+              {t('from_override.envelope_notice', { identity: overrideEnvelopeFallback })}
+            </p>
+          )}
+          {/* The account of the From address is not connected: the message
+              can't be saved or sent until it is, or another address is picked. */}
+          {fromLoginGone && (
+            <p role="status" data-composer-from-not-connected="" className="ps-[4.5rem] md:ps-[5.5rem] pe-4 py-1.5 text-xs text-destructive border-b border-border/50">
+              {tNotifications('not_connected')}
+            </p>
+          )}
+    </>
+  );
   const composerBar = (
         <div
-          data-composer-footer={mvWindow ? "" : undefined}
-          data-composer-bar={mvWindow ? undefined : ""}
-          data-toast-avoid={mvWindow ? "bottom" : undefined}
+          data-composer-footer={mvWindow || kitoBar ? "" : undefined}
+          data-composer-bar={mvWindow || kitoBar ? undefined : ""}
+          data-toast-avoid={mvWindow || kitoBar ? "bottom" : undefined}
           data-mv-compose-footer={mvWindow ? "" : undefined}
           className={cn(
             "@container/composer-bar flex items-center justify-between gap-2 px-4 bg-background shrink-0",
             mvWindow
               ? "gap-1 py-2.5 max-md:py-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom)/2)]"
               // Under the fields: the tools for what is written below.
-              : "py-1 max-md:py-0.5",
-            !mvWindow && !dockCompact && "border-t border-border/50",
+              : kitoBar ? "gap-0 py-2.5 max-md:py-1.5 border-t pb-[calc(0.625rem+env(safe-area-inset-bottom)/2)]" : "py-1 max-md:py-0.5",
+            !mvWindow && !kitoBar && !dockCompact && "border-t border-border/50",
             // One row with Send in a docked reply (labels by ComposerBarCompactContext).
-            dockCompact && "px-3",
+            dockCompact && (kitoBar ? "py-1.5 pb-1.5 px-3 gap-2" : "px-3"),
           )}
         >
           {/* Left side actions. Plugin buttons take the room the row's own leave; the rest are in Options. */}
@@ -4646,7 +4875,7 @@ function ComposerSession({
                   </ComposerToolbarMenuItem>
                   {filesEnabled && composerClient?.supportsFiles?.() && (
                     <ComposerToolbarMenuItem
-                      icon={Folder}
+                      icon={FolderOpen}
                       onSelect={() => { close(); setFilesPicker({ client: composerClient, accountId: composerAccountId }); }}
                       testId="composer-attach-from-files"
                     >
@@ -4668,6 +4897,7 @@ function ComposerSession({
                 <span className={cn(barLabelClasses(false, barLabelsFit).label, "text-sm")}>{t('attach')}</span>
               </Button>
             )}
+            {!plainTextMode && kitoBar && <KitoComposerFormatButton pressed={showFormatting} onClick={() => setFormattingBar(!showFormatting)} />}
             {!plainTextMode && mvWindow && (
               <Button
                 variant="ghost"
@@ -4687,13 +4917,13 @@ function ComposerSession({
               <ComposerPluginFormatButtons surface="composer-format-actions" context={composerActionContext} />
             )}
             {templatesEnabled && (
-              <ComposerToolbarMenu icon={LayoutTemplate} label={t('templates_menu')} testId="composer-templates-menu">
+              <ComposerToolbarMenu icon={FileText} label={t('templates_menu')} testId="composer-templates-menu">
                 {(close) => <>
-                  <ComposerToolbarMenuItem icon={LayoutTemplate} onSelect={() => { close(); openTemplatePicker(); }}>
+                  <ComposerToolbarMenuItem icon={FileText} onSelect={() => { close(); openTemplatePicker(); }}>
                     {t('insert_template')}
                   </ComposerToolbarMenuItem>
                   {!personalTemplatesHidden && (
-                    <ComposerToolbarMenuItem icon={Save} onSelect={() => { close(); setShowSaveAsTemplate(true); }}>
+                    <ComposerToolbarMenuItem icon={BookmarkPlus} onSelect={() => { close(); setShowSaveAsTemplate(true); }}>
                       {t('save_as_template')}
                     </ComposerToolbarMenuItem>
                   )}
@@ -4705,20 +4935,15 @@ function ComposerSession({
             )}
             {/* Sign/encrypt controls are contributed by crypto plugins via the
                 composer-toolbar slot (rendered below). */}
-            <ComposerToolbarMenu
+            {/* kitomail: on a phone Options is the ⋮ at the end of the bar (Style Guide). */}
+            {!kitoBar && <ComposerToolbarMenu
               icon={SlidersHorizontal}
               label={t('options')}
-              activeCount={[plainTextMode, requestReadReceipt, sendDsn, requireTls, priority !== 'normal'].filter(Boolean).length + pluginOptionsOn}
+              activeCount={optionsActive}
               testId="composer-options-menu"
             >
               {(close) => <>
-                <ComposerDeliveryOptions
-                  plain={{ checked: plainTextMode, toggle: () => { pickedRef.current = true; togglePlainTextMode(); } }}
-                  receipt={{ checked: requestReadReceipt, toggle: () => { pickedRef.current = true; setRequestReadReceipt(v => !v); } }}
-                  dsn={dsnOffered ? { checked: requestDsn, toggle: () => { pickedRef.current = true; setRequestDsn(v => !v); } } : undefined}
-                  tls={tlsOffered && (showAdvancedSettings || requireTlsDefault || requireTls)
-                    ? { checked: requireTls, toggle: () => { pickedRef.current = true; setRequireTls(!requireTls); } } : undefined}
-                />
+                <ComposerDeliveryOptions {...deliveryOptions} />
                 {/* Encrypting is a crypto plugin's job (S/MIME, PGP). Without
                     one, say where to get it rather than offer nothing. */}
                 {(emailHooks.onComposeSend?.size ?? 0) === 0 && isFeatureEnabled('pluginsEnabled') && !ownWindow && (
@@ -4770,7 +4995,7 @@ function ComposerSession({
                 <ComposerPluginMenuItems surface="composer-header-actions" context={composerActionContext} onSelect={close} separator foldRoot={composerRootRef} />
                 <ComposerPanelPhoneEntries sidebars={pluginSidebars} leftProps={pluginSidebarLeftProps} rightProps={pluginSidebarRightProps} onSelect={close} />
               </>}
-            </ComposerToolbarMenu>
+            </ComposerToolbarMenu>}
             <ComposerToolbarMenu
               icon={Tag}
               label={t('tags')}
@@ -4789,7 +5014,7 @@ function ComposerSession({
             </ComposerToolbarMenu>
             {/* Last of the bar's own tools: it goes away once used, and nothing
                 of them slides under the pointer then. */}
-            {canInsertSignature && (
+            {canInsertSignature && !kitoBar && (
               <ComposerToolbarButton
                 icon={Signature}
                 label={t('signature')}
@@ -4810,7 +5035,7 @@ function ComposerSession({
           {/* The end: Formatting, which opens the toolbar over the text. Without a
               title row (a docked reply, Mountain View's window) Discard and Send too. */}
           <div className="flex shrink-0 items-center gap-2">
-            {!plainTextMode && !mvWindow && (
+            {!plainTextMode && !mvWindow && !kitoBar && (
               <Button
                 type="button"
                 variant="ghost"
@@ -4825,7 +5050,8 @@ function ComposerSession({
                 <span className={cn(barLabelClasses(dockCompact, barLabelsFit).label, "text-sm")} aria-hidden="true">{t('formatting')}</span>
               </Button>
             )}
-            {(mvWindow || dockCompact) && <>{offlineLabel}{discardControl}{sendControl}</>}
+            {(mvWindow || dockCompact) && !kitoBar && <>{offlineLabel}{discardControl}{sendControl}</>}
+            {kitoBar && <>{offlineLabel}{discardControl}<KitoComposerOptions {...deliveryOptions} priority={priority} onPriority={setPriority} activeCount={optionsActive} />{dockCompact && sendControl}</>}
           </div>
         </div>
   );
@@ -4930,6 +5156,11 @@ function ComposerSession({
         </div>
       ) : dockCompact ? null : (
       <div ref={setComposerHeader} className="@container/composer-head flex items-stretch md:h-14 border-b bg-background shrink-0" data-composer-header="" {...headerDropProps}>
+        {/* kitomail (r6t): the subject wandering into the head, and the size it arrives at (kitomail.css). */}
+        {kitoWanderCompose && <span data-kito-compose-title-slot="" aria-hidden="true" className="hidden" />}
+        {kitoWanderCompose && (
+          <span data-kito-subject-ghost="" aria-hidden="true" dir="auto" className="hidden">{composeTitle}</span>
+        )}
         {panelHead('left', 'px-2')}
         <div className="flex-1 min-w-0 flex items-center gap-3 px-4 py-2 md:py-0">
         {closeBesideControls && composerCloseButton}
@@ -4937,15 +5168,16 @@ function ComposerSession({
         {leftPanelToggle && !pluginSidebars.phone && <div className="flex -ms-2">{leftPanelToggle}</div>}
         <div className="flex-auto min-w-0 flex items-center gap-3">
 
-          <ComposerTitle title={composerTitle} saveStatus={saveStatus} phoneLayout={phoneLayout} savedOnDevice={savedOnDevice} />
+          <ComposerTitle title={composerTitle} saveStatus={saveStatus} phoneLayout={phoneLayout} savedOnDevice={savedOnDevice} kitoPhone={kitoPhone} />
         </div>
+        {kitoBar && sendControl}
         {sendInFooter && composerBar}
         <ComposerHeaderPluginActions composerId={pluginComposerId} />
         {rightPanelToggle}
-        {!sendInFooter && offlineLabel}
+        {!kitoBar && !sendInFooter && offlineLabel}
         {!rightPanelOpen && windowTools}
-        {discardControl}
-        {!sendInFooter && sendControl}
+        {!kitoBar && discardControl}
+        {!kitoBar && !sendInFooter && sendControl}
         {!rightPanelOpen && !closeBesideControls && composerCloseButton}
         </div>
         {panelHead('right', 'ps-1.5 pe-4', windowButtons, 'gap-3')}
@@ -4982,176 +5214,16 @@ function ComposerSession({
           container and the fields scroll away with the body. */}
       <div
         ref={composerMainRef}
-        className={cn("flex-1 min-h-0 flex flex-col", !pinFields && "overflow-y-auto")}
+        className={cn("flex-1 min-h-0 flex flex-col", !fieldsPinned && "overflow-y-auto")}
+        data-kito-compose-mizu={kitoWanderCompose ? "" : undefined}
       >
+      {kitoWanderCompose && (
+        <div data-kito-compose-title-row="">
+          <h2 data-kito-compose-title="" dir="auto">{composeTitle}</h2>
+        </div>
+      )}
       <div ref={composerFieldsRef} data-composer-fields="" className={cn("shrink-0 space-y-0 border-b", dockCompact && "@container/dock-fields")}>
-          {/* From field */}
-          <div className={cn("flex items-center gap-2 px-4 py-2.5 border-b border-border/50", dockCompact && "py-1", dockCompact && !dockFromShown && "hidden")} data-composer-from="">
-            <span className="text-sm text-muted-foreground min-w-12 md:min-w-16 shrink-0 whitespace-nowrap">{t('from')}:</span>
-            <div className={cn("flex-1 flex items-center gap-1 min-w-0", fromOverrideEnabled && "flex-wrap")}>
-              {sendingAccount && (
-                <span
-                  data-composer-from-account={sendingAccount.id}
-                  title={t('from_account', { name: accountNameOf(sendingAccount.id) })}
-                  className="inline-flex items-center gap-1.5 shrink-0 max-w-[40%] md:max-w-[14rem] me-1 text-sm text-muted-foreground"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: accountDotColor(sendingAccount.avatarColor) }}
-                  />
-                  {/* An account named by its address would repeat the From
-                      address next to it: then the colour alone says which. */}
-                  {!sameAddress(accountNameOf(sendingAccount.id), currentIdentity?.email ? toUnicodeEmail(currentIdentity.email) : '') && (
-                    <span aria-hidden="true" className="truncate" dir="auto">{accountNameOf(sendingAccount.id)}</span>
-                  )}
-                  <span className="sr-only">{t('from_account', { name: accountNameOf(sendingAccount.id) })}</span>
-                </span>
-              )}
-              {fromOverrideEnabled ? (
-                // Both fields need room to type in: on a narrow composer they take a
-                // line of their own, or a line each, rather than squeeze to nothing.
-                <div className="flex-1 flex flex-wrap items-center gap-1 min-w-52">
-                  <Input
-                    value={fromOverrideName}
-                    onChange={(e) => { markSenderEdited(); setFromOverrideName(e.target.value); }}
-                    placeholder={t('from_override.name_placeholder')}
-                    className="h-7 text-sm flex-1 min-w-32 md:flex-none md:w-40"
-                    aria-label={t('from_override.name_label')}
-                  />
-                  <Input
-                    value={fromOverrideEmail}
-                    onChange={(e) => { markSenderEdited(); setFromOverrideEmail(e.target.value); }}
-                    placeholder={t('from_override.email_placeholder')}
-                    type="email"
-                    className="h-7 text-sm flex-[2] min-w-32 font-mono"
-                    aria-label={t('from_override.email_label')}
-                  />
-                </div>
-              ) : identities.length > 0 ? (
-                <select
-                  ref={fromSelectRef}
-                  data-testid="composer-from"
-                  aria-label={t('from')}
-                  value={fromFieldId || ''}
-                  onChange={(e) => {
-                    // The sender's rarer options sit at the end of the list.
-                    if (e.target.value === FROM_SUB_ADDRESS) {
-                      setSubAddressOpen(true);
-                      return;
-                    }
-                    if (e.target.value === FROM_EDIT_SENDER) {
-                      startFromOverride();
-                      return;
-                    }
-                    markSenderEdited();
-                    setSelectedIdentityId(e.target.value);
-                    setIdentityPickedByUser(true);
-                    notifyIdentitySelected(identities, e.target.value);
-                  }}
-                  // As wide as the address, not the row: in a wide composer
-                  // the arrow sat a screen away from what it changes.
-                  className="flex-initial max-w-[40rem] bg-transparent text-sm text-foreground outline-none cursor-pointer hover:text-muted-foreground transition-colors min-w-0 truncate"
-                >
-                  {/* The chosen address of a login that left the list: still
-                      shown as the sender, and not to be picked again. And the
-                      sender while its login's addresses are still read. */}
-                  {!currentIdentity && composerAccountIdRef.current && (
-                    <option value="" disabled dir="ltr">
-                      {toUnicodeEmail(accountEntries.find((a) => a.id === composerAccountIdRef.current)?.email ?? composerAccountIdRef.current)}
-                    </option>
-                  )}
-                  {currentIdentity && !identities.some((identity) => identity.id === fromFieldId) && (
-                    <option value={currentIdentity.id} disabled={composerFrom.unlisted} dir="ltr" data-composer-from-unlisted="">
-                      {currentIdentity.email
-                        ? (currentIdentity.name ? `${currentIdentity.name} <${toUnicodeEmail(currentIdentity.email)}>` : toUnicodeEmail(currentIdentity.email))
-                        : toUnicodeEmail(useAccountStore.getState().getAccountById(identityLogin ?? '')?.email ?? identityLogin ?? '')}
-                    </option>
-                  )}
-                  <ComposerIdentityOptions
-                    groups={identityGroups}
-                    identities={identities}
-                    listedInFrom={listedInFrom}
-                    subAddressTag={subAddressTag}
-                    subAddressDelimiter={subAddressDelimiter}
-                  />
-                  {subAddressingEnabled && <option value={FROM_SUB_ADDRESS}>{tUx('from_sub_address')}</option>}
-                  {customFromEnabled && <option value={FROM_EDIT_SENDER}>{tUx('from_edit_sender')}</option>}
-                </select>
-              ) : (
-                <span data-testid="composer-from" className="text-sm text-foreground flex-1 truncate">
-                  {subAddressTag ? (
-                    <span className="font-mono">
-                      {toUnicodeEmail(generateSubAddress(primaryIdentity?.email || '', subAddressTag, subAddressDelimiter))}
-                    </span>
-                  ) : (
-                    <bdi>
-                      {primaryIdentity?.name
-                        ? `${primaryIdentity.name} <${toUnicodeEmail(primaryIdentity.email)}>`
-                        : toUnicodeEmail(primaryIdentity?.email || '')}
-                    </bdi>
-                  )}
-                </span>
-              )}
-              {subAddressingEnabled && !fromOverrideEnabled && (
-                <SubAddressHelper
-                  hideTrigger={identities.length > 0}
-                  open={identities.length > 0 ? subAddressOpen : undefined}
-                  onOpenChange={setSubAddressOpen}
-                  baseEmail={
-                    (selectedIdentityId
-                      ? identities.find(id => id.id === selectedIdentityId)?.email
-                      : primaryIdentity?.email) || ''
-                  }
-                  recipientEmails={withInput(to, toInput).map(r => r.email)}
-                  onSelectTag={(tag) => { markSenderEdited(); setSubAddressTag(tag); }}
-                />
-              )}
-              {!fromOverrideEnabled && subAddressTag && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => { markSenderEdited(); setSubAddressTag(''); }}
-                  className="h-6 px-2 text-xs"
-                  title={t('remove_sub_address')}
-                >
-                  <X className="w-3 h-3" />
-                </Button>
-              )}
-              {customFromEnabled && (fromOverrideEnabled || identities.length === 0) && (
-                <Button
-                  type="button"
-                  variant={fromOverrideEnabled ? 'outline' : 'ghost'}
-                  size="sm"
-                  onClick={() => {
-                    if (fromOverrideEnabled) {
-                      markSenderEdited();
-                      setFromOverrideEnabled(false);
-                    } else {
-                      startFromOverride();
-                    }
-                  }}
-                  className="h-6 px-2 text-xs shrink-0"
-                  title={t('from_override.toggle_tooltip')}
-                >
-                  {fromOverrideEnabled ? t('from_override.toggle_on') : t('from_override.toggle_off')}
-                </Button>
-              )}
-            </div>
-          </div>
-          {overrideEnvelopeFallback && (
-            <p className="ps-[4.5rem] md:ps-[5.5rem] pe-4 py-1.5 text-xs text-muted-foreground border-b border-border/50">
-              {t('from_override.envelope_notice', { identity: overrideEnvelopeFallback })}
-            </p>
-          )}
-          {/* The account of the From address is not connected: the message
-              can't be saved or sent until it is, or another address is picked. */}
-          {fromLoginGone && (
-            <p role="status" data-composer-from-not-connected="" className="ps-[4.5rem] md:ps-[5.5rem] pe-4 py-1.5 text-xs text-destructive border-b border-border/50">
-              {tNotifications('not_connected')}
-            </p>
-          )}
+          {!kitoWanderCompose && fromBlock}
 
           {/* To field */}
           <div
@@ -5224,7 +5296,17 @@ function ComposerSession({
                   {t('from')}
                 </Button>
               )}
-              {(hasContacts || activeClient?.supportsPrincipals?.()) && (
+              {kitoHeadChevron && (
+                <KitoCcBccToggle
+                  open={kitoCcBccOpen(showCc, showBcc)}
+                  onToggle={() => {
+                    const next = kitoCcBccNext({ showCc, showBcc, ccCount: cc.length + (ccInput.trim() ? 1 : 0), bccCount: bcc.length + (bccInput.trim() ? 1 : 0) });
+                    setShowCc(next.showCc);
+                    setShowBcc(next.showBcc);
+                  }}
+                />
+              )}
+              {!kitoHeadChevron && (hasContacts || activeClient?.supportsPrincipals?.()) && (
                 <Button
                   type="button"
                   variant="ghost"
@@ -5238,6 +5320,7 @@ function ComposerSession({
                   <Users className="w-4 h-4" />
                 </Button>
               )}
+              {!kitoHeadChevron && (<>
               <Button
                 variant="ghost"
                 size="sm"
@@ -5288,6 +5371,7 @@ function ComposerSession({
               >
                 Bcc
               </Button>
+              </>)}
             </div>
             {dockWindowCluster}
           </div>
@@ -5309,6 +5393,7 @@ function ComposerSession({
             </div>
           ))}
 
+          {kitoWanderCompose && fromBlock}
           {/* Subject field */}
           <div className={cn("flex flex-wrap items-center gap-2 px-4 py-2.5", dockCompact && "hidden")} data-composer-subject="">
             <label htmlFor={`${fieldIdBase}-subject`} className="text-sm text-muted-foreground min-w-12 md:min-w-16 shrink-0 whitespace-nowrap">{t('subject_label')}</label>
@@ -5349,11 +5434,16 @@ function ComposerSession({
           )}
           <ComposerMailTips accountId={composingAccountId} senderEmail={currentIdentity?.email}
             to={to} cc={cc} bcc={bcc} missingLabel={classification.missing} onFixAddress={fixRecipientAddress} />
-          {!mvWindow && <>{!sendInFooter && composerBar}{pluginRow}{offlineNotice}</>}
+          {!mvWindow && !kitoBar && <>{!sendInFooter && composerBar}{pluginRow}{offlineNotice}</>}
       </div>
 
+      {/* kitomail (r7l, 23.12.2026, phone, Mizu, variant A): the attachments stand under the subject and
+          scroll with the message; below the text they took the room over the keyboard. The box is always
+          there, so the title's way (use-kito-compose-wander.ts) is measured again when files come and go. */}
+      {kitoWanderCompose && <div className={cn("shrink-0", attachments.length > 0 && "border-b")} data-kito-compose-attachments="">{attachmentActions.list}{uploadWait}</div>}
+
       {/* The writing area: text, signature and quote read as one page, with the focus shown on it (app/accessibility.css). */}
-      <div className={cn("flex-1", pinFields && "min-h-0 overflow-auto")} onMouseDown={focusBodyFromEmptySpace} data-composer-writing="" data-light-paper={lightPaper ? "" : undefined}>
+      <div className={cn("flex-1", fieldsPinned && "min-h-0 overflow-auto")} onMouseDown={focusBodyFromEmptySpace} data-composer-writing="" data-light-paper={lightPaper ? "" : undefined}>
         {wantsPluginDraft && (
           <PluginSlot name="composer-above-body" className="w-full" extraProps={pluginDraftProps} />
         )}
@@ -5412,7 +5502,7 @@ function ComposerSession({
               ariaLabel={t('body_label')}
               defaultTextStyle={composeStyle}
               toolbarPlacement={mvWindow ? (mvShowFormatting ? 'bottom' : 'hidden') : formattingVisible ? 'top' : 'hidden'}
-              selectionToolbar={!mvWindow}
+              selectionToolbar={!mvWindow && !kitoPhone}
               onShowToolbar={mvWindow ? () => setMvShowFormatting(true) : () => setFormattingVisible(true)}
               onEditorReady={handleEditorReady}
               mentionCandidates={recipientMentionsEnabled ? mentionCandidates : undefined}
@@ -5453,8 +5543,8 @@ function ComposerSession({
       </div>
       </div>
 
-        {uploadWait}
-        {attachmentActions.list}
+        {!kitoWanderCompose && uploadWait}
+        {!kitoWanderCompose && attachmentActions.list}
 
         {/* Bottom footer bar for Send when composerSendFooter is active. */}
         {sendInFooter && (
@@ -5465,7 +5555,7 @@ function ComposerSession({
         )}
 
         {/* Mountain View's window keeps its bar at the bottom, led by Send. */}
-        {mvWindow && <>{pluginRow}{offlineNotice}{composerBar}</>}
+        {(mvWindow || kitoBar) && <>{pluginRow}{offlineNotice}{composerBar}</>}
 
       {showTemplatePicker && (
         <TemplatePicker

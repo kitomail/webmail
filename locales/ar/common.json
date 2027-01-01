@@ -595,7 +595,9 @@
       "previous": "الصفحة السابقة",
       "next": "الصفحة التالية",
       "position": "{more, select, yes {الصفحة {page} من {pages} أو أكثر} other {الصفحة {page} من {pages}}}"
-    }
+    },
+    "no_more_emails": "لا مزيد من الرسائل للتحميل",
+    "group_by_date": "التجميع حسب التاريخ"
   },
   "category_tab_strip": {
     "earlier": "الفئات السابقة",
@@ -609,7 +611,8 @@
     "moved_to_trash": "تم النقل إلى المهملات",
     "moved_to": "تم النقل إلى {mailbox}",
     "moved_count_to": "{count, plural, one {تم نقل رسالة واحدة إلى {mailbox}} two {تم نقل رسالتين إلى {mailbox}} few {تم نقل # رسائل إلى {mailbox}} many {تم نقل # رسالة إلى {mailbox}} other {تم نقل # رسالة إلى {mailbox}}}",
-    "new_folder_title": "مجلد جديد"
+    "new_folder_title": "مجلد جديد",
+    "new_subfolder_title": "مجلد فرعي جديد"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {تمت أرشفة محادثة واحدة} two {تمت أرشفة محادثتين} few {تمت أرشفة # محادثات} many {تمت أرشفة # محادثة} other {تمت أرشفة # محادثة}}",
@@ -1710,7 +1713,11 @@
     "new_mail_count": "{count, plural, one {رسالة جديدة واحدة} two {رسالتان جديدتان} few {# رسائل جديدة} many {# رسالة جديدة} other {# رسالة جديدة}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} two {حُذفت رسالتان نهائيًا} few {حُذفت # رسائل نهائيًا} many {حُذفت # رسالة نهائيًا} other {حُذفت # رسالة نهائيًا}}، {leave, plural, one {وأُزيلت واحدة من {folder}} two {وأُزيلت اثنتان من {folder}} few {وأُزيلت # من {folder}} many {وأُزيلت # من {folder}} other {وأُزيلت # من {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {نُقلت رسالة واحدة إلى المهملات} two {نُقلت رسالتان إلى المهملات} few {نُقلت # رسائل إلى المهملات} many {نُقلت # رسالة إلى المهملات} other {نُقلت # رسالة إلى المهملات}}، {leave, plural, one {وأُزيلت واحدة من {folder}} two {وأُزيلت اثنتان من {folder}} few {وأُزيلت # من {folder}} many {وأُزيلت # من {folder}} other {وأُزيلت # من {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} two {حُذفت رسالتان نهائيًا} few {حُذفت # رسائل نهائيًا} many {حُذفت # رسالة نهائيًا} other {حُذفت # رسالة نهائيًا}}، {trash, plural, one {ونُقلت واحدة إلى المهملات} two {ونُقلت اثنتان إلى المهملات} few {ونُقلت # إلى المهملات} many {ونُقلت # إلى المهملات} other {ونُقلت # إلى المهملات}}، {leave, plural, one {وأُزيلت واحدة من {folder}} two {وأُزيلت اثنتان من {folder}} few {وأُزيلت # من {folder}} many {وأُزيلت # من {folder}} other {وأُزيلت # من {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {حُذفت رسالة واحدة نهائيًا} two {حُذفت رسالتان نهائيًا} few {حُذفت # رسائل نهائيًا} many {حُذفت # رسالة نهائيًا} other {حُذفت # رسالة نهائيًا}}، {trash, plural, one {ونُقلت واحدة إلى المهملات} two {ونُقلت اثنتان إلى المهملات} few {ونُقلت # إلى المهملات} many {ونُقلت # إلى المهملات} other {ونُقلت # إلى المهملات}}، {leave, plural, one {وأُزيلت واحدة من {folder}} two {وأُزيلت اثنتان من {folder}} few {وأُزيلت # من {folder}} many {وأُزيلت # من {folder}} other {وأُزيلت # من {folder}}}",
+    "identity_create_failed": "فشل إنشاء الهوية: {error}",
+    "identity_delete_failed": "فشل حذف الهوية: {error}",
+    "identity_set_primary": "تم تحديث الهوية الأساسية",
+    "identity_update_failed": "فشل تحديث الهوية: {error}"
   },
   "org_notice": {
     "label": "إعلان",
@@ -1795,7 +1802,9 @@
     "hours_ago": "قبل {count} ساعة",
     "hours_ago_plural": "قبل {count} ساعات",
     "days_ago": "قبل {count} يوم",
-    "days_ago_plural": "قبل {count} أيام"
+    "days_ago_plural": "قبل {count} أيام",
+    "this_month": "هذا الشهر",
+    "this_week": "هذا الأسبوع"
   },
   "language": {
     "title": "اللغة",
@@ -3160,7 +3169,9 @@
       "hide_folder": "إخفاء من الشريط الجانبي",
       "show_folder_named": "إظهار {name} في الشريط الجانبي",
       "hide_folder_named": "إخفاء {name} من الشريط الجانبي",
-      "error_subscription": "تعذّر إظهار المجلد أو إخفاؤه."
+      "error_subscription": "تعذّر إظهار المجلد أو إخفاؤه.",
+      "confirm_delete": "هل أنت متأكد أنك تريد حذف \"{name}\"؟ ستُنقل الرسائل في هذا المجلد إلى المهملات.",
+      "delete_title": "حذف المجلد؟"
     },
     "advanced": {
       "debug_mode": {
@@ -3567,7 +3578,9 @@
         "remove_action": "إزالة {action}",
         "more_options": "خيارات أخرى",
         "back": "رجوع"
-      }
+      },
+      "no_rules_description": "أنشئ قواعد لتنظيم رسائلك الواردة تلقائيًا",
+      "origin_external": "خارجي"
     },
     "templates": {
       "title": "قوالب البريد",
@@ -4526,7 +4539,9 @@
     "mark_all_confirm": "هل تريد تمييز كل رسالة غير مقروءة في حسابك الشخصي كمقروءة؟ لا يمكن التراجع عن ذلك.",
     "name_in": "مجلد جديد في {parent}",
     "name_rename": "اسم جديد لـ {name}",
-    "name_taken": "يوجد مجلد بهذا الاسم بالفعل."
+    "name_taken": "يوجد مجلد بهذا الاسم بالفعل.",
+    "prompt_new_subfolder": "أدخل اسمًا للمجلد الفرعي الجديد.",
+    "prompt_rename": "أدخل اسمًا جديدًا لهذا المجلد."
   },
   "mail_p2_folders": {
     "all_folders": "كل المجلدات",
@@ -4644,12 +4659,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "عناوين بريد غير صالحة: {emails}"
+      "invalid_emails": "عناوين بريد غير صالحة: {emails}",
+      "unknown_error": "خطأ غير معروف"
     },
     "form": {
       "email_label": "عنوان البريد الإلكتروني",
       "email_placeholder": "your.email@example.com",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "bcc_label": "نسخة مخفية تلقائية (اختياري)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "جارٍ الإنشاء...",
+      "email_immutable": "لا يمكن تغيير عنوان البريد الإلكتروني بعد الإنشاء",
+      "reply_to_label": "الرد إلى (اختياري)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "حفظ الهوية",
+      "updating": "جارٍ التحديث..."
     },
     "sub_address": {
       "button_tooltip": "استخدام عنوان فرعي",
@@ -4668,7 +4692,17 @@
     },
     "badge": {
       "sub_address_tag": "أُرسلت باستخدام عنوان فرعي: {tag}"
-    }
+    },
+    "cannot_delete": "لا يمكن حذف هذه الهوية",
+    "delete_button": "حذف",
+    "delete_confirm": "حذف هذه الهوية؟ لا يمكن التراجع عن هذا.",
+    "display": {
+      "bcc": "نسخة مخفية:",
+      "reply_to": "الرد إلى:",
+      "signature": "التوقيع:"
+    },
+    "primary_identity": "أساسية",
+    "set_as_primary": "تعيين كأساسية"
   },
   "org_signature": {
     "disclaimer_added_on_send": "يُضاف عند الإرسال",
@@ -4908,7 +4942,8 @@
       "move_to": "نقل إلى…",
       "move_title": "نقل إلى دفتر عناوين",
       "move_here": "نقل إلى هنا",
-      "confirm_delete_count": "حذف \"{name}\" و{count, plural, one {جهة الاتصال الموجودة فيه} two {جهتي الاتصال الموجودتين فيه} few {جميع جهات الاتصال الموجودة فيه (#)} many {جميع جهات الاتصال الموجودة فيه (#)} other {جميع جهات الاتصال الموجودة فيه (#)}}؟"
+      "confirm_delete_count": "حذف \"{name}\" و{count, plural, one {جهة الاتصال الموجودة فيه} two {جهتي الاتصال الموجودتين فيه} few {جميع جهات الاتصال الموجودة فيه (#)} many {جميع جهات الاتصال الموجودة فيه (#)} other {جميع جهات الاتصال الموجودة فيه (#)}}؟",
+      "create_confirm": "إنشاء"
     },
     "detail": {
       "emails": "عناوين البريد الإلكتروني",
@@ -5095,7 +5130,13 @@
       "online_service_url": "العنوان",
       "anniversary_date": "التاريخ",
       "anniversary_kind": "المناسبة",
-      "personal_info_kind": "النوع"
+      "personal_info_kind": "النوع",
+      "discard_title": "تجاهل التغييرات؟",
+      "discard_message": "لم يتم حفظ تغييراتك.",
+      "discard": "تجاهل",
+      "keep_editing": "متابعة التعديل",
+      "addresses": "العناوين",
+      "section_address_book": "دفتر العناوين"
     },
     "groups": {
       "create": "مجموعة جديدة",
@@ -5121,7 +5162,8 @@
       "send_email_cc": "نسخة",
       "send_email_bcc": "نسخة مخفية",
       "no_member_emails": "لا يحتوي هذا الفريق على أعضاء لديهم عنوان بريد إلكتروني.",
-      "contacts_kept": "تبقى جهات الاتصال التي فيها."
+      "contacts_kept": "تبقى جهات الاتصال التي فيها.",
+      "delete_message": "ستُحذف المجموعة. تبقى جهات الاتصال التي فيها."
     },
     "import": {
       "title": "استيراد جهات الاتصال",
@@ -5159,7 +5201,8 @@
       "adding_contacts": "جارٍ إضافة {count, plural, one {جهة اتصال واحدة} two {جهتي اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}}",
       "moving_contacts": "جارٍ نقل {count, plural, one {جهة اتصال واحدة} two {جهتي اتصال} few {# جهات اتصال} many {# جهة اتصال} other {# جهة اتصال}}",
       "added_to_group": "تمت إضافة جهات الاتصال إلى المجموعة",
-      "clear": "إلغاء التحديد"
+      "clear": "إلغاء التحديد",
+      "delete": "حذف"
     },
     "toast": {
       "created": "تم إنشاء جهة الاتصال",
@@ -5218,7 +5261,8 @@
       "open": "فتح جهة الاتصال",
       "menu": "فتح قائمة جهة الاتصال"
     },
-    "category_taken": "توجد فئة بهذا الاسم بالفعل."
+    "category_taken": "توجد فئة بهذا الاسم بالفعل.",
+    "delete_details_message": "ستُحذف عناوين البريد الإلكتروني وأرقام الهواتف والملاحظات وكل التفاصيل الأخرى. لا يمكنك التراجع عن ذلك."
   },
   "ux_pim_contact": {
     "context_private": "المنزل",
@@ -5361,7 +5405,8 @@
       "expand": "توسيع",
       "restore_size": "استعادة الحجم",
       "find_a_time": "ابحث عن وقت",
-      "description_example": "جدول الأعمال، الروابط، الملاحظات"
+      "description_example": "جدول الأعمال، الروابط، الملاحظات",
+      "all_day_event": "حدث طوال اليوم"
     },
     "participants": {
       "availability": {
@@ -5399,7 +5444,8 @@
       "limit_warning": "أكثر من {max, plural, zero {# مشارك} one {مشارك واحد} two {مشاركَين} few {# مشاركين} many {# مشاركًا} other {# مشارك}}، بمن فيهم المنظّم: قد يرفض الخادم حفظ هذا الحدث. يمكن للمسؤول رفع هذا الحد.",
       "count": "{count, plural, one {مشارك واحد} two {مشاركان} few {# مشاركين} many {# مشاركًا} other {# مشارك}}",
       "optional": "اختياري",
-      "optional_role": "اختياري"
+      "optional_role": "اختياري",
+      "respond_below": "أجب باستخدام الأزرار أدناه"
     },
     "recurrence": {
       "title": "التكرار",
@@ -5483,7 +5529,11 @@
       "delete_all_tasks": "حذف جميع المهام"
     },
     "discard": {
-      "done": "تم تجاهل التغييرات"
+      "done": "تم تجاهل التغييرات",
+      "title": "تجاهل التغييرات؟",
+      "message": "لم يتم حفظ تغييراتك.",
+      "keep": "متابعة التعديل",
+      "confirm": "تجاهل"
     },
     "delete_dialog": {
       "event_title": "حذف الحدث؟",
@@ -5492,7 +5542,8 @@
       "task_message": "سيتم حذف \"{title}\". لا يمكن التراجع عن ذلك.",
       "subscription_title": "إلغاء الاشتراك في التقويم؟",
       "confirm": "حذف",
-      "others_cancellation": "يتلقى كل من دُعي من هنا إشعار إلغاء."
+      "others_cancellation": "يتلقى كل من دُعي من هنا إشعار إلغاء.",
+      "task_title": "حذف المهمة؟"
     },
     "attachments": {
       "title": "المرفقات",
@@ -5586,7 +5637,8 @@
       "show_birthday_calendar": "تقويم أعياد ميلاد جهات الاتصال",
       "show_birthday_calendar_desc": "إظهار تقويم افتراضي بأعياد ميلاد جهات اتصالك",
       "birthday_address_books": "دفاتر العناوين لأعياد الميلاد",
-      "birthday_address_books_desc": "اختر دفاتر العناوين التي تُعرض أعياد ميلادها في تقويم أعياد الميلاد"
+      "birthday_address_books_desc": "اختر دفاتر العناوين التي تُعرض أعياد ميلادها في تقويم أعياد الميلاد",
+      "default_reminder": "التذكير الافتراضي"
     },
     "days": {
       "monday": "الاثنين",
@@ -5955,7 +6007,8 @@
     "caldav_title": "عنوان للتطبيقات الأخرى (CalDAV)",
     "caldav_hint": "أضف هذا العنوان في Thunderbird أو تقويم Apple أو DAVx⁵ لمزامنة تقويماتك.",
     "caldav_shared_by": "مشارَك من {name}:",
-    "freebusy_description": "من تشارك معه يرى متى تكون مشغولًا، لا تفاصيل أحداثك. تستخدمه ميزة «ابحث عن وقت»."
+    "freebusy_description": "من تشارك معه يرى متى تكون مشغولًا، لا تفاصيل أحداثك. تستخدمه ميزة «ابحث عن وقت».",
+    "rename_confirm": "إعادة تسمية"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "القائمة",
@@ -6657,7 +6710,10 @@
     "fit_width": "ملاءمة العرض",
     "pdf_password": "ملف PDF هذا محمي بكلمة مرور.",
     "pdf_damaged": "ملف PDF هذا تالف ولا يمكن عرضه.",
-    "always_open_account": "فتح هذا الحساب دائمًا"
+    "always_open_account": "فتح هذا الحساب دائمًا",
+    "rename_title": "إعادة تسمية",
+    "sidebar_hint": "تظهر هنا المجلدات المفضّلة والملفات التي فتحتها.",
+    "selection_actions": "إجراءات العناصر المحددة"
   },
   "ux_pim_files": {
     "conflict_title": "{name} موجود بالفعل.",
@@ -8459,7 +8515,13 @@
       "added": "تمت إضافة العنوان.",
       "saved": "تم حفظ العنوان.",
       "deleted": "تم حذف العنوان.",
-      "delete_title": "حذف هذا العنوان؟"
+      "delete_title": "حذف هذا العنوان؟",
+      "count": "{count, plural, =0 {لا توجد عناوين بعد} zero {# عنوان} one {عنوان واحد} two {عنوانان} few {# عناوين} many {# عنوانًا} other {# عنوان}}",
+      "edit": "تعديل العنوان",
+      "modal_title": "عناوين بريدك الإلكتروني",
+      "offer_new_mail": "عرضه للرسائل الجديدة. عند الإيقاف: يُستخدم فقط للرد على الرسائل المرسلة إلى هذا العنوان.",
+      "offer_new_mail_named": "عرض {address} للرسائل الجديدة",
+      "label": "عناوينك"
     },
     "signatures": {
       "title": "التوقيعات",
@@ -8471,7 +8533,9 @@
       "same_as": "مثل {address}",
       "shared_note": "يستخدم توقيع {address}. عدّله هناك.",
       "embed_images_label": "تضمين الصور في الرسائل المرسلة",
-      "embed_images_hint": "تُنزَّل صور التوقيع ذات عناوين https وتُرفق بكل رسالة تُرسل من بريد الويب، فتظهر حتى عندما يحظر المستلم المحتوى الخارجي."
+      "embed_images_hint": "تُنزَّل صور التوقيع ذات عناوين https وتُرفق بكل رسالة تُرسل من بريد الويب، فتظهر حتى عندما يحظر المستلم المحتوى الخارجي.",
+      "description": "يُضاف في نهاية الرسائل التي تكتبها. لكل عنوان توقيعه الخاص، أو يستخدم توقيع عنوان آخر.",
+      "no_addresses": "لا يوجد عنوان للإرسال منه بعد."
     },
     "search": {
       "addresses": "هوية هويات اسم مستعار مرسل عنوان المرسل عنوان من identity alias sender",
@@ -12173,5 +12237,12 @@
     "label": "وصول هذا الخادم",
     "revoke": "سحب الإذن",
     "revoked": "تم سحب الإذن"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

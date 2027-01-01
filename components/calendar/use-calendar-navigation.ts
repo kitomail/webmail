@@ -24,6 +24,8 @@ import {
 } from "@/lib/calendar-scroll-window";
 import { usePrintStore } from "@/stores/print-store";
 import { isTeamView } from "@/lib/team-availability";
+import { isKitoSwipe } from "@/lib/kito-phone-swipe";
+import { useKitoCalFreeScroll } from "@/components/kitomail/calendar/use-kito-cal-own";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData } from "@/components/calendar/use-calendar-data";
 import type { useCalendarViewMode } from "@/components/calendar/use-calendar-view-mode";
@@ -68,16 +70,27 @@ export function useCalendarNavigation(
   const later = useTimeoutWhileMounted();
   const handleTouchEnd = useCallback((e: ReactTouchEvent) => {
     if (!touchStartRef.current || !isMobile) return;
-    // Week, day and Team views scroll sideways themselves, skip swipe navigation
-    if (normalizedViewMode === 'week' || normalizedViewMode === 'day' || isTeamView(normalizedViewMode)) { touchStartRef.current = null; return; }
     const touch = e.changedTouches[0];
     const dx = touch.clientX - touchStartRef.current.x;
     const dy = touch.clientY - touchStartRef.current.y;
     const elapsed = Date.now() - touchStartRef.current.time;
     touchStartRef.current = null;
+    const isSwipe = isKitoSwipe({ dx, dy, elapsedMs: elapsed });
+
+    // kitomail (12.12.2026): on a phone the Week scrolls sideways itself,
+    // as in Bulwark (iOS momentum and Bulwark's settling on a day), so no
+    // swipe here. Day only scrolls up and down (touch-action pan-y); a
+    // deliberate sideways swipe pages it by one day. No remount, so the hour
+    // in view stays.
+    if (normalizedViewMode === 'week' || isTeamView(normalizedViewMode)) return;
+    if (normalizedViewMode === 'day') {
+      if (!isSwipe) return;
+      if (dx > 0) navigatePrev(); else navigateNext();
+      return;
+    }
 
     // Only trigger swipe if horizontal movement is dominant and fast enough
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && elapsed < 400) {
+    if (isSwipe) {
       if (dx > 0) {
         setSwipeDirection('right');
         navigatePrev();
@@ -208,7 +221,8 @@ export function useCalendarWindow(
   );
   // With free scrolling off, every view shows exactly one period around the
   // focus and the edges never widen it.
-  const calendarFreeScroll = useSettingsStore((s) => s.calendarFreeScroll);
+  // kitomail (r8a, r8c): the phone's own views always load more as they scroll.
+  const calendarFreeScroll = useKitoCalFreeScroll(useSettingsStore((s) => s.calendarFreeScroll), normalizedViewMode);
   const focusKey = format(focus.date, "yyyy-MM-dd");
   const fixedWindowState = useMemo(
     () => (scrollMode ? fixedScrollWindowState(scrollMode, parseISO(focusKey)) : null),

@@ -29,6 +29,8 @@ import { endAfterEventLength } from "@/lib/calendar-event-length";
 import { requestPrint } from "@/stores/print-store";
 import type { RsvpStatus } from "@/components/calendar/use-calendar-details";
 import type { CalendarPage } from "@/components/calendar/use-calendar-page";
+import { KitoDeleteTask } from "@/components/calendar/kito-delete-task";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 
 /** The grid menu's answers: the user's own, and the owner's in a shared calendar (#1760). */
 function gridAnswerMenuProps(targets: AnswerTarget[] | null, respond: (target: AnswerTarget, status: RsvpStatus) => void) {
@@ -52,6 +54,8 @@ export function questionAt(page: CalendarPage, item: "event" | "task", at: "card
   const { userEmailsFor } = page.identity;
   const { deleteAsk: ask, pendingScopeAction, setPendingScopeAction } = page.editors;
   const { answerDelete, handleScopeSelect } = page.mutations;
+  // kitomail: on the phone sheets ask, all of it (CalendarDialogs).
+  if (isKitoPhone()) return null;
   if (item === "event" && at === "editor" && pendingScopeAction?.type === "rsvp" && pendingScopeAction.inEditor) {
     return (
       <AnswerScopeQuestion
@@ -92,6 +96,13 @@ export function CalendarMenus({ page }: { page: CalendarPage }) {
   const { allCalendars, canEditEvent, canCopyToCalendar } = page.visible;
   const { gridAnswerFor, handleRespondFromGrid } = page.answers;
   const [copyAnchor, setCopyAnchor] = useState<PopoverAnchorRect | null>(null);
+  // kitomail: the menu opened from the phone's event sheet leaves out Edit (the pencil beside ⋮
+  // does that); opened anywhere else it keeps it. As it was when it opened, also while it goes.
+  const { kitoTaskSheet } = page.links;
+  const { showEventModal, editEvent } = page.editors;
+  const fromSheet = kitoTaskSheet && isMobile && showEventModal && editEvent?.id === eventContextMenu.data?.id;
+  const [menuFromSheet, setMenuFromSheet] = useState(false);
+  if (eventContextMenu.isOpen && menuFromSheet !== fromSheet) setMenuFromSheet(fromSheet);
   return (
     <>
       {eventContextMenu.data && (
@@ -113,6 +124,7 @@ export function CalendarMenus({ page }: { page: CalendarPage }) {
           onDelete={() => handleDeleteContextMenu(eventContextMenu.data!)}
           onPrint={printOff ? undefined : () => { void requestPrint({ kind: "calendar-event", event: eventContextMenu.data! }); }}
           editable={canEditEvent(eventContextMenu.data)}
+          showEdit={!menuFromSheet}
           {...gridAnswerMenuProps(gridAnswerFor(eventContextMenu.data), handleRespondFromGrid)}
           answersOnly={answersOnlyMenu}
           overDialog={true}
@@ -233,7 +245,8 @@ export function CalendarDialogs({ page }: { page: CalendarPage }) {
   const { displayCalendars, allCalendars } = page.visible;
   // Which occurrences a drag, an answer or a new due date is for: asked beside
   // the event or task, which stays put while it is.
-  const scopeAsk = pendingScopeAction?.type === "rsvp" && pendingScopeAction.inEditor ? null : pendingScopeAction;
+  const phone = useKitoPhone();
+  const scopeAsk = pendingScopeAction?.type === "rsvp" && pendingScopeAction.inEditor && !phone ? null : pendingScopeAction;
   const { data: menuEvent, position: menuPosition } = eventContextMenu;
   const scopeAnchor = useMemo(() => {
     if (!scopeAsk) return null;
@@ -245,7 +258,8 @@ export function CalendarDialogs({ page }: { page: CalendarPage }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scopeAsk]);
   // No card, editor or row on screen to ask in.
-  const deleteInDialog = deleteAsk?.at === "dialog" ? deleteAsk : null;
+  const deleteInDialog = deleteAsk?.item === "event" && (phone || deleteAsk.at === "dialog") ? deleteAsk : null;
+  const taskToDelete = phone && deleteAsk?.item === "task" ? deleteAsk.task : null;
   const deleteTitle = deleteInDialog ? deleteInDialog.event.title || t("events.no_title") : "";
   const deleteTold = deleteInDialog
     ? cancellationsSent(deleteInDialog.event, userEmailsFor(deleteInDialog.event), deleteInDialog.sendScheduling) : 0;
@@ -328,6 +342,7 @@ export function CalendarDialogs({ page }: { page: CalendarPage }) {
         confirmText={t("delete_dialog.confirm")}
         variant="destructive"
       />
+      <KitoDeleteTask task={taskToDelete} onAnswer={(scope) => { void answerDelete(scope); }} />
       <MoveQuestion request={moveQuestion.request} onAnswer={moveQuestion.answer} onClose={moveQuestion.close} />
 
       <ConfirmDialog {...confirmDialogProps} />

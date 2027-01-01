@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { NumberInput } from "@/components/ui/number-input";
-import { Plus, X } from "@/components/icons";
+import { Plus, Trash2 } from "@/components/icons";
 import type { Calendar, CalendarEvent, CalendarEventAlert } from "@/lib/jmap/types";
 import {
   describeAlert,
@@ -11,24 +11,40 @@ import {
   newAlertRow,
   type AlertAction,
   type AlertRow,
-  type AlertUnit,
 } from "@/lib/calendar-alerts";
+import { kitoUnitChoices, kitoUnitValue, kitoWithUnit } from "@/lib/kito-reminders";
 
 type CalendarT = ReturnType<typeof useTranslations>;
 
+/** The reminder "+ Add reminder" starts with: 10 minutes before, or the day before at nine. */
+export const kitoNewRow = (allDay: boolean): AlertRow => (allDay ? { ...newAlertRow(1, "days"), nine: true, allDay } : newAlertRow(10, "minutes"));
+
 const selectClass =
   "rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-hidden";
+
+/** kitomail: a reminder's unit in its menu; "Days before, 9:00" for all-day events. */
+export function formatAlertUnitLabel({ unit, nine }: Pick<AlertRow, "unit" | "nine">, t: CalendarT): string {
+  const label = {
+    at_time: nine ? "alerts.kito_on_day" : "alerts.at_time",
+    minutes: "alerts.unit_minutes_before",
+    hours: "alerts.unit_hours_before",
+    days: "alerts.unit_days_before",
+    weeks: "alerts.unit_weeks_before",
+  }[unit];
+  return nine ? t("alerts.kito_at_nine", { label: t(label) }) : t(label);
+}
 
 /** "15 minutes before", plus "by email" for email alerts. */
 export function formatAlertRowLabel(row: Omit<AlertRow, "id">, t: CalendarT): string {
   let label: string;
   switch (row.unit) {
-    case "at_time": label = t("alerts.at_time"); break;
+    case "at_time": label = t(row.nine ? "alerts.kito_on_day" : "alerts.at_time"); break;
     case "minutes": label = t("alerts.minutes_before", { count: row.value }); break;
     case "hours": label = t("alerts.hours_before", { count: row.value }); break;
     case "days": label = t("alerts.days_before", { count: row.value }); break;
     case "weeks": label = t("alerts.weeks_before", { count: row.value }); break;
   }
+  if (row.nine) label = t("alerts.kito_at_nine", { label });
   return row.action === "email" ? t("alerts.by_email", { label }) : label;
 }
 
@@ -38,19 +54,19 @@ export function formatEventAlertsLabel(event: CalendarEvent, calendars: Calendar
   if (!alerts) return null;
   const labels: string[] = [];
   for (const alert of Object.values(alerts)) {
-    const row = describeAlert(alert);
+    const row = describeAlert(alert, !!event.showWithoutTime);
     if (row) labels.push(formatAlertRowLabel(row, t));
   }
   return labels.length > 0 ? labels.join(", ") : null;
 }
 
 /** Read-only list of an alert map, for alerts that come from calendar defaults. */
-export function AlertSummary({ alerts }: { alerts: Record<string, CalendarEventAlert> | null }) {
+export function AlertSummary({ alerts, allDay = false }: { alerts: Record<string, CalendarEventAlert> | null; allDay?: boolean }) {
   const t = useTranslations("calendar");
   const labels: string[] = [];
   let other = 0;
   for (const alert of Object.values(alerts ?? {})) {
-    const row = describeAlert(alert);
+    const row = describeAlert(alert, allDay);
     if (row) labels.push(formatAlertRowLabel(row, t));
     else other += 1;
   }
@@ -71,6 +87,8 @@ interface AlertListEditorProps {
   /** Alerts the rows can't show (absolute, after the start); saved unchanged. */
   keptCount?: number;
   disabled?: boolean;
+  /** kitomail: for all-day events, whose reminders come at nine. */
+  allDay?: boolean;
   /** Shown next to "Add reminder". */
   extraAction?: ReactNode;
 }
@@ -80,7 +98,7 @@ interface AlertListEditorProps {
  * Each row is an offset before the start; alerts that don't fit stay with the
  * caller and are only counted here.
  */
-export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = false, extraAction }: AlertListEditorProps) {
+export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = false, allDay = false, extraAction }: AlertListEditorProps) {
   const t = useTranslations("calendar");
 
   const update = (id: string, patch: Partial<Omit<AlertRow, "id">>) => {
@@ -94,7 +112,8 @@ export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = fals
       ) : (
         <div className="space-y-2">
           {rows.map((row) => (
-            <div key={row.id} className="flex items-center gap-2">
+            // kitomail (r8w): wraps, or the kind and the bin end up outside the event form's panel.
+            <div key={row.id} className="flex flex-wrap items-center gap-2">
               {row.unit !== "at_time" && (
                 <NumberInput
                   min={1}
@@ -106,20 +125,13 @@ export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = fals
                 />
               )}
               <select
-                value={row.unit}
+                value={kitoUnitValue(row)}
                 disabled={disabled}
-                onChange={(e) => {
-                  const unit = e.target.value as AlertUnit;
-                  update(row.id, { unit, value: unit === "at_time" ? 0 : (row.value || 1) });
-                }}
+                onChange={(e) => update(row.id, kitoWithUnit(row, e.target.value))}
                 className={`flex-1 min-w-0 ${selectClass}`}
                 aria-label={t("alerts.unit")}
               >
-                <option value="at_time">{t("alerts.at_time")}</option>
-                <option value="minutes">{t("alerts.unit_minutes_before")}</option>
-                <option value="hours">{t("alerts.unit_hours_before")}</option>
-                <option value="days">{t("alerts.unit_days_before")}</option>
-                <option value="weeks">{t("alerts.unit_weeks_before")}</option>
+                {kitoUnitChoices(row, allDay).map((u) => <option key={u.value} value={u.value}>{formatAlertUnitLabel(u, t)}</option>)}
               </select>
               <select
                 value={row.action}
@@ -138,7 +150,7 @@ export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = fals
                 className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
                 aria-label={t("alerts.remove")}
               >
-                <X className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
@@ -151,7 +163,7 @@ export function AlertListEditor({ rows, onChange, keptCount = 0, disabled = fals
         <button
           type="button"
           disabled={disabled}
-          onClick={() => onChange([...rows, newAlertRow(10, "minutes")])}
+          onClick={() => onChange([...rows, kitoNewRow(allDay)])}
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline disabled:opacity-50"
         >
           <Plus className="w-4 h-4" />

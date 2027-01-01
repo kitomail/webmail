@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo, useId } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowUp, ArrowLeftRight, Check, Plus, LogOut, Inbox, Star, ChevronDown, GripVertical, X, Settings, Cloud, AlertTriangle } from "@/components/icons";
+import { ArrowDown, ArrowUp, ArrowLeftRight, Check, Plus, LogOut, Inbox, Star, ChevronDown, GripVertical, X, Settings, Cloud, AlertCircle } from "@/components/icons";
 import { useAnchoredPosition } from "@/hooks/use-anchored-position";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator, isContextMenuOpen } from "@/components/ui/context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -25,10 +25,13 @@ import { useRouter } from "@/i18n/navigation";
 import { onRefusedLoginsChanged, siblingWaits, waitDate } from "@/lib/devices/wipe-state";
 import { Avatar } from "@/components/ui/avatar";
 import { BreakableAddress } from "@/components/ui/breakable-address";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { useMenuNavigation } from "@/hooks/use-menu-navigation";
 import { toUnicodeDomain, toUnicodeEmail } from "@/lib/idn";
 import { buildSettingsPath } from "@/lib/deep-links";
 import { isAllAccountsMailbox, useAllAccountsReachable, useMailCommand } from "@/hooks/use-all-accounts";
+import { keepAccountListFitted } from "@/lib/kito-account-list-fit";
 
 interface AccountSwitcherProps {
   /** "rail" = small avatar only (NavigationRail), "expanded" = avatar + name + email (Sidebar) */
@@ -86,6 +89,12 @@ function AllAccountsAvatar({ accounts, size = "sm" }: { accounts: AccountEntry[]
   );
 }
 
+/** kitomail (r6h): the share of the storage in use, in whole percent (0-100). */
+export function kitoStoragePercent(used: number, total: number): number {
+  if (!(total > 0)) return 0;
+  return Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+}
+
 /** The popover's unread badge: a count, capped, or nothing at all when there is none. */
 function UnreadBadge({ count }: { count: number | undefined }) {
   if (!count) return null;
@@ -114,6 +123,9 @@ export function AccountSwitcher({
   // reading order. Without this the menu is unreachable for screen reader and
   // keyboard users even though it is on screen.
   const closeMenu = useCallback(() => setOpen(false), []);
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: open && kitoPhone ? 1 : 0, onBack: closeMenu });
   const { menuRef: popoverRef, onKeyDown: handleMenuKeyDown } = useMenuNavigation<HTMLDivElement>({
     open,
     onClose: closeMenu,
@@ -126,6 +138,12 @@ export function AccountSwitcher({
   const mvPopover = useSettingsStore((s) => s.interfaceLayout === "mountain-view") && variant === "header";
   const accountMailboxes = useEmailStore((s) => s.accountMailboxes);
   const quota = useEmailStore((s) => s.quota);
+  // kitomail (r7e): the storage is asked for anew each time the menu opens; it was read
+  // once per session, and a failed read hid it for the rest of it.
+  const quotaClient = useAuthStore((s) => s.client);
+  useEffect(() => {
+    if (open && mvPopover && quotaClient) void useEmailStore.getState().fetchQuota(quotaClient);
+  }, [open, mvPopover, quotaClient]);
   const tCommon = useTranslations("common");
   const ownMailboxes = useEmailStore((s) => s.mailboxes);
 
@@ -166,11 +184,24 @@ export function AccountSwitcher({
     buttonRef,
     variant === "header" ? "below-end" : variant === "rail" ? "beside" : "below-start",
   );
-  const popoverStyle = variant === "header" ? { ...anchoredStyle, maxWidth: "calc(100vw - 16px)" } : anchoredStyle;
+  // kitomail (r6h, 19.12.2026): --kito-popover-top is where the menu starts, so kitomail.css can
+  // end it above the screen's lower edge on the phone (the accounts' card scrolls inside).
+  const popoverStyle = variant === "header"
+    ? { ...anchoredStyle, maxWidth: "calc(100vw - 16px)", ["--kito-popover-top" as string]: `${Math.round(Number(anchoredStyle.top) || 0)}px` }
+    : anchoredStyle;
 
   // A press on or beside the menu of an account is the menu's.
   useOutsidePress(open, [buttonRef, popoverRef], () => { if (!isContextMenuOpen()) setOpen(false); });
   useEscapeKey(open, () => setOpen(false));
+  // kitomail (r6y): the list of the other accounts shows whole rows only -
+  // as many as fit on a phone, at most four on a wider screen.
+  const accountListRef = useRef<HTMLDivElement>(null);
+  const accountListLength = mvPopover ? accounts.length : 0;
+  useEffect(() => {
+    const list = accountListRef.current;
+    if (!open || !mvPopover || !list) return;
+    return keepAccountListFitted(list);
+  }, [open, mvPopover, accountListLength]);
 
   const handleSwitch = async (accountId: string) => {
     if (accountId === activeAccountId) {
@@ -432,6 +463,8 @@ export function AccountSwitcher({
           {/* Account List. Under Mountain View the active account is already the
               card above, so with a single login there is no list to draw. */}
           <div
+            ref={accountListRef}
+            data-kito-account-list={mvPopover ? "" : undefined}
             className={cn(
               "py-1 max-h-64 overflow-y-auto",
               mvPopover && "bg-background border-t border-border/60 max-h-none",
@@ -530,7 +563,7 @@ export function AccountSwitcher({
                         when two accounts have the same address. */}
                     {(account.hasError || sharesAddress(account)) && (
                       <div className="flex items-center gap-1 mt-0.5" data-testid="account-server">
-                        {account.hasError && <AlertTriangle className="w-3 h-3 text-destructive" />}
+                        {account.hasError && <AlertCircle className="w-3 h-3 text-destructive" />}
                         <span className="text-xs text-muted-foreground truncate">
                           {(() => { try { return toUnicodeDomain(new URL(account.serverUrl).hostname); } catch { return account.serverUrl; } })()}
                         </span>
@@ -561,7 +594,7 @@ export function AccountSwitcher({
                   router.push(`/login?mode=add-account&username=${encodeURIComponent(wait.username)}` as never);
                 }}
               >
-                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0 text-destructive" />
+                <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-destructive" />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium truncate">{toUnicodeEmail(wait.label)}</span>
                   <span className="block text-xs text-foreground">{tWipe("needs_sign_in")}</span>
@@ -620,9 +653,10 @@ export function AccountSwitcher({
                   {accounts.length > 1 ? t("sign_out_all") : t("sign_out")}
                 </button>
               </div>
+              {/* kitomail (10.12.2026): „Konto verwalten“ opens Settings › Account, not the overview. */}
               <button
                 type="button"
-                onClick={() => { setOpen(false); router.push("/settings" as never); }}
+                onClick={() => { setOpen(false); router.push(buildSettingsPath("account") as never); }}
                 className="mt-2 w-full flex items-center gap-4 rounded-full bg-background px-5 py-3 text-sm text-start hover:bg-muted transition-colors"
                 role="menuitem"
                 data-mv-manage-account=""
@@ -633,8 +667,13 @@ export function AccountSwitcher({
               {quota && quota.total > 0 && (
                 <div className="mt-2 flex items-center gap-4 rounded-full bg-background px-5 py-3 text-sm" data-mv-storage="">
                   <Cloud className="w-5 h-5 text-muted-foreground" />
+                  {/* kitomail (r6h, 19.12.2026): the share in use as a bar - drawn by kitomail.css
+                      (Mizu on the phone); hidden everywhere else. */}
+                  <span data-kito-storage-bar="" aria-hidden="true" className="hidden">
+                    <span style={{ width: `${kitoStoragePercent(quota.used, quota.total)}%` }} />
+                  </span>
                   {t("mv_storage_used", {
-                    percent: Math.min(100, Math.round((quota.used / quota.total) * 100)),
+                    percent: kitoStoragePercent(quota.used, quota.total),
                     total: formatFileSize(quota.total),
                   })}
                 </div>

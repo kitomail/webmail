@@ -11,6 +11,7 @@ import { executeTaskScopeAction, isRecurringTask, type PendingTaskScopeAction } 
 import { debug } from "@/lib/debug";
 import type { RecurrenceEditScope } from "@/components/calendar/recurrence-scope-dialog";
 import { asListedTask } from "@/lib/calendar-tasks";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData } from "@/components/calendar/use-calendar-data";
 import type { useCalendarEditors, useCalendarOpenEditors } from "@/components/calendar/use-calendar-editors";
@@ -94,9 +95,11 @@ export function useCalendarTaskActions(
     setDeleteAsk({ item: "task", task, at: "row" });
   }, [setDeleteAsk]);
   const askDeleteTaskFromGrid = useCallback((task: CalendarTask) => {
+    // kitomail: on the phone a sheet asks, over the calendar as it is.
+    if (isKitoPhone()) { askDeleteTaskInRow(task); return; }
     openEditTaskModal(task);
     setDeleteAsk({ item: "task", task, at: "editor" });
-  }, [openEditTaskModal, setDeleteAsk]);
+  }, [openEditTaskModal, setDeleteAsk, askDeleteTaskInRow]);
 
   const deleteTask = useCallback(async (task: CalendarTask, scope: RecurrenceEditScope, fromEditor: boolean) => {
     if (!client) return;

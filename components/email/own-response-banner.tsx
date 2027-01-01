@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Forward, Reply } from '@/components/icons';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
 import { useOwnResponses } from '@/hooks/use-own-responses';
 import type { Email } from '@/lib/jmap/types';
 import { cn } from '@/lib/cn';
@@ -15,7 +16,14 @@ export function hasOwnResponse(email: Pick<Email, 'keywords'>): boolean {
 }
 
 /** "You replied to this message on <date>." and the same for a forward, above a message with $answered or $forwarded (#2081). */
-export function OwnResponseBanner({ email, blobSource, className }: { email: Email; blobSource?: EmailBlobContext; className?: string }) {
+interface OwnResponseBannerProps { email: Email; blobSource?: EmailBlobContext; className?: string }
+
+/** kitomail (30.12.2026): on wider screens only; new in Bulwark 1.26, so the phone stays as it was. */
+export function OwnResponseBanner(props: OwnResponseBannerProps) {
+  return useKitoPhone() ? null : <OwnResponseNote {...props} />;
+}
+
+function OwnResponseNote({ email, blobSource, className }: OwnResponseBannerProps) {
   const t = useTranslations('email_viewer.own_response');
   const timeFormat = useSettingsStore((state) => state.timeFormat);
   const responses = useOwnResponses(email, blobSource);

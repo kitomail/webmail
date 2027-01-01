@@ -15,10 +15,10 @@ const SIGN_IN = /@\/lib\/(?:stalwart\/(?:credentials|auth-context|push-auth-cont
 
 const REVIEWED: Record<string, string> = {
   'app/api/account-archive/route.ts': 'finds the cookie; a password sign-in files under the name it proved, a token under storedName',
-  'app/api/devices/route.ts': 'files under storedName; the claimed name only goes back to the device that asked',
+  'app/api/devices/route.ts': 'files under the main address (lib/kito-settings-account.ts); the claimed name only goes back to the device that asked',
   'app/api/plugin-proxy/route.ts': 'storedName decides whose secret; without one, a key nothing is kept under',
   'app/api/plugin-secrets/route.ts': 'storedName decides whose; the claimed name only names the proof cookie of the desktop app',
-  'app/api/settings/route.ts': 'finds the cookie the request means; files under storedName',
+  'app/api/settings/route.ts': 'finds the cookie the request means; files under the main address (lib/kito-settings-account.ts)',
   'lib/calendar/scheduling-request.ts': 'storedName, unless the sign-in proved the name: the owner is in guests\' links',
   'app/api/plugin-approval-status/route.ts': 'the name shown to the admin beside a request, and whose request may be withdrawn',
   'app/api/account/stalwart/turn-off-two-step/route.ts': 'the login name the typed password is checked with at the mail server',
@@ -32,7 +32,6 @@ const REVIEWED: Record<string, string> = {
   'app/api/push/action/route.ts': 'picks the login of this browser a notification is for',
   'app/api/push/preview/route.ts': 'picks the login of this browser a push is for, and leaves out its own notes',
   'app/api/translate/route.ts': 'a rate limit',
-  'app/api/webdav/route.ts': 'the path asked for at the mail server, with the login\'s own credential',
   'app/api/wopi/launch/route.ts': 'the name an office editor shows, and which sign-out ends it',
   'lib/admin/mail-account-admin.ts': 'compares with the login in the slot; who is an admin goes by the server\'s answer',
   'lib/admin/server-device-policy.ts': 'the domain of the device rules, when the server reported no address',
@@ -48,6 +47,7 @@ const REVIEWED: Record<string, string> = {
   'lib/security/held-bodies.ts': 'a memory budget',
   'lib/sender-icon-access.ts': 'a rate limit',
   'lib/stalwart/auth-context.ts': 'the cookies themselves',
+  'lib/stalwart/dav-account-name.ts': 'the path asked for at the mail server, with the login\'s own credential',
   'lib/stalwart/credentials.ts': 'hands the cookie\'s fields on',
   'lib/stalwart/push-auth-context.ts': 'hands the cookie\'s fields on',
   'lib/stalwart/slot-account.ts': 'compares the slot\'s login with the one the page means',

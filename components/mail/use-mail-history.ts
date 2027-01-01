@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useCallback, useState } from "react";
-import { emailKeyFor } from "@/lib/thread-utils";
+import { emailKeyFor, threadKeyFor } from "@/lib/thread-utils";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { type NavSnapshot, useBrowserNavigation } from "@/hooks/use-browser-navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { registerProMailRestore, useProMailPlaceStore } from "@/stores/pro-mail-place-store";
@@ -50,6 +51,8 @@ export interface MailHistoryInput {
   /** The page is still applying the link it was loaded on: the address stays as loaded. */
   startLinkPending: boolean;
   viewingAccountId: string | null;
+  /** kitomail (r8h): on the phone Back goes one step at a time (lib/kito-steps.ts); not inside a Pro pane. */
+  kitoPhoneSteps: boolean;
 }
 
 /**
@@ -60,7 +63,7 @@ export function useMailHistory({
   activeAccountId, activeEmails, client, closePhoneConversation, conversationThread, cursorOnly, delayedSendSupported, emails,
   fetchEmails, fetchScheduledEmails, isAuthenticated, isEmbedded, keepsRow, setCursorOnly, settling, mailboxes, selectEmail,
   selectMailbox, selectedEmail, selectedMailbox, setActiveView, setScheduledView, setShowComposer,
-  composerRequestCloseRef, setSidebarOpen, showComposer, sidebarOpen, startLinkPending, viewingAccountId,
+  composerRequestCloseRef, setSidebarOpen, showComposer, sidebarOpen, startLinkPending, viewingAccountId, kitoPhoneSteps,
 }: MailHistoryInput) {
   const emailStore = useEmailStoreApi();
   // The shell's history goes to the Mail tab. A folder's own tab only comes to the front.
@@ -105,8 +108,10 @@ export function useMailHistory({
     const stillWanted = (before: ReturnType<typeof shownNow>) =>
       restoreSeq === navRestoreSeqRef.current && before.folder.stillOpen() && openNow() === before.email;
 
+    // kitomail (r8h): on the phone the sidebar and the composer are steps of their own.
+    const phoneSteps = isKitoPhone();
     // Restore sidebar overlay state.
-    setSidebarOpen(state.sidebarOpen);
+    if (!phoneSteps) setSidebarOpen(state.sidebarOpen);
 
     // Close the composer the way its X does: it keeps the draft and says so.
     // The entry's view comes only once it has closed: it stays open when its
@@ -114,7 +119,7 @@ export function useMailHistory({
     let entryView: "list" | "viewer" | null = null;
     let composerClosed = true;
     const showEntryView = () => { if (composerClosed && entryView && restoreSeq === navRestoreSeqRef.current) setActiveView(entryView); };
-    if (!state.composerOpen) {
+    if (!state.composerOpen && !phoneSteps) {
       const requestClose = composerRequestCloseRef.current;
       if (requestClose) {
         composerClosed = false;
@@ -141,7 +146,7 @@ export function useMailHistory({
     // function of which content the user is looking at: an email, a
     // thread, the composer, or the bare list.
     const derivedView: "list" | "viewer" =
-      state.emailId || state.threadId || state.composerOpen ? "viewer" : "list";
+      state.emailId || state.threadId || (state.composerOpen && !phoneSteps) ? "viewer" : "list";
     entryView = derivedView;
     showEntryView();
 
@@ -311,7 +316,7 @@ export function useMailHistory({
       useProMailPlaceStore.getState().setPlace(null);
     };
   }, [isMailTab, handleNavRestore]);
-  useBrowserNavigation({
+  const browserNav = useBrowserNavigation({
     ...place,
     threadId: conversationThread?.threadId ?? null,
     composerOpen: showComposer,
@@ -320,6 +325,10 @@ export function useMailHistory({
     enabled: placeKnown && !settling,
     owner: !isEmbedded,
     buildUrl: buildMailUrl,
+    phone: kitoPhoneSteps,
+    reading: kitoPhoneSteps && selectedEmail && !cursorOnly ? threadKeyFor(selectedEmail) : null,
   });
-  return { proInterfaceActive, fullscreenReading, setFullscreenReading };
+  // kitomail (r4l): an entry made ahead (see handleEmailSelect); none where the hook is stubbed.
+  const pushNavAhead = (next: Partial<NavSnapshot>) => browserNav?.pushAhead(next);
+  return { proInterfaceActive, fullscreenReading, setFullscreenReading, pushNavAhead };
 }

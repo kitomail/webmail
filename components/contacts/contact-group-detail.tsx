@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { UsersGroup, Pencil, Trash2, Download, UserMinus, Mail, MoreVertical, Printer } from "@/components/icons";
+import { Pencil, Trash2, Download, UserMinus, Mail, MoreVertical, Printer, Users } from "@/components/icons";
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { useAddressMenu } from "@/components/email/address-context-menu";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -64,7 +64,7 @@ export function ContactGroupDetail({
         <div className={cn("flex gap-4", isMobile ? "flex-col" : "flex-wrap items-start justify-between")}>
           <div className="flex items-center gap-4">
             <div className={cn("rounded-full bg-primary/10 flex items-center justify-center", isMobile ? "w-12 h-12" : "w-14 h-14")}>
-              <UsersGroup className={cn("text-primary", isMobile ? "w-6 h-6" : "w-8 h-8")} />
+              <Users className={cn("text-primary", isMobile ? "w-6 h-6" : "w-8 h-8")} />
             </div>
             <div>
               <h2 className={cn("font-semibold", isMobile ? "text-lg" : "text-xl")}>{groupName}</h2>

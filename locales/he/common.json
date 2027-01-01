@@ -540,7 +540,9 @@
       "previous": "העמוד הקודם",
       "next": "העמוד הבא",
       "position": "{more, select, yes {עמוד {page} מתוך {pages} או יותר} other {עמוד {page} מתוך {pages}}}"
-    }
+    },
+    "no_more_emails": "אין יותר מיילים לטעינה",
+    "group_by_date": "קיבוץ לפי תאריך"
   },
   "category_tab_strip": {
     "earlier": "קטגוריות קודמות",
@@ -554,7 +556,8 @@
     "moved_to_trash": "הועבר לאשפה",
     "moved_to": "הועבר אל {mailbox}",
     "moved_count_to": "{count, plural, one {הודעה אחת הועברה אל {mailbox}} other {# הודעות הועברו אל {mailbox}}}",
-    "new_folder_title": "תיקייה חדשה"
+    "new_folder_title": "תיקייה חדשה",
+    "new_subfolder_title": "תת־תיקייה חדשה"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {שיחה אחת הועברה לארכיון} two {שתי שיחות הועברו לארכיון} other {# שיחות הועברו לארכיון}}",
@@ -1658,7 +1661,11 @@
     "new_mail_count": "{count, plural, one {הודעה חדשה אחת} other {# הודעות חדשות}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} two {שתי הודעות נמחקו לצמיתות} other {# הודעות נמחקו לצמיתות}}, {leave, plural, one {אחת הוסרה מ-{folder}} two {שתיים הוסרו מ-{folder}} other {# הוסרו מ-{folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {הודעה אחת הועברה לאשפה} two {שתי הודעות הועברו לאשפה} other {# הודעות הועברו לאשפה}}, {leave, plural, one {אחת הוסרה מ-{folder}} two {שתיים הוסרו מ-{folder}} other {# הוסרו מ-{folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} two {שתי הודעות נמחקו לצמיתות} other {# הודעות נמחקו לצמיתות}}, {trash, plural, one {אחת הועברה לאשפה} two {שתיים הועברו לאשפה} other {# הועברו לאשפה}}, {leave, plural, one {אחת הוסרה מ-{folder}} two {שתיים הוסרו מ-{folder}} other {# הוסרו מ-{folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {הודעה אחת נמחקה לצמיתות} two {שתי הודעות נמחקו לצמיתות} other {# הודעות נמחקו לצמיתות}}, {trash, plural, one {אחת הועברה לאשפה} two {שתיים הועברו לאשפה} other {# הועברו לאשפה}}, {leave, plural, one {אחת הוסרה מ-{folder}} two {שתיים הוסרו מ-{folder}} other {# הוסרו מ-{folder}}}",
+    "identity_create_failed": "יצירת זהות נכשלה:{error}",
+    "identity_delete_failed": "מחיקת הזהות נכשלה:{error}",
+    "identity_set_primary": "הזהות הראשית עודכנה",
+    "identity_update_failed": "עדכון הזהות נכשל:{error}"
   },
   "org_notice": {
     "label": "הודעה",
@@ -1743,7 +1750,9 @@
     "hours_ago": "{count}לפני שעה",
     "hours_ago_plural": "{count}לפני שעות",
     "days_ago": "{count}לפני יום",
-    "days_ago_plural": "{count}לפני ימים"
+    "days_ago_plural": "{count}לפני ימים",
+    "this_month": "החודש הזה",
+    "this_week": "השבוע"
   },
   "language": {
     "title": "שפה",
@@ -3101,7 +3110,9 @@
       "hide_folder": "הסתרה מסרגל הצד",
       "show_folder_named": "הצגת {name} בסרגל הצד",
       "hide_folder_named": "הסתרת {name} מסרגל הצד",
-      "error_subscription": "לא ניתן היה להציג או להסתיר את התיקייה."
+      "error_subscription": "לא ניתן היה להציג או להסתיר את התיקייה.",
+      "confirm_delete": "האם אתה בטוח שברצונך למחוק את \"{name}\"? הודעות אימייל בתיקייה זו יועברו לאשפה.",
+      "delete_title": "למחוק את התיקיה?"
     },
     "advanced": {
       "debug_mode": {
@@ -3142,7 +3153,6 @@
         "refresh_button": "רענון",
         "refresh_done": "סמלי השולחים ייטענו מחדש"
       },
-      "sender_avatars": {},
       "keyboard_shortcuts": {
         "label": "קיצורי מקלדת",
         "description": "הצג קיצורי מקשים זמינים",
@@ -3446,7 +3456,9 @@
         "remove_action": "הסרת {action}",
         "more_options": "אפשרויות נוספות",
         "back": "חזרה"
-      }
+      },
+      "no_rules_description": "צור כללים לארגון אוטומטי של הודעות האימייל הנכנסות שלך",
+      "origin_external": "חיצוני"
     },
     "templates": {
       "title": "תבניות דואר אלקטרוני",
@@ -4501,12 +4513,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "הודעות אימייל לא חוקיות:{emails}"
+      "invalid_emails": "הודעות אימייל לא חוקיות:{emails}",
+      "unknown_error": "שגיאה לא ידועה"
     },
     "form": {
       "email_label": "כתובת אימייל",
       "email_placeholder": "your.email@example.com",
-      "cancel": "ביטול"
+      "cancel": "ביטול",
+      "bcc_label": "עותק מוסתר אוטומטי (אופציונלי)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "יוצר...",
+      "email_immutable": "לא ניתן לשנות כתובת אימייל לאחר היצירה",
+      "reply_to_label": "תגובה ל (אופציונלי)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "שמור זהות",
+      "updating": "מעדכן..."
     },
     "sub_address": {
       "button_tooltip": "השתמש בכתובת משנה",
@@ -4525,7 +4546,17 @@
     },
     "badge": {
       "sub_address_tag": "נשלח באמצעות כתובת משנה:{tag}"
-    }
+    },
+    "cannot_delete": "לא ניתן למחוק את הזהות הזו",
+    "delete_button": "לִמְחוֹק",
+    "delete_confirm": "למחוק את הזהות הזו? לא ניתן לבטל זאת.",
+    "display": {
+      "bcc": "עותק נסתר:",
+      "reply_to": "תגובה ל:",
+      "signature": "חתימה:"
+    },
+    "primary_identity": "ראשוני",
+    "set_as_primary": "הגדר כראשי"
   },
   "org_signature": {
     "disclaimer_added_on_send": "מתווסף בעת השליחה",
@@ -4760,7 +4791,8 @@
       "move_to": "העבר אל…",
       "move_title": "העבר לפנקס כתובות",
       "move_here": "העבר לכאן",
-      "confirm_delete_count": "למחוק את \"{name}\" ואת {count, plural, one {איש הקשר שבו} other {כל # אנשי הקשר שבו}}?"
+      "confirm_delete_count": "למחוק את \"{name}\" ואת {count, plural, one {איש הקשר שבו} other {כל # אנשי הקשר שבו}}?",
+      "create_confirm": "צור"
     },
     "detail": {
       "emails": "כתובות אימייל",
@@ -4936,7 +4968,13 @@
       "online_service_url": "כתובת",
       "anniversary_date": "תאריך",
       "anniversary_kind": "אירוע",
-      "personal_info_kind": "סוג"
+      "personal_info_kind": "סוג",
+      "discard_title": "לבטל את השינויים?",
+      "discard_message": "השינויים שלך לא נשמרו.",
+      "discard": "לבטל שינויים",
+      "keep_editing": "להמשיך לערוך",
+      "addresses": "כתובות",
+      "section_address_book": "ספר כתובות"
     },
     "groups": {
       "create": "קבוצה חדשה",
@@ -4962,7 +5000,8 @@
       "send_email_cc": "עותק",
       "send_email_bcc": "עותק נסתר",
       "no_member_emails": "לקבוצה זו אין חברים עם כתובת דוא״ל.",
-      "contacts_kept": "אנשי הקשר שבה יישמרו."
+      "contacts_kept": "אנשי הקשר שבה יישמרו.",
+      "delete_message": "הקבוצה תימחק. אנשי הקשר שבה יישמרו."
     },
     "import": {
       "title": "ייבוא אנשי קשר",
@@ -5000,7 +5039,8 @@
       "adding_contacts": "מוסיף {count, plural, one {איש קשר אחד} other {# אנשי קשר}}",
       "moving_contacts": "מעביר {count, plural, one {איש קשר אחד} other {# אנשי קשר}}",
       "added_to_group": "אנשי קשר נוספו לקבוצה",
-      "clear": "נקה בחירה"
+      "clear": "נקה בחירה",
+      "delete": "לִמְחוֹק"
     },
     "toast": {
       "created": "איש קשר נוצר",
@@ -5075,7 +5115,8 @@
       "open": "פתח את איש הקשר",
       "menu": "פתח את התפריט של איש הקשר"
     },
-    "category_taken": "כבר קיימת קטגוריה בשם הזה."
+    "category_taken": "כבר קיימת קטגוריה בשם הזה.",
+    "delete_details_message": "כתובות הדוא״ל, מספרי הטלפון, ההערות וכל שאר הפרטים יימחקו. לא ניתן לבטל פעולה זו."
   },
   "ux_pim_contact": {
     "context_private": "בית",
@@ -5218,7 +5259,8 @@
       "expand": "הרחבה",
       "restore_size": "שחזור גודל",
       "find_a_time": "מציאת זמן",
-      "description_example": "סדר יום, קישורים, הערות"
+      "description_example": "סדר יום, קישורים, הערות",
+      "all_day_event": "אירוע כל היום"
     },
     "participants": {
       "availability": {
@@ -5256,7 +5298,8 @@
       "count": "{count, plural, one {משתתף אחד} other {# משתתפים}}",
       "edit": "ערוך",
       "optional": "אופציונלי",
-      "optional_role": "אופציונלי"
+      "optional_role": "אופציונלי",
+      "respond_below": "השב באמצעות הכפתורים למטה"
     },
     "recurrence": {
       "title": "הישנות",
@@ -5340,7 +5383,11 @@
       "delete_all_tasks": "מחק את כל המשימות"
     },
     "discard": {
-      "done": "השינויים בוטלו"
+      "done": "השינויים בוטלו",
+      "title": "לבטל את השינויים?",
+      "message": "השינויים שלך לא נשמרו.",
+      "keep": "להמשיך לערוך",
+      "confirm": "לבטל שינויים"
     },
     "delete_dialog": {
       "event_title": "למחוק את האירוע?",
@@ -5349,7 +5396,8 @@
       "task_message": "\"{title}\" תימחק. לא ניתן לבטל פעולה זו.",
       "subscription_title": "לבטל את המנוי ללוח השנה?",
       "confirm": "מחיקה",
-      "others_cancellation": "כל מי שהוזמן מכאן מקבל הודעת ביטול."
+      "others_cancellation": "כל מי שהוזמן מכאן מקבל הודעת ביטול.",
+      "task_title": "למחוק את המשימה?"
     },
     "attachments": {
       "title": "קבצים מצורפים",
@@ -5443,7 +5491,8 @@
       "show_birthday_calendar": "צור קשר עם יומן יום הולדת",
       "show_birthday_calendar_desc": "הצג לוח שנה וירטואלי עם ימי הולדת מאנשי הקשר שלך",
       "birthday_address_books": "פנקסי כתובות לימי הולדת",
-      "birthday_address_books_desc": "בחר אילו פנקסי כתובות יציגו ימי הולדת בלוח השנה של ימי ההולדת"
+      "birthday_address_books_desc": "בחר אילו פנקסי כתובות יציגו ימי הולדת בלוח השנה של ימי ההולדת",
+      "default_reminder": "תזכורת ברירת מחדל"
     },
     "days": {
       "monday": "שני",
@@ -5812,7 +5861,8 @@
     "caldav_title": "כתובת לאפליקציות אחרות (CalDAV)",
     "caldav_hint": "הוסף את הכתובת הזו ב-Thunderbird, ביומן של Apple או ב-DAVx⁵ כדי לסנכרן את לוחות השנה.",
     "caldav_shared_by": "משותף על ידי {name}:",
-    "freebusy_description": "מי שאתה משתף איתו רואה מתי אתה תפוס, לא מה האירועים שלך. \"מציאת זמן\" משתמשת בזה."
+    "freebusy_description": "מי שאתה משתף איתו רואה מתי אתה תפוס, לא מה האירועים שלך. \"מציאת זמן\" משתמשת בזה.",
+    "rename_confirm": "שינוי שם"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "רשימה",
@@ -6149,7 +6199,10 @@
     "fit_width": "התאמה לרוחב",
     "pdf_password": "קובץ PDF זה מוגן בסיסמה.",
     "pdf_damaged": "קובץ ה-PDF הזה פגום ואי אפשר להציג אותו.",
-    "always_open_account": "לפתוח תמיד את החשבון הזה"
+    "always_open_account": "לפתוח תמיד את החשבון הזה",
+    "rename_title": "שנה שם",
+    "sidebar_hint": "סמן תיקיות בכוכב ופתח קבצים כדי למצוא אותם כאן.",
+    "selection_actions": "פעולות לפריטים שנבחרו"
   },
   "ux_pim_files": {
     "conflict_title": "{name} כבר קיים.",
@@ -6386,7 +6439,9 @@
     "mark_all_confirm": "סמן כל הודעה שלא קרויה בחשבון האישי שלך כקרויה? אי אפשר לבטל את זה.",
     "name_in": "תיקייה חדשה בתוך {parent}",
     "name_rename": "שם חדש עבור {name}",
-    "name_taken": "כבר קיימת תיקייה בשם הזה."
+    "name_taken": "כבר קיימת תיקייה בשם הזה.",
+    "prompt_new_subfolder": "הזן שם לתת־תיקייה החדשה.",
+    "prompt_rename": "הזן שם חדש לתיקייה זו."
   },
   "mail_p2_folders": {
     "all_folders": "כל התיקיות",
@@ -8463,7 +8518,13 @@
       "added": "הכתובת נוספה.",
       "saved": "הכתובת נשמרה.",
       "deleted": "הכתובת נמחקה.",
-      "delete_title": "למחוק את הכתובת הזו?"
+      "delete_title": "למחוק את הכתובת הזו?",
+      "count": "{count, plural, =0 {עדיין אין כתובות} one {כתובת אחת} two {# כתובות} other {# כתובות}}",
+      "edit": "עריכת כתובת",
+      "modal_title": "כתובות הדואר שלכם",
+      "offer_new_mail": "להציע להודעות חדשות. כבוי: רק לתשובה להודעות שנשלחו לכתובת הזו.",
+      "offer_new_mail_named": "להציע את {address} להודעות חדשות",
+      "label": "הכתובות שלכם"
     },
     "signatures": {
       "title": "חתימות",
@@ -8475,7 +8536,9 @@
       "same_as": "כמו {address}",
       "shared_note": "משתמשת בחתימה של {address}. ערכו אותה שם.",
       "embed_images_label": "הטמעת תמונות בהודעות שנשלחות",
-      "embed_images_hint": "תמונות ה-https של החתימה מורדות ומצורפות לכל הודעה שנשלחת מדואר הרשת, כך שהן מוצגות גם כשהנמען חוסם תוכן חיצוני."
+      "embed_images_hint": "תמונות ה-https של החתימה מורדות ומצורפות לכל הודעה שנשלחת מדואר הרשת, כך שהן מוצגות גם כשהנמען חוסם תוכן חיצוני.",
+      "description": "נוספת בסוף ההודעות שאתם כותבים. לכל כתובת חתימה משלה, או שהיא משתמשת בחתימה של כתובת אחרת.",
+      "no_addresses": "עדיין אין כתובת לשליחה."
     },
     "search": {
       "addresses": "זהות זהויות כינוי שולח כתובת השולח כתובת מאת identity alias sender",
@@ -12177,5 +12240,12 @@
     "label": "גישה לשרת זה",
     "revoke": "ביטול",
     "revoked": "ההרשאה בוטלה"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

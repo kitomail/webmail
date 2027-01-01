@@ -595,7 +595,9 @@
       "previous": "Eelmine leht",
       "next": "Järgmine leht",
       "position": "{more, select, yes {Leht {page} / {pages} või rohkem} other {Leht {page} / {pages}}}"
-    }
+    },
+    "no_more_emails": "Rohkem kirju pole laadida",
+    "group_by_date": "Rühmita kuupäeva järgi"
   },
   "category_tab_strip": {
     "earlier": "Eelmised kategooriad",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Liigutatud prügikasti",
     "moved_to": "Liigutatud kausta {mailbox}",
     "moved_count_to": "{count, plural, one {# e-kiri liigutati kausta {mailbox}} other {# e-kirja liigutati kausta {mailbox}}}",
-    "new_folder_title": "Uus kaust"
+    "new_folder_title": "Uus kaust",
+    "new_subfolder_title": "Uus alamkaust"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# vestlus arhiveeritud} other {# vestlust arhiveeritud}}",
@@ -1712,7 +1715,11 @@
     "new_mail_count": "{count, plural, one {# uus kiri} other {# uut kirja}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# kiri kustutati jäädavalt} other {# kirja kustutati jäädavalt}}, {leave, plural, other {# eemaldati kaustast {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# kiri liigutati prügikasti} other {# kirja liigutati prügikasti}}, {leave, plural, other {# eemaldati kaustast {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# kiri kustutati jäädavalt} other {# kirja kustutati jäädavalt}}, {trash, plural, other {# prügikasti}}, {leave, plural, other {# eemaldati kaustast {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# kiri kustutati jäädavalt} other {# kirja kustutati jäädavalt}}, {trash, plural, other {# prügikasti}}, {leave, plural, other {# eemaldati kaustast {folder}}}",
+    "identity_create_failed": "Identiteedi loomine ebaõnnestus: {error}",
+    "identity_delete_failed": "Identiteedi kustutamine ebaõnnestus: {error}",
+    "identity_set_primary": "Peamine identiteet uuendati",
+    "identity_update_failed": "Identiteedi uuendamine ebaõnnestus: {error}"
   },
   "org_notice": {
     "label": "Teadaanne",
@@ -1797,7 +1804,9 @@
     "hours_ago": "{count} tund tagasi",
     "hours_ago_plural": "{count} tundi tagasi",
     "days_ago": "{count} päev tagasi",
-    "days_ago_plural": "{count} päeva tagasi"
+    "days_ago_plural": "{count} päeva tagasi",
+    "this_month": "Sel kuul",
+    "this_week": "Sel nädalal"
   },
   "language": {
     "title": "Keel",
@@ -3162,7 +3171,9 @@
       "hide_folder": "Peida külgribalt",
       "show_folder_named": "Näita kausta {name} külgribal",
       "hide_folder_named": "Peida kaust {name} külgribalt",
-      "error_subscription": "Kausta ei õnnestunud näidata ega peita."
+      "error_subscription": "Kausta ei õnnestunud näidata ega peita.",
+      "confirm_delete": "Kas oled kindel, et soovid kustutada kausta \"{name}\"? Selles kaustas olevad kirjad liigutatakse prügikasti.",
+      "delete_title": "Kustutada kaust?"
     },
     "advanced": {
       "debug_mode": {
@@ -3569,7 +3580,9 @@
         "remove_action": "Eemalda: {action}",
         "more_options": "Rohkem valikuid",
         "back": "Tagasi"
-      }
+      },
+      "no_rules_description": "Loo reegleid sisenevate kirjade automaatseks korraldamiseks",
+      "origin_external": "Väline"
     },
     "templates": {
       "title": "E-kirjade mallid",
@@ -4528,7 +4541,9 @@
     "mark_all_confirm": "Kas märkida kõik lugemata sõnumid sinu isiklikus kontos loetuks? Seda ei saa tagasi võtta.",
     "name_in": "Uus kaust: {parent}",
     "name_rename": "Uus nimi: {name}",
-    "name_taken": "Selle nimega kaust on juba olemas."
+    "name_taken": "Selle nimega kaust on juba olemas.",
+    "prompt_new_subfolder": "Sisesta uue alamkausta nimi.",
+    "prompt_rename": "Sisesta selle kausta uus nimi."
   },
   "mail_p2_folders": {
     "all_folders": "Kõik kaustad",
@@ -4646,12 +4661,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Vigased e-posti aadressid: {emails}"
+      "invalid_emails": "Vigased e-posti aadressid: {emails}",
+      "unknown_error": "Tundmatu viga"
     },
     "form": {
       "email_label": "E-posti aadress",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Tühista"
+      "cancel": "Tühista",
+      "bcc_label": "Automaatne BCC (valikuline)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Loomine...",
+      "email_immutable": "E-posti aadressi ei saa pärast loomist muuta",
+      "reply_to_label": "Vastamisaadress (valikuline)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Salvesta identiteet",
+      "updating": "Uuendamine..."
     },
     "sub_address": {
       "button_tooltip": "Kasuta alamaadressi",
@@ -4670,7 +4694,17 @@
     },
     "badge": {
       "sub_address_tag": "Saadetud alamaadressiga: {tag}"
-    }
+    },
+    "cannot_delete": "Seda identiteeti ei saa kustutada",
+    "delete_button": "Kustuta",
+    "delete_confirm": "Kustutada see identiteet? Seda ei saa tagasi võtta.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Vastamisaadress:",
+      "signature": "Allkiri:"
+    },
+    "primary_identity": "Peamine",
+    "set_as_primary": "Määra peamiseks"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Lisatakse saatmisel",
@@ -4910,7 +4944,8 @@
       "move_to": "Teisalda…",
       "move_title": "Teisalda aadressiraamatusse",
       "move_here": "Teisalda siia",
-      "confirm_delete_count": "Kustutada „{name}“ ja {count, plural, one {selles olev kontakt} other {kõik selles olevad # kontakti}}?"
+      "confirm_delete_count": "Kustutada „{name}“ ja {count, plural, one {selles olev kontakt} other {kõik selles olevad # kontakti}}?",
+      "create_confirm": "Loo"
     },
     "detail": {
       "emails": "E-posti aadressid",
@@ -5097,7 +5132,13 @@
       "online_service_url": "Aadress",
       "anniversary_date": "Kuupäev",
       "anniversary_kind": "Sündmus",
-      "personal_info_kind": "Liik"
+      "personal_info_kind": "Liik",
+      "discard_title": "Kas loobuda muudatustest?",
+      "discard_message": "Teie muudatusi pole salvestatud.",
+      "discard": "Loobu",
+      "keep_editing": "Jätka muutmist",
+      "addresses": "Aadressid",
+      "section_address_book": "Aadressiraamat"
     },
     "groups": {
       "create": "Uus grupp",
@@ -5123,7 +5164,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Selles grupis pole ühtegi e-posti aadressiga liiget.",
-      "contacts_kept": "Selles olevad kontaktid jäävad alles."
+      "contacts_kept": "Selles olevad kontaktid jäävad alles.",
+      "delete_message": "Grupp kustutatakse. Selles olevad kontaktid jäävad alles."
     },
     "import": {
       "title": "Impordi kontaktid",
@@ -5161,7 +5203,8 @@
       "adding_contacts": "Lisamine: {count, plural, one {1 kontakt} other {# kontakti}}",
       "moving_contacts": "Teisaldamine: {count, plural, one {1 kontakt} other {# kontakti}}",
       "added_to_group": "Kontaktid lisati gruppi",
-      "clear": "Tühista valik"
+      "clear": "Tühista valik",
+      "delete": "Kustuta"
     },
     "toast": {
       "created": "Kontakt loodud",
@@ -5220,7 +5263,8 @@
       "open": "Ava kontakt",
       "menu": "Ava kontakti menüü"
     },
-    "category_taken": "Selle nimega kategooria on juba olemas."
+    "category_taken": "Selle nimega kategooria on juba olemas.",
+    "delete_details_message": "E-posti aadressid, telefoninumbrid, märkmed ja kõik muud andmed kustutatakse. Seda ei saa tagasi võtta."
   },
   "ux_pim_contact": {
     "context_private": "Kodu",
@@ -5363,7 +5407,8 @@
       "expand": "Suurenda",
       "restore_size": "Taasta suurus",
       "find_a_time": "Leia aeg",
-      "description_example": "Päevakord, lingid, märkmed"
+      "description_example": "Päevakord, lingid, märkmed",
+      "all_day_event": "Kogu päeva sündmus"
     },
     "participants": {
       "availability": {
@@ -5401,7 +5446,8 @@
       "limit_warning": "Rohkem kui {max, plural, one {# osaleja} other {# osalejat}}, korraldaja kaasa arvatud: server võib keelduda seda sündmust salvestamast. Administraator saab piirangut tõsta.",
       "count": "{count, plural, one {# osaleja} other {# osalejat}}",
       "optional": "Valikuline",
-      "optional_role": "valikuline"
+      "optional_role": "valikuline",
+      "respond_below": "Vasta allolevate nuppudega"
     },
     "recurrence": {
       "title": "Kordumine",
@@ -5485,7 +5531,11 @@
       "delete_all_tasks": "Kustuta kõik ülesanded"
     },
     "discard": {
-      "done": "Muudatustest loobuti"
+      "done": "Muudatustest loobuti",
+      "title": "Kas loobuda muudatustest?",
+      "message": "Teie muudatusi pole salvestatud.",
+      "keep": "Jätka muutmist",
+      "confirm": "Loobu"
     },
     "delete_dialog": {
       "event_title": "Kas kustutada sündmus?",
@@ -5494,7 +5544,8 @@
       "task_message": "\"{title}\" kustutatakse. Seda ei saa tagasi võtta.",
       "subscription_title": "Kas lõpetada kalendri tellimus?",
       "confirm": "Kustuta",
-      "others_cancellation": "Kõik siit kutsutud saavad tühistamisteate."
+      "others_cancellation": "Kõik siit kutsutud saavad tühistamisteate.",
+      "task_title": "Kas kustutada ülesanne?"
     },
     "attachments": {
       "title": "Manused",
@@ -5588,7 +5639,8 @@
       "show_birthday_calendar": "Kontaktide sünnipäevakalender",
       "show_birthday_calendar_desc": "Kuva virtuaalne kalender sinu kontaktide sünnipäevadega",
       "birthday_address_books": "Sünnipäevade aadressiraamatud",
-      "birthday_address_books_desc": "Valige, millised aadressiraamatud näitavad sünnipäevi sünnipäevakalendris"
+      "birthday_address_books_desc": "Valige, millised aadressiraamatud näitavad sünnipäevi sünnipäevakalendris",
+      "default_reminder": "Vaikimisi meeldetuletus"
     },
     "days": {
       "monday": "Esmaspäev",
@@ -5957,7 +6009,8 @@
     "caldav_title": "Aadress teistele rakendustele (CalDAV)",
     "caldav_hint": "Lisa see aadress Thunderbirdi, Apple’i kalendrisse või DAVx⁵-sse, et kalendreid sünkroonida.",
     "caldav_shared_by": "Jagas {name}:",
-    "freebusy_description": "Kellega jagad, näeb, millal oled hõivatud, aga mitte sinu sündmusi. Seda kasutab „Leia aeg“."
+    "freebusy_description": "Kellega jagad, näeb, millal oled hõivatud, aga mitte sinu sündmusi. Seda kasutab „Leia aeg“.",
+    "rename_confirm": "Nimeta ümber"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Loend",
@@ -6659,7 +6712,10 @@
     "fit_width": "Sobita laiusega",
     "pdf_password": "See PDF on kaitstud parooliga.",
     "pdf_damaged": "See PDF on rikutud ja seda ei saa kuvada.",
-    "always_open_account": "Ava alati see konto"
+    "always_open_account": "Ava alati see konto",
+    "rename_title": "Nimeta ümber",
+    "sidebar_hint": "Tähista kaustu ja ava faile, et neid siit leida.",
+    "selection_actions": "Valitud üksuste toimingud"
   },
   "ux_pim_files": {
     "conflict_title": "{name} on juba olemas.",
@@ -8461,7 +8517,13 @@
       "added": "Aadress lisatud.",
       "saved": "Aadress salvestatud.",
       "deleted": "Aadress kustutatud.",
-      "delete_title": "Kas kustutada see aadress?"
+      "delete_title": "Kas kustutada see aadress?",
+      "count": "{count, plural, =0 {Aadresse veel pole} one {# aadress} other {# aadressi}}",
+      "edit": "Muuda aadressi",
+      "modal_title": "Teie e-posti aadressid",
+      "offer_new_mail": "Paku uute kirjade jaoks. Väljas: ainult vastamiseks sellele aadressile saadetud kirjadele.",
+      "offer_new_mail_named": "Paku aadressi {address} uute kirjade jaoks",
+      "label": "Teie aadressid"
     },
     "signatures": {
       "title": "Allkirjad",
@@ -8473,7 +8535,9 @@
       "same_as": "Sama mis {address}",
       "shared_note": "Kasutab aadressi {address} allkirja. Muutke seda seal.",
       "embed_images_label": "Manusta pildid saadetavatesse kirjadesse",
-      "embed_images_hint": "Allkirja https-pildid laaditakse alla ja lisatakse igale veebipostist saadetud kirjale, nii et need on nähtavad ka siis, kui saaja blokeerib välise sisu."
+      "embed_images_hint": "Allkirja https-pildid laaditakse alla ja lisatakse igale veebipostist saadetud kirjale, nii et need on nähtavad ka siis, kui saaja blokeerib välise sisu.",
+      "description": "Lisatakse teie kirjutatud kirjade lõppu. Igal aadressil on oma või see kasutab teise aadressi allkirja.",
+      "no_addresses": "Teil pole veel aadressi, millelt saata."
     },
     "search": {
       "addresses": "identiteet identiteedid alias saatja saatja aadress saatja nimi identity alias sender",
@@ -12175,5 +12239,12 @@
     "label": "Selle serveri juurdepääs",
     "revoke": "Võta tagasi",
     "revoked": "Luba võeti tagasi"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

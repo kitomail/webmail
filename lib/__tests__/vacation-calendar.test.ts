@@ -142,7 +142,7 @@ describe('syncVacationBlock', () => {
     expect(client.queryCalendarEvents).toHaveBeenCalledWith({ uid: 'bulwark-ooo-alice' }, undefined, 1, undefined);
     const [event, send, account] = client.createCalendarEvent.mock.calls[0] as unknown as [Partial<CalendarEvent>, boolean, string | undefined];
     expect(event).toMatchObject({
-      uid: oooUid('alice'), title: 'Away', calendarIds: { b: true }, freeBusyStatus: 'busy', privacy: 'public',
+      uid: oooUid('alice'), title: 'Away', calendarIds: { b: true }, freeBusyStatus: 'busy', privacy: 'private',
       start: '2026-12-01T09:00:00', timeZone: 'Europe/Berlin', showWithoutTime: false,
     });
     expect(event.participants).toBeUndefined();

@@ -126,11 +126,12 @@ describe('security settings fields have labels', () => {
     } as never);
     render(<AccountSecuritySettings />);
     // Open every add form there is.
-    for (const name of [/app_passwords\.new/, /api_keys\.new/, /public_keys\.add/]) {
+    // kitomail has no API keys and no encryption section (KITOMAIL_FEATURES).
+    for (const name of [/app_passwords\.new/]) {
       const button = screen.getAllByRole('button', { name })[0];
       act(() => { fireEvent.click(button); });
     }
-    expect(document.querySelectorAll('input, select, textarea').length).toBeGreaterThan(5);
+    expect(document.querySelectorAll('input, select, textarea').length).toBeGreaterThan(4);
     expect(unnamedFields()).toEqual([]);
   });
 });

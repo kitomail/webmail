@@ -5,6 +5,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import type { KeywordDefinition } from '@/stores/settings-keywords';
 import { sortKeywordsByName } from '@/lib/keyword-nesting';
 
+// kitomail: Bulwark's full page; kitomail shows fewer settings (KITOMAIL_FEATURES.fewSettings).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false } };
+});
+
 // #1075: a one-off Sort A–Z for the tag list. It writes the same ordered
 // emailKeywords list dragging does, and the toast offers Undo.
 

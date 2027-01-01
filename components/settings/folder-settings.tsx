@@ -14,7 +14,8 @@ import {
   Inbox, Send, ShieldAlert, Archive, Users, Eye,
   NotebookPen, CalendarClock, CheckSquare, Square,
   MoreVertical, ListOrdered, EyeOff,
-  type AppIcon, AlarmSnooze, FilePen, LabelImportant, CursorText, Icons,
+  type AppIcon,
+  AlertTriangle, BellOff, FileText, Pencil, Palette,
 } from '@/components/icons';
 import { FOLDER_ICON_CHOICES, folderIconNamed } from '@/components/icons/folder-icon-choices';
 import { SIDEBAR_COUNT_UNREAD, SIDEBAR_INDENT_STEP } from '@/components/layout/sidebar/sidebar-look';
@@ -28,6 +29,7 @@ import { cn } from '@/lib/cn';
 import { isComposingKey } from '@/lib/composing-key';
 import { buildMailboxTree, flattenMailboxTree, getMailboxPath, type MailboxNode } from '@/lib/mailbox-tree';
 import { jmapErrorType } from '@/lib/jmap/core/errors';
+import { showKitomailLimit } from '@/components/kitomail/limit-dialog';
 import {
   flattenVisibleTree, removeSubtree, getProjection, getDropPlan,
   validateFolderMove, isTrashOrBelow,
@@ -47,6 +49,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { isFolderCountMode } from '@/lib/folder-counts';
 import { localizeMailboxName } from '@/lib/mailbox-label';
 import { canHideFolder } from '@/lib/folder-subscriptions';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 
 // Must match the per-level indentation used in the row styles below: dragging
 // a folder this many pixels right/left targets one nesting level deeper/higher.
@@ -59,16 +62,16 @@ const TOP_LEVEL = '__top__';
 
 const ROLE_ICONS: Record<string, AppIcon> = {
   inbox: Inbox,
-  drafts: FilePen,
+  drafts: FileText,
   sent: Send,
   trash: Trash2,
   junk: ShieldAlert,
   archive: Archive,
   shared: Users,
-  important: LabelImportant,
+  important: AlertTriangle,
   memos: NotebookPen,
   scheduled: CalendarClock,
-  snoozed: AlarmSnooze,
+  snoozed: BellOff,
 };
 
 /**
@@ -424,8 +427,10 @@ function FoldersOfAccount() {
       if (!(await createMailbox(client, newFolderName.trim(), creatingParentId ?? undefined))) return;
       closeCreate();
       toast.success(t('folder_created'));
-    } catch {
-      toast.error(t('error_create'));
+    } catch (err) {
+      // kitomail: the folder limit of the plan gets its own message.
+      if (jmapErrorType(err) === 'overQuota') showKitomailLimit('folders');
+      else toast.error(t('error_create'));
     } finally {
       setIsLoading(false);
     }
@@ -610,7 +615,8 @@ function FoldersOfAccount() {
                 }
               </IconButton>
             ) : folderTree.some((root) => root.children.length > 0) && <span className="w-5 flex-shrink-0" />}
-            {mb.myRights?.mayRename ? (
+            {/* kitomail (09.12.2026): no ticking and bulk move - folders move by dragging. */}
+            {mb.myRights?.mayRename && !KITOMAIL_FEATURES.fewSettings ? (
               <button
                 type="button"
                 role="checkbox"
@@ -727,7 +733,7 @@ function FoldersOfAccount() {
                 onClick={() => startEdit(mb)}
                 className="text-muted-foreground"
               >
-                <CursorText />
+                <Pencil />
               </IconButton>
             )}
             {!mb.myRights?.mayRename && actionColumns.rename && <span aria-hidden className="w-8 flex-shrink-0" />}
@@ -785,11 +791,13 @@ function FoldersOfAccount() {
           <ContextMenuItem icon={FolderPlus} label={t('create_subfolder')} onClick={run(() => startCreateSubfolder(mb.id))} />
         )}
         {mb.myRights?.mayRename && (
-          <ContextMenuItem icon={CursorText} label={t('rename')} onClick={run(() => startEdit(mb))} />
+          <ContextMenuItem icon={Pencil} label={t('rename')} onClick={run(() => startEdit(mb))} />
         )}
-        {folderIconsAllowed && (
-          <ContextMenuItem icon={Icons} label={t('change_icon')} onClick={run(() => setIconPickerId(mb.id))} />
+        {/* kitomail (09.12.2026): fixed icons and counters, no hiding by subscription. */}
+        {folderIconsAllowed && !KITOMAIL_FEATURES.fewSettings && (
+          <ContextMenuItem icon={Palette} label={t('change_icon')} onClick={run(() => setIconPickerId(mb.id))} />
         )}
+        {!KITOMAIL_FEATURES.fewSettings && (
         <ContextMenuSubMenu icon={ListOrdered} label={t('counter')}>
           {countModeOptions.map((option) => (
             <ContextMenuItem
@@ -800,7 +808,8 @@ function FoldersOfAccount() {
             />
           ))}
         </ContextMenuSubMenu>
-        {canToggleShown(mb) && (
+        )}
+        {canToggleShown(mb) && !KITOMAIL_FEATURES.fewSettings && (
           <ContextMenuItem
             icon={mb.isSubscribed === false ? Eye : EyeOff}
             label={mb.isSubscribed === false ? t('show_folder') : t('hide_folder')}
@@ -823,7 +832,7 @@ function FoldersOfAccount() {
       {ask.fallback}
       {/* Folder List - primary section */}
       <SettingsSection id="folders" title={t('folder_list')}>
-        {!isSettingHidden('hideUnsubscribedFolders') && (
+        {!KITOMAIL_FEATURES.fewSettings && !isSettingHidden('hideUnsubscribedFolders') && (
           <SettingItem
             label={t('hide_unsubscribed.label')}
             description={t('hide_unsubscribed.description')}
@@ -907,7 +916,8 @@ function FoldersOfAccount() {
         )}
       </SettingsSection>
 
-      {/* Standard Folder Roles - advanced section */}
+      {/* Standard Folder Roles - advanced section; kitomail: Stalwart sets them (09.12.2026). */}
+      {!KITOMAIL_FEATURES.fewSettings && (
       <SettingsSection id="roles" advanced title={t('standard_roles')} description={t('standard_roles_description')}>
         {STANDARD_ROLES.map((role) => {
           // Offer the folders in sidebar order (the built tree: role priority,
@@ -942,6 +952,7 @@ function FoldersOfAccount() {
           );
         })}
       </SettingsSection>
+      )}
     </div>
   );
 }

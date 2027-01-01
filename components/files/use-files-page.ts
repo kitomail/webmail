@@ -14,7 +14,7 @@ import { useFileStore } from "@/stores/file-store";
 export function useFilesPage(props: FilesAppProps) {
   const shell = useFilesShell(props);
   const links = useFilesLinks(shell);
-  const uploads = useFilesUploads(shell);
+  const uploads = useFilesUploads(shell, links);
   const actions = useFilesActions(shell, uploads);
   const nodeActions = useFilesNodeActions(shell, links, uploads, actions);
   const sharing = useFilesSharing(shell, links, uploads);

@@ -108,7 +108,7 @@ describe('invitation view', () => {
         currentUserEmails={['me@example.com']} />,
     );
     expect(screen.getByText('participants.invited_by')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Main St 1, Berlin' }).getAttribute('href')).toMatch(/maps/);
+    expect(screen.getByRole('link', { name: 'Main St 1, Berlin' }).getAttribute('href')).toMatch(/openstreetmap/);
     expect(screen.getByRole('link', { name: 'teams.microsoft.com' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'toolbar.more' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'participants.accept' })).toBeInTheDocument();

@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
-import { Search, Users, X, UserPlus, Plus, Filter, Mail, Phone, Image as ImageIcon, RotateCcw, Menu, Upload, Printer, ArrowUpDown, CheckSquare } from "@/components/icons";
+import { Search, Users, X, UserPlus, Plus, Filter, Mail, Phone, Image as ImageIcon, RotateCcw, Menu, Upload, Printer, CheckSquare, Trash2, MoveTo, Merge, Send, MoreVertical, ArrowDownAZ } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -10,7 +11,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ToolbarButton, ToolbarSearch, ToolbarSearchAction } from "@/components/ui/toolbar";
 import { ContactListItem } from "./contact-list-item";
 import { ContactContextMenu } from "./contact-context-menu";
-import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
+import { ContextMenu, ContextMenuHeader, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import { useMenuTarget } from "@/hooks/use-menu-target";
 import { ContactListPrint } from "./contact-print-views";
 import { SelectBox } from "@/components/ui/select-box";
@@ -27,6 +28,11 @@ import { useOwnsKeyboard } from "@/hooks/use-pane-context";
 import { isSingleKeyShortcutOff } from "@/lib/single-key-shortcuts";
 import { useDesktopCommands } from "@/lib/desktop/commands";
 import { ContactRowsSkeleton } from "@/components/boot-skeleton/contacts-skeleton";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
+import { MobileHeader } from "@/components/layout/mobile-header";
+import { KitoContactFilterSheet } from "./kito-contact-filter-sheet";
+import { KitoContactWindow, type KitoContactRowPlace, type KitoContactWindowHandle } from "./kito-contact-window";
 
 function cycleTri(v: TriState): TriState {
   return v === null ? true : v === true ? false : null;
@@ -103,6 +109,8 @@ interface ContactListProps {
   onMoveContacts?: (ids: string[]) => void;
   /** Show a burger button at the start that opens the (overlay) categories sidebar. */
   onMenuClick?: () => void;
+  /** kitomail: that sidebar is open (the phone pill's ☰ shows ✕ then, as in Mail). */
+  menuOpen?: boolean;
   /** The list shows one address book, category or group, not the whole account. */
   emptyView?: boolean;
   onImport?: () => void;
@@ -146,6 +154,7 @@ export function ContactList({
   banner,
   onMoveContacts,
   onMenuClick,
+  menuOpen = false,
   phoneMenuItems,
   emptyView = false,
   onImport,
@@ -154,6 +163,7 @@ export function ContactList({
   printTitle,
 }: ContactListProps) {
   const t = useTranslations("contacts");
+  const kitoPhone = useKitoPhone();
   const tx = useTranslations("ux_pim_contact");
   const tCommon = useTranslations("common");
   const locale = useLocale();
@@ -173,6 +183,14 @@ export function ContactList({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<ListFilters>(EMPTY_FILTERS);
   const activeFilters = countActiveFilters(filters);
+  const tMerge = useTranslations("ux_pim_cimport");
+  // kitomail (12.12.2026): on the phone the head is Mail's pill (☰, search, ⋮, avatar);
+  // a tap in the search turns ☰ into ← and gives the field the whole pill.
+  // r8i: back from a contact among the results the search is still there, without the keyboard.
+  const [kitoSearchOpen, setKitoSearchOpen] = useState(() => kitoPhone && searchQuery !== "");
+  const kitoSearchFocus = useRef(!kitoSearchOpen);
+  // The ⋮ of the phone's selection bar: what has no button of its own there.
+  const selectionMore = useContextMenu<null>();
   // Touch layout (a phone): the rows' boxes come with a selection, started by a long press.
   const touch = useMediaQuery("(pointer: coarse)") && isMobile;
 
@@ -189,6 +207,8 @@ export function ContactList({
 
   const groupedSections = useMemo(() => groupContactsByLetter(sorted, sortByLastName, locale), [sorted, locale, sortByLastName]);
 
+  const kitoSections = useMemo(() => groupByLetter ? groupedSections : [{ letter: "", items: sorted }], [groupByLetter, groupedSections, sorted]);
+
   const hasSelection = selectedContactIds.size > 0;
   const allSelected = sorted.length > 0 && sorted.every(c => selectedContactIds.has(c.id));
 
@@ -200,12 +220,36 @@ export function ContactList({
   const cursorId = focusedId && sortedIds.includes(focusedId)
     ? focusedId
     : selectedContactId && sortedIds.includes(selectedContactId) ? selectedContactId : sortedIds[0] ?? null;
+  // kitomail (r7s): on the phone only the rows around the screen are on the page.
+  const kitoWindow = useRef<KitoContactWindowHandle>(null);
   const focusRow = useCallback((id: string) => {
     setFocusedId(id);
-    const row = listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${CSS.escape(id)}"]`);
+    const find = () => listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${CSS.escape(id)}"]`);
+    const row = find();
+    if (!row && kitoWindow.current) {
+      kitoWindow.current.reveal(id);
+      requestAnimationFrame(() => requestAnimationFrame(() => find()?.focus({ preventScroll: true })));
+      return;
+    }
     row?.focus();
     row?.scrollIntoView?.({ block: "nearest" });
   }, []);
+
+  // kitomail (13.12.2026): coming back to the list on the phone, the open contact is in
+  // view again - not the top of the list. Once per visit, as soon as its row is there.
+  const kitoScrolledTo = useRef(false);
+  const kitoRowsReady = sorted.length > 0;
+  useLayoutEffect(() => {
+    if (!kitoPhone || kitoScrolledTo.current || !selectedContactId || !kitoRowsReady) return;
+    const row = listRef.current?.querySelector<HTMLElement>(`[data-contact-id="${CSS.escape(selectedContactId)}"]`);
+    if (!row) return;
+    kitoScrolledTo.current = true;
+    // Scroll only the list itself: scrollIntoView would also move every outer box (even the
+    // page, by a few pixels) and push the head pill out of place (13.12.2026).
+    const list = listRef.current!;
+    const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    list.scrollTop = Math.max(0, offset - (list.clientHeight - row.offsetHeight) / 2);
+  }, [kitoPhone, selectedContactId, kitoRowsReady]);
 
   const handleListKeyDown = (e: React.KeyboardEvent) => {
     const target = e.target as HTMLElement;
@@ -279,9 +323,59 @@ export function ContactList({
   // Edit > Search contacts in the desktop app's menus.
   useDesktopCommands({ "edit.search": () => searchRef.current?.focus() }, { "edit.search": true });
 
+  const leaveKitoSearch = () => {
+    kitoSearchFocus.current = true;
+    setKitoSearchOpen(false);
+    onSearchChange("");
+  };
+  // kitomail (r8i): the open search is one step for Back, ticked contacts another.
+  useKitoStep({ levels: kitoPhone && kitoSearchOpen ? 1 : 0, onBack: leaveKitoSearch, stays: true });
+  useKitoStep({ levels: kitoPhone && selectedContactIds.size > 0 ? 1 : 0, onBack: onClearSelection });
+
   return (
     <div className={cn("flex flex-col h-full", className)}>
-      {/* Toolbar: select / search / filter */}
+      {kitoPhone ? (
+        <MobileHeader
+          title={t("title")}
+          onMenu={onMenuClick}
+          menuOpen={menuOpen}
+          onOpenSearch={kitoSearchOpen ? undefined : () => setKitoSearchOpen(true)}
+          searchPlaceholder={t("search_placeholder")}
+          searchActive={!!searchQuery}
+          onClearSearch={() => onSearchChange("")}
+          searchBack={kitoSearchOpen ? { onBack: leaveKitoSearch, label: t("clear_search") } : undefined}
+          searchField={kitoSearchOpen ? (
+            <div role="search" className="w-full">
+              <ToolbarSearch
+                ref={searchRef}
+                autoFocus={kitoSearchFocus.current}
+                placeholder={t("search_placeholder")}
+                aria-label={t("search_placeholder")}
+                autoComplete="off"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); leaveKitoSearch(); } }}
+                onClear={() => onSearchChange("")}
+                clearLabel={t("clear_search")}
+                data-testid="kito-contact-search"
+              />
+            </div>
+          ) : undefined}
+          menuItems={(close) => (
+            <>
+              <ContextMenuItem icon={Filter} label={t("filters.title")} onClick={() => { close(); setFiltersOpen(true); }} />
+              {phoneMenuItems?.(close)}
+            </>
+          )}
+          selection={hasSelection ? {
+            label: t("bulk.selected", { count: selectedContactIds.size }),
+            clearLabel: t("bulk.clear"),
+            selectAllLabel: t("bulk.select_all"),
+            onClear: onClearSelection,
+            onSelectAll: allSelected ? undefined : () => onSelectAll(sortedIds),
+          } : undefined}
+        />
+      ) : (
       <div className="border-b border-border bg-background">
         <div data-app-bar="" className="px-3 h-14 flex items-center">
           <div className="flex items-center gap-1 w-full">
@@ -343,8 +437,23 @@ export function ContactList({
         </div>
 
       </div>
+      )}
 
-      {filtersOpen && (
+      {kitoPhone && (
+        <KitoContactFilterSheet
+          isOpen={filtersOpen}
+          onClose={() => setFiltersOpen(false)}
+          filters={filters}
+          onChange={(patch) => setFilters((f) => ({ ...f, ...patch }))}
+          onClear={() => setFilters(EMPTY_FILTERS)}
+          activeCount={activeFilters}
+          monthNames={monthNames}
+          sortByLastName={sortByLastName}
+          onSortByLastName={(byLast) => updateSetting("sortContactsByLastName", byLast)}
+        />
+      )}
+
+      {filtersOpen && !kitoPhone && (
         <div className="border-b border-border bg-muted/30 animate-in slide-in-from-top-2 fade-in duration-200">
           <div className="px-4 py-3 space-y-3">
             <div className="flex items-center justify-between">
@@ -410,7 +519,7 @@ export function ContactList({
               </div>
             </div>
 
-            <div>
+            <div data-testid="contact-filter-birthday">
               <label className="text-xs text-muted-foreground mb-1 block">{t("filters.birthday_month")}</label>
               <select
                 value={filters.birthdayMonth ?? ""}
@@ -450,7 +559,7 @@ export function ContactList({
             {!sortHidden && (
             <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/50">
               <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
-                <ArrowUpDown className="w-3.5 h-3.5" />
+                <ArrowDownAZ className="w-3.5 h-3.5" />
                 {t("filters.sort_by")}
               </span>
               <ToggleChip
@@ -519,7 +628,8 @@ export function ContactList({
               compact
               icon={Users}
               title={emptyView ? t("empty_view_title") : t("empty_state_title")}
-              description={emptyView ? t("empty_view_hint") : t("empty_state_subtitle")}
+              // kitomail (12.12.2026, A): both texts offer an import, which the phone has not.
+              description={kitoPhone ? undefined : emptyView ? t("empty_view_hint") : t("empty_state_subtitle")}
               actions={
                 <>
                   <Button size="sm" onClick={onCreateNew}>
@@ -538,9 +648,10 @@ export function ContactList({
           )
         ) : (
           (() => {
-            const renderItem = (contact: ContactCard) => (
+            const renderItem = (contact: ContactCard, place?: KitoContactRowPlace) => (
               <Fragment key={contact.id}>{placeQuestion(contact.id, (
               <ContactListItem
+                place={place}
                 contact={contact}
                 isSelected={contact.id === selectedContactId}
                 isChecked={selectedContactIds.has(contact.id)}
@@ -563,6 +674,9 @@ export function ContactList({
                     e.preventDefault();
                     if (startFromOpen) onToggleSelection(selectedContactId);
                     onSelectRangeContacts(contact.id, sortedIds);
+                  } else if (kitoPhone && hasSelection) {
+                    // As in Mail: while selecting, a tap ticks or unticks.
+                    onToggleSelection(contact.id);
                   } else {
                     if (hasSelection) onClearSelection();
                     onSelectContact(contact.id);
@@ -570,11 +684,30 @@ export function ContactList({
                 }}
                 onCheckboxToggle={() => onToggleSelection(contact.id)}
                 touch={touch}
-                onContextMenu={(e, c) => { setMenuByTouch(false); openContextMenu(e, c); }}
-                onLongPress={(row) => { setMenuByTouch(true); openContextMenuFrom(row, contact); }}
+                onContextMenu={(e, c) => {
+                  // kitomail: on the phone a long press selects (as in Mail); no menu.
+                  if (kitoPhone) { e.preventDefault(); return; }
+                  setMenuByTouch(false); openContextMenu(e, c);
+                }}
+                onLongPress={(row) => {
+                  if (kitoPhone) { onToggleSelection(contact.id); return; }
+                  setMenuByTouch(true); openContextMenuFrom(row, contact);
+                }}
               />
               ))}</Fragment>
             );
+            if (kitoPhone) {
+              return (
+                <KitoContactWindow
+                  ref={kitoWindow}
+                  sections={kitoSections}
+                  letters={groupByLetter}
+                  density={density}
+                  startAt={selectedContactId}
+                  renderRow={renderItem}
+                />
+              );
+            }
             return groupByLetter ? (
               <div>
                 {groupedSections.map(({ letter, items }) => (
@@ -582,18 +715,60 @@ export function ContactList({
                     <div aria-hidden data-contact-letter="" className="sticky top-0 z-10 px-4 py-0.5 bg-background/90 backdrop-blur-sm text-2xs font-medium text-muted-foreground">
                       {letter}
                     </div>
-                    {items.map(renderItem)}
+                    {items.map((contact) => renderItem(contact))}
                   </section>
                 ))}
               </div>
             ) : (
-              <div>{sorted.map(renderItem)}</div>
+              <div>{sorted.map((contact) => renderItem(contact))}</div>
             );
           })()
         )}
       </div>
       </>)}
       </div>
+
+      {/* kitomail (12.12.2026): the selection's actions float at the bottom, as in Mail and
+          Files: Send email, Add to group, Move to, Delete, and ⋮ with Merge. No vCard export
+          on the phone (as no .eml export and no import there). */}
+      {kitoPhone && hasSelection && typeof document !== "undefined" && createPortal(
+        <div data-kito-select-bar="" className="fixed inset-x-0 bottom-0 z-40 flex justify-center pointer-events-none pb-[calc(env(safe-area-inset-bottom)+8px)]">
+          <div className="pointer-events-auto rounded-full border border-border bg-background shadow-lg">
+            <div data-kito-select-bar-inner="" data-testid="kito-contact-select-bar" className="flex items-center gap-1 px-2 py-1.5">
+              {onBulkCompose && (
+                <IconButton label={t("context_menu.send_email")} onClick={onBulkCompose}><Send /></IconButton>
+              )}
+              <IconButton label={t("bulk.add_to_group")} onClick={onBulkAddToGroup}><Users /></IconButton>
+              {onMoveContacts && (
+                <IconButton label={t("address_books.move_to")} onClick={() => onMoveContacts([...selectedContactIds])}><MoveTo /></IconButton>
+              )}
+              <IconButton label={t("bulk.delete")} onClick={onBulkDelete} className="text-destructive hover:text-destructive"><Trash2 /></IconButton>
+              {onBulkMerge && (
+                <IconButton
+                  label={t("detail.more_actions")}
+                  aria-haspopup="menu"
+                  aria-expanded={selectionMore.contextMenu.isOpen}
+                  onClick={(e) => selectionMore.openContextMenuFrom(e.currentTarget, null, "end")}
+                >
+                  <MoreVertical />
+                </IconButton>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+      {kitoPhone && onBulkMerge && (
+        <ContextMenu ref={selectionMore.menuRef} isOpen={selectionMore.contextMenu.isOpen} position={selectionMore.contextMenu.position} onClose={selectionMore.closeContextMenu}>
+          <ContextMenuHeader>{t("bulk.selected", { count: selectedContactIds.size })}</ContextMenuHeader>
+          <ContextMenuItem
+            icon={Merge}
+            label={tMerge("merge_selected")}
+            disabled={selectedContactIds.size < 2}
+            onClick={() => { selectionMore.closeContextMenu(); onBulkMerge(); }}
+          />
+        </ContextMenu>
+      )}
 
       {printTitle != null && (
         <ContactListPrint

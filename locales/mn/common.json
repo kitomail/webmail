@@ -595,7 +595,9 @@
       "previous": "Өмнөх хуудас",
       "next": "Дараагийн хуудас",
       "position": "{more, select, yes {{pages} буюу түүнээс олон хуудасны {page}-р хуудас} other {{pages} хуудасны {page}-р хуудас}}"
-    }
+    },
+    "no_more_emails": "Ачаалах имэйл байхгүй",
+    "group_by_date": "Огноогоор бүлэглэх"
   },
   "category_tab_strip": {
     "earlier": "Өмнөх ангиллууд",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Хогийн сав руу зөөсөн",
     "moved_to": "{mailbox} руу зөөсөн",
     "moved_count_to": "{count, plural, one {# имэйлийг {mailbox} руу зөөсөн} other {# имэйлийг {mailbox} руу зөөсөн}}",
-    "new_folder_title": "Шинэ хавтас"
+    "new_folder_title": "Шинэ хавтас",
+    "new_subfolder_title": "Шинэ дэд хавтас"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# харилцан яриаг архивласан} other {# харилцан яриаг архивласан}}",
@@ -1710,7 +1713,11 @@
     "new_mail_count": "{count, plural, other {# шинэ зурвас}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {# зурвас бүрмөсөн устгагдлаа}}, {leave, plural, other {# {folder}-с хасагдлаа}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {# зурвас хогийн сав руу зөөгдлөө}}, {leave, plural, other {# {folder}-с хасагдлаа}}",
-    "deleted_mixed_all": "{forever, plural, other {# зурвас бүрмөсөн устгагдлаа}}, {trash, plural, other {# хогийн сав руу зөөгдлөө}}, {leave, plural, other {# {folder}-с хасагдлаа}}"
+    "deleted_mixed_all": "{forever, plural, other {# зурвас бүрмөсөн устгагдлаа}}, {trash, plural, other {# хогийн сав руу зөөгдлөө}}, {leave, plural, other {# {folder}-с хасагдлаа}}",
+    "identity_create_failed": "Таниулбар үүсгэж чадсангүй: {error}",
+    "identity_delete_failed": "Таниулбарыг устгаж чадсангүй: {error}",
+    "identity_set_primary": "Үндсэн таниулбар шинэчлэгдсэн",
+    "identity_update_failed": "Таниулбарыг шинэчилж чадсангүй: {error}"
   },
   "org_notice": {
     "label": "Мэдэгдэл",
@@ -1795,7 +1802,9 @@
     "hours_ago": "{count} цагийн өмнө",
     "hours_ago_plural": "{count} цагийн өмнө",
     "days_ago": "{count} өдрийн өмнө",
-    "days_ago_plural": "{count} хоногийн өмнө"
+    "days_ago_plural": "{count} хоногийн өмнө",
+    "this_month": "Энэ сард",
+    "this_week": "Энэ долоо хоногт"
   },
   "language": {
     "title": "Хэл",
@@ -3160,7 +3169,9 @@
       "hide_folder": "Хажуугийн самбараас нуух",
       "show_folder_named": "{name}-г хажуугийн самбарт харуулах",
       "hide_folder_named": "{name}-г хажуугийн самбараас нуух",
-      "error_subscription": "Хавтсыг харуулж эсвэл нууж чадсангүй."
+      "error_subscription": "Хавтсыг харуулж эсвэл нууж чадсангүй.",
+      "confirm_delete": "Та \"{name}\"-г устгахдаа итгэлтэй байна уу? Энэ хавтсанд байгаа имэйлийг Хогийн сав руу зөөх болно.",
+      "delete_title": "Хавтсыг устгах уу?"
     },
     "advanced": {
       "debug_mode": {
@@ -3567,7 +3578,9 @@
         "remove_action": "{action} хасах",
         "more_options": "Бусад сонголт",
         "back": "Буцах"
-      }
+      },
+      "no_rules_description": "Ирж буй имэйлээ автоматаар цэгцлэх дүрэм бий болгох",
+      "origin_external": "Гадаад"
     },
     "templates": {
       "title": "И-мэйл загварууд",
@@ -4526,7 +4539,9 @@
     "mark_all_confirm": "Хувийн бүртгэлийнхээ уншаагүй мессеж бүрийг уншсан гэж тэмдэглэх үү? Буцаах боломжгүй.",
     "name_in": "{parent} доторх шинэ хавтас",
     "name_rename": "{name}-н шинэ нэр",
-    "name_taken": "Ийм нэртэй хавтас аль хэдийн байна."
+    "name_taken": "Ийм нэртэй хавтас аль хэдийн байна.",
+    "prompt_new_subfolder": "Шинэ дэд хавтасны нэрийг оруулна уу.",
+    "prompt_rename": "Энэ хавтсанд шинэ нэр оруулна уу."
   },
   "mail_p2_folders": {
     "all_folders": "Бүх хавтас",
@@ -4644,12 +4659,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Буруу имэйл: {emails}"
+      "invalid_emails": "Буруу имэйл: {emails}",
+      "unknown_error": "Үл мэдэгдэх алдаа"
     },
     "form": {
       "email_label": "Имэйл хаяг",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Цуцлах"
+      "cancel": "Цуцлах",
+      "bcc_label": "Авто BCC (заавал биш)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Бүтээж байна...",
+      "email_immutable": "И-мэйл хаягийг үүсгэсний дараа өөрчлөх боломжгүй",
+      "reply_to_label": "Хариу бичих (заавал биш)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Таниулбарыг хадгалах",
+      "updating": "Шинэчилж байна..."
     },
     "sub_address": {
       "button_tooltip": "Дэд хаяг ашиглах",
@@ -4668,7 +4692,17 @@
     },
     "badge": {
       "sub_address_tag": "Дэд хаягийг ашиглан илгээсэн: {tag}"
-    }
+    },
+    "cannot_delete": "Энэ таниулбарыг устгах боломжгүй",
+    "delete_button": "Устгах",
+    "delete_confirm": "Энэ таниулбарыг устгах уу? Үүнийг буцаах боломжгүй.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Хариулт:",
+      "signature": "Гарын үсэг:"
+    },
+    "primary_identity": "Үндсэн",
+    "set_as_primary": "Үндсэн гэж тохируулах"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Илгээх үед нэмэгдэнэ",
@@ -4908,7 +4942,8 @@
       "move_to": "Зөөх…",
       "move_title": "Хаягийн дэвтэр рүү зөөх",
       "move_here": "Энд зөөх",
-      "confirm_delete_count": "\"{name}\" болон {count, plural, one {доторх харилцагчийг} other {доторх бүх # харилцагчийг}} устгах уу?"
+      "confirm_delete_count": "\"{name}\" болон {count, plural, one {доторх харилцагчийг} other {доторх бүх # харилцагчийг}} устгах уу?",
+      "create_confirm": "Үүсгэх"
     },
     "detail": {
       "emails": "Имэйл хаягууд",
@@ -5095,7 +5130,13 @@
       "online_service_url": "Хаяг",
       "anniversary_date": "Огноо",
       "anniversary_kind": "Үйл явдал",
-      "personal_info_kind": "Төрөл"
+      "personal_info_kind": "Төрөл",
+      "discard_title": "Өөрчлөлтүүдийг хаях уу?",
+      "discard_message": "Таны өөрчлөлтүүд хадгалагдаагүй байна.",
+      "discard": "Хаях",
+      "keep_editing": "Үргэлжлүүлэн засах",
+      "addresses": "Хаяг",
+      "section_address_book": "Хаягийн дэвтэр"
     },
     "groups": {
       "create": "Шинэ групп",
@@ -5121,7 +5162,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Энэ бүлэгт имэйл хаягтай гишүүн байхгүй.",
-      "contacts_kept": "Доторх харилцагчид хадгалагдана."
+      "contacts_kept": "Доторх харилцагчид хадгалагдана.",
+      "delete_message": "Бүлэг устгагдана. Доторх харилцагчид хадгалагдана."
     },
     "import": {
       "title": "Харилцагчдыг импортлох",
@@ -5159,7 +5201,8 @@
       "adding_contacts": "{count, plural, one {1 контакт} other {# контакт}} нэмэж байна",
       "moving_contacts": "{count, plural, one {1 контакт} other {# контакт}} зөөж байна",
       "added_to_group": "Харилцагчдыг группт нэмсэн",
-      "clear": "Сонголтыг арилгах"
+      "clear": "Сонголтыг арилгах",
+      "delete": "Устгах"
     },
     "toast": {
       "created": "Харилцагч үүсгэсэн",
@@ -5218,7 +5261,8 @@
       "open": "Харилцагчийг нээх",
       "menu": "Харилцагчийн цэсийг нээх"
     },
-    "category_taken": "Ийм нэртэй ангилал аль хэдийн байна."
+    "category_taken": "Ийм нэртэй ангилал аль хэдийн байна.",
+    "delete_details_message": "Имэйл хаяг, утасны дугаар, тэмдэглэл болон бусад бүх мэдээлэл устгагдана. Үүнийг буцаах боломжгүй."
   },
   "ux_pim_contact": {
     "context_private": "Гэр",
@@ -5361,7 +5405,8 @@
       "expand": "Томруулах",
       "restore_size": "Хэмжээг сэргээх",
       "find_a_time": "Цаг олох",
-      "description_example": "Хэлэлцэх асуудал, холбоос, тэмдэглэл"
+      "description_example": "Хэлэлцэх асуудал, холбоос, тэмдэглэл",
+      "all_day_event": "Бүтэн өдрийн арга хэмжээ"
     },
     "participants": {
       "availability": {
@@ -5399,7 +5444,8 @@
       "limit_warning": "Зохион байгуулагчийг оролцуулаад {max, plural, other {#}}-аас олон оролцогч: сервер энэ үйл явдлыг хадгалахаас татгалзаж магадгүй. Администратор хязгаарыг нэмэгдүүлэх боломжтой.",
       "count": "{count, plural, one {# оролцогч} other {# оролцогч}}",
       "optional": "Сонголтот",
-      "optional_role": "сонголтот"
+      "optional_role": "сонголтот",
+      "respond_below": "Доорх товчлууруудыг ашиглан хариу бичнэ үү"
     },
     "recurrence": {
       "title": "Дахилт",
@@ -5483,7 +5529,11 @@
       "delete_all_tasks": "Бүх даалгаврыг устгах"
     },
     "discard": {
-      "done": "Өөрчлөлтүүдийг хаясан"
+      "done": "Өөрчлөлтүүдийг хаясан",
+      "title": "Өөрчлөлтүүдийг хаях уу?",
+      "message": "Таны өөрчлөлтүүд хадгалагдаагүй байна.",
+      "keep": "Үргэлжлүүлэн засах",
+      "confirm": "Хаях"
     },
     "delete_dialog": {
       "event_title": "Арга хэмжээг устгах уу?",
@@ -5492,7 +5542,8 @@
       "task_message": "\"{title}\" устгагдана. Үүнийг буцаах боломжгүй.",
       "subscription_title": "Хуанлийн бүртгэлийг цуцлах уу?",
       "confirm": "Устгах",
-      "others_cancellation": "Эндээс уригдсан бүх хүн цуцалсан тухай мэдэгдэл авна."
+      "others_cancellation": "Эндээс уригдсан бүх хүн цуцалсан тухай мэдэгдэл авна.",
+      "task_title": "Даалгаврыг устгах уу?"
     },
     "attachments": {
       "title": "Хавсралт",
@@ -5586,7 +5637,8 @@
       "show_birthday_calendar": "Холбоо барих төрсөн өдрийн хуанли",
       "show_birthday_calendar_desc": "Харилцагчдаас төрсөн өдөр бүхий виртуал хуанли харуулах",
       "birthday_address_books": "Төрсөн өдрийн хаягийн дэвтрүүд",
-      "birthday_address_books_desc": "Төрсөн өдрийн хуанлид аль хаягийн дэвтрүүдийн төрсөн өдрийг харуулахыг сонгоно уу"
+      "birthday_address_books_desc": "Төрсөн өдрийн хуанлид аль хаягийн дэвтрүүдийн төрсөн өдрийг харуулахыг сонгоно уу",
+      "default_reminder": "Өгөгдмөл сануулагч"
     },
     "days": {
       "monday": "Даваа гараг",
@@ -5955,7 +6007,8 @@
     "caldav_title": "Бусад аппын хаяг (CalDAV)",
     "caldav_hint": "Хуанлиа синк хийхийн тулд энэ хаягийг Thunderbird, Apple Calendar эсвэл DAVx⁵-д нэмнэ үү.",
     "caldav_shared_by": "{name} хуваалцсан:",
-    "freebusy_description": "Таны хуваалцсан хүн таныг хэзээ завгүйг хардаг ч үйл явдлыг тань хардаггүй. “Цаг олох” үүнийг ашигладаг."
+    "freebusy_description": "Таны хуваалцсан хүн таныг хэзээ завгүйг хардаг ч үйл явдлыг тань хардаггүй. “Цаг олох” үүнийг ашигладаг.",
+    "rename_confirm": "Нэр солих"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Жагсаалт",
@@ -6657,7 +6710,10 @@
     "fit_width": "Өргөнд тааруулах",
     "pdf_password": "Энэ PDF нууц үгээр хамгаалагдсан.",
     "pdf_damaged": "Энэ PDF гэмтсэн тул харуулах боломжгүй.",
-    "always_open_account": "Энэ бүртгэлийг үргэлж нээх"
+    "always_open_account": "Энэ бүртгэлийг үргэлж нээх",
+    "rename_title": "Нэрээ өөрчлөх",
+    "sidebar_hint": "Хавтсанд од тавьж, файл нээвэл энд харагдана.",
+    "selection_actions": "Сонгосон зүйлсийн үйлдлүүд"
   },
   "ux_pim_files": {
     "conflict_title": "{name} аль хэдийн байна.",
@@ -8459,7 +8515,13 @@
       "added": "Хаяг нэмэгдлээ.",
       "saved": "Хаяг хадгалагдлаа.",
       "deleted": "Хаяг устгагдлаа.",
-      "delete_title": "Энэ хаягийг устгах уу?"
+      "delete_title": "Энэ хаягийг устгах уу?",
+      "count": "{count, plural, =0 {Одоогоор хаяг алга} one {# хаяг} other {# хаяг}}",
+      "edit": "Хаягийг засах",
+      "modal_title": "Таны имэйл хаягууд",
+      "offer_new_mail": "Шинэ захидалд санал болгох. Унтраалттай: зөвхөн энэ хаяг руу ирсэн захидалд хариулахад.",
+      "offer_new_mail_named": "{address}-г шинэ захидалд санал болгох",
+      "label": "Таны хаягууд"
     },
     "signatures": {
       "title": "Гарын үсгүүд",
@@ -8471,7 +8533,9 @@
       "same_as": "{address}-тай адил",
       "shared_note": "{address}-ийн гарын үсгийг ашиглаж байна. Тэнд нь засна уу.",
       "embed_images_label": "Илгээсэн захианд зургийг шигтгэх",
-      "embed_images_hint": "Гарын үсгийн https зургууд татагдаж, вэб шуудангаас илгээсэн захиа бүрт хавсаргагдана. Ингэснээр хүлээн авагч гадаад агуулгыг хаасан ч харагдана."
+      "embed_images_hint": "Гарын үсгийн https зургууд татагдаж, вэб шуудангаас илгээсэн захиа бүрт хавсаргагдана. Ингэснээр хүлээн авагч гадаад агуулгыг хаасан ч харагдана.",
+      "description": "Таны бичсэн захидлын төгсгөлд нэмэгдэнэ. Хаяг бүр өөрийн гарын үсэгтэй, эсвэл өөр хаягийн гарын үсгийг ашиглана.",
+      "no_addresses": "Илгээх хаяг одоогоор алга."
     },
     "search": {
       "addresses": "хувийн мэдээлэл таних тэмдэг өөр нэр илгээгч илгээгчийн хаяг хэнээс хаяг identity alias sender",
@@ -12173,5 +12237,12 @@
     "label": "Энэ серверийн хандалт",
     "revoke": "Буцааж авах",
     "revoked": "Зөвшөөрлийг буцааж авлаа"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -595,7 +595,9 @@
       "previous": "Pàgina anterior",
       "next": "Pàgina següent",
       "position": "{more, select, yes {Pàgina {page} de {pages} o més} other {Pàgina {page} de {pages}}}"
-    }
+    },
+    "no_more_emails": "No hi ha més correus per carregar",
+    "group_by_date": "Agrupa per data"
   },
   "category_tab_strip": {
     "earlier": "Categories anteriors",
@@ -609,7 +611,8 @@
     "moved_to_trash": "S'ha mogut a la Paperera",
     "moved_to": "Mogut a {mailbox}",
     "moved_count_to": "{count, plural, one {# correu mogut a {mailbox}} other {# correus moguts a {mailbox}}}",
-    "new_folder_title": "Carpeta nova"
+    "new_folder_title": "Carpeta nova",
+    "new_subfolder_title": "Subcarpeta nova"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversa arxivada} other {# converses arxivades}}",
@@ -1715,7 +1718,11 @@
     "new_mail_count": "{count, plural, one {# missatge nou} other {# missatges nous}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {leave, plural, one {# tret de {folder}} other {# trets de {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# missatge mogut a la paperera} other {# missatges moguts a la paperera}}, {leave, plural, one {# tret de {folder}} other {# trets de {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {trash, plural, other {# a la paperera}}, {leave, plural, one {# tret de {folder}} other {# trets de {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# missatge suprimit per sempre} other {# missatges suprimits per sempre}}, {trash, plural, other {# a la paperera}}, {leave, plural, one {# tret de {folder}} other {# trets de {folder}}}",
+    "identity_create_failed": "No s'ha pogut crear la identitat: {error}",
+    "identity_delete_failed": "No s'ha pogut suprimir la identitat: {error}",
+    "identity_set_primary": "Identitat principal actualitzada",
+    "identity_update_failed": "No s'ha pogut actualitzar la identitat: {error}"
   },
   "org_notice": {
     "label": "Avís",
@@ -1800,7 +1807,9 @@
     "hours_ago": "Fa {count} hora",
     "hours_ago_plural": "Fa {count} hores",
     "days_ago": "Fa {count} dia",
-    "days_ago_plural": "Fa {count} dies"
+    "days_ago_plural": "Fa {count} dies",
+    "this_month": "Aquest mes",
+    "this_week": "Aquesta setmana"
   },
   "language": {
     "title": "Idioma",
@@ -3165,7 +3174,9 @@
       "hide_folder": "Amaga de la barra lateral",
       "show_folder_named": "Mostra {name} a la barra lateral",
       "hide_folder_named": "Amaga {name} de la barra lateral",
-      "error_subscription": "No s'ha pogut mostrar ni amagar la carpeta."
+      "error_subscription": "No s'ha pogut mostrar ni amagar la carpeta.",
+      "confirm_delete": "Segur que voleu suprimir «{name}»? Els correus d'aquesta carpeta es mouran a la paperera.",
+      "delete_title": "Voleu suprimir la carpeta?"
     },
     "advanced": {
       "debug_mode": {
@@ -3572,7 +3583,9 @@
         "remove_action": "Treu {action}",
         "more_options": "Més opcions",
         "back": "Enrere"
-      }
+      },
+      "no_rules_description": "Creeu regles per organitzar automàticament els correus entrants",
+      "origin_external": "Extern"
     },
     "templates": {
       "title": "Plantilles de correu",
@@ -4531,7 +4544,9 @@
     "mark_all_confirm": "Voleu marcar tots els missatges no llegits del vostre compte personal com a llegits? No es pot desfer.",
     "name_in": "Carpeta nova a {parent}",
     "name_rename": "Nom nou per a {name}",
-    "name_taken": "Ja hi ha una carpeta amb aquest nom."
+    "name_taken": "Ja hi ha una carpeta amb aquest nom.",
+    "prompt_new_subfolder": "Introduïu un nom per a la subcarpeta nova.",
+    "prompt_rename": "Introduïu un nom nou per a aquesta carpeta."
   },
   "mail_p2_folders": {
     "all_folders": "Totes les carpetes",
@@ -4649,12 +4664,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Correus electrònics no vàlids: {emails}"
+      "invalid_emails": "Correus electrònics no vàlids: {emails}",
+      "unknown_error": "Error desconegut"
     },
     "form": {
       "email_label": "Adreça electrònica",
       "email_placeholder": "el.vostre.correu@exemple.com",
-      "cancel": "Cancel·la"
+      "cancel": "Cancel·la",
+      "bcc_label": "CCO automàtica (opcional)",
+      "bcc_placeholder": "arxiu@exemple.com",
+      "creating": "Creant...",
+      "email_immutable": "L'adreça electrònica no es pot canviar després de crear-la",
+      "reply_to_label": "Respon a (opcional)",
+      "reply_to_placeholder": "diferent@exemple.com",
+      "save": "Desa la identitat",
+      "updating": "Actualitzant..."
     },
     "sub_address": {
       "button_tooltip": "Utilitza subadreça",
@@ -4673,7 +4697,17 @@
     },
     "badge": {
       "sub_address_tag": "Enviat mitjançant la subadreça: {tag}"
-    }
+    },
+    "cannot_delete": "Aquesta identitat no es pot suprimir",
+    "delete_button": "Suprimeix",
+    "delete_confirm": "Voleu suprimir aquesta identitat? Això no es pot desfer.",
+    "display": {
+      "bcc": "CCO:",
+      "reply_to": "Respon a:",
+      "signature": "Signatura:"
+    },
+    "primary_identity": "Principal",
+    "set_as_primary": "Estableix com a principal"
   },
   "org_signature": {
     "disclaimer_added_on_send": "S'afegeix en enviar",
@@ -4913,7 +4947,8 @@
       "move_to": "Mou a…",
       "move_title": "Mou a una llibreta d'adreces",
       "move_here": "Mou aquí",
-      "confirm_delete_count": "Voleu suprimir «{name}» i {count, plural, one {el contacte que conté} other {els # contactes que conté}}?"
+      "confirm_delete_count": "Voleu suprimir «{name}» i {count, plural, one {el contacte que conté} other {els # contactes que conté}}?",
+      "create_confirm": "Crea"
     },
     "detail": {
       "emails": "Adreces electròniques",
@@ -5100,7 +5135,13 @@
       "online_service_url": "Adreça",
       "anniversary_date": "Data",
       "anniversary_kind": "Ocasió",
-      "personal_info_kind": "Tipus"
+      "personal_info_kind": "Tipus",
+      "discard_title": "Voleu descartar els canvis?",
+      "discard_message": "Els canvis no s'han desat.",
+      "discard": "Descarta",
+      "keep_editing": "Continua editant",
+      "addresses": "Adreces",
+      "section_address_book": "Llibreta d'adreces"
     },
     "groups": {
       "create": "Grup nou",
@@ -5126,7 +5167,8 @@
       "send_email_cc": "CC",
       "send_email_bcc": "CCO",
       "no_member_emails": "Aquest grup no té cap membre amb adreça electrònica.",
-      "contacts_kept": "Els contactes que conté es conserven."
+      "contacts_kept": "Els contactes que conté es conserven.",
+      "delete_message": "Se suprimirà el grup. Els contactes que conté es conserven."
     },
     "import": {
       "title": "Importa contactes",
@@ -5164,7 +5206,8 @@
       "adding_contacts": "Afegint {count, plural, one {1 contacte} other {# contactes}}",
       "moving_contacts": "Movent {count, plural, one {1 contacte} other {# contactes}}",
       "added_to_group": "Contactes afegits al grup",
-      "clear": "Neteja la selecció"
+      "clear": "Neteja la selecció",
+      "delete": "Suprimeix"
     },
     "toast": {
       "created": "Contacte creat",
@@ -5223,7 +5266,8 @@
       "open": "Obre el contacte",
       "menu": "Obre el menú del contacte"
     },
-    "category_taken": "Ja hi ha una categoria amb aquest nom."
+    "category_taken": "Ja hi ha una categoria amb aquest nom.",
+    "delete_details_message": "Se suprimiran les adreces electròniques, els números de telèfon, les notes i la resta de dades. No es pot desfer."
   },
   "ux_pim_contact": {
     "context_private": "Casa",
@@ -5366,7 +5410,8 @@
       "expand": "Amplia",
       "restore_size": "Restaura la mida",
       "find_a_time": "Troba una hora",
-      "description_example": "Ordre del dia, enllaços, notes"
+      "description_example": "Ordre del dia, enllaços, notes",
+      "all_day_event": "Esdeveniment de tot el dia"
     },
     "participants": {
       "availability": {
@@ -5404,7 +5449,8 @@
       "limit_warning": "Més de {max, plural, one {# participant} other {# participants}}, inclòs l'organitzador: és possible que el servidor es negui a desar aquest esdeveniment. Un administrador pot augmentar el límit.",
       "count": "{count, plural, one {# participant} other {# participants}}",
       "optional": "Opcional",
-      "optional_role": "opcional"
+      "optional_role": "opcional",
+      "respond_below": "Responeu utilitzant els botons de sota"
     },
     "recurrence": {
       "title": "Repetició",
@@ -5488,7 +5534,11 @@
       "delete_all_tasks": "Suprimeix totes les tasques"
     },
     "discard": {
-      "done": "Canvis descartats"
+      "done": "Canvis descartats",
+      "title": "Voleu descartar els canvis?",
+      "message": "Els canvis no s'han desat.",
+      "keep": "Continua editant",
+      "confirm": "Descarta"
     },
     "delete_dialog": {
       "event_title": "Voleu suprimir l'esdeveniment?",
@@ -5497,7 +5547,8 @@
       "task_message": "Se suprimirà «{title}». No es pot desfer.",
       "subscription_title": "Voleu cancel·lar la subscripció al calendari?",
       "confirm": "Suprimeix",
-      "others_cancellation": "Tothom qui s'ha convidat des d'aquí rep una cancel·lació."
+      "others_cancellation": "Tothom qui s'ha convidat des d'aquí rep una cancel·lació.",
+      "task_title": "Voleu suprimir la tasca?"
     },
     "attachments": {
       "title": "Fitxers adjunts",
@@ -5591,7 +5642,8 @@
       "show_birthday_calendar": "Calendari d'aniversaris dels contactes",
       "show_birthday_calendar_desc": "Mostra un calendari virtual amb els aniversaris dels vostres contactes",
       "birthday_address_books": "Llibretes d'adreces d'aniversaris",
-      "birthday_address_books_desc": "Trieu quines llibretes d'adreces mostren aniversaris al calendari d'aniversaris"
+      "birthday_address_books_desc": "Trieu quines llibretes d'adreces mostren aniversaris al calendari d'aniversaris",
+      "default_reminder": "Recordatori predeterminat"
     },
     "days": {
       "monday": "Dilluns",
@@ -5960,7 +6012,8 @@
     "caldav_title": "Adreça per a altres aplicacions (CalDAV)",
     "caldav_hint": "Afegiu aquesta adreça a Thunderbird, al Calendari d’Apple o a DAVx⁵ per sincronitzar els calendaris.",
     "caldav_shared_by": "Compartit per {name}:",
-    "freebusy_description": "Qui rebi la compartició veu quan esteu ocupat, no quins esdeveniments teniu. «Troba una hora» ho fa servir."
+    "freebusy_description": "Qui rebi la compartició veu quan esteu ocupat, no quins esdeveniments teniu. «Troba una hora» ho fa servir.",
+    "rename_confirm": "Canvia el nom"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Llista",
@@ -6662,7 +6715,10 @@
     "fit_width": "Ajusta a l'amplada",
     "pdf_password": "Aquest PDF està protegit amb una contrasenya.",
     "pdf_damaged": "Aquest PDF està malmès i no es pot mostrar.",
-    "always_open_account": "Obre sempre aquest compte"
+    "always_open_account": "Obre sempre aquest compte",
+    "rename_title": "Canvia el nom",
+    "sidebar_hint": "Les carpetes preferides i els fitxers oberts apareixen aquí.",
+    "selection_actions": "Accions per als elements seleccionats"
   },
   "ux_pim_files": {
     "conflict_title": "{name} ja existeix.",
@@ -8464,7 +8520,13 @@
       "added": "S'ha afegit l'adreça.",
       "saved": "S'ha desat l'adreça.",
       "deleted": "S'ha suprimit l'adreça.",
-      "delete_title": "Voleu suprimir aquesta adreça?"
+      "delete_title": "Voleu suprimir aquesta adreça?",
+      "count": "{count, plural, =0 {Encara no hi ha adreces} one {# adreça} other {# adreces}}",
+      "edit": "Edita l'adreça",
+      "modal_title": "Les vostres adreces de correu",
+      "offer_new_mail": "Oferir per a correus nous. Desactivat: només per respondre correus enviats a aquesta adreça.",
+      "offer_new_mail_named": "Oferir {address} per a correus nous",
+      "label": "Les vostres adreces"
     },
     "signatures": {
       "title": "Signatures",
@@ -8476,7 +8538,9 @@
       "same_as": "La mateixa que {address}",
       "shared_note": "Fa servir la signatura de {address}. Editeu-la allà.",
       "embed_images_label": "Incrusta les imatges als missatges enviats",
-      "embed_images_hint": "Les imatges https de la signatura es baixen i s'adjunten a cada missatge enviat des del correu web, de manera que es veuen fins i tot quan el destinatari bloqueja el contingut extern."
+      "embed_images_hint": "Les imatges https de la signatura es baixen i s'adjunten a cada missatge enviat des del correu web, de manera que es veuen fins i tot quan el destinatari bloqueja el contingut extern.",
+      "description": "S'afegeix al final dels missatges que escriviu. Cada adreça té la seva o fa servir la signatura d'una altra adreça.",
+      "no_addresses": "Encara no teniu cap adreça per enviar."
     },
     "search": {
       "addresses": "identitat identitats àlies remitent adreça del remitent adreça de identity alias sender",
@@ -12178,5 +12242,12 @@
     "label": "Accés d'aquest servidor",
     "revoke": "Retira",
     "revoked": "Permís retirat"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

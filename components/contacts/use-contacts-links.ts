@@ -5,6 +5,7 @@ import { useAuthGate } from "@/hooks/use-auth-gate";
 import { useProMultiAccountContacts } from "@/hooks/use-pro-multi-account-contacts";
 import { useEffect, useRef } from "react";
 import { type ContactDeepLink, parseContactsPath, appPath, buildContactsPath } from "@/lib/deep-links";
+import { isKitoPhone } from "@/hooks/use-kito-phone";
 import { consumePendingDeepLinkEntry, subscribePendingDeepLink } from "@/lib/deep-link-handoff";
 import { useProInterfaceActive } from "@/components/pro/pro-interface-redirect";
 import { useHandoffFiles } from "@/hooks/use-handoff-files";
@@ -63,7 +64,10 @@ export function useContactsLinks(shell: ContactsShell, { discard }: ContactsEdit
   useEffect(() => {
     if (intentAppliedRef.current) return;
     const entry = linkSegments ? { segments: linkSegments } : consumePendingDeepLinkEntry('contacts');
-    const segments = entry?.segments ?? [];
+    // kitomail (r8i): Back from another area lands on the entry of the contact that was open. Its
+    // address names it; the router only knows the list.
+    const kept = !entry?.segments.length && isKitoPhone() && !isEmbedded ? window.location.pathname.split('/contacts/')[1] : undefined;
+    const segments = kept ? [kept.split('/')[0]] : entry?.segments ?? [];
     const link = parseContactsPath(
       segments,
       new URLSearchParams(entry?.search ?? searchParams.toString()),
@@ -71,7 +75,7 @@ export function useContactsLinks(shell: ContactsShell, { discard }: ContactsEdit
     intentAppliedRef.current = true;
     if (!link) return;
     applyContactsDeepLinkRef.current(link);
-  }, [searchParams, linkSegments, setSelectedContact, intentAppliedRef]);
+  }, [searchParams, linkSegments, setSelectedContact, intentAppliedRef, isEmbedded]);
 
   // Pro shell only: this surface stays mounted for the whole session, so links
   // arriving after mount are delivered live instead of being parked forever.

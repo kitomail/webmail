@@ -4,6 +4,12 @@ import React from 'react';
 import { EmailComposer } from '../email-composer';
 import { usePolicyStore } from '@/stores/policy-store';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, subAddressing: true } };
+});
+
 // ─── Heavy component mocks (mirrors composer-reopened-draft-signature.test.tsx) ─
 
 vi.mock('@/components/email/rich-text-editor', () => ({

@@ -31,7 +31,7 @@ export function CalendarTaskChip({ task, calendar, onToggleComplete, onSelect, t
   const paint = useCvdColor();
   const menuTarget = useContext(TaskChipMenuContext);
   const isCompleted = task.progress === "completed";
-  const color = paint(calendar?.color || "#3b82f6");
+  const color = paint(calendar?.color || "#9B59EE");
   const title = task.title || t("tasks.no_title");
 
   return (

@@ -32,11 +32,14 @@ function formatIcon(ext: string) {
   return kind ? KIND_ICONS[kind] : File;
 }
 
+export const KITOMAIL_TEXT_FILES: boolean = false;
+
 /** The New menu's entry for a file: a text file, or with a document editor the format to start from. */
 export function NewFileMenuItem({ formats, onPick }: { formats: string[]; onPick: (ext: string) => void }) {
   const t = useTranslations("files");
   const tMenu = useTranslations("menuAudit");
-  if (formats.length === 0) return <ContextMenuItem icon={FilePlus} label={tMenu("files_new_text_file")} onClick={() => onPick("txt")} />;
+  // kitomail: no "new text file" (12.12.2026).
+  if (formats.length === 0) return KITOMAIL_TEXT_FILES ? <ContextMenuItem icon={FilePlus} label={tMenu("files_new_text_file")} onClick={() => onPick("txt")} /> : null;
   return (
     <ContextMenuSubMenu icon={FilePlus} label={t("new_file")} testId="files-new-file">
       {newFileChoices(formats).map((ext) => (

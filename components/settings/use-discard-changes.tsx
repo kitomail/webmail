@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from 
 import { useTranslations } from "next-intl";
 import { ANSWER_GUARD_MS, InlineQuestion } from "@/components/ui/ask-in-place";
 import type { ConfirmOptions } from "@/hooks/use-confirm-dialog";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { usePromiseDialog } from "@/hooks/use-promise-dialog";
 import { isFullCatalogReady, waitForFullCatalog } from "@/i18n/catalog-ready";
 import { isShown } from "@/lib/keyboard";
@@ -52,6 +53,8 @@ function AskedInRow({ question, onAnswer, onGone, className }: {
 export function useDiscardChanges(draft?: unknown) {
   const t = useTranslations("settings");
   const { request, open, answer, close } = usePromiseDialog<RowQuestion, boolean>(false);
+  // kitomail: on the phone the question is a sheet at the bottom, the buttons stay.
+  const phone = useKitoPhone();
   const rowRef = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   const askedAt = useRef<number | null>(null);
@@ -123,7 +126,7 @@ export function useDiscardChanges(draft?: unknown) {
   const buttonRow = (buttons: ReactNode, className?: string) => (
     <>
       {/* Hidden, not removed: what is chosen in the row stays. */}
-      <div ref={rowRef} className={request ? "hidden" : "contents"}>{buttons}</div>
+      <div ref={rowRef} className={request && !phone ? "hidden" : "contents"}>{buttons}</div>
       {request && <AskedInRow question={request} onAnswer={settle} onGone={withdraw} className={className} />}
     </>
   );

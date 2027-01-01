@@ -189,7 +189,7 @@ export function ContactsSkeletonBody({ embedded = false }: { embedded?: boolean 
               <ContactRowsSkeleton />
             </div>
             {embedded ? null : (
-              <span className="desk:hidden absolute bottom-4 end-4 z-30 grid place-items-center w-14 h-14 rounded-full shadow-lg bg-primary text-primary-foreground">
+              <span data-sk-fab="plus" className="desk:hidden absolute bottom-4 end-4 z-30 grid place-items-center w-14 h-14 rounded-full shadow-lg bg-primary text-primary-foreground">
                 <Plus className="w-6 h-6" />
               </span>
             )}

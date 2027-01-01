@@ -172,3 +172,25 @@ export function getViewActionLabel(
 
   return t('view_in_calendar');
 }
+
+/** kitomail: the colours of the invitation's round symbol on the phone, by what the message says. */
+export function kitoInvitationTone(method: InvitationMethod, actorStatus?: string | null): string {
+  switch (method) {
+    case 'cancel':
+    case 'declinecounter':
+      return 'bg-destructive/15 text-destructive';
+    case 'counter':
+      return 'bg-warning/15 text-warning';
+    case 'reply':
+      return actorStatus === 'accepted' ? 'bg-success/15 text-success'
+        : actorStatus === 'tentative' ? 'bg-warning/15 text-warning'
+        : actorStatus === 'declined' ? 'bg-destructive/15 text-destructive'
+        : 'bg-primary/15 text-primary';
+    case 'request':
+    case 'add':
+    case 'publish':
+      return 'bg-primary/15 text-primary';
+    default:
+      return 'bg-muted text-muted-foreground';
+  }
+}

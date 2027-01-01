@@ -6,6 +6,9 @@ import { addYears, format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { NumberInput } from "@/components/ui/number-input";
 import { DateField } from "@/components/ui/date-field";
+import { KitoDateField } from "@/components/kitomail/kito-date-input";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoWheels } from "@/hooks/use-kito-wheels";
 import type { CalendarRecurrenceRule } from "@/lib/jmap/types";
 import { createRecurrenceRule } from "@/lib/recurrence-rule";
 
@@ -156,6 +159,9 @@ interface RecurrenceEditorProps {
 }
 
 export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: RecurrenceEditorProps) {
+  // kitomail (r8o): on Android the date is a button; it goes to the next line where it has no room.
+  const wheels = useKitoWheels();
+  const phone = useKitoPhone();
   const t = useTranslations("calendar");
   const locale = useLocale();
 
@@ -348,7 +354,7 @@ export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: Recurre
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-sm">
+      <div className={`flex items-center gap-2 text-sm${wheels ? " flex-wrap" : ""}`}>
         <span className="shrink-0">{t("recurrence.editor_ends")}</span>
         <select
           value={endsMode}
@@ -360,7 +366,9 @@ export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: Recurre
           <option value="on">{t("recurrence.until")}</option>
           <option value="after">{t("recurrence.editor_ends_after")}</option>
         </select>
-        {endsMode === "on" && (
+        {endsMode === "on" && (phone ? (
+          <KitoDateField value={untilDate} onChange={setUntilDate} className={`${selectCls} flex-1 ${wheels ? "min-w-fit text-start" : "min-w-0"}`} label={t("recurrence.editor_ends_on")} title={t("recurrence.until")} />
+        ) : (
           <DateField
             value={untilDate}
             onChange={setUntilDate}
@@ -368,7 +376,7 @@ export function RecurrenceEditor({ rule, eventStart, onSave, onCancel }: Recurre
             className="flex-1 min-w-0"
             aria-label={t("recurrence.editor_ends_on")}
           />
-        )}
+        ))}
         {endsMode === "after" && (
           <>
             <NumberInput

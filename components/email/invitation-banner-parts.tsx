@@ -27,7 +27,7 @@ import {
   Loader2,
   MapPin,
   Repeat,
-  User,
+  Users,
   X,
 } from '@/components/icons';
 import { RecipientPopover } from './recipient-popover';
@@ -170,7 +170,7 @@ export function renderInvitationDetails({
     {/* Organizer row (clickable, left-aligned) */}
     {showDetails && summary?.organizer && (
       <div className="flex items-center gap-1.5 text-sm text-muted-foreground min-w-0">
-        <User className="w-3.5 h-3.5 flex-shrink-0" />
+        <Users className="w-3.5 h-3.5 flex-shrink-0" />
         <span className="flex-shrink-0">{t('organizer_label')}</span>
         {summary.organizerEmail ? (
           <RecipientPopover
@@ -326,8 +326,10 @@ export function renderInvitationActions({
 
    pickerTriggerRef, replier, setPickerPosition, setShowCalendarPicker, showActionsRow, showCalendarPicker, shownName,
 
-   supportsCalendar, t, tForward, tRouting, tSeries, tUpdate, viewActionLabel, canUpdate, handleUpdate, isChecking, checkAnswerAgain,
+   supportsCalendar, t, tForward, tRouting, tSeries, tUpdate, viewActionLabel, canUpdate, handleUpdate, isChecking, checkAnswerAgain, kitoPhone = false,
 }: {
+  /** kitomail: on the phone the plain ones are buttons like the answers, so they start where those do. */
+  kitoPhone?: boolean;
   /** The check of a guest's answer failed: makes it again. */
   checkAnswerAgain: (() => void) | null;
   /** The message brings a newer version of the event in the calendar, and it may be taken over. */
@@ -419,7 +421,7 @@ export function renderInvitationActions({
       )}
 
       {/* The plain ones go to the next line together, their words in line with the first button. */}
-      <div className={cn("flex flex-wrap items-center gap-1.5 -ms-3", isChecking && "invisible")}>
+      <div className={cn("flex flex-wrap items-center gap-1.5", !kitoPhone && "-ms-3", isChecking && "invisible")}>
       {supportsCalendar && !existingEvent && allowsImport && !isResponseOnly && !isCancellation && (
         <>
           <ReaderNoticeAction
@@ -518,7 +520,7 @@ export function renderInvitationActions({
       )}
 
       {!supportsCalendar && (
-        <span className="ps-3 text-xs text-muted-foreground italic" data-invitation-other-account={otherLogin ? '' : undefined}>
+        <span className={cn("text-xs text-muted-foreground italic", !kitoPhone && "ps-3")} data-invitation-other-account={otherLogin ? '' : undefined}>
           {otherLogin ? tRouting('invitation_other_account') : t('no_calendar')}
         </span>
       )}

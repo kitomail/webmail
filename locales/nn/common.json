@@ -595,7 +595,9 @@
       "previous": "Førre side",
       "next": "Neste side",
       "position": "{more, select, yes {Side {page} av {pages} eller fleire} other {Side {page} av {pages}}}"
-    }
+    },
+    "no_more_emails": "Ingen fleire e-postar å laste inn",
+    "group_by_date": "Grupper etter dato"
   },
   "category_tab_strip": {
     "earlier": "Førre kategoriar",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Flytta til papirkorga",
     "moved_to": "Flytta til {mailbox}",
     "moved_count_to": "{count, plural, one {# e-post flytta til {mailbox}} other {# e-postar flytta til {mailbox}}}",
-    "new_folder_title": "Ny mappe"
+    "new_folder_title": "Ny mappe",
+    "new_subfolder_title": "Ny undermappe"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# samtale arkivert} other {# samtalar arkiverte}}",
@@ -1713,7 +1716,11 @@
     "new_mail_count": "{count, plural, one {# ny melding} other {# nye meldingar}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {leave, plural, other {# fjerna frå {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# melding flytta til papirkorga} other {# meldingar flytta til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {trash, plural, other {# til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# melding sletta permanent} other {# meldingar sletta permanent}}, {trash, plural, other {# til papirkorga}}, {leave, plural, other {# fjerna frå {folder}}}",
+    "identity_create_failed": "Klarte ikkje opprette identitet: {error}",
+    "identity_delete_failed": "Klarte ikkje slette identitet: {error}",
+    "identity_set_primary": "Primæridentitet oppdatert",
+    "identity_update_failed": "Klarte ikkje oppdatere identitet: {error}"
   },
   "org_notice": {
     "label": "Kunngjering",
@@ -1798,7 +1805,9 @@
     "hours_ago": "{count} time sidan",
     "hours_ago_plural": "{count} timar sidan",
     "days_ago": "{count} dag sidan",
-    "days_ago_plural": "{count} dagar sidan"
+    "days_ago_plural": "{count} dagar sidan",
+    "this_month": "Denne månaden",
+    "this_week": "Denne veka"
   },
   "language": {
     "title": "Språk",
@@ -3163,7 +3172,9 @@
       "hide_folder": "Gøym frå sidefeltet",
       "show_folder_named": "Vis {name} i sidefeltet",
       "hide_folder_named": "Gøym {name} frå sidefeltet",
-      "error_subscription": "Klarte ikkje vise eller gøyme mappa."
+      "error_subscription": "Klarte ikkje vise eller gøyme mappa.",
+      "confirm_delete": "Er du sikker på at du vil slette «{name}»? E-post i denne mappa vert flytta til papirkorga.",
+      "delete_title": "Slette mappa?"
     },
     "advanced": {
       "debug_mode": {
@@ -3570,7 +3581,9 @@
         "remove_action": "Fjern {action}",
         "more_options": "Fleire val",
         "back": "Tilbake"
-      }
+      },
+      "no_rules_description": "Lag reglar for å organisere innkomande e-post automatisk",
+      "origin_external": "Ekstern"
     },
     "templates": {
       "title": "E-postmalar",
@@ -4529,7 +4542,9 @@
     "mark_all_confirm": "Merke alle ulesne meldingar i den personlege kontoen din som lesne? Du kan ikkje angre dette.",
     "name_in": "Ny mappe i {parent}",
     "name_rename": "Nytt namn på {name}",
-    "name_taken": "Det finst alt ei mappe med dette namnet."
+    "name_taken": "Det finst alt ei mappe med dette namnet.",
+    "prompt_new_subfolder": "Skriv inn eit namn for den nye undermappa.",
+    "prompt_rename": "Skriv inn eit nytt namn for denne mappa."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mapper",
@@ -4647,12 +4662,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ugyldige e-postadresser: {emails}"
+      "invalid_emails": "Ugyldige e-postadresser: {emails}",
+      "unknown_error": "Ukjend feil"
     },
     "form": {
       "email_label": "E-postadresse",
       "email_placeholder": "din.epost@example.com",
-      "cancel": "Avbryt"
+      "cancel": "Avbryt",
+      "bcc_label": "Automatisk BCC (valfritt)",
+      "bcc_placeholder": "arkiv@example.com",
+      "creating": "Opprettar...",
+      "email_immutable": "E-postadressa kan ikkje endrast etter at ho er oppretta",
+      "reply_to_label": "Reply-To (valfritt)",
+      "reply_to_placeholder": "anna@example.com",
+      "save": "Lagre",
+      "updating": "Oppdaterer..."
     },
     "sub_address": {
       "button_tooltip": "Bruk underadresse",
@@ -4671,7 +4695,17 @@
     },
     "badge": {
       "sub_address_tag": "Sendt med underadresse: {tag}"
-    }
+    },
+    "cannot_delete": "Denne identiteten kan ikkje slettast",
+    "delete_button": "Slett",
+    "delete_confirm": "Slette denne identiteten? Dette kan ikkje angrast.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Reply-To:",
+      "signature": "Signatur:"
+    },
+    "primary_identity": "Primær",
+    "set_as_primary": "Set som primær"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Vert lagd til når du sender",
@@ -4911,7 +4945,8 @@
       "move_to": "Flytt til …",
       "move_title": "Flytt til adressebok",
       "move_here": "Flytt hit",
-      "confirm_delete_count": "Slette «{name}» og {count, plural, one {kontakten i henne} other {alle # kontaktane i henne}}?"
+      "confirm_delete_count": "Slette «{name}» og {count, plural, one {kontakten i henne} other {alle # kontaktane i henne}}?",
+      "create_confirm": "Opprett"
     },
     "detail": {
       "emails": "E-postadresser",
@@ -5098,7 +5133,13 @@
       "online_service_url": "Adresse",
       "anniversary_date": "Dato",
       "anniversary_kind": "Anledning",
-      "personal_info_kind": "Type"
+      "personal_info_kind": "Type",
+      "discard_title": "Forkaste endringar?",
+      "discard_message": "Endringane dine er ikkje lagra.",
+      "discard": "Forkast",
+      "keep_editing": "Hald fram med redigeringa",
+      "addresses": "Adresser",
+      "section_address_book": "Adressebok"
     },
     "groups": {
       "create": "Ny gruppe",
@@ -5124,7 +5165,8 @@
       "send_email_cc": "Kopi",
       "send_email_bcc": "Blindkopi",
       "no_member_emails": "Denne gruppa har ingen medlemmar med e-postadresse.",
-      "contacts_kept": "Kontaktane i henne vert behaldne."
+      "contacts_kept": "Kontaktane i henne vert behaldne.",
+      "delete_message": "Gruppa vert sletta. Kontaktane i henne vert behaldne."
     },
     "import": {
       "title": "Importer kontaktar",
@@ -5162,7 +5204,8 @@
       "adding_contacts": "Legg til {count, plural, one {1 kontakt} other {# kontaktar}}",
       "moving_contacts": "Flyttar {count, plural, one {1 kontakt} other {# kontaktar}}",
       "added_to_group": "Kontaktar lagde til i gruppa",
-      "clear": "Fjern val"
+      "clear": "Fjern val",
+      "delete": "Slett"
     },
     "toast": {
       "created": "Kontakt oppretta",
@@ -5221,7 +5264,8 @@
       "open": "Opne kontakten",
       "menu": "Opne menyen til kontakten"
     },
-    "category_taken": "Det finst alt ein kategori med dette namnet."
+    "category_taken": "Det finst alt ein kategori med dette namnet.",
+    "delete_details_message": "E-postadresser, telefonnummer, notat og alle andre detaljar vert sletta. Du kan ikkje angre dette."
   },
   "ux_pim_contact": {
     "context_private": "Heime",
@@ -5364,7 +5408,8 @@
       "expand": "Utvid",
       "restore_size": "Gjenopprett storleik",
       "find_a_time": "Finn eit tidspunkt",
-      "description_example": "Agenda, lenkjer, notat"
+      "description_example": "Agenda, lenkjer, notat",
+      "all_day_event": "Heildagshending"
     },
     "participants": {
       "availability": {
@@ -5402,7 +5447,8 @@
       "limit_warning": "Fleire enn {max, plural, one {# deltakar} other {# deltakarar}}, medrekna arrangøren: tenaren kan nekte å lagre denne hendinga. Ein administrator kan auke grensa.",
       "count": "{count, plural, one {# deltakar} other {# deltakarar}}",
       "optional": "Valfri",
-      "optional_role": "valfri"
+      "optional_role": "valfri",
+      "respond_below": "Svar med knappane nedanfor"
     },
     "recurrence": {
       "title": "Gjentaking",
@@ -5486,7 +5532,11 @@
       "delete_all_tasks": "Slett alle oppgåver"
     },
     "discard": {
-      "done": "Endringar forkasta"
+      "done": "Endringar forkasta",
+      "title": "Forkaste endringar?",
+      "message": "Endringane dine er ikkje lagra.",
+      "keep": "Hald fram med redigeringa",
+      "confirm": "Forkast"
     },
     "delete_dialog": {
       "event_title": "Slette hendinga?",
@@ -5495,7 +5545,8 @@
       "task_message": "«{title}» vert sletta. Dette kan ikkje angrast.",
       "subscription_title": "Melde av frå kalenderen?",
       "confirm": "Slett",
-      "others_cancellation": "Alle som er inviterte herfrå, får ei avlysing."
+      "others_cancellation": "Alle som er inviterte herfrå, får ei avlysing.",
+      "task_title": "Slette oppgåva?"
     },
     "attachments": {
       "title": "Vedlegg",
@@ -5589,7 +5640,8 @@
       "show_birthday_calendar": "Fødselsdagskalender for kontaktar",
       "show_birthday_calendar_desc": "Vis ein virtuell kalender med fødselsdagar frå kontaktane dine",
       "birthday_address_books": "Adressebøker for fødselsdagar",
-      "birthday_address_books_desc": "Vel kva adressebøker som viser fødselsdagar i fødselsdagskalenderen"
+      "birthday_address_books_desc": "Vel kva adressebøker som viser fødselsdagar i fødselsdagskalenderen",
+      "default_reminder": "Standardpåminning"
     },
     "days": {
       "monday": "Måndag",
@@ -5958,7 +6010,8 @@
     "caldav_title": "Adresse for andre appar (CalDAV)",
     "caldav_hint": "Legg til denne adressa i Thunderbird, Apple Calendar eller DAVx⁵ for å synkronisere kalendrane dine.",
     "caldav_shared_by": "Delt av {name}:",
-    "freebusy_description": "Den du deler med, ser når du er oppteken, ikkje kva hendingane dine er. Funksjonen Finn eit tidspunkt brukar det."
+    "freebusy_description": "Den du deler med, ser når du er oppteken, ikkje kva hendingane dine er. Funksjonen Finn eit tidspunkt brukar det.",
+    "rename_confirm": "Gi nytt namn"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6660,7 +6713,10 @@
     "fit_width": "Tilpass til breidda",
     "pdf_password": "Denne PDF-en er verna med eit passord.",
     "pdf_damaged": "Denne PDF-en er skadd og kan ikkje visast.",
-    "always_open_account": "Opne alltid denne kontoen"
+    "always_open_account": "Opne alltid denne kontoen",
+    "rename_title": "Gi nytt namn",
+    "sidebar_hint": "Stjernemerk mapper og opne filer for å finne dei her.",
+    "selection_actions": "Handlingar for valde element"
   },
   "ux_pim_files": {
     "conflict_title": "{name} finst allereie.",
@@ -8462,7 +8518,13 @@
       "added": "Adresse lagt til.",
       "saved": "Adresse lagra.",
       "deleted": "Adresse sletta.",
-      "delete_title": "Slett denne adressa?"
+      "delete_title": "Slett denne adressa?",
+      "count": "{count, plural, =0 {Ingen adresser enno} one {# adresse} other {# adresser}}",
+      "edit": "Rediger adresse",
+      "modal_title": "E-postadressene dine",
+      "offer_new_mail": "Tilby for ny e-post. Av: berre brukt til å svare på e-post send til denne adressa.",
+      "offer_new_mail_named": "Tilby {address} for ny e-post",
+      "label": "Dine adresser"
     },
     "signatures": {
       "title": "Signaturar",
@@ -8474,7 +8536,9 @@
       "same_as": "Same som {address}",
       "shared_note": "Brukar signaturen til {address}. Rediger han der.",
       "embed_images_label": "Bygg inn bilete i sende meldingar",
-      "embed_images_hint": "https-bileta i signaturen vert lasta ned og lagde ved kvar melding som vert send frå webposten, slik at dei viser sjølv når mottakaren blokkerer eksternt innhald."
+      "embed_images_hint": "https-bileta i signaturen vert lasta ned og lagde ved kvar melding som vert send frå webposten, slik at dei viser sjølv når mottakaren blokkerer eksternt innhald.",
+      "description": "Lagt til på slutten av meldingane du skriv. Kvar adresse har si eiga eller brukar signaturen til ei anna adresse.",
+      "no_addresses": "Det finst enno inga adresse å sende frå."
     },
     "search": {
       "addresses": "identitet identitetar alias alias avsendar avsendar adresse frå adresse frå namn",
@@ -12176,5 +12240,12 @@
     "label": "Tilgang for denne tenaren",
     "revoke": "Ta tilbake",
     "revoked": "Løyve trekt tilbake"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

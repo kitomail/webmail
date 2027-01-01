@@ -1,7 +1,6 @@
 "use client";
 
 import { useConversationDrag } from "@/hooks/use-email-file-drag";
-import "./email-content.css";
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { useReaderShapeHint } from "./use-reader-shape-hint";
 import { stringSetFormat, usePersistedState } from "@/hooks/use-persisted-state";
@@ -41,6 +40,11 @@ import { ReadingMask } from "./reading-mask";
 import { getAttachmentDisplayName } from "@/lib/attachment-name";
 import { addAddressToContacts } from "@/lib/contacts/add-from-address";
 import { emailColorScheme, emailHasNativeDarkMode as htmlHasNativeDarkMode } from "@/lib/email-dark-mode";
+import { KITO_MAIL_EDGE } from "@/lib/kito-mail-frame";
+import { KITO_DESIGN_MIZU, useKitoDesign } from "@/hooks/use-kito-design";
+import { useKitoMailEdge } from "@/hooks/use-kito-mail-edge";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoReaderSubject } from "@/hooks/use-kito-reader-subject";
 
 import { buildContactsPath } from "@/lib/deep-links";
 import { Button } from "@/components/ui/button";
@@ -83,6 +87,9 @@ import { singleEmailMatcher } from "@/stores/email/row-patches";
 import { extractListHeaders } from "@/lib/email-headers";
 import { emailToReadView, readViewWith } from "@/lib/plugin-projection";
 import { EmailSourceView } from "./email-source-view";
+import { KitoSourceSheet } from "./kito-source-sheet";
+import { useNewFolderForMove } from "./kito-new-folder";
+import { UnsubscribeBanner } from "./unsubscribe-banner";
 import { SourceViewContext, useSourceViewState } from "@/hooks/use-source-view";
 import { moveMenuIsEmpty, useMoveMenu } from "./move-target-list";
 import { useChooseMoveFolder } from "./move-to-dialog";
@@ -147,6 +154,7 @@ import { TeamAssigneeLine, useTeamActions } from "@/components/team-mailboxes/te
 
 import { CalendarInvitationBanner } from "./calendar-invitation-banner";
 import { LicenseActivationBanner } from "./license-activation-banner";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { ReadReceiptBanner } from "./read-receipt-banner";
 import { IS_DESKTOP_BUILD } from "@/lib/desktop/flag";
 import { findBulwarkLicenseAttachment } from "@/lib/license-mail";
@@ -550,6 +558,13 @@ export function EmailViewer({
   const mvOpenIndex = conversationViewer && mvConversation && email ? mvConversation.findIndex((e) => e.id === email.id) : -1;
   const mvBefore = mvOpenIndex > 0 ? mvConversation!.slice(0, mvOpenIndex) : [];
   const mvAfter = mvOpenIndex >= 0 ? mvConversation!.slice(mvOpenIndex + 1) : [];
+  // kitomail: on the phone the answer buttons (the ⋮ menu, the group under
+  // the message) answer the conversation's newest message, not an earlier
+  // one that happens to be open.
+  const mvNewest = mvMobileViewer && mvAfter.length > 0 ? mvAfter[mvAfter.length - 1] : null;
+  const replyTarget = mvNewest && onReplyConversationEmail ? () => onReplyConversationEmail(mvNewest) : onReply ? () => onReply() : undefined;
+  const replyAllTarget = mvNewest && onReplyAllConversationEmail ? () => onReplyAllConversationEmail(mvNewest) : onReplyAll ? () => onReplyAll() : undefined;
+  const forwardTarget = mvNewest && onForwardConversationEmail ? () => onForwardConversationEmail(mvNewest) : onForward ? () => onForward() : undefined;
   const mvConversationIds = mvOpenIndex >= 0 ? mvConversation!.map((e) => e.id).join(',') : '';
   // Team mailboxes: the notes of the conversation on screen (or of the single message).
   const teamOfEmail = useTeamOf(email);
@@ -606,7 +621,7 @@ export function EmailViewer({
       onDelete={onDeleteConversationEmail ? (e) => onDeleteConversationEmail(e, conversationSource(e)) : undefined}
       shortDates={!mvViewer}
       blobSource={conversationSource(target)}
-      onDownloadAttachment={(blobId, name, type, source) => onDownloadAttachment?.(blobId, name, type, false, source)}
+      onDownloadAttachment={(blobId, name, type, source, forceDownload) => onDownloadAttachment?.(blobId, name, type, !!forceDownload, source)}
       compact={mvMobileViewer}
       // Called by the conversation run while it renders, after `readingCard` is set.
       onCard={readingCard}
@@ -737,13 +752,31 @@ export function EmailViewer({
   // By the message and not by the reader, which stays mounted from one to the
   // next: also the first draw of another message is without what this one was allowed.
   const allowExternalContent = externalContentPolicy === 'allow' || (externalLoadedFor !== null && externalLoadedFor === quickReply.key);
-  const loadExternalContent = () => setExternalLoadedFor(quickReply.key);
+  // kitomail: on the phone the blocked-content card folds away before the pictures load
+  // (kitomail.css animates [data-closing]); at once with reduced motion.
+  const [externalNoticeClosing, setExternalNoticeClosing] = useState(false);
+  const externalNoticeTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(externalNoticeTimer.current), []);
+  useEffect(() => {
+    window.clearTimeout(externalNoticeTimer.current);
+    setExternalNoticeClosing(false);
+  }, [quickReply.key]);
+  const loadExternalContent = (first?: () => void) => {
+    const run = () => { setExternalNoticeClosing(false); first?.(); setExternalLoadedFor(quickReply.key); };
+    if (!kitoPhone || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { run(); return; }
+    setExternalNoticeClosing(true);
+    window.clearTimeout(externalNoticeTimer.current);
+    externalNoticeTimer.current = window.setTimeout(run, 260);
+  };
   // "View source": in the place of one message's body, the open one's or another of its conversation.
   const readerScrollRef = useRef<HTMLDivElement>(null);
   const scrolledTo = useRef(0);
   const sourceView = useSourceViewState(() => { scrolledTo.current = readerScrollRef.current?.scrollTop ?? 0; });
   const { shownId: sourceId, toggle: toggleSource, close: closeSource } = sourceView;
-  const openSource = !!email && sourceId === email.id && !devices.noExport && !mvOpenFolded && !mvAwaitingConversation;
+  const sourceShown = !!email && sourceId === email.id && !devices.noExport && !mvOpenFolded && !mvAwaitingConversation;
+  // kitomail: on the phone the source is a sheet over the message, which stays (kito-source-sheet.tsx).
+  const kitoPhone = useKitoPhone();
+  const openSource = sourceShown && !kitoPhone;
   // Alone in the reader it has the whole area below the header.
   const sourceFills = openSource && mvOpenIndex < 0;
   const sourceFilled = useRef(false);
@@ -769,7 +802,7 @@ export function EmailViewer({
   const [saveToFilesTarget, setSaveToFilesTarget] = useState<SaveableAttachment | null>(null);
   // Reschedule picks the new time in the composer's Schedule send dialog.
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
-  const { moreMenuSlideEnabled, setMoreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, moveMenu, tagMenu, readerMenu, headMenu, headMenuTarget, moveMenuOpen, tagMenuOpen, readerMenuOmit, setReaderMenuOmit, menuBeforeBody, setMenuBeforeBody, readerMenuPluginKeys, setReaderMenuPluginKeys, moreMenuRef, moreButtonRef, moreEntryRefs, rulesAvailability, rulesTarget, mobileSubBackRef, mobileSubListRef, moreMenuId, toolbarRef, closeMoreMenu, mobileMoreRef, leaveMoreMenuSub, handleMobileMoreKeyDown } = useReaderMenus({ email, isMobile, moreMenuOpen, setMoreMenuOpen });
+  const { kitoSheet, moreMenuSlideEnabled, setMoreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, moveMenu, tagMenu, readerMenu, headMenu, headMenuTarget, moveMenuOpen, tagMenuOpen, readerMenuOmit, setReaderMenuOmit, menuBeforeBody, setMenuBeforeBody, readerMenuPluginKeys, setReaderMenuPluginKeys, moreMenuRef, moreButtonRef, moreEntryRefs, rulesAvailability, rulesTarget, mobileSubBackRef, mobileSubListRef, moreMenuId, toolbarRef, closeMoreMenu, mobileMoreRef, leaveMoreMenuSub, handleMobileMoreKeyDown } = useReaderMenus({ email, isMobile, moreMenuOpen, setMoreMenuOpen });
   const [hiddenPriorities, setHiddenPriorities] = useState<Set<number>>(new Set());
   // What the overflow measurement last applied. It mostly runs from observer
   // and animation-frame callbacks, where even an updater that returns the
@@ -809,6 +842,11 @@ export function EmailViewer({
   // The plugin side panel next to the message, and its button on the toolbar row.
   const detailPanel = usePluginDetailPanel({ isMobile, mvViewer, viewerRootEl });
   const { hasPanel: hasDetailSidebar, toggle: panelToggle } = detailPanel;
+  // kitomail: on the phone the subject scrolls with the message and wanders into the bar.
+  const kitoMizu = useKitoDesign() === KITO_DESIGN_MIZU;
+  useKitoReaderSubject({ root: viewerRootEl, phone: mvMobileViewer, mizu: kitoMizu, emailId: email?.id });
+  // kitomail (r7m): the text starts where the subject does (hooks/use-kito-mail-edge.ts).
+  const kitoMailEdge = useKitoMailEdge(mvMobileViewer && kitoMizu);
   // Whether any plugin offers a "more details" section, so we only render the
   // bottom plugin category wrapper when something will fill it.
   const hasDetailsSlotOffers = usePluginSlotOffers('email-details-section').length > 0;
@@ -874,6 +912,7 @@ export function EmailViewer({
   });
   const canMoveAnywhere = !moveMenuIsEmpty(moveModel);
   const chooseMoveFolder = useChooseMoveFolder();
+  const newFolderForMove = useNewFolderForMove();
   const ask = useMailAsk();
 
   // Where this device saw it come from, else a guess by what the message is.
@@ -1206,8 +1245,9 @@ export function EmailViewer({
       spacing: messageSpacing,
       noPrint: devices.noPrint,
       noDownloads: devices.noDownloads,
+      kitoEdge: kitoMailEdge,
     });
-  }, [effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, reading.ownText, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
+  }, [kitoMailEdge, effectiveEmailContent.html, effectiveEmailContent.isHtml, effectiveEmailContent.hasStyleTag, effectiveEmailContent.externalBlocked, recolorDark, activeThemeId, emailHasNativeDarkMode, messageSpacing, bodyLanguage, reading.frameKey, reading.frameCss, reading.ownText, appFontSources, remoteProxyBase, devices.noPrint, devices.noDownloads]);
 
   // Unblocking external content is handled by rebuilding the iframe srcDoc:
   // toggling allowExternalContent (both "Load images" and "Trust sender" set
@@ -1534,6 +1574,9 @@ export function EmailViewer({
     listHeaders?.listUnsubscribe?.preferred &&
     !dismissedUnsubBanners.has(unsubBannerKey);
 
+  // kitomail: Unsubscribe as a card among the reader's notices.
+  const unsubscribeCardShown = !!shouldShowUnsubBanner && !!listHeaders?.listUnsubscribe;
+
   const hasCalendarInvitation = email
     ? calendarInvitationParsingEnabled && !!findCalendarAttachment(email)
     : false;
@@ -1661,10 +1704,10 @@ export function EmailViewer({
     canMove: canMoveAnywhere && !!onMoveToMailbox,
     moveUnavailableHint: onMoveToMailbox ? undefined : moveUnavailableHint,
     canRemoveFromFolder: !!onRemoveFromFolder,
-    onReply: onReply ? () => onReply() : undefined,
     // With no arguments: the mail page's handlers read an optional draft text first.
-    onReplyAll: onReplyAll ? () => onReplyAll() : undefined,
-    onForward: onForward ? () => onForward() : undefined,
+    onReply: replyTarget,
+    onReplyAll: replyAllTarget,
+    onForward: forwardTarget,
     onReplyWithAttachments,
     onForwardAsAttachment: onForwardAsAttachment ? () => onForwardAsAttachment() : undefined,
     onEditDraft,
@@ -1716,6 +1759,18 @@ export function EmailViewer({
     onNavigateNext,
     teamNote: teamNoteAllowed ? () => requestNoteField(teamOfEmail!.ref.key, email.id) : undefined,
   });
+  // kitomail: the buttons under the message on the phone answer the newest message of the conversation.
+  const kitoReplies = barActions.replies.map((action) => {
+    const run = action.key === 'reply' ? replyTarget : action.key === 'reply_all' ? replyAllTarget : action.key === 'forward' ? forwardTarget : action.run;
+    return { ...action, run };
+  });
+  // kitomail (r7q): the message they answer has more recipients than its sender and the user.
+  // The phone (kitomail.css) shows "Reply all" between the others only then.
+  const answered = mvNewest ?? email;
+  const kitoReplyMore = mvMobileViewer && replyAllReachesMore(
+    { from: answered.from, replyToAddresses: answered.replyTo, to: answered.to, cc: answered.cc },
+    ownReplyAddresses(identities.map((identity) => identity.email), [activeAccount?.email, activeAccount?.username, currentUserEmail]),
+  );
   // The buttons in the header are few: Reply all is one of them where it reaches somebody besides the sender.
   const replyAllReaches = headerButtons && !!email && replyAllReachesMore({ ...email, replyToAddresses: email.replyTo }, replyOwnAddresses, withoutOpenMailbox(replyGroupAddresses, quickReplySharedEmail));
   const toolbarProps: ReaderToolbarProps = {
@@ -1730,7 +1785,7 @@ export function EmailViewer({
     effectiveEmailContent, isDark, toggleViewMode, onOpenInWindow,
     onToggleFullscreen, moreMenuRef, moreButtonRef, moreMenuOpen, moreMenuId, setMoreMenuOpen, setMoreMenuSlideEnabled,
     setMoreMenuSub, readerMenu, closeReaderMenu, readerActionOptions, readerMenuPluginKeys, setReaderMenuOmit: openReaderMenuWith,
-    setReaderMenuPluginKeys, panelToggle,
+    setReaderMenuPluginKeys, panelToggle, kitoPhone, kitoMizu, tCommon, newFolderForMove,
   };
   // What is asked about the open message takes the toolbar's place, or a line above the message where the header has the buttons.
   const askInToolbar = (toolbar: ReactNode) => (ask ? ask.place(readerPlace(email), toolbar, "border-b border-border px-4 lg:px-6") : toolbar);
@@ -1743,8 +1798,8 @@ export function EmailViewer({
     t, email, sender, shownSenderTitle, senderVerification, senderVerificationLabel, brandDomain, brandExact: !shouldBlockExternal, identities, timeFormat,
     currentUserEmail, viewContact, barActions, onReplyAll, onForward, onToggleStar, isStarred, isDraft, isScheduled,
     savedFile, mvViewer, mvMobileViewer, inConversation, conversationPane, mvOpenIndex, mvBefore, mvAfter, setMvOpenFolded,
-    showFullHeaders, setShowFullHeaders, listHeaders, shouldShowUnsubBanner, handleSendMailtoUnsubscribe,
-    dismissUnsubBanner, blobSource, devices, handlePrint, headerDrag, headerActions, aboveSubject: headerAboveSubject,
+    showFullHeaders, setShowFullHeaders,
+    blobSource, devices, handlePrint, headerDrag, headerActions, aboveSubject: headerAboveSubject, kitoPhone,
     onDelete: onDeleteConversationEmail && !isDraft && !isScheduled
       ? () => onDeleteConversationEmail(email, conversationSource(email))
       : undefined,
@@ -1753,38 +1808,9 @@ export function EmailViewer({
     ? findBulwarkLicenseAttachment(email, effectiveAttachments)
     : null;
 
-  return (
-    <SourceViewContext.Provider value={sourceView}>
-    <TeamNotesProvider email={email} messages={teamMessages}>
-    <div
-      ref={setViewerRootEl}
-      data-tour="email-viewer"
-      data-reader-pane=""
-      // Its pictures follow the message's account's "No downloads" (DevicePolicyHost).
-      {...{ [DEVICE_ACCOUNT_ATTR]: deviceSubjectOf(email, emailStore.getState) ?? '' }}
-      className={cn("flex-1 flex flex-col h-full bg-background overflow-hidden relative", className)}
-    >
-    {printCopyFields && <MessagePrint fields={printCopyFields} />}
-    {toolbarPosition === 'top' && liftToolbar ? topToolbar : toggleOnlyToolbar}
-    {/* The message and the side panels, below the toolbar. Overlays anchor here. */}
-    <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
-    <>
-    {renderReaderPhoneMorePanel({
-      t, tCommon, tContextMenu, email, isMobile, isPaneScoped, isScheduled, moreMenuOpen, setMoreMenuOpen,
-      moreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, leaveMoreMenuSub, closeMoreMenu, moreMenuId, mobileMoreRef,
-      handleMobileMoreKeyDown, mobileSubBackRef, mobileSubListRef, moreEntryRefs, readerActionOptions, moveModel,
-      onMoveToMailbox, currentTagIds, sortedTagIds, tagScope, onSetTag, rulesAvailability, rulesTarget,
-      readerActionContext, readerActionTarget,
-    })}
-    {/* Main email content */}
-    <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-      {/* === TOOLBAR (top position) === */}
-      {toolbarPosition === 'top' && !liftToolbar && topToolbar}
-      {toolbarPosition === 'header' && askInToolbar(null)}
-
-      <PluginSlot name="reader-header" className="w-full bg-background" extraProps={pluginEmailProps} />
-
-      {/* === SUBJECT BLOCK === data-reader-subject: a reply that takes the pane covers it and shows the subject in its bar. */}
+  // The subject block. kitomail: on the phone it scrolls with the message, so
+  // it can hand its place to the title in the toolbar (data-subject-out).
+  const subjectBlock = (
       <div data-reader-subject="" data-plugin-list-avoid="" className={cn(
         "bg-background",
         !mvViewer && "border-b border-border",
@@ -1811,7 +1837,7 @@ export function EmailViewer({
               <div className="flex items-start gap-2">
                 {/* h2 under the app's h1 ("Inbox – Mail"); the reader's
                     blocks below are h3 and h4, so no level is skipped. */}
-                <h2 dir="auto" data-reader-subject-text="" {...headMenuTarget} className={cn(
+                <h2 dir="auto" data-reader-subject-text="" {...(kitoPhone ? {} : headMenuTarget)} className={cn(
                   // The header stays while the message scrolls: a very long subject scrolls by itself.
                   // The padding, taken back by the margin, holds the font's ascent and descent where
                   // they reach past the line height (Segoe UI at Mountain View's 22/28), which
@@ -1935,6 +1961,42 @@ export function EmailViewer({
           </div>
         </div>
       </div>
+  );
+
+  return (
+    <SourceViewContext.Provider value={sourceView}>
+    <TeamNotesProvider email={email} messages={teamMessages}>
+    <div
+      ref={setViewerRootEl}
+      data-tour="email-viewer"
+      data-reader-pane=""
+      // Its pictures follow the message's account's "No downloads" (DevicePolicyHost).
+      {...{ [DEVICE_ACCOUNT_ATTR]: deviceSubjectOf(email, emailStore.getState) ?? '' }}
+      className={cn("flex-1 flex flex-col h-full bg-background overflow-hidden relative", className)}
+    >
+    {printCopyFields && <MessagePrint fields={printCopyFields} />}
+    {toolbarPosition === 'top' && liftToolbar ? topToolbar : toggleOnlyToolbar}
+    {/* The message and the side panels, below the toolbar. Overlays anchor here. */}
+    <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
+    <>
+    {renderReaderPhoneMorePanel({
+      t, tCommon, tContextMenu, tSidebar, kitoSheet, conversationSize: mvConversation?.length, email, isMobile, isPaneScoped, isScheduled, moreMenuOpen, setMoreMenuOpen,
+      moreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, leaveMoreMenuSub, closeMoreMenu, moreMenuId, mobileMoreRef,
+      handleMobileMoreKeyDown, mobileSubBackRef, mobileSubListRef, moreEntryRefs, readerActionOptions, moveModel,
+      onMoveToMailbox, currentTagIds, sortedTagIds, tagScope, onSetTag, rulesAvailability, rulesTarget,
+      readerActionContext, readerActionTarget,
+    })}
+    {/* Main email content */}
+    <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+      {/* === TOOLBAR (top position) === */}
+      {toolbarPosition === 'top' && !liftToolbar && topToolbar}
+      {toolbarPosition === 'header' && askInToolbar(null)}
+
+      <PluginSlot name="reader-header" className="w-full bg-background" extraProps={pluginEmailProps} />
+
+      {/* === SUBJECT BLOCK === data-reader-subject: a reply that takes the pane covers it and shows the subject in its bar. */}
+      {/* kitomail: on the phone the subject scrolls with the message (subjectBlock, in the scroller below). */}
+      {!mvMobileViewer && subjectBlock}
 
       {/* === TOOLBAR (below-subject position) === */}
       {toolbarPosition === 'below-subject' && askInToolbar(
@@ -1964,6 +2026,8 @@ export function EmailViewer({
         style={readingCard ? { '--reading-card-width': mvViewer && reading.comfortableWidth ? `calc(${reading.cardWidth} + 4rem)` : reading.cardWidth } as CSSProperties : undefined}
         data-reading-card={readingCard && !sourceFills ? "" : undefined}
       >
+
+      {mvMobileViewer && subjectBlock}
 
       {/* Above the messages of the open conversation. */}
       {mvOpenIndex >= 0 && (
@@ -2066,7 +2130,7 @@ export function EmailViewer({
 
         {/* Mounted only for a message answered or forwarded: every other open costs nothing. */}
         {hasOwnResponse(email) && <OwnResponseBanner email={email} blobSource={blobSource} />}
-        {licenseAttachment && (
+        {KITOMAIL_FEATURES.adminProbe && licenseAttachment && (
           <LicenseActivationBanner
             key={emailKeyFor(email)}
             attachment={licenseAttachment}
@@ -2082,10 +2146,25 @@ export function EmailViewer({
           (partlySigned && !isBodyLoading) ||
           hasCalendarInvitation ||
           (askForReadReceipt && shouldOfferReadReceipt) ||
+          unsubscribeCardShown ||
           structuredCards.length > 0) && (
           <div className="border-b border-border bg-muted/30 isolate" data-notice-bar="" data-reader-notices="" data-plugin-list-avoid="">
             <div className="px-6 py-1.5">
               <div className="flex flex-col gap-3 isolate">
+                {/* kitomail: a mailing list's Unsubscribe, as a card (Newsletter variant A). */}
+                {unsubscribeCardShown && listHeaders?.listUnsubscribe && (
+                  <div className="py-1">
+                    {/* Keyed by the message: the "unsubscribed" state belongs to this one. */}
+                    <UnsubscribeBanner
+                      key={emailKeyFor(email)}
+                      variant="card"
+                      listUnsubscribe={listHeaders.listUnsubscribe}
+                      onSendMailtoUnsubscribe={handleSendMailtoUnsubscribe}
+                      onDismiss={dismissUnsubBanner}
+                    />
+                  </div>
+                )}
+
                 {partlySigned && !isBodyLoading && <PartlySignedNotice onShowAll={partlySigned.showAll} />}
 
                 {/* External Content Controls */}
@@ -2095,16 +2174,18 @@ export function EmailViewer({
                 {!plainView && !pluginBlocksExternal && hasBlockedContent && decodedEmailContent.externalBlocked && (remoteBlockedByOrg || !allowExternalContent) && (
                   <RemoteContentNotice
                     blockedByOrg={remoteBlockedByOrg}
-                    onLoad={externalContentPolicy === 'ask' || (trustHeldBack && !decodedBodyShown) ? loadExternalContent : undefined}
+                    closing={externalNoticeClosing}
+                    onLoad={externalContentPolicy === 'ask' || (trustHeldBack && !decodedBodyShown) ? () => loadExternalContent() : undefined}
                     onTrustSender={canTrustSender ? () => {
                       const senderEmail = email.from?.[0]?.email;
                       if (senderEmail) {
-                        if (trustedSendersAddressBook && client) {
-                          addToTrustedSendersBook(client, senderEmail).catch(console.error);
-                        } else {
-                          addTrustedSender(senderEmail);
-                        }
-                        loadExternalContent();
+                        loadExternalContent(() => {
+                          if (trustedSendersAddressBook && client) {
+                            addToTrustedSendersBook(client, senderEmail).catch(console.error);
+                          } else {
+                            addTrustedSender(senderEmail);
+                          }
+                        });
                       }
                     } : undefined}
                     domain={senderDomain}
@@ -2159,6 +2240,7 @@ export function EmailViewer({
         {openSource && messageSource && (
           <EmailSourceView email={email} source={messageSource} fill={sourceFills} onClose={closeSource} onExport={() => void handleExportEmail()} />
         )}
+        {sourceShown && kitoPhone && messageSource && <KitoSourceSheet email={email} source={messageSource} onClose={closeSource} />}
         <div className={cn("grow shrink-0 flex flex-col", sourceFills && "hidden")}>
 
           {/* Email Body. data-reader-body: a reply dock keeps some of it in view (compose-p3-7). */}
@@ -2235,6 +2317,7 @@ export function EmailViewer({
                 onMention={setBodyMention}
                 onReady={onFrameReady}
                 onHeight={onFrameHeight}
+                kitoQuote={kitoMailEdge ? (isDark ? 'dark' : 'light') : null}
               />
             ) : (
               <PlainEmailBody
@@ -2246,6 +2329,7 @@ export function EmailViewer({
                 onBodySelection={onBodySelection}
                 onElementContextMenu={selectionMenu.onElementContextMenu}
                 style={{
+                  ...(kitoMailEdge && { paddingInline: KITO_MAIL_EDGE }),
                   ...(plainTextFont === 'mono' && { fontFamily: 'ui-monospace, "SF Mono", Consolas, monospace' }),
                   fontSize: reading.plainFontSize(14),
                   ...(reading.comfortableWidth && { maxWidth: plainReadingMeasure(plainTextFont === 'mono'), marginInline: 'auto' }),
@@ -2318,7 +2402,8 @@ export function EmailViewer({
               isHtml={effectiveEmailContent.isHtml}
               srcDoc={emailIframeSrcDoc}
               isMobile={isMobile}
-              replies={barActions.replies}
+              replies={mvMobileViewer ? kitoReplies : barActions.replies}
+              kitoReplyMore={kitoReplyMore}
             />
           )}
 
@@ -2349,6 +2434,8 @@ export function EmailViewer({
           )}
         </div>
       </div>
+      {/* kitomail (r7w): the few pixels the page is short of bringing a message's line to the head's. */}
+      {mvMobileViewer && kitoMizu && <div data-kito-line-room="" aria-hidden="true" />}
       </div>
 
       {/* The same attachments as a bar at the foot of the pane. */}
@@ -2481,12 +2568,13 @@ function ViewerReaderAboveQuote({ store, srcDoc, iframeRef, extraProps, version 
   );
 }
 
-function ViewerMvReplyRow({ store, isHtml, srcDoc, isMobile, replies }: {
+function ViewerMvReplyRow({ store, isHtml, srcDoc, isMobile, replies, kitoReplyMore }: {
   store: FrameReadyStore;
   isHtml: boolean;
   srcDoc: string;
   isMobile: boolean;
   replies: ReaderBarAction[];
+  kitoReplyMore?: boolean;
 }) {
   const ready = useIframeReady(store, isHtml, srcDoc);
   if (!ready) return null;
@@ -2494,6 +2582,7 @@ function ViewerMvReplyRow({ store, isHtml, srcDoc, isMobile, replies }: {
     <div
       className={cn("pb-6 pt-2", isMobile ? "grid grid-cols-3 gap-2 px-4" : "flex flex-wrap items-center gap-3 px-6 lg:ps-[80px] pt-6")}
       data-mv-reply-row=""
+      data-kito-reply-more={kitoReplyMore ? "" : undefined}
     >
       {replies.filter(({ key }) => key !== 'extra:team_note').map(({ key, icon: Icon, label, run }) => (
         <Button key={key} variant="outline" size="sm" className={cn("rounded-full gap-2", isMobile ? "min-w-0 px-2 text-xs" : "px-5")} onClick={run}>

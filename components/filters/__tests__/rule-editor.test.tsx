@@ -6,6 +6,11 @@ import { RuleEditor } from '../rule-editor';
 import { useSettingsStore } from '@/stores/settings-store';
 
 vi.mock('next-intl', async () => (await import('@/lib/__tests__/helpers/next-intl')).english());
+// kitomail: Bulwark's own behaviour under test (kitomail's choice is tested in kito-filters-phone).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, fewSettings: false, sieveEditor: true, commandPalette: true } };
+});
 
 const filters = en.settings.filters;
 

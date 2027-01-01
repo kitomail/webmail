@@ -24,6 +24,11 @@ vi.mock('@/lib/stalwart/credential-liveness', async (original) => ({
   ...(await original<typeof import('@/lib/stalwart/credential-liveness')>()),
   storedCredentialLiveness: async () => 'valid',
 }));
+// kitomail: the settings are keyed on the account the mail server names for the credential.
+vi.mock('@/lib/auth/verify-jmap-auth', async (original) => ({
+  ...(await original<typeof import('@/lib/auth/verify-jmap-auth')>()),
+  resolveSessionUsername: async () => 'user@example.org',
+}));
 const jar = vi.hoisted(() => new Map<string, string>());
 vi.mock('next/headers', () => ({ cookies: async () => cookieJar(jar) }));
 

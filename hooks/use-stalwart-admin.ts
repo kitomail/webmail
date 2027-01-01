@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/browser-navigation";
 import { IS_LITE } from "@/lib/lite";
 import { endAdminSession, signInAsStalwartAdmin } from "@/lib/admin/stalwart-sign-in";
 import { stalwartAdminAnswered, stalwartAdminAsked } from "@/lib/admin/stalwart-admin-settled";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { useAccountStore } from "@/stores/account-store";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -43,8 +44,8 @@ export function useStalwartAdmin(ask = true): boolean {
   const admins = useRef(new Map<number, boolean>());
 
   useEffect(() => {
-    // No admin console in the static Lite build.
-    if (IS_LITE || !ask) return;
+    // No admin console in the static Lite build. kitomail: no probe at all (r7a).
+    if (IS_LITE || !ask || !KITOMAIL_FEATURES.adminProbe) return;
     const slots = connectedSlots ? connectedSlots.split(',').map(Number) : [];
     // A login that signed out is asked again should it, or another login in
     // its slot, sign in.

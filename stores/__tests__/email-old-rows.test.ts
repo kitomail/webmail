@@ -329,6 +329,8 @@ describe('a request that ends without a list', () => {
   });
 
   it('a merged view left while it loads is read again when its login comes back', async () => {
+    // kitomail: off by default here (KITOMAIL_FEATURES.unifiedAcrossAccounts).
+    useSettingsStore.setState({ unifiedCrossAccount: true });
     useAccountStore.setState({ accounts: [{ id: 'login', label: 'Me', email: 'me@example.org', isConnected: true }] } as never);
     store().selectMailbox(UNIFIED_MAILBOX_IDS.inbox);
     void store().fetchUnifiedEmails(accounts(), 'inbox');

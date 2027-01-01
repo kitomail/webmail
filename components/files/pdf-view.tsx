@@ -1,6 +1,5 @@
 "use client";
 
-import "./pdf-view.css";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown, ChevronUp } from "@/components/icons";
@@ -17,6 +16,8 @@ export function usePdfState(pdf: PdfController): PdfState {
 }
 
 interface PdfViewProps {
+  /** kitomail: held on its side on the phone: a tap goes to the preview around it. */
+  kitoQuer?: boolean;
   pdf: PdfController;
   blob: Blob;
   name: string;
@@ -59,7 +60,7 @@ function PasswordForm({ wrong, onSubmit }: { wrong: boolean; onSubmit: (password
 }
 
 /** The pages of a PDF, from edge to edge. Its bar is the preview's (pdfBar). */
-export function PdfView({ pdf, blob, name, linksOff = false, subject, downloadsOff, instead }: PdfViewProps) {
+export function PdfView({ pdf, blob, name, linksOff = false, kitoQuer = false, subject, downloadsOff, instead }: PdfViewProps) {
   const t = useTranslations("files");
   const tPage = useTranslations("admin.delegation");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -90,7 +91,8 @@ export function PdfView({ pdf, blob, name, linksOff = false, subject, downloadsO
 
   const failed = status === "password" || status === "broken";
   return (
-    <div className="absolute inset-0 bg-muted" onClick={(e) => e.stopPropagation()}>
+    // kitomail (r5x): on its side on the phone a tap shows or hides the bars.
+    <div className="absolute inset-0 bg-muted" data-kito-quer-pdf={kitoQuer ? "" : undefined} onClick={kitoQuer ? undefined : (e) => e.stopPropagation()}>
       <div
         ref={containerRef}
         data-pdf-view=""

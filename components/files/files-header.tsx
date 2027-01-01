@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useTranslations } from "next-intl";
 import {
   Menu, MoreVertical, ChevronRight, ChevronDown, Search, ArrowUpDown, LayoutGrid, LayoutList,
-  PanelRight, Eye, EyeOff, Clipboard, MoreHorizontal, FolderOpen, Folder, RefreshCw, TrashX, Info, Plus, Upload,
+  Eye, EyeOff, Clipboard, MoreHorizontal, FolderOpen, Folder, RefreshCw, TrashX, Info, Plus, Upload,
 } from "@/components/icons";
 import { Button, TOUCH_HIT_AREA } from "@/components/ui/button";
 import { ToolbarButton, ToolbarSearch, TOOLBAR_ACTIVE } from "@/components/ui/toolbar";
@@ -14,6 +14,8 @@ import { useFoldLevel } from "@/hooks/use-fold-level";
 import { foldPath } from "@/lib/fold-path";
 import { PhoneHeaderActions } from "@/components/layout/phone-header-actions";
 import { cn } from "@/lib/cn";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoFilesHead, type KitoFilesHeadProps } from "./kito-files-head";
 import { isInternalDrag, readDraggedNames } from "@/components/files/file-item-parts";
 import { useShowFolderOnScreen } from "@/components/files-sync/files-sync-item";
 import { useFileStore } from "@/stores/file-store";
@@ -41,7 +43,9 @@ interface HeaderCreate {
   newMenu: (close: () => void) => ReactNode;
 }
 
-interface FilesHeaderProps {
+export interface FilesHeaderProps {
+  /** kitomail: the phone's head, with its own selection mode. */
+  kito?: Pick<KitoFilesHeadProps, "onSelect" | "selection" | "emptyTrash">;
   crumbs: Crumb[];
   /** Pro shell: a label between the root and the account's folders. */
   accountLabel?: string | null;
@@ -101,7 +105,11 @@ interface PathPart {
   open: () => void;
 }
 
-export function FilesHeader({
+export function FilesHeader({ kito, ...props }: FilesHeaderProps) {
+  return useKitoPhone() && kito && props.compact && !props.toolsHidden ? <KitoFilesHead {...props} emptyTrash={undefined} {...kito} /> : <BulwarkFilesHeader {...props} />;
+}
+
+function BulwarkFilesHeader({
   crumbs,
   accountLabel,
   onNavigateCrumb,
@@ -268,7 +276,7 @@ export function FilesHeader({
         ? <ContextMenuItem icon={LayoutGrid} label={t("grid_view")} onClick={() => { close(); onViewModeChange("grid"); }} />
         : <ContextMenuItem icon={LayoutList} label={t("list_view")} onClick={() => { close(); onViewModeChange("list"); }} />}
       <ContextMenuCheckItem icon={showHidden ? Eye : EyeOff} label={t("show_hidden_files")} checked={showHidden} onClick={() => { close(); onToggleShowHidden(); }} />
-      <ContextMenuItem icon={PanelRight} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />
+      <ContextMenuItem icon={Info} label={t("details")} onClick={() => { close(); onToggleDetails(); }} />
     </>
   );
 

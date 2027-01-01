@@ -1,3 +1,4 @@
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
 import { isDensity } from '@/lib/density';
 import { readTableColumns } from '@/lib/table-columns';
 import { normalizeNotificationMutes } from '@/lib/notification-mutes';
@@ -227,7 +228,7 @@ function migrateTrustedSendersBookDefault(state: Record<string, unknown>): void 
  * they explicitly picked stays off.
  */
 export function migrateUnifiedCrossAccountDefault(state: Record<string, unknown>): void {
-  if (state.unifiedCrossAccount !== false) return;
+  if (state.unifiedCrossAccount !== false || !KITOMAIL_FEATURES.unifiedAcrossAccounts) return;
   const chosen = Array.isArray(state.explicitSettings) && state.explicitSettings.includes('unifiedCrossAccount');
   if (!chosen) state.unifiedCrossAccount = true;
 }
@@ -240,7 +241,7 @@ export function migrateUnifiedCrossAccountDefault(state: Record<string, unknown>
  * and go through this too.
  */
 function migrateConfirmBulkDeleteDefault(state: Record<string, unknown>): void {
-  if (state.confirmBulkDelete !== true) return;
+  if (state.confirmBulkDelete !== true || KITOMAIL_FEATURES.bulkDeleteAsks) return;
   const chosen = Array.isArray(state.explicitSettings) && state.explicitSettings.includes('confirmBulkDelete');
   if (!chosen) state.confirmBulkDelete = false;
 }

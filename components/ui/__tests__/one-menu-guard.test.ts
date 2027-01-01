@@ -13,6 +13,7 @@ const ALLOWED: Record<string, string> = {
   'components/layout/account-switcher.tsx': 'account cards with avatars and storage, not a list of actions',
   'components/layout/mv-top-bar.tsx': "Mountain View's app launcher: a grid of apps, as Gmail has it",
   'components/email/reader-phone-actions.tsx': "the phone's More sheet, which slides in and has sub-views",
+  'components/email/kito-reader-sheet.tsx': "kitomail: the phone's More sheet of a message (Style Guide), with pages and a head of its own",
   'components/email/rich-text-editor.tsx': "the editor toolbar's pickers (font, size, colour)",
   'components/email/rich-text-toolbar.tsx': "the popover those pickers open in",
   'components/email/move-to-dialog.tsx': 'a folder list inside the Move dialog',

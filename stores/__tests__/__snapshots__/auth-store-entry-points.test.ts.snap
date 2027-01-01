@@ -65,10 +65,12 @@ exports[`add account > OAuth while another account is active 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
     "auth:isLoading",
+    "settings:off",
     "identity:identities",
     "identity:identities",
     "account:accounts",
@@ -155,10 +157,12 @@ exports[`add account > password while another account is active 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
     "auth:isLoading",
+    "settings:off",
     "identity:identities",
     "identity:identities",
     "account:accounts",
@@ -246,10 +250,12 @@ exports[`add account > token while another account is active 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
     "auth:isLoading",
+    "settings:off",
     "identity:identities",
     "identity:identities",
     "account:accounts",
@@ -328,6 +334,7 @@ exports[`restore > from the remembered slots after a reload 1`] = `
     "auth-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -392,6 +399,7 @@ exports[`restore > the legacy single-account Basic session 1`] = `
     "auth-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -457,6 +465,7 @@ exports[`restore > the legacy single-account OAuth session 1`] = `
     "auth-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -525,6 +534,7 @@ exports[`sign-in > OAuth 1`] = `
     "bulwark-offline-owners-format",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -597,6 +607,7 @@ exports[`sign-in > password 1`] = `
     "bulwark-policy-last",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -671,6 +682,7 @@ exports[`sign-in > password without remember me 1`] = `
     "bulwark-offline-owners-format",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -741,6 +753,7 @@ exports[`sign-in > server-side SSO 1`] = `
     "bulwark-offline-owners-format",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -813,6 +826,7 @@ exports[`sign-in > token 1`] = `
     "bulwark-offline-owners-format",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -928,6 +942,7 @@ exports[`sign-out > of one of two accounts 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -1061,6 +1076,7 @@ exports[`switch > to a connected account 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [
@@ -1147,6 +1163,7 @@ exports[`switch > to an account that has to be restored first 1`] = `
     "calendar-storage",
     "contact-storage",
     "identity-storage",
+    "search-history-storage",
     "settings-storage",
   ],
   "log": [

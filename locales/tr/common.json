@@ -595,7 +595,9 @@
       "previous": "Önceki sayfa",
       "next": "Sonraki sayfa",
       "position": "{more, select, yes {Sayfa {page} / {pages} veya daha fazla} other {Sayfa {page} / {pages}}}"
-    }
+    },
+    "no_more_emails": "Yüklenecek başka e-posta yok",
+    "group_by_date": "Tarihe göre grupla"
   },
   "category_tab_strip": {
     "earlier": "Önceki kategoriler",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Çöp Kutusuna taşındı",
     "moved_to": "{mailbox} klasörüne taşındı",
     "moved_count_to": "{count, plural, one {# e-posta {mailbox} klasörüne taşındı} other {# e-posta {mailbox} klasörüne taşındı}}",
-    "new_folder_title": "Yeni klasör"
+    "new_folder_title": "Yeni klasör",
+    "new_subfolder_title": "Yeni alt klasör"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# konuşma arşivlendi} other {# konuşma arşivlendi}}",
@@ -1716,7 +1719,11 @@
     "new_mail_count": "{count, plural, other {# yeni ileti}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# ileti çöp kutusuna taşındı} other {# ileti çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
-    "deleted_mixed_all": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {trash, plural, other {# çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}"
+    "deleted_mixed_all": "{forever, plural, one {# ileti kalıcı olarak silindi} other {# ileti kalıcı olarak silindi}}, {trash, plural, other {# çöp kutusuna taşındı}}, {leave, plural, other {# {folder} klasöründen kaldırıldı}}",
+    "identity_create_failed": "Kimlik oluşturulamadı: {error}",
+    "identity_delete_failed": "Kimlik silinemedi: {error}",
+    "identity_set_primary": "Birincil kimlik güncellendi",
+    "identity_update_failed": "Kimlik güncellenemedi: {error}"
   },
   "org_notice": {
     "label": "Duyuru",
@@ -1801,7 +1808,9 @@
     "hours_ago": "{count} saat önce",
     "hours_ago_plural": "{count} saat önce",
     "days_ago": "{count} gün önce",
-    "days_ago_plural": "{count} gün önce"
+    "days_ago_plural": "{count} gün önce",
+    "this_month": "Bu ay",
+    "this_week": "Bu hafta"
   },
   "language": {
     "title": "Dil",
@@ -3159,7 +3168,9 @@
       "hide_folder": "Kenar çubuğundan gizle",
       "show_folder_named": "{name} klasörünü kenar çubuğunda göster",
       "hide_folder_named": "{name} klasörünü kenar çubuğundan gizle",
-      "error_subscription": "Klasör gösterilemedi veya gizlenemedi."
+      "error_subscription": "Klasör gösterilemedi veya gizlenemedi.",
+      "confirm_delete": "\"{name}\" klasörünü silmek istediğinizden emin misiniz? Bu klasördeki e-postalar Çöp Kutusu'na taşınacak.",
+      "delete_title": "Klasör silinsin mi?"
     },
     "advanced": {
       "debug_mode": {
@@ -3566,7 +3577,9 @@
         "remove_action": "{action} kaldır",
         "more_options": "Daha fazla seçenek",
         "back": "Geri"
-      }
+      },
+      "no_rules_description": "Gelen e-postalarınızı otomatik düzenlemek için kurallar oluşturun",
+      "origin_external": "Harici"
     },
     "templates": {
       "title": "E-posta Şablonları",
@@ -4532,7 +4545,9 @@
     "mark_all_confirm": "Kişisel hesabınızdaki tüm okunmamış iletiler okundu olarak işaretlensin mi? Bu geri alınamaz.",
     "name_in": "{parent} içinde yeni klasör",
     "name_rename": "{name} için yeni ad",
-    "name_taken": "Bu adda bir klasör zaten var."
+    "name_taken": "Bu adda bir klasör zaten var.",
+    "prompt_new_subfolder": "Yeni alt klasör için bir ad girin.",
+    "prompt_rename": "Bu klasör için yeni bir ad girin."
   },
   "mail_p2_folders": {
     "all_folders": "Tüm klasörler",
@@ -4650,12 +4665,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Geçersiz e-postalar: {emails}"
+      "invalid_emails": "Geçersiz e-postalar: {emails}",
+      "unknown_error": "Bilinmeyen hata"
     },
     "form": {
       "email_label": "E-posta Adresi",
       "email_placeholder": "sizin.adresiniz@example.com",
-      "cancel": "İptal"
+      "cancel": "İptal",
+      "bcc_label": "Otomatik GGK (isteğe bağlı)",
+      "bcc_placeholder": "arsiv@example.com",
+      "creating": "Oluşturuluyor...",
+      "email_immutable": "E-posta adresi oluşturulduktan sonra değiştirilemez",
+      "reply_to_label": "Yanıt Adresi (isteğe bağlı)",
+      "reply_to_placeholder": "baska@example.com",
+      "save": "Kimliği Kaydet",
+      "updating": "Güncelleniyor..."
     },
     "sub_address": {
       "button_tooltip": "Alt adres kullan",
@@ -4674,7 +4698,17 @@
     },
     "badge": {
       "sub_address_tag": "Alt adres kullanılarak gönderildi: {tag}"
-    }
+    },
+    "cannot_delete": "Bu kimlik silinemez",
+    "delete_button": "Sil",
+    "delete_confirm": "Bu kimlik silinsin mi? Bu geri alınamaz.",
+    "display": {
+      "bcc": "GGK:",
+      "reply_to": "Yanıt Adresi:",
+      "signature": "İmza:"
+    },
+    "primary_identity": "Birincil",
+    "set_as_primary": "Birincil olarak ayarla"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Gönderirken eklenir",
@@ -4912,7 +4946,8 @@
       "move_to": "Taşı…",
       "move_title": "Adres defterine taşı",
       "move_here": "Buraya taşı",
-      "confirm_delete_count": "\"{name}\" ve {count, plural, one {içindeki kişi} other {içindeki # kişinin tümü}} silinsin mi?"
+      "confirm_delete_count": "\"{name}\" ve {count, plural, one {içindeki kişi} other {içindeki # kişinin tümü}} silinsin mi?",
+      "create_confirm": "Oluştur"
     },
     "detail": {
       "emails": "E-posta Adresleri",
@@ -5099,7 +5134,13 @@
       "online_service_url": "Adres",
       "anniversary_date": "Tarih",
       "anniversary_kind": "Vesile",
-      "personal_info_kind": "Tür"
+      "personal_info_kind": "Tür",
+      "discard_title": "Değişiklikler atılsın mı?",
+      "discard_message": "Değişiklikleriniz kaydedilmedi.",
+      "discard": "Değişiklikleri at",
+      "keep_editing": "Düzenlemeye devam et",
+      "addresses": "Adresler",
+      "section_address_book": "Adres Defteri"
     },
     "groups": {
       "create": "Yeni Grup",
@@ -5125,7 +5166,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Bu grupta e-posta adresi olan üye yok.",
-      "contacts_kept": "İçindeki kişiler korunur."
+      "contacts_kept": "İçindeki kişiler korunur.",
+      "delete_message": "Grup silinecek. İçindeki kişiler korunur."
     },
     "import": {
       "title": "Kişileri İçe Aktar",
@@ -5163,7 +5205,8 @@
       "adding_contacts": "{count, plural, one {1 kişi} other {# kişi}} ekleniyor",
       "moving_contacts": "{count, plural, one {1 kişi} other {# kişi}} taşınıyor",
       "added_to_group": "Kişiler gruba eklendi",
-      "clear": "Seçimi temizle"
+      "clear": "Seçimi temizle",
+      "delete": "Sil"
     },
     "toast": {
       "created": "Kişi oluşturuldu",
@@ -5224,7 +5267,8 @@
     },
     "open_categories": "Kategorileri aç",
     "row_actions": "{name} için işlemler",
-    "category_taken": "Bu adda bir kategori zaten var."
+    "category_taken": "Bu adda bir kategori zaten var.",
+    "delete_details_message": "E-posta adresleri, telefon numaraları, notlar ve diğer tüm bilgiler silinecek. Bu işlem geri alınamaz."
   },
   "ux_pim_contact": {
     "context_private": "Ev",
@@ -5367,7 +5411,8 @@
       "expand": "Genişlet",
       "restore_size": "Eski boyuta döndür",
       "find_a_time": "Zaman bul",
-      "description_example": "Gündem, bağlantılar, notlar"
+      "description_example": "Gündem, bağlantılar, notlar",
+      "all_day_event": "Tüm gün etkinliği"
     },
     "participants": {
       "availability": {
@@ -5405,7 +5450,8 @@
       "limit_warning": "Organizatör dahil {max, plural, one {# katılımcıdan} other {# katılımcıdan}} fazla: sunucu bu etkinliği kaydetmeyi reddedebilir. Bir yönetici bu sınırı yükseltebilir.",
       "count": "{count, plural, one {# katılımcı} other {# katılımcı}}",
       "optional": "İsteğe bağlı",
-      "optional_role": "isteğe bağlı"
+      "optional_role": "isteğe bağlı",
+      "respond_below": "Aşağıdaki düğmeleri kullanarak yanıt verin"
     },
     "recurrence": {
       "title": "Yineleme",
@@ -5489,7 +5535,11 @@
       "delete_all_tasks": "Tüm görevleri sil"
     },
     "discard": {
-      "done": "Değişiklikler atıldı"
+      "done": "Değişiklikler atıldı",
+      "title": "Değişiklikler atılsın mı?",
+      "message": "Değişiklikleriniz kaydedilmedi.",
+      "keep": "Düzenlemeye devam et",
+      "confirm": "Değişiklikleri at"
     },
     "delete_dialog": {
       "event_title": "Etkinlik silinsin mi?",
@@ -5498,7 +5548,8 @@
       "task_message": "\"{title}\" silinecek. Bu işlem geri alınamaz.",
       "subscription_title": "Takvim aboneliği iptal edilsin mi?",
       "confirm": "Sil",
-      "others_cancellation": "Buradan davet edilen herkese iptal bildirimi gider."
+      "others_cancellation": "Buradan davet edilen herkese iptal bildirimi gider.",
+      "task_title": "Görev silinsin mi?"
     },
     "attachments": {
       "title": "Ekler",
@@ -5592,7 +5643,8 @@
       "show_birthday_calendar": "Kişi doğum günü takvimi",
       "show_birthday_calendar_desc": "Kişilerinizdeki doğum günlerini gösteren sanal takvim göster",
       "birthday_address_books": "Doğum günü adres defterleri",
-      "birthday_address_books_desc": "Doğum günü takviminde hangi adres defterlerinin doğum günlerini göstereceğini seçin"
+      "birthday_address_books_desc": "Doğum günü takviminde hangi adres defterlerinin doğum günlerini göstereceğini seçin",
+      "default_reminder": "Varsayılan hatırlatıcı"
     },
     "days": {
       "monday": "Pazartesi",
@@ -5961,7 +6013,8 @@
     "caldav_title": "Diğer uygulamalar için adres (CalDAV)",
     "caldav_hint": "Takvimlerinizi eşitlemek için bu adresi Thunderbird, Apple Takvim veya DAVx⁵ içine ekleyin.",
     "caldav_shared_by": "Paylaşan: {name}",
-    "freebusy_description": "Paylaştığınız kişiler ne zaman meşgul olduğunuzu görür, etkinliklerinizi görmez. Zaman bul bunu kullanır."
+    "freebusy_description": "Paylaştığınız kişiler ne zaman meşgul olduğunuzu görür, etkinliklerinizi görmez. Zaman bul bunu kullanır.",
+    "rename_confirm": "Yeniden adlandır"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6663,7 +6716,10 @@
     "fit_width": "Genişliğe sığdır",
     "pdf_password": "Bu PDF bir parolayla korunuyor.",
     "pdf_damaged": "Bu PDF bozuk ve gösterilemiyor.",
-    "always_open_account": "Her zaman bu hesabı aç"
+    "always_open_account": "Her zaman bu hesabı aç",
+    "rename_title": "Yeniden Adlandır",
+    "sidebar_hint": "Klasörleri favorilere ekleyin ve dosyaları açın, burada bulabilirsiniz.",
+    "selection_actions": "Seçili ögeler için işlemler"
   },
   "ux_pim_files": {
     "conflict_title": "{name} zaten var.",
@@ -8465,7 +8521,13 @@
       "added": "Adres eklendi.",
       "saved": "Adres kaydedildi.",
       "deleted": "Adres silindi.",
-      "delete_title": "Bu adres silinsin mi?"
+      "delete_title": "Bu adres silinsin mi?",
+      "count": "{count, plural, =0 {Henüz adres yok} one {# adres} other {# adres}}",
+      "edit": "Adresi düzenle",
+      "modal_title": "E-posta adresleriniz",
+      "offer_new_mail": "Yeni postalar için sun. Kapalı: yalnızca bu adrese gönderilen postaları yanıtlamak için.",
+      "offer_new_mail_named": "{address} adresini yeni postalar için sun",
+      "label": "Adresleriniz"
     },
     "signatures": {
       "title": "İmzalar",
@@ -8477,7 +8539,9 @@
       "same_as": "{address} ile aynı",
       "shared_note": "{address} adresinin imzasını kullanır. Orada düzenleyin.",
       "embed_images_label": "Gönderilen iletilere görselleri göm",
-      "embed_images_hint": "İmzanın https görselleri indirilir ve web postasından gönderilen her iletiye eklenir; böylece alıcı harici içeriği engellese bile görünür."
+      "embed_images_hint": "İmzanın https görselleri indirilir ve web postasından gönderilen her iletiye eklenir; böylece alıcı harici içeriği engellese bile görünür.",
+      "description": "Yazdığınız iletilerin sonuna eklenir. Her adresin kendi imzası vardır ya da başka bir adresin imzasını kullanır.",
+      "no_addresses": "Henüz gönderebileceğiniz bir adres yok."
     },
     "search": {
       "addresses": "kimlik kimlikler takma ad gönderen gönderen adresi kimden adresi identity alias sender",
@@ -12179,5 +12243,12 @@
     "label": "Bu sunucunun erişimi",
     "revoke": "Geri al",
     "revoked": "İzin geri alındı"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

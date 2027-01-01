@@ -595,7 +595,9 @@
       "previous": "Vorige pagina",
       "next": "Volgende pagina",
       "position": "{more, select, yes {Pagina {page} van {pages} of meer} other {Pagina {page} van {pages}}}"
-    }
+    },
+    "no_more_emails": "Geen e-mails meer om te laden",
+    "group_by_date": "Groeperen op datum"
   },
   "category_tab_strip": {
     "earlier": "Vorige categorieën",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Naar de prullenbak verplaatst",
     "moved_to": "Verplaatst naar {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail verplaatst naar {mailbox}} other {# e-mails verplaatst naar {mailbox}}}",
-    "new_folder_title": "Nieuwe map"
+    "new_folder_title": "Nieuwe map",
+    "new_subfolder_title": "Nieuwe submap"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# gesprek gearchiveerd} other {# gesprekken gearchiveerd}}",
@@ -1715,7 +1718,11 @@
     "new_mail_count": "{count, plural, one {# nieuw bericht} other {# nieuwe berichten}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# bericht definitief verwijderd} other {# berichten definitief verwijderd}}, {leave, plural, other {# uit {folder} gehaald}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# bericht naar de prullenbak} other {# berichten naar de prullenbak}}, {leave, plural, other {# uit {folder} gehaald}}",
-    "deleted_mixed_all": "{forever, plural, one {# bericht definitief verwijderd} other {# berichten definitief verwijderd}}, {trash, plural, other {# naar de prullenbak}}, {leave, plural, other {# uit {folder} gehaald}}"
+    "deleted_mixed_all": "{forever, plural, one {# bericht definitief verwijderd} other {# berichten definitief verwijderd}}, {trash, plural, other {# naar de prullenbak}}, {leave, plural, other {# uit {folder} gehaald}}",
+    "identity_create_failed": "Kan identiteit niet aanmaken: {error}",
+    "identity_delete_failed": "Kan identiteit niet verwijderen: {error}",
+    "identity_set_primary": "Primaire identiteit bijgewerkt",
+    "identity_update_failed": "Kan identiteit niet bijwerken: {error}"
   },
   "org_notice": {
     "label": "Mededeling",
@@ -1800,7 +1807,9 @@
     "hours_ago": "{count} uur geleden",
     "hours_ago_plural": "{count} uur geleden",
     "days_ago": "{count} dag geleden",
-    "days_ago_plural": "{count} dagen geleden"
+    "days_ago_plural": "{count} dagen geleden",
+    "this_month": "Deze maand",
+    "this_week": "Deze week"
   },
   "language": {
     "title": "Taal",
@@ -3158,7 +3167,9 @@
       "hide_folder": "Verbergen in zijbalk",
       "show_folder_named": "{name} tonen in de zijbalk",
       "hide_folder_named": "{name} verbergen in de zijbalk",
-      "error_subscription": "De map kon niet worden getoond of verborgen."
+      "error_subscription": "De map kon niet worden getoond of verborgen.",
+      "confirm_delete": "Weet u zeker dat u \"{name}\" wilt verwijderen? E-mails in deze map worden naar de Prullenbak verplaatst.",
+      "delete_title": "Map verwijderen?"
     },
     "advanced": {
       "debug_mode": {
@@ -3565,7 +3576,9 @@
         "remove_action": "{action} verwijderen",
         "more_options": "Meer opties",
         "back": "Terug"
-      }
+      },
+      "no_rules_description": "Maak regels om uw inkomende e-mails automatisch te organiseren",
+      "origin_external": "Extern"
     },
     "templates": {
       "title": "E-mailsjablonen",
@@ -4531,7 +4544,9 @@
     "mark_all_confirm": "Alle ongelezen berichten in uw persoonlijke account als gelezen markeren? Dit kan niet ongedaan worden.",
     "name_in": "Nieuwe map in {parent}",
     "name_rename": "Nieuwe naam voor {name}",
-    "name_taken": "Er is al een map met deze naam."
+    "name_taken": "Er is al een map met deze naam.",
+    "prompt_new_subfolder": "Voer een naam in voor de nieuwe submap.",
+    "prompt_rename": "Voer een nieuwe naam in voor deze map."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mappen",
@@ -4649,12 +4664,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ongeldige e-mails: {emails}"
+      "invalid_emails": "Ongeldige e-mails: {emails}",
+      "unknown_error": "Onbekende fout"
     },
     "form": {
       "email_label": "E-mailadres",
       "email_placeholder": "jouw.email@voorbeeld.nl",
-      "cancel": "Annuleren"
+      "cancel": "Annuleren",
+      "bcc_label": "Automatische BCC (optioneel)",
+      "bcc_placeholder": "archief@email.nl",
+      "creating": "Aanmaken...",
+      "email_immutable": "E-mailadres kan niet worden gewijzigd na aanmaak",
+      "reply_to_label": "Antwoord naar (optioneel)",
+      "reply_to_placeholder": "ander@email.nl",
+      "save": "Identiteit opslaan",
+      "updating": "Bijwerken..."
     },
     "sub_address": {
       "button_tooltip": "Sub-adres gebruiken",
@@ -4673,7 +4697,17 @@
     },
     "badge": {
       "sub_address_tag": "Verzonden met sub-adres: {tag}"
-    }
+    },
+    "cannot_delete": "Deze identiteit kan niet worden verwijderd",
+    "delete_button": "Verwijderen",
+    "delete_confirm": "Deze identiteit verwijderen? Dit kan niet ongedaan worden gemaakt.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Antwoord naar:",
+      "signature": "Handtekening:"
+    },
+    "primary_identity": "Primair",
+    "set_as_primary": "Instellen als primair"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Wordt bij verzenden toegevoegd",
@@ -4911,7 +4945,8 @@
       "move_to": "Verplaatsen naar…",
       "move_title": "Naar adresboek verplaatsen",
       "move_here": "Hierheen verplaatsen",
-      "confirm_delete_count": "‘{name}’ en {count, plural, one {het contact erin} other {alle # contacten erin}} verwijderen?"
+      "confirm_delete_count": "‘{name}’ en {count, plural, one {het contact erin} other {alle # contacten erin}} verwijderen?",
+      "create_confirm": "Aanmaken"
     },
     "detail": {
       "emails": "E-mailadressen",
@@ -5098,7 +5133,13 @@
       "online_service_url": "Adres",
       "anniversary_date": "Datum",
       "anniversary_kind": "Gelegenheid",
-      "personal_info_kind": "Soort"
+      "personal_info_kind": "Soort",
+      "discard_title": "Wijzigingen verwerpen?",
+      "discard_message": "Je wijzigingen zijn niet opgeslagen.",
+      "discard": "Verwerpen",
+      "keep_editing": "Doorgaan met bewerken",
+      "addresses": "Adressen",
+      "section_address_book": "Adresboek"
     },
     "groups": {
       "create": "Nieuwe groep",
@@ -5124,7 +5165,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Deze groep heeft geen leden met een e-mailadres.",
-      "contacts_kept": "De contacten erin blijven bewaard."
+      "contacts_kept": "De contacten erin blijven bewaard.",
+      "delete_message": "De groep wordt verwijderd. De contacten erin blijven bewaard."
     },
     "import": {
       "title": "Contacten importeren",
@@ -5162,7 +5204,8 @@
       "adding_contacts": "{count, plural, one {1 contact} other {# contacten}} toevoegen",
       "moving_contacts": "{count, plural, one {1 contact} other {# contacten}} verplaatsen",
       "added_to_group": "Contacten aan groep toegevoegd",
-      "clear": "Selectie wissen"
+      "clear": "Selectie wissen",
+      "delete": "Verwijderen"
     },
     "toast": {
       "created": "Contact aangemaakt",
@@ -5223,7 +5266,8 @@
     },
     "open_categories": "Categorieën openen",
     "row_actions": "Acties voor {name}",
-    "category_taken": "Er is al een categorie met deze naam."
+    "category_taken": "Er is al een categorie met deze naam.",
+    "delete_details_message": "E-mailadressen, telefoonnummers, notities en alle andere gegevens worden verwijderd. Dit kan niet ongedaan worden gemaakt."
   },
   "ux_pim_contact": {
     "context_private": "Thuis",
@@ -5366,7 +5410,8 @@
       "expand": "Vergroten",
       "restore_size": "Oorspronkelijke grootte",
       "find_a_time": "Tijd zoeken",
-      "description_example": "Agenda, links, notities"
+      "description_example": "Agenda, links, notities",
+      "all_day_event": "Hele dag evenement"
     },
     "participants": {
       "availability": {
@@ -5404,7 +5449,8 @@
       "limit_warning": "Meer dan {max, plural, one {# deelnemer} other {# deelnemers}}, de organisator meegeteld: de server kan weigeren dit evenement op te slaan. Een beheerder kan de limiet verhogen.",
       "count": "{count, plural, one {# deelnemer} other {# deelnemers}}",
       "optional": "Optioneel",
-      "optional_role": "optioneel"
+      "optional_role": "optioneel",
+      "respond_below": "Reageer met de knoppen hieronder"
     },
     "recurrence": {
       "title": "Herhaling",
@@ -5488,7 +5534,11 @@
       "delete_all_tasks": "Alle taken verwijderen"
     },
     "discard": {
-      "done": "Wijzigingen verworpen"
+      "done": "Wijzigingen verworpen",
+      "title": "Wijzigingen verwerpen?",
+      "message": "Je wijzigingen zijn niet opgeslagen.",
+      "keep": "Doorgaan met bewerken",
+      "confirm": "Verwerpen"
     },
     "delete_dialog": {
       "event_title": "Afspraak verwijderen?",
@@ -5497,7 +5547,8 @@
       "task_message": "\"{title}\" wordt verwijderd. Dit kan niet ongedaan worden gemaakt.",
       "subscription_title": "Afmelden voor agenda?",
       "confirm": "Verwijderen",
-      "others_cancellation": "Iedereen die van hieruit is uitgenodigd, krijgt een annulering."
+      "others_cancellation": "Iedereen die van hieruit is uitgenodigd, krijgt een annulering.",
+      "task_title": "Taak verwijderen?"
     },
     "attachments": {
       "title": "Bijlagen",
@@ -5591,7 +5642,8 @@
       "show_birthday_calendar": "Verjaardagskalender",
       "show_birthday_calendar_desc": "Toon een virtuele kalender met verjaardagen van je contacten",
       "birthday_address_books": "Adresboeken voor verjaardagen",
-      "birthday_address_books_desc": "Kies welke adresboeken verjaardagen tonen in de verjaardagskalender"
+      "birthday_address_books_desc": "Kies welke adresboeken verjaardagen tonen in de verjaardagskalender",
+      "default_reminder": "Standaardherinnering"
     },
     "days": {
       "monday": "Maandag",
@@ -5960,7 +6012,8 @@
     "caldav_title": "Adres voor andere apps (CalDAV)",
     "caldav_hint": "Voeg dit adres toe in Thunderbird, Apple Agenda of DAVx⁵ om je agenda’s te synchroniseren.",
     "caldav_shared_by": "Gedeeld door {name}:",
-    "freebusy_description": "Wie je deelt, ziet wanneer je bezet bent, niet wat je afspraken zijn. ‘Tijd zoeken’ gebruikt dit."
+    "freebusy_description": "Wie je deelt, ziet wanneer je bezet bent, niet wat je afspraken zijn. ‘Tijd zoeken’ gebruikt dit.",
+    "rename_confirm": "Naam wijzigen"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Lijst",
@@ -6297,7 +6350,10 @@
     "fit_width": "Breedte passend maken",
     "pdf_password": "Deze pdf is beveiligd met een wachtwoord.",
     "pdf_damaged": "Deze pdf is beschadigd en kan niet worden getoond.",
-    "always_open_account": "Dit account altijd openen"
+    "always_open_account": "Dit account altijd openen",
+    "rename_title": "Hernoemen",
+    "sidebar_hint": "Geef mappen een ster en open bestanden om ze hier terug te vinden.",
+    "selection_actions": "Acties voor geselecteerde items"
   },
   "ux_pim_files": {
     "conflict_title": "{name} bestaat al.",
@@ -8464,7 +8520,13 @@
       "added": "Adres toegevoegd.",
       "saved": "Adres opgeslagen.",
       "deleted": "Adres verwijderd.",
-      "delete_title": "Dit adres verwijderen?"
+      "delete_title": "Dit adres verwijderen?",
+      "count": "{count, plural, =0 {Nog geen adressen} one {# adres} other {# adressen}}",
+      "edit": "Adres bewerken",
+      "modal_title": "Uw e-mailadressen",
+      "offer_new_mail": "Aanbieden voor nieuwe mail. Uit: alleen om te antwoorden op mail aan dit adres.",
+      "offer_new_mail_named": "{address} aanbieden voor nieuwe mail",
+      "label": "Uw adressen"
     },
     "signatures": {
       "title": "Handtekeningen",
@@ -8476,7 +8538,9 @@
       "same_as": "Dezelfde als {address}",
       "shared_note": "Gebruikt de handtekening van {address}. Bewerk die daar.",
       "embed_images_label": "Afbeeldingen insluiten in verzonden berichten",
-      "embed_images_hint": "De https-afbeeldingen van de handtekening worden gedownload en bij elk bericht uit de webmail gevoegd, zodat ze ook zichtbaar zijn als de ontvanger externe inhoud blokkeert."
+      "embed_images_hint": "De https-afbeeldingen van de handtekening worden gedownload en bij elk bericht uit de webmail gevoegd, zodat ze ook zichtbaar zijn als de ontvanger externe inhoud blokkeert.",
+      "description": "Komt onder de berichten die u schrijft. Elk adres heeft een eigen handtekening of gebruikt die van een ander adres.",
+      "no_addresses": "Er is nog geen adres om vanaf te verzenden."
     },
     "search": {
       "addresses": "identiteit identiteiten alias afzender afzenderadres van-adres identity sender",
@@ -12178,5 +12242,12 @@
     "label": "Toegang voor deze server",
     "revoke": "Intrekken",
     "revoked": "Toestemming ingetrokken"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

@@ -2,10 +2,12 @@
 
 import { Suspense } from "react";
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { LoginSkeleton } from "@/components/boot-skeleton/login-skeleton";
 import { LoginFrame } from "@/components/auth/login-frame";
 import { AlertCircle, Loader2, LogIn } from "@/components/icons";
 import { cn } from "@/lib/cn";
+import { buildSettingsPath } from "@/lib/deep-links";
 import { Button } from "@/components/ui/button";
 import { WebAppCodeEntry } from "@/components/auth/web-app-code-entry";
 import { cancelLiteLogin } from "@/lib/auth/lite-tokens";
@@ -32,6 +34,10 @@ function LoginPageContent() {
   const page = useLoginPage();
   const cancelOffered = useLoginCancelOffered();
   const { allowCustomJmapEndpoint, appName, autoSsoTriggered, configError, configLoading, customServerMode, demoMode, desktopTarget, devMode, hasLogoSize, hydrating, isAddAccountMode, isDesktopHandoff, isLoading, loginLogoDarkUrl, loginLogoLightUrl, loginLogoStyle, loginShowHeading, loginShowSubtitle, mobileState, oauthOnly, orgLinkOffered, passwordFallbackMode, pendingHandoff, resolvedTheme, router, serverUrl, setHandoffError, setPendingHandoff, setWebAppPending, t, tCommonP3, tP3, webAppPending } = page;
+  // kitomail: "Add account" from Settings › Account: Cancel goes back to that page. Only this
+  // one fixed target, never a path taken from the address.
+  const fromSettings = useSearchParams().get("return") === "settings";
+  const addAccountCancelPath = isAddAccountMode && fromSettings ? buildSettingsPath("account") : "/";
   if (configLoading || hydrating) {
     return <LoginSkeleton label={t("loading")} />;
   }
@@ -220,7 +226,7 @@ function LoginPageContent() {
                 data-testid="login-cancel"
                 onClick={() => {
                   cancelLiteLogin();
-                  if (isAddAccountMode) router.push('/');
+                  if (isAddAccountMode) router.push(addAccountCancelPath as never);
                 }}
               >
                 {t("cancel")}

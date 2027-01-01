@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Folder } from "@/components/icons";
 import { InlineNameField } from "@/components/ui/inline-name-field";
 import { PromptDialog } from "@/components/ui/prompt-dialog";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import type { Mailbox } from "@/lib/jmap/types";
 import { localizeMailboxName } from "@/lib/mailbox-label";
 import { toast } from "@/stores/toast-store";
@@ -25,6 +26,8 @@ export interface FolderNaming {
   /** Resolves with why it couldn't be saved, or null. */
   onSave: (name: string) => Promise<string | null>;
   onClose: () => void;
+  /** kitomail: the phone's name sheet (components/ui/inline-name-field.tsx). */
+  sheet: { title: string; message: string; confirmText: string };
   /** Whether the folder list shows the field (FolderNameFallback). */
   placed: { current: boolean };
 }
@@ -94,6 +97,7 @@ export function FolderNameField({ naming, depth, icon }: { naming: FolderNaming;
           ?? buttons.find((el) => !el.closest('[data-other-login]'));
       } : undefined}
       testId="folder-name-field"
+      sheet={naming.sheet}
     />
   );
 }
@@ -107,6 +111,7 @@ export function newRootFolderField(naming: FolderNaming | null, accountId?: stri
 /** Asks for the name in a dialog where the folder list isn't on screen: a folder's own tab, a list without the folder. */
 export function FolderNameFallback({ naming }: { naming: FolderNaming }) {
   const t = useTranslations("mailbox_context_menu");
+  const kitoPhone = useKitoPhone();
   const [unplaced, setUnplaced] = useState(false);
   const { request, placed } = naming;
   useEffect(() => {
@@ -121,7 +126,8 @@ export function FolderNameFallback({ naming }: { naming: FolderNaming }) {
   return (
     <PromptDialog
       isOpen
-      title={naming.label}
+      title={kitoPhone ? naming.sheet.title : naming.label}
+      message={kitoPhone ? naming.sheet.message : undefined}
       placeholder={naming.placeholder}
       defaultValue={request.kind === "rename" ? request.name : ""}
       confirmText={t(rename ? "rename_confirm" : "create")}

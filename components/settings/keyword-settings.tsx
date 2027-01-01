@@ -39,6 +39,7 @@ import { formatKeyword } from "@/lib/keyword-format";
 import { TagBadge } from "@/components/email/tag-badge";
 import { isHexTagColor, parseHexColor } from "@/lib/tag-hex-color";
 import { moveItem } from "@/lib/move-item";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 /**
  * Lighter, base and darker shade of each hue, one row per shade. With
@@ -718,7 +719,8 @@ export function KeywordSettings() {
 
   return (
     <SettingsSection id="tags" title={t("title")} description={t("description")}>
-      {!nestingHidden && (
+      {/* kitomail (09.12.2026): no nested tags, no A–Z, no search for unknown tags. */}
+      {!nestingHidden && !KITOMAIL_FEATURES.fewSettings && (
       <SettingItem label={t("nesting.label")} description={t("nesting.description")} locked={nestingLocked}>
         <ToggleSwitch
           checked={nestedTags}
@@ -790,7 +792,7 @@ export function KeywordSettings() {
               <Plus className="w-4 h-4 me-1.5" />
               {t("add_keyword")}
             </Button>
-            {emailKeywords.length > 1 && (
+            {emailKeywords.length > 1 && !KITOMAIL_FEATURES.fewSettings && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -806,9 +808,11 @@ export function KeywordSettings() {
         )}
       </div>
 
+      {!KITOMAIL_FEATURES.fewSettings && (
       <AdvancedOnly>
         <UnrecognizedKeywords />
       </AdvancedOnly>
+      )}
     </SettingsSection>
   );
 }

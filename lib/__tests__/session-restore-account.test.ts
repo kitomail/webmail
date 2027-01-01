@@ -219,22 +219,24 @@ describe('restoring a remembered token sign-in that claimed a bare name', () => 
     expect(asked).not.toHaveBeenCalled();
   });
 
-  it('files settings under the account while the context from before the fix names the bare one', async () => {
-    // As the restore wrote it before: a context without the account.
+  it('saves for the account behind the token even when the context names only the bare login', async () => {
+    // As the restore wrote it before: a context without the account. kitomail: the
+    // mail server names the account, so nothing is ever kept under the bare name.
     await signIn('AT-A');
     const { setStalwartAuthContextInStore } = await import('@/lib/stalwart/auth-context');
     const store = await (await import('next/headers')).cookies();
     setStalwartAuthContextInStore(store as never, 0, { serverUrl: SERVER, username: 'john', authHeader: 'Bearer AT-A' });
-    expect((await saveSettings('OF-JOHN-AT-A')).status).toBe(200);
+    expect((await saveSettings('SAVED-BY-A')).status).toBe(200);
 
     await signIn('AT-B');
     expect((await restore()).status).toBe(200);
-    expect((await loadSettings()).text).not.toContain('OF-JOHN-AT-A');
+    expect((await loadSettings()).text).not.toContain('SAVED-BY-A');
 
     await rememberedFromBefore('AT-A');
     expect((await restore()).status).toBe(200);
+    expect((await loadSettings()).text).not.toContain('SAVED-BY-A');
     await storeContext('AT-A');
-    expect((await loadSettings()).text).toContain('OF-JOHN-AT-A');
+    expect((await loadSettings()).text).toContain('SAVED-BY-A');
   });
 
   it('gives the service worker nothing for such a session while the slot has no context', async () => {

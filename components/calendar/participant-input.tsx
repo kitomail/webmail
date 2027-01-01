@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, forwardRef, useImperativeHandle } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { X, UsersGroup, Loader2 } from "@/components/icons";
+import { X, Loader2, Users } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { looksLikeEmailAddress } from "@/lib/validation";
 import { isComposingKey } from "@/lib/composing-key";
@@ -43,13 +43,15 @@ interface ParticipantInputProps {
   /** What is typed in the field and not added yet, for a form that keeps it. */
   text?: string;
   onTextChange?: (text: string) => void;
+  /** kitomail: the phone form shows only the field's name (Style Guide, Formular-Blatt). */
+  placeholder?: string;
 }
 
 export interface ParticipantInputHandle {
   flush: () => Participant | null;
 }
 
-export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id, statusOf, text, onTextChange }, ref) {
+export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantInputProps>(function ParticipantInput({ participants, onAdd, onRemove, onToggleOptional, disabled, id, statusOf, text, onTextChange, placeholder }, ref) {
   const t = useTranslations("calendar.participants");
   const tContacts = useTranslations("contacts");
   const [ownText, setOwnText] = useState("");
@@ -192,7 +194,7 @@ export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantIn
           onKeyDown={handleKeyDown}
           onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
           onBlur={handleBlur}
-          placeholder={t("email_placeholder")}
+          placeholder={placeholder ?? t("email_placeholder")}
           disabled={disabled}
           role="combobox"
           aria-expanded={showSuggestions}
@@ -221,7 +223,7 @@ export const ParticipantInput = forwardRef<ParticipantInputHandle, ParticipantIn
               >
                 {s.group ? (
                   <span title={tContacts("directory.type.group")} className="shrink-0 w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
-                    <UsersGroup className="w-4 h-4 text-primary" aria-hidden />
+                    <Users className="w-4 h-4 text-primary" aria-hidden />
                   </span>
                 ) : (
                   <Avatar name={s.name} email={s.email} size="sm" className="shrink-0 w-7 h-7 text-3xs" />

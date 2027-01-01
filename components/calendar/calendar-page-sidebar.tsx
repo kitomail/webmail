@@ -14,9 +14,12 @@ import { sharedCalendarColorKey } from "@/lib/shared-calendar-colors";
 import type { CalendarPage } from "@/components/calendar/use-calendar-page";
 import { shownErrorText } from "@/lib/error-message";
 import { CalendarPartlyClearedError } from "@/stores/calendar/event-removal";
+import { KitoDrawerFoot, KitoDrawerHead } from "@/components/layout/kito-drawer-head";
+import { buildSettingsPath } from "@/lib/deep-links";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 export function CalendarPageSidebar({ page }: { page: CalendarPage }) {
-  const { tasksSurface, appName, canSubscribe, isNarrow, narrowSidebarOpen, setNarrowSidebarOpen, closeNarrowSidebar, client } = page.shell;
+  const { tasksSurface, appName, t, router, isEmbedded, mvShell, canSubscribe, isNarrow, narrowSidebarOpen, setNarrowSidebarOpen, closeNarrowSidebar, client } = page.shell;
   const { events, selectedDate, updateCalendar, removeCalendar, clearCalendarEvents,
     showWeekNumbers, updateSetting, setSharedCalendarColor, removeSharedCalendarColor,
     taskStore } = page.data;
@@ -31,17 +34,16 @@ export function CalendarPageSidebar({ page }: { page: CalendarPage }) {
   const { handlePendingRespond, handlePendingOpen } = page.actions;
   const { shownCalendarIds, toggleShownCalendar, allCalendars, hiddenTaskListIds } = page.visible;
   const placeMenu = useCalendarPlaceMenu(page, "sidebar");
+  // kitomail (r6p): the phone's drawer, at the window's edge (not in a Pro pane or Mountain View's card).
+  const kitoDrawer = isNarrow && !isEmbedded && !mvShell;
+  const createFromSidebar = () => { setNarrowSidebarOpen(false); openCreateForView(); };
   // The sidebar's content: beside the views on the full desktop, a drawer below it.
-  return (
-    <>
-      <CalendarSidebarHeader
-        onCreateEvent={() => { setNarrowSidebarOpen(false); openCreateForView(); }}
-        createLabel={createLabel}
-        tourTarget={!isNarrow}
-        title={tasksSurface ? appName : undefined}
-        onClose={isNarrow ? closeNarrowSidebar : undefined}
-      />
-      <div className={cn("flex-1 overflow-y-auto overflow-x-hidden pb-1", tasksSurface ? "pt-1" : "pt-2")} {...placeMenu.area}>
+  const body = (
+      <div
+        className={cn("flex-1 overflow-y-auto overflow-x-hidden", kitoDrawer ? (tasksSurface ? "py-1" : "py-3") : cn("pb-1", tasksSurface ? "pt-1" : "pt-2"))}
+        data-kito-drawer-body={kitoDrawer ? "" : undefined}
+        {...(kitoDrawer ? {} : placeMenu.area)}
+      >
       {tasksSurface ? (
         <TasksSidebarFilters
           tasks={taskStore.tasks}
@@ -50,7 +52,7 @@ export function CalendarPageSidebar({ page }: { page: CalendarPage }) {
           onFilterChange={(filter) => { setNarrowSidebarOpen(false); taskStore.setFilter(filter); }}
         />
       ) : (
-      <div className="px-2 pb-1">
+      <div className={kitoDrawer ? "px-3" : "px-2 pb-1"}>
       <MiniCalendar
         selectedDate={selectedDate}
         displayMonth={miniMonth}
@@ -98,7 +100,7 @@ export function CalendarPageSidebar({ page }: { page: CalendarPage }) {
           // auto-assign effect (so it never reverts to a collision).
           removeSharedCalendarColor(sharedCalendarColorKey(cal));
         }}
-        onShareCalendar={client ? (cal) => setSharingCalendarId(cal.id) : undefined}
+        onShareCalendar={KITOMAIL_FEATURES.sharing && client ? (cal) => setSharingCalendarId(cal.id) : undefined}
         onCreateEvent={(cal: Calendar) => {
           setDefaultCalendarIdForCreate(cal.id);
           openCreateModal();
@@ -127,6 +129,35 @@ export function CalendarPageSidebar({ page }: { page: CalendarPage }) {
         multiAccountMode={multiAccountEnabled && accountClients.length > 1}
       />
       </div>
+  );
+  // kitomail (r6p, 20.12.2026): on the phone the drawer is built like Mail's - the same head
+  // (logo, X; under the logo the app's name as the old head had it - only Mail shows the user's name, r6q) with + for a new event or task beside the X (variant B), the
+  // calendar's own content under it, and the build in the foot. data-kito-drawer gives it Mail's
+  // look in kitomail.css; what the content does stays Bulwark's.
+  if (kitoDrawer) {
+    return (
+      <div data-kito-drawer="" className="flex flex-col h-full min-h-0">
+        <KitoDrawerHead
+          login={tasksSurface ? appName : t("title")}
+          onClose={closeNarrowSidebar}
+          onCreate={createFromSidebar}
+          createLabel={createLabel}
+        />
+        {body}
+        <KitoDrawerFoot onOpenAbout={() => { setNarrowSidebarOpen(false); router.push(buildSettingsPath('about')); }} />
+      </div>
+    );
+  }
+  return (
+    <>
+      <CalendarSidebarHeader
+        onCreateEvent={createFromSidebar}
+        createLabel={createLabel}
+        tourTarget={!isNarrow}
+        title={tasksSurface ? appName : undefined}
+        onClose={isNarrow ? closeNarrowSidebar : undefined}
+      />
+      {body}
       {placeMenu.menu}
     </>
   );

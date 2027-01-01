@@ -13,7 +13,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { getActiveAccountSlotHeaders } from '@/lib/auth/active-account-slot';
 import { toast } from '@/stores/toast-store';
 import { SettingsSection, SettingItem, ToggleSwitch } from './settings-section';
-import { Plus, Pencil, Trash2, Calendar as CalendarIcon, Copy, Link, Upload, RefreshCw, Bell, ArrowUp, ArrowDown, GripVertical, MoreVertical, Eye, EyeOff, TrashX, Rss, Share } from '@/components/icons';
+import { Plus, Pencil, Trash2, Calendar as CalendarIcon, Copy, Link, Upload, RefreshCw, Bell, ArrowUp, ArrowDown, GripVertical, MoreVertical, Eye, EyeOff, TrashX, Share, Globe } from '@/components/icons';
 import { usePolicyStore } from '@/stores/policy-store';
 import { IconButton } from '@/components/ui/icon-button';
 import { ContextMenu, ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
@@ -45,6 +45,9 @@ import { TOUCH_HIT_AREA } from '@/components/ui/button';
 import { TermInfo } from '@/components/ui/term';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useConfig } from '@/hooks/use-config';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { KitoCalendarManagement, KITO_NEW_CALENDAR_COLOR } from './kito-calendar-management';
 
 export function CalendarColorPicker({
   value,
@@ -72,7 +75,7 @@ export function CalendarColorPicker({
     return () => input.removeEventListener('change', commit);
   }, [allowCustom]);
   useEffect(() => {
-    if (customRef.current) customRef.current.value = value || "#3b82f6";
+    if (customRef.current) customRef.current.value = value || "#9B59EE";
   }, [value]);
 
   return (
@@ -102,7 +105,7 @@ export function CalendarColorPicker({
           <input
             ref={customRef}
             type="color"
-            defaultValue={value || "#3b82f6"}
+            defaultValue={value || "#9B59EE"}
             className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
           />
           {(selectedIsPreset || !value) && (
@@ -136,7 +139,7 @@ export function CalendarEditForm({
 }) {
   const t = useTranslations('calendar.management');
   const [name, setName] = useState(initial?.name || '');
-  const [color, setColor] = useState(initial?.color || '#3b82f6');
+  const [color, setColor] = useState(initial?.color || KITO_NEW_CALENDAR_COLOR);
   // Only meaningful when creating: the component set is fixed once the
   // collection exists (#760).
   const [kind, setKind] = useState<CalendarKind>('events');
@@ -345,6 +348,9 @@ export function CalendarManagementSettings() {
   const touch = useMediaQuery('(pointer: coarse)');
   // The demo has no server to import into or subscribe from, as in Calendar.
   const { demoMode } = useConfig();
+  // kitomail (Style Guide, Kalender, 10.12.2026): cards on the phone, no sharing anywhere.
+  const kitoPhone = useKitoPhone() && KITOMAIL_FEATURES.fewSettings;
+  const sharing = KITOMAIL_FEATURES.sharing;
 
   // Principal ids belong to one server: only calendars of the account
   // `client` talks to get their recipients named.
@@ -694,7 +700,7 @@ export function CalendarManagementSettings() {
   // Each row shows one "Edit…" (name, colour, then reminders and sharing
   // from there) and a ⋮ with the rest; right-click opens the same menu.
   // Seven icons on hover hid what they did (pim-20).
-  const canEditAlerts = (cal: Calendar) => !cal.isShared;
+  const canEditAlerts = (cal: Calendar) => KITOMAIL_FEATURES.remindersPerCalendar && !cal.isShared;
   // Subscribing to a calendar shared with the user shows it in Calendar while
   // unsubscribed ones are hidden; the choice is kept on the server (#1731).
   const canToggleSubscribed = (cal: Calendar) => hideUnsubscribedCalendars && !!cal.isShared;
@@ -705,7 +711,7 @@ export function CalendarManagementSettings() {
     });
   };
   // Shared calendars too, when the owner gave the user the share right (#1939).
-  const canShareCalendar = (cal: Calendar) => cal.myRights?.mayShare === true && !isSubscriptionCalendar(cal.id);
+  const canShareCalendar = (cal: Calendar) => sharing && cal.myRights?.mayShare === true && !isSubscriptionCalendar(cal.id);
   const calendarActions = (cal: Calendar) => {
     const actions: Array<{ id: string; label: string; icon: typeof Pencil; run: () => void; destructive?: boolean }> = [
       { id: 'clear', label: tUx('clear_all_events'), icon: TrashX, run: () => void handleClear(cal), destructive: true },
@@ -735,7 +741,8 @@ export function CalendarManagementSettings() {
             onClick={run(() => toggleSubscribed(cal))}
           />
         )}
-        <CalendarAvailabilityMenu calendar={cal} client={client} onDone={closeContextMenu} />
+        {/* kitomail: whether others see it as busy only matters with sharing. */}
+        {sharing && <CalendarAvailabilityMenu calendar={cal} client={client} onDone={closeContextMenu} />}
         {/* Without a mouse there is no drag: the order changes from here. */}
         {siblings.length > 1 && (
           <>
@@ -752,10 +759,88 @@ export function CalendarManagementSettings() {
     );
   };
 
+  const kitoModals = (
+    <>
+      {showImportModal && client && (
+        <ICalImportModal calendars={calendars} client={client} onClose={() => setShowImportModal(false)} />
+      )}
+      {showSubscriptionModal && client && (
+        <ICalSubscriptionModal client={client} onClose={() => setShowSubscriptionModal(false)} />
+      )}
+      {editingSubscription && client && (
+        <ICalSubscriptionModal client={client} editSubscription={editingSubscription} onClose={() => setEditingSubscription(null)} />
+      )}
+    </>
+  );
+
+  if (kitoPhone) {
+    // A calendar shared with the user is the owner's: without sharing, only the own ones.
+    const own = listedCalendars.filter((cal) => !cal.isShared);
+    const colorOf = (cal: Calendar) => cal.color || KITO_NEW_CALENDAR_COLOR;
+    const run = async (work: () => Promise<unknown>, done: string, failed: string) => {
+      if (!client) return false;
+      setIsLoading(true);
+      try {
+        await work();
+        toast.success(done);
+        return true;
+      } catch {
+        toast.error(failed);
+        return false;
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    return (
+      <>
+        <KitoCalendarManagement
+          calendars={own}
+          colorOf={colorOf}
+          nameOf={calName}
+          subscriptions={icalSubscriptions.map((sub) => ({ id: sub.id, name: sub.name, color: sub.color }))}
+          mayCreate={mayCreateCalendar}
+          canImport={!demoMode}
+          canSubscribe={!IS_LITE && !demoMode}
+          isLoading={isLoading}
+          // Saved unchanged, the shown name keeps the server's own (as Bulwark's form).
+          onRename={(cal, name) => run(() => updateCalendar(client!, cal.id, { name }), t('calendar_updated'), t('error_update'))}
+          onColor={(cal, color) => { void handleColorChange(cal.id, color); }}
+          onCreate={async (name, color) => {
+            if (!client) return false;
+            setIsLoading(true);
+            try {
+              const created = await createCalendar(client, { name, color, isVisible: true, isSubscribed: true }, {}, managedAccountId ?? undefined);
+              if (!created) { toast.error(t('error_create')); return false; }
+              toast.success(t('calendar_created'));
+              return true;
+            } catch {
+              toast.error(t('error_create'));
+              return false;
+            } finally {
+              setIsLoading(false);
+            }
+          }}
+          onDelete={(cal) => { void handleDelete(cal); }}
+          onClear={(cal) => { void handleClear(cal); }}
+          onImport={() => setShowImportModal(true)}
+          onSubscribe={() => setShowSubscriptionModal(true)}
+          onRefreshSubscription={(id) => { void handleRefreshSubscription(id); }}
+          onEditSubscription={(id) => setEditingSubscription(icalSubscriptions.find((sub) => sub.id === id) ?? null)}
+          onUnsubscribe={(id) => {
+            const sub = icalSubscriptions.find((entry) => entry.id === id);
+            if (sub) void handleDeleteSubscription(sub);
+          }}
+        />
+        {kitoModals}
+        {ask.fallback}
+      </>
+    );
+  }
+
   return (
     <SettingsSection id="calendars" title={t('title')} description={touch ? t('description_touch') : t('description')}>
       {renderRowMenu()}
-      {!managedAccountId && !isSettingHidden('hideUnsubscribedCalendars') && (
+      {sharing && !managedAccountId && !isSettingHidden('hideUnsubscribedCalendars') && (
         <SettingItem
           label={t('hide_unsubscribed.label')}
           description={t('hide_unsubscribed.description')}
@@ -776,7 +861,7 @@ export function CalendarManagementSettings() {
               </h4>
             )}
         {group.calendars.map((cal) => {
-          const color = (cal.isShared && sharedCalendarColors[sharedCalendarColorKey(cal)]) || cal.color || '#3b82f6';
+          const color = (cal.isShared && sharedCalendarColors[sharedCalendarColorKey(cal)]) || cal.color || KITO_NEW_CALENDAR_COLOR;
           // Up and down step over the neighbours of the same account.
           const siblings = cal.isShared ? [] : orderableCalendars.filter(c => calendarAccountKey(c) === calendarAccountKey(cal));
           const isOrderable = siblings.length > 1;
@@ -1011,7 +1096,7 @@ export function CalendarManagementSettings() {
                 onClick={() => setShowSubscriptionModal(true)}
                 className="flex items-center gap-2 py-2.5 px-3 text-sm text-muted-foreground hover:text-foreground hover:bg-muted rounded-md border border-dashed border-border transition-colors whitespace-nowrap"
               >
-                <Rss className="w-4 h-4" />
+                <Globe className="w-4 h-4" />
                 {tSub('title')}
               </button>
             )}
@@ -1058,7 +1143,7 @@ export function CalendarManagementSettings() {
         <div className="mt-6 space-y-2">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
-              <Rss className="w-4 h-4 text-muted-foreground" />
+              <Globe className="w-4 h-4 text-muted-foreground" />
               {tSub('section_title')}
             </h4>
             <TermInfo id="icalendar" />
@@ -1073,7 +1158,7 @@ export function CalendarManagementSettings() {
                   className="w-5 h-5 rounded-full shrink-0"
                   style={{ backgroundColor: sub.color }}
                 />
-                <Rss className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                <Globe className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                 <div className="flex-1 min-w-0">
                   <span className="text-sm font-medium truncate block">{sub.name}</span>
                   {(() => {

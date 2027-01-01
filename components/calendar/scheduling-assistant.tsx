@@ -1,5 +1,6 @@
 "use client";
 
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Loader2 } from "@/components/icons";
@@ -104,7 +105,8 @@ export async function loadScheduleRows(
 /** Whether the editor can show the timeline: a server that answers free/busy, people, a valid window. */
 export function useSchedulingAvailable(attendees: SchedulingAttendee[], start: Date | null, end: Date | null): boolean {
   const client = useAuthStore((s) => s.client);
-  const supported = !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
+  // kitomail (30.12.2026): no availability of other people; it goes by the sharing switch.
+  const supported = KITOMAIL_FEATURES.sharing && !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
   return supported && attendees.length > 0 && !!start && !!end && end.getTime() > start.getTime();
 }
 

@@ -14,6 +14,12 @@ import { FilterSettings } from '../filter-settings';
 // Settings > Filters with shared accounts, and removing a script (#2134): the
 // real page, dialogs and filter store against an in-memory Sieve server.
 
+// kitomail: Bulwark's own behaviour under test (kitomail has no Sieve editor, see kitomail-features).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, sieveEditor: true } };
+});
+
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('@/stores/toast-store', () => ({ toast: { error: toastError, success: vi.fn(), info: vi.fn() } }));
 

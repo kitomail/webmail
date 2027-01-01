@@ -551,6 +551,15 @@ describe('registering', () => {
     expect((await keys.getDeviceRecord(ALICE))?.id).toBe(ROW);
   });
 
+  // kitomail (28.12.2026): the row names the main address, whatever alias signed in here.
+  it('takes the main address the server confirmed for an alias as the same owner', async () => {
+    const { useAccountStore } = await import('@/stores/account-store');
+    useAccountStore.getState().updateAccount(ALICE, { serverIdentifiers: ['main@example.test@mail.example.test'] });
+    respond = () => json(200, { id: ROW, secret: SECRET, user: 'main@example.test', server: 'https://mail.example.test' });
+    await wipe.checkInDue(true);
+    expect((await keys.getDeviceRecord(ALICE))?.id).toBe(ROW);
+  });
+
   it('a row that was wiped already: the record goes, nothing else does, and it registers anew', async () => {
     await keys.putDeviceRecord({ account: ALICE, id: ROW, secret: SECRET, createdAt: 1 });
     respond = (_url, init) => (JSON.parse(String(init?.body)).id ? json(200, { wipe: null, wiped: true }) : newRow(BOB_ROW));
@@ -1070,8 +1079,8 @@ describe('the report and the deletion', () => {
     ['the whole device', '*', () => wipe.wipeWholeDevice('admin')],
   ])('a wipe of %s with a clean-up step that fails goes on with the rest and stays pending', async (_name, pending, run) => {
     const { useNotificationCenterStore } = await import('@/stores/notification-center-store');
-    const { clear } = useNotificationCenterStore.getState();
-    useNotificationCenterStore.setState({ clear: () => { throw new Error('ChunkLoadError'); } });
+    const { clearAll } = useNotificationCenterStore.getState();
+    useNotificationCenterStore.setState({ clearAll: () => { throw new Error('ChunkLoadError'); } });
     localStorage.setItem('template-storage', 'hers');
     await run();
     expect(localStorage.getItem('template-storage')).not.toBe('hers');
@@ -1079,7 +1088,7 @@ describe('the report and the deletion', () => {
     expect(wipeState.readPendingWipes()).toEqual({ [pending]: 'admin' });
     expect(useAccountStore.getState().accounts).toEqual([]);
 
-    useNotificationCenterStore.setState({ clear });
+    useNotificationCenterStore.setState({ clearAll });
     await wipe.finishInterruptedWipes();
     expect(wipeState.readPendingWipes()).toEqual({});
     expect(sent.find((call) => call.url.endsWith('/wiped'))?.body).toMatchObject({ id: ROW });
@@ -1582,6 +1591,22 @@ describe('what else goes with a wipe', () => {
       expect(allText()).not.toContain('text of');
       expect(localStorage.getItem('files-favorites-by-login')).toBeNull();
     });
+  });
+
+  it('with another account left, only the wiped one\'s starred folders, recent files and searches go (r8v)', async () => {
+    const { keepFavorites, keepRecentFiles, readFileLists } = await import('@/lib/files-login-lists');
+    const { useSearchHistoryStore } = await import('@/stores/search-history-store');
+    useAccountStore.setState({ accounts: [entry(ALICE, 0), entry(BOB, 1)] } as never);
+    for (const id of [ALICE, BOB]) {
+      keepFavorites(id, ['/Docs']);
+      keepRecentFiles(id, [{ id: 'f', name: 'a.txt', timestamp: 1 }]);
+    }
+    useSearchHistoryStore.setState({ byAccount: { [ALICE]: ['hers'], [BOB]: ['his'] } });
+    await wipe.wipeAccountFromDevice(ALICE, 'admin');
+    expect(readFileLists(ALICE)).toEqual({ favorites: [], recentFiles: [] });
+    expect(readFileLists(BOB)).toEqual({ favorites: ['/Docs'], recentFiles: [{ id: 'f', name: 'a.txt', timestamp: 1 }] });
+    expect(useSearchHistoryStore.getState().byAccount).toEqual({ [BOB]: ['his'] });
+    expect(localStorage.getItem('search-history-storage')).not.toContain('hers');
   });
 
   it('a wipe from settings takes them too', async () => {

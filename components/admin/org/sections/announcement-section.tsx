@@ -27,8 +27,8 @@ const DOCS_URL = 'https://bulwarkmail.org/docs/guides/organisation/announcements
 /** Same cap as the sanitiser. */
 const MAX_TEXT = 4000;
 
-/** Codes the browser names differently from the app: Norwegian, and Chinese by script. */
-const NAME_CODES: Record<string, string> = { nb: 'no', zh: 'zh-Hans', 'zh-TW': 'zh-Hant' };
+/** Codes the browser names differently from the app: Norwegian, and Chinese by script. kitomail: `de` is the informal German, `de-formal` the formal one. */
+const NAME_CODES: Record<string, string> = { nb: 'no', zh: 'zh-Hans', 'zh-TW': 'zh-Hant', 'de-formal': 'de' };
 
 /** Language names from the browser (Intl.DisplayNames) in the admin's language, like the language switcher. */
 function useLanguageName(): (code: string) => string {

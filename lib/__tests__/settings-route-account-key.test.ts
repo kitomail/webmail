@@ -44,17 +44,34 @@ vi.mock('@/lib/settings-sync', () => ({
   deleteUserSettings: async (username: string, serverUrl: string) => { store.delete(`${username}|${serverUrl}`); },
 }));
 
+/** Whose credential it is, as the mail server's session says (kitomail: that keys the settings). */
+const session = vi.hoisted(() => ({ username: 'john@b.example' as string | undefined, down: false }));
+vi.mock('@/lib/auth/verify-jmap-auth', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/lib/auth/verify-jmap-auth')>();
+  return {
+    ...real,
+    resolveSessionUsername: async () => {
+      if (session.down) throw new real.JmapAuthVerificationError('down', 502);
+      return session.username;
+    },
+  };
+});
+vi.mock('@/lib/stalwart/credential-liveness', () => ({ storedCredentialLiveness: async () => 'valid' }));
+
 const SERVER = 'https://mail.example.org';
 const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' };
 
-async function signIn(context: { username: string; accountName?: string }) {
+async function signIn(context: { username: string; accountName?: string; authHeader?: string }) {
   jar.clear();
   const { setStalwartAuthContextInStore } = await import('@/lib/stalwart/auth-context');
   setStalwartAuthContextInStore(cookieJar(jar) as never, 0, { serverUrl: SERVER, authHeader: 'Bearer t', sessionName: context.accountName ?? context.username, ...context });
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   store.clear();
+  session.username = 'john@b.example';
+  session.down = false;
+  (await import('@/lib/kito-settings-account')).forgetSettingsAccountsForTests();
   process.env.SETTINGS_SYNC_ENABLED = 'true';
 });
 
@@ -115,7 +132,8 @@ describe('settings route keys on the account the credential belongs to', () => {
     expect(res.status).toBe(403);
   });
 
-  it('keeps keying on the login name when the context names no other account', async () => {
+  it('keeps keying on the login name when it is the main address', async () => {
+    session.username = 'alice@example.org';
     await signIn({ username: 'alice@example.org' });
     const { POST } = await import('@/app/api/settings/route');
     await POST(new NextRequest('https://webmail.example/api/settings', {
@@ -145,6 +163,7 @@ describe('settings route keys on the account the credential belongs to', () => {
   it('keeps one blob per account however many slashes end the server address', async () => {
     // The address is matched with its trailing slashes stripped but was
     // stored as sent, so each extra slash wrote another blob of up to 2 MB.
+    session.username = 'alice@example.org';
     await signIn({ username: 'alice@example.org' });
     const { GET, POST } = await import('@/app/api/settings/route');
     for (const slashes of [0, 1, 2, 3, 7]) {
@@ -155,12 +174,85 @@ describe('settings route keys on the account the credential belongs to', () => {
       }));
       expect(res.status).toBe(200);
     }
-    // Clients send the address with or without one slash; both keep their blob.
-    expect([...store.keys()].sort()).toEqual([`alice@example.org|${SERVER}`, `alice@example.org|${SERVER}/`]);
+    // kitomail: with and without a slash is one server, so one blob.
+    expect([...store.keys()]).toEqual([`alice@example.org|${SERVER}`]);
     const read = await GET(new NextRequest('https://webmail.example/api/settings', {
       headers: { 'x-settings-username': 'alice@example.org', 'x-settings-server': `${SERVER}//` },
     }));
     expect(await read.json()).toEqual({ settings: { n: 7 } });
+  });
+
+  // kitomail (28.12.2026): every spelling and alias signs in to one account and
+  // got a file of its own; the server's session names the main address.
+  const basic = (login: string) => `Basic ${Buffer.from(`${login}:pw`).toString('base64')}`;
+  const save = async (username: string, settings: Record<string, unknown>) => {
+    const { POST } = await import('@/app/api/settings/route');
+    return POST(new NextRequest('https://webmail.example/api/settings', {
+      method: 'POST', headers: SAME_ORIGIN, body: JSON.stringify({ username, serverUrl: SERVER, settings }),
+    }));
+  };
+
+  it('keeps one blob for every spelling and alias of a password login', async () => {
+    session.username = 'mia@example.org';
+    for (const login of ['mia@example.org', 'Mia@example.org', 'MIA@EXAMPLE.ORG', 'alias@example.org']) {
+      await signIn({ username: login, authHeader: basic(login) });
+      expect((await save(login, { login })).status).toBe(200);
+    }
+    expect([...store.keys()]).toEqual([`mia@example.org|${SERVER}`]);
+  });
+
+  it('writes the address in lower case however the server spells it', async () => {
+    session.username = 'Mia@Example.org';
+    await signIn({ username: 'mia@example.org', authHeader: basic('mia@example.org') });
+    await save('mia@example.org', { theme: 'dark' });
+    expect([...store.keys()]).toEqual([`mia@example.org|${SERVER}`]);
+  });
+
+  it('does the same for a remembered session without a context', async () => {
+    session.username = 'mia@example.org';
+    jar.clear();
+    const { encryptSession } = await import('@/lib/auth/crypto');
+    const { sessionCookieName } = await import('@/lib/auth/session-cookie');
+    jar.set(sessionCookieName(0), encryptSession(SERVER, 'Mia@example.org', 'pw'));
+    expect((await save('Mia@example.org', { theme: 'dark' })).status).toBe(200);
+    expect([...store.keys()]).toEqual([`mia@example.org|${SERVER}`]);
+  });
+
+  it('stores nothing while the mail server cannot say whose login it is', async () => {
+    await signIn({ username: 'mia@example.org', authHeader: basic('mia@example.org') });
+    session.down = true;
+    expect((await save('mia@example.org', { theme: 'dark' })).status).toBe(503);
+    session.down = false;
+    session.username = undefined;
+    expect((await save('mia@example.org', { theme: 'dark' })).status).toBe(503);
+    expect(store.size).toBe(0);
+  });
+
+  it("leaves a customer's settings alone in an operator's login as them", async () => {
+    session.username = 'mia@example.org';
+    store.set(`mia@example.org|${SERVER}`, { theme: 'dark' });
+    await signIn({ username: 'mia@example.org%operator', authHeader: basic('mia@example.org%operator') });
+    expect((await save('mia@example.org%operator', { theme: 'light' })).status).toBe(403);
+    expect(store.get(`mia@example.org|${SERVER}`)).toEqual({ theme: 'dark' });
+  });
+
+  it('empties the blob once sync is switched off, and keeps it so for a device that did not hear yet', async () => {
+    session.username = 'mia@example.org';
+    await signIn({ username: 'mia@example.org', authHeader: basic('mia@example.org') });
+    const key = `mia@example.org|${SERVER}`;
+    const templates = [{ id: 't1', name: 'x', updatedAt: '2026-12-01T00:00:00Z' }];
+    await save('mia@example.org', { settingsSyncDisabled: false, trustedSenders: ['ben@example.org'], templates, settingsModifiedAt: { trustedSenders: 5 } });
+    expect(store.get(key)?.trustedSenders).toEqual(['ben@example.org']);
+
+    await save('mia@example.org', { settingsSyncDisabled: true, trustedSenders: ['ben@example.org'], templates, settingsModifiedAt: { trustedSenders: 5, settingsSyncDisabled: 9 } });
+    const off = { settingsSyncDisabled: true, explicitSettings: ['settingsSyncDisabled'], settingsModifiedAt: { settingsSyncDisabled: 9 } };
+    expect(store.get(key)).toEqual(off);
+
+    await save('mia@example.org', { settingsSyncDisabled: false, trustedSenders: ['ben@example.org'], settingsModifiedAt: { trustedSenders: 12 } });
+    expect(store.get(key)).toEqual(off);
+
+    await save('mia@example.org', { settingsSyncDisabled: false, trustedSenders: ['ben@example.org'], settingsModifiedAt: { trustedSenders: 12, settingsSyncDisabled: 20 } });
+    expect(store.get(key)).toMatchObject({ settingsSyncDisabled: false, trustedSenders: ['ben@example.org'] });
   });
 });
 
@@ -191,7 +283,10 @@ function ids(saved: Record<string, unknown>) {
 }
 
 describe('settings route merging into the stored blob', () => {
-  beforeEach(() => signIn({ username: USER }));
+  beforeEach(() => {
+    session.username = USER;
+    return signIn({ username: USER });
+  });
 
   describe('settings route merges templates into the stored blob', () => {
     it('still removes a template the pushing client deleted', async () => {

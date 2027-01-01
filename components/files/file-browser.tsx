@@ -8,7 +8,8 @@ import { useTranslations } from "next-intl";
 import {
   Upload, FolderPlus, Download, Trash2, Pencil, Copy, Clipboard, Scissors, Info, Pin, PinOff,
   FilePlus, CopyPlus, AlertCircle, FolderUp, Eye, FolderOpen,
-  RefreshCw, Star, StarOff, CheckSquare, File, RotateCcw, FolderInput, ExternalLink, UserPlus, TrashX, CalendarPlus, Share, CursorText,
+  RefreshCw, Star, StarOff, CheckSquare, File, RotateCcw, ExternalLink, UserPlus, TrashX, CalendarPlus, Share,
+  MoveTo, SquarePen,
 } from "@/components/icons";
 import { useIsFullDesktop, useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { flagFormat, usePersistedState } from "@/hooks/use-persisted-state";
@@ -27,7 +28,7 @@ import { cn } from "@/lib/cn";
 import type { AccountEntry } from "@/stores/account-store";
 import type { AskInPlace } from "@/components/ui/ask-in-place";
 import { useRowAsk } from "@/components/ui/ask-in-place";
-import { NewFileMenuItem, formatLabel, newFileChoices } from "@/components/files/new-file-menu";
+import { KITOMAIL_TEXT_FILES, NewFileMenuItem, formatLabel, newFileChoices } from "@/components/files/new-file-menu";
 import { UploadConflictLine } from "@/components/files/upload-conflict-line";
 import type { UploadConflictQuestion } from "@/components/files/upload-conflict-dialog";
 import { useFilesNaming } from "@/components/files/use-files-naming";
@@ -68,6 +69,11 @@ import { isAppShortcutBlocked, isArrowKeyWidgetTarget } from "@/lib/keyboard";
 import { isSingleKeyShortcutOff } from "@/lib/single-key-shortcuts";
 import { useDesktopCommands } from "@/lib/desktop/commands";
 import { FilesListingSkeleton } from "@/components/boot-skeleton/files-skeleton";
+import { useRouter } from "@/i18n/navigation";
+import { buildSettingsPath } from "@/lib/deep-links";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoFileDetailsSheet } from "./kito-file-details-sheet";
+import { useKitoFilesSelection, useKitoFoundAgain } from "./use-kito-file-browser";
 
 const NO_FORMATS: string[] = [];
 
@@ -357,6 +363,7 @@ export function FileBrowser({
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const dragDepth = useRef(0);
   const anchorName = useRef<string | null>(null);
+  const kitoPhone = useKitoPhone();
   const menu = useContextMenu<MenuData>();
   const tOffline = useTranslations("offlineStorage");
   const { keptOffline, canKeepOffline, toggleKeptOffline } = useKeepFileOffline(client);
@@ -558,13 +565,16 @@ export function FileBrowser({
     const was = before.names.indexOf(focusedName);
     const active = document.activeElement;
     if (was === -1 || (active && active !== document.body)) return;
+    // kitomail (r8w, 29.12.2026): not on the phone, where there are no keys. The neighbour came up
+    // ticked, so a second tap on the bin took a file nobody had picked.
+    if (kitoPhone) { setFocusedName(null); anchorName.current = null; return; }
     const next = names[Math.min(was, names.length - 1)];
     if (!next) return;
     setFocusedName(next);
     anchorName.current = next;
     onSetSelection(new Set([next]));
     scrollAreaRef.current?.querySelector<HTMLElement>(`[data-resource="${CSS.escape(next)}"]`)?.focus({ preventScroll: true });
-  }, [displayResources, currentPath, focusedName, onSetSelection]);
+  }, [displayResources, currentPath, focusedName, onSetSelection, kitoPhone]);
 
   const placesOf = useDocumentPlaces();
   // ---- Opening ---------------------------------------------------------------
@@ -643,6 +653,8 @@ export function FileBrowser({
 
   const allSelected = displayResources.length > 0 && selectedList.length === displayResources.length;
   const someSelected = selectedList.length > 0;
+  const handleSearchChange = useKitoFoundAgain(currentPath, searchQuery, setSearchQuery);
+  const router = useRouter();
 
   // ---- Deleting --------------------------------------------------------------
   // Where a delete for good asks. Named after the login and folder too: ids repeat from
@@ -1002,7 +1014,7 @@ export function FileBrowser({
       return (
         <>
           {canMove && (
-            <ContextMenuItem icon={FolderInput} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names }); }} />
+            <ContextMenuItem icon={MoveTo} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names }); }} />
           )}
           {(fileCount > 0 || withFolders) && !downloadsOff && (
             <ContextMenuItem
@@ -1062,7 +1074,7 @@ export function FileBrowser({
         resource.isDirectory && onDownloadToFolder && !downloadsOff && (
           <ContextMenuItem key="download-to" icon={Download} label={t("download_to_folder")} onClick={() => { closeMenu(); onDownloadToFolder([resource.id]); }} />
         ),
-        <ContextMenuItem key="details" icon={Info} label={t("details")} onClick={() => { closeMenu(); toggleDetails(true); }} />,
+        <ContextMenuItem key="details" icon={Info} label={t("details")} onClick={() => { closeMenu(); if (kitoPhone) kito.setDetails(resource); else toggleDetails(true); }} />,
         <ShowInFolderMenuItem key="show-in" nodeId={resource.id} onRan={closeMenu} />,
       ],
     ];
@@ -1077,7 +1089,7 @@ export function FileBrowser({
                 <ContextMenuItem key="preview" icon={Eye} label={t("preview")} onClick={() => { closeMenu(); previewResource(resource); }} />
               ),
               isFile && officeEditable && onEditFile && (
-                <ContextMenuItem key="edit" icon={Pencil} label={t("office_edit")} onClick={() => { closeMenu(); onEditFile(resource.name); }} />
+                <ContextMenuItem key="edit" icon={SquarePen} label={t("office_edit")} onClick={() => { closeMenu(); onEditFile(resource.name); }} />
               ),
               // Neither previewed nor edited here: Open shows what there is (pim-16).
               isFile && !isFilePreviewable(resource.name) && !(officeEditable && onEditFile) && onShowFileInfo && (
@@ -1096,8 +1108,8 @@ export function FileBrowser({
               ),
             ],
             [
-              <ContextMenuItem key="rename" icon={CursorText} label={t("rename")} shortcut="F2" onClick={() => { closeMenu(); startRename(resource); }} />,
-              canMove && <ContextMenuItem key="move" icon={FolderInput} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names: [resource.name] }); }} />,
+              <ContextMenuItem key="rename" icon={Pencil} label={t("rename")} shortcut="F2" onClick={() => { closeMenu(); startRename(resource); }} />,
+              canMove && <ContextMenuItem key="move" icon={MoveTo} label={t("move_to")} onClick={() => { closeMenu(); setMoveTarget({ names: [resource.name] }); }} />,
               resource.isDirectory && !resource.isShared && (
                 <ContextMenuItem key="star" icon={starred ? StarOff : Star} label={starred ? t("unstar") : t("star")} onClick={() => { closeMenu(); onToggleFavorite(path); }} />
               ),
@@ -1124,15 +1136,16 @@ export function FileBrowser({
     );
   };
 
-  const newItems = (
+  const newItemsFor = (close: () => void) => (
     <>
-      <ContextMenuItem icon={Upload} label={tMenu("files_upload_files")} onClick={() => { closeMenu(); fileInputRef.current?.click(); }} />
-      <ContextMenuItem icon={FolderUp} label={tMenu("files_upload_folder")} onClick={() => { closeMenu(); folderInputRef.current?.click(); }} />
+      <ContextMenuItem icon={Upload} label={tMenu("files_upload_files")} onClick={() => { close(); fileInputRef.current?.click(); }} />
+      <ContextMenuItem icon={FolderUp} label={tMenu("files_upload_folder")} onClick={() => { close(); folderInputRef.current?.click(); }} />
       <ContextMenuSeparator />
-      <ContextMenuItem icon={FolderPlus} label={tMenu("files_new_folder")} onClick={() => { closeMenu(); startNew({ kind: "folder" }); }} />
-      <NewFileMenuItem formats={newFileFormats} onPick={(ext) => { closeMenu(); startNew({ kind: "file", ext }); }} />
+      <ContextMenuItem icon={FolderPlus} label={tMenu("files_new_folder")} onClick={() => { close(); startNew({ kind: "folder" }); }} />
+      <NewFileMenuItem formats={newFileFormats} onPick={(ext) => { close(); startNew({ kind: "file", ext }); }} />
     </>
   );
+  const newItems = newItemsFor(closeMenu);
 
   const handlers: FileItemHandlers = useMemo(() => ({
     onSelectClick: handleSelectClick,
@@ -1186,7 +1199,7 @@ export function FileBrowser({
     { id: "upload-folder", label: tMenu("files_upload_folder"), icon: FolderUp, run: () => folderInputRef.current?.click(), when: () => canCreate },
     { id: "new-folder", label: tMenu("files_new_folder"), icon: FolderPlus, run: () => startNew({ kind: "folder" }), when: () => canCreate },
     ...(newFileFormats.length === 0
-      ? [{ id: "new-text-file", label: tMenu("files_new_text_file"), icon: FilePlus, run: () => startNew({ kind: "file", ext: "txt" }), when: () => canCreate }]
+      ? [{ id: "new-text-file", label: tMenu("files_new_text_file"), icon: FilePlus, run: () => startNew({ kind: "file", ext: "txt" }), when: () => KITOMAIL_TEXT_FILES && canCreate }]
       : newFileChoices(newFileFormats).map((ext) => ({
         id: ext === "txt" ? "new-text-file" : `new-file-${ext}`, label: `${t("new_file")}: ${formatLabel(ext, t)}`, icon: FilePlus, run: () => startNew({ kind: "file", ext }), when: () => canCreate,
       }))),
@@ -1196,8 +1209,33 @@ export function FileBrowser({
   ]);
 
   // ---- Rendering -------------------------------------------------------------
+  const kito = useKitoFilesSelection({
+    currentPath, inTrash, listed: displayResources.length > 0, list: selectedList, allSelected, selectAll: selectAllVisible, clear: onClearSelection,
+    // Folders download as a zip. None with downloads turned off: no Download button.
+    fileCount: downloadsOff ? 0 : selectedList.filter((r) => !r.isSymlink && (!r.isDirectory || !!onDownloadZip)).length,
+    canOpen: !!singleSelected && !singleSelected.isSymlink
+      && (singleSelected.isDirectory || isFilePreviewable(singleSelected.name) || !!isOfficeEditable?.(singleSelected.name)),
+    canRename: !!singleSelected,
+    canShare: canShare(singleSelected),
+    onRestore: onRestore ? () => void onRestore(selectedList.map((r) => r.name)) : undefined,
+    onOpen: () => { if (singleSelected) openResource(singleSelected); },
+    onDownload: () => downloadNames(selectedList.map((r) => r.name)),
+    onShare: () => { if (singleSelected) setShareTargetId(singleSelected.id); },
+    onRename: () => { if (singleSelected) startRename(singleSelected); },
+    onMoveTo: canMove ? () => setMoveTarget({ names: selectedList.map((r) => r.name) }) : undefined,
+    onCut: () => onCut(selectedList.map((r) => r.name)),
+    onCopy: () => onCopy(selectedList.map((r) => r.name)),
+    onDelete: () => deleteNames(selectedList.map((r) => r.name)),
+  });
+
   const sidebar = !accountPickerMode && (
     <FilesSidebar
+      // kitomail (r6s): the phone's drawer at the window's edge gets Mail's head and foot.
+      kitoDrawer={kitoPhone && isNarrow && !isEmbedded && !mvShell ? {
+        onClose: closeNarrowSidebar,
+        onOpenAbout: () => { setNarrowSidebarOpen(false); router.push(buildSettingsPath("about")); },
+        newMenu: (close) => newItemsFor(() => { close(); setNarrowSidebarOpen(false); }),
+      } : undefined}
       onClose={isNarrow ? closeNarrowSidebar : undefined}
       accountId={accountId}
       onSelectAccount={onSelectAccount}
@@ -1216,14 +1254,14 @@ export function FileBrowser({
       canShare={canShare}
       onShare={fromDrawer((r: FileResource) => setShareTargetId(r.id))}
       onCreateIn={fromDrawer(createIn)}
-      onRenameFolder={startRenameInTree}
-      nameField={treeField}
+      onRenameFolder={kitoPhone ? fromDrawer(startRenameInTree) : startRenameInTree}
+      nameField={kitoPhone ? null : treeField}
       question={(folder) => askedInRow(treePlace(folder.id), null)}
       onDownloadFolder={onDownloadZip && !downloadsOff ? (folder: FileResource) => void onDownloadZip([folder.id], `${folder.name}.zip`) : undefined}
       onMoveFolder={onMoveNode ? fromDrawer((folder: FileResource) => setMoveTarget({ folder })) : undefined}
       onDeleteFolder={(folder: FileResource) => {
         // Gone for good from a shared drive: its row asks, so the drawer stays.
-        if (deletesToTrash(folder.id)) setNarrowSidebarOpen(false);
+        if (kitoPhone || deletesToTrash(folder.id)) setNarrowSidebarOpen(false);
         void onDeleteNode(folder.id, folder.name, treePlace(folder.id));
       }}
       onRevealRecent={fromDrawer((id: string) => void onRevealNode(id))}
@@ -1236,9 +1274,10 @@ export function FileBrowser({
     />
   );
 
-  const naming = !!listField;
+  // kitomail: on the phone a name is typed in a sheet over the page, and an upload's question is one too.
+  const naming = !!listField && !kitoPhone;
   // The list that asked: the folder an upload was started in.
-  const conflictLine = uploadQuestion && uploadQuestion.login === login && uploadQuestion.folderId === currentParentId ? uploadQuestion : null;
+  const conflictLine = !kitoPhone && uploadQuestion && uploadQuestion.login === login && uploadQuestion.folderId === currentParentId ? uploadQuestion : null;
   const listShown = viewMode === "list" && !accountPickerMode && (displayResources.length > 0 || naming);
 
   const showEmpty = !naming && !isLoading && !error && displayResources.length === 0 && sharedAtRoot.length === 0 && sharedPagesAtRoot.length === 0;
@@ -1289,7 +1328,8 @@ export function FileBrowser({
       getImageUrl,
       handlers,
       itemNote: inTrash ? trashNote : undefined,
-      nameField: listField,
+      nameField: kitoPhone ? null : listField,
+      selectMode: kito.selectMode,
       question: (resource: FileResource) => askedInRow(placeOf("row", resource.id), null, "px-4"),
     };
     return (
@@ -1337,7 +1377,7 @@ export function FileBrowser({
         actions: [], del,
       };
     }
-    const move: SelectionAction | null = canMove ? { key: "move", icon: FolderInput, label: t("move_to"), onClick: () => setMoveTarget({ names }), testId: "files-pane-move" } : null;
+    const move: SelectionAction | null = canMove ? { key: "move", icon: MoveTo, label: t("move_to"), onClick: () => setMoveTarget({ names }), testId: "files-pane-move" } : null;
     // Move to does Cut's job; where items can't move (a shared folder), Cut and Paste still can.
     const cut: SelectionAction | null = !canMove ? { key: "cut", icon: Scissors, label: t("cut"), shortcut: formatShortcutCombo("Mod + X"), onClick: () => onCut(names) } : null;
     const copy: SelectionAction | null = selectedList.some((r) => !r.isSymlink)
@@ -1364,7 +1404,7 @@ export function FileBrowser({
     const primary: SelectionAction | null = one.isDirectory
       ? { key: "open", icon: FolderOpen, label: t("open"), onClick: () => openResource(one), testId: "files-pane-open" }
       : one.isSymlink ? null
-        : isOfficeEditable?.(one.name) && onEditFile ? { key: "edit", icon: Pencil, label: t("office_edit"), onClick: () => onEditFile(one.name), testId: "files-pane-edit" }
+        : isOfficeEditable?.(one.name) && onEditFile ? { key: "edit", icon: SquarePen, label: t("office_edit"), onClick: () => onEditFile(one.name), testId: "files-pane-edit" }
           : isFilePreviewable(one.name) ? { key: "preview", icon: Eye, label: t("preview"), onClick: () => previewResource(one), testId: "files-pane-preview" }
             : onShowFileInfo ? { key: "open", icon: File, label: t("open"), onClick: () => onShowFileInfo(one.name), testId: "files-pane-open" }
               : null;
@@ -1378,7 +1418,7 @@ export function FileBrowser({
       canShare(one) && { key: "share", icon: Share, label: tMenu("files_share"), onClick: () => setShareTargetId(one.id), testId: "files-pane-share" },
       one.isDirectory && !one.isShared && { key: "star", icon: starred ? StarOff : Star, label: starred ? t("unstar") : t("star"), onClick: () => onToggleFavorite(path) },
       canKeepOffline(one) && { key: "offline", icon: keptOffline.has(one.id) ? PinOff : Pin, label: keptOffline.has(one.id) ? tOffline("unpin") : tOffline("keep_offline"), onClick: () => void toggleKeptOffline(one) },
-      { key: "rename", icon: CursorText, label: t("rename"), shortcut: "F2", onClick: () => startRename(one), testId: "files-pane-rename" },
+      { key: "rename", icon: Pencil, label: t("rename"), shortcut: "F2", onClick: () => startRename(one), testId: "files-pane-rename" },
       isFile && { key: "duplicate", icon: CopyPlus, label: t("duplicate"), onClick: () => void onDuplicate(one.name) },
       move, cut, copy,
     ];
@@ -1386,7 +1426,8 @@ export function FileBrowser({
   })();
   const pluginMimeType = singleSelected ? (singleSelected.isDirectory ? "" : singleSelected.contentType) : undefined;
   const paneSelection = !!selectionPane && paneCarriesSelection && !accountPickerMode;
-  const barSelection = !!selectionPane && !paneSelection && !accountPickerMode;
+  // kitomail: the phone's bar comes with its head (kito-files-head.tsx).
+  const barSelection = !!selectionPane && !paneSelection && !accountPickerMode && !kitoPhone;
 
   const asking = (at: string, children: React.ReactNode, className?: string) => (ask ? ask.place(at, children, className) : children);
   const deleteRow = () => {
@@ -1394,7 +1435,8 @@ export function FileBrowser({
     const { key: _key, ...del } = selectionPane.del("pane");
     return <div>{asking(placeOf("pane", selectionId), <SelectionPaneRow {...del} />, "px-2")}</div>;
   };
-  const detailsPanel = (showDetails || paneSelection) && !accountPickerMode && (
+  // kitomail (r5u, 17.12.2026): on the phone no side panel; the ⓘ in the bar opens a sheet instead.
+  const detailsPanel = (showDetails || paneSelection) && !accountPickerMode && !kitoPhone && (
     <FileDetailsPanel
       resource={singleSelected}
       selection={selectedList}
@@ -1452,8 +1494,14 @@ export function FileBrowser({
         embedded={isEmbedded}
         heading={tShell("heading", { place: folderName, app: tSidebar("files") })}
         className="flex flex-col flex-1 min-w-0"
+        data-kito-files-page={kitoPhone ? "" : undefined}
       >
         <FilesHeader
+          kito={{
+            onSelect: kito.startSelecting,
+            selection: kito.selection,
+            emptyTrash: inTrash && emptyTrash ? { onEmpty: emptyTrash, disabled: trashCount === 0 } : undefined,
+          }}
           crumbs={crumbs}
           accountLabel={accountLabel}
           onNavigateCrumb={navigateCrumb}
@@ -1462,7 +1510,7 @@ export function FileBrowser({
           onMenuClick={isNarrow && sidebar ? () => setNarrowSidebarOpen((v) => !v) : undefined}
           menuOpen={narrowSidebarOpen}
           searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          onSearchChange={handleSearchChange}
           searchInputRef={searchInputRef}
           sortKey={sortKey}
           sortDir={sortDir}
@@ -1513,7 +1561,9 @@ export function FileBrowser({
         <div ref={sidePanel.rowRef} className="relative flex flex-1 min-h-0">
           <div
             ref={scrollAreaRef}
-            className="@container relative flex-1 min-w-0 overflow-y-auto max-md:pb-20"
+            className={cn("relative flex-1 min-w-0 overflow-y-auto max-md:pb-20", !kitoPhone && "@container")}
+            // kitomail (13.12.2026): the list runs under the see-through head pill (kitomail.css).
+            data-kito-files-scroll={kitoPhone ? "" : undefined}
             onMouseDown={handleMarqueeMouseDown}
             onContextMenu={(e) => {
               if (accountPickerMode || (e.target as HTMLElement).closest("[data-resource]")) return;
@@ -1530,6 +1580,13 @@ export function FileBrowser({
             onDragLeave={handleContentDragLeave}
             onDrop={handleContentDrop}
           >
+            {/* kitomail (r6r, 20.12.2026, variant B): where you are, as the title under the pill
+                (the pill is Mail's and holds no path); scrolls with the list, as in the calendar. */}
+            {kitoPhone && !accountPickerMode && (
+              <div data-kito-files-title-row="">
+                <h1 data-kito-files-title="">{folderName}</h1>
+              </div>
+            )}
             {conflictLine && !listShown && <div className="sticky top-0 z-10 bg-background"><UploadConflictLine question={conflictLine} /></div>}
             {!accountPickerMode && (
               <PluginFileSearchResults
@@ -1570,8 +1627,18 @@ export function FileBrowser({
             <div className="absolute inset-0 z-20 bg-black/30" aria-hidden onClick={() => toggleDetails(false)} />
           )}
           {detailsPanel}
+          {kitoPhone && (
+            <KitoFileDetailsSheet
+              resource={kito.details}
+              path={kito.details ? pathOf(kito.details) : ""}
+              iconOptions={iconOptions}
+              getImageUrl={getImageUrl}
+              onClose={() => kito.setDetails(null)}
+            />
+          )}
+          {kitoPhone && (listField?.field ?? treeField?.field("0px"))}
 
-          {isNarrow && canCreate && !selectionPane && (
+          {isNarrow && canCreate && !selectionPane && !kito.selection && (
             <FloatingCreateButton
               label={t("new")}
               aria-haspopup="menu"

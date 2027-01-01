@@ -171,7 +171,8 @@ describe('reader commits and component renders', () => {
     c.reset();
     fireEvent.click(more);
     await settle();
-    expect(c.stats.commits).toBeLessThanOrEqual(1);
+    // kitomail: the sheet from below takes a second commit.
+    expect(c.stats.commits).toBeLessThanOrEqual(2);
     expect(c.stats.renders).toBeLessThanOrEqual(101);
   });
 });

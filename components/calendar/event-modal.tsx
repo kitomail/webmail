@@ -31,6 +31,8 @@ import { useEventPlugins } from "@/components/calendar/use-event-plugins";
 import { saveEvent } from "@/components/calendar/save-event";
 import { EventEditFields } from "@/components/calendar/event-edit-fields";
 import { EventSummaryContent } from "@/components/calendar/event-summary-content";
+import { KitoEventSheet } from "@/components/calendar/kito-event-sheet";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 
 export interface PendingEventPreview {
   start: Date;
@@ -132,7 +134,7 @@ export function editorProps({
 }
 
 export function useEventDisplay(
-  { event, startInEditMode, copyOf, restore }: ReturnType<typeof editorProps>,
+  { event, startInEditMode, copyOf, restore, isMobile }: ReturnType<typeof editorProps>,
 ) {
   const t = useTranslations("calendar");
   const paint = useCvdColor();
@@ -159,6 +161,8 @@ export function useEventDisplay(
   // the whole app. The absolute variant anchors to the pane's tab-body
   // wrapper (the nearest positioned ancestor), covering exactly the pane.
   const isPaneScoped = useIsPaneScoped();
+  // kitomail: on the phone the event and its form are sheets (kito-event-sheet.tsx).
+  const kitoSheet = useKitoPhone() && isMobile && !isPaneScoped;
   const mobileRootClass = isPaneScoped
     ? "absolute inset-0 z-40 flex flex-col bg-background"
     : "fixed inset-0 z-50 flex flex-col bg-background pt-[var(--titlebar-inset)]";
@@ -172,7 +176,7 @@ export function useEventDisplay(
   return {
     t, paint, noThirdParty, labelFor, tCommon, tEvent, tDelegate, tFind, tSchedule, shownName,
     setHeader, closeFirst, locale, timeFormat, defaultEventLength, timeDisplayFmt, mobileRootClass,
-    isEdit, seed, formatEventDate, formatDateRangeLabel, mode, setMode,
+    isEdit, seed, formatEventDate, formatDateRangeLabel, mode, setMode, kitoSheet,
   };
 }
 
@@ -180,8 +184,8 @@ function useEventForm(input: EventModalProps) {
   const props = editorProps(input);
   const display = useEventDisplay(props);
   const permissions = useEventPermissions(props, display);
-  const when = useEventFields(props, display);
   const calendar = useEventCalendar(props);
+  const when = useEventFields(props, display, calendar);
   const repeat = useRecurrenceField(display.seed?.recurrenceRules?.[0]);
   const alerts = useEventAlerts(props, display, when, calendar);
   const guests = useEventGuests(props, display, permissions, calendar);
@@ -214,6 +218,8 @@ export function EventModal(input: EventModalProps) {
   const { handleSave } = form.save;
   const { answerView, handleAnswer, handleDuplicate, primaryRef, isModal, modalRef } = form.keyboard;
   const { hasParticipants } = form.schedule;
+
+  if (form.display.kitoSheet) return <KitoEventSheet form={form} />;
 
   // Wide screens only: the phone's editor fills the screen already.
   const expandButton = onToggleExpand && !isMobile ? (

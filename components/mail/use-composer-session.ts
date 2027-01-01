@@ -10,6 +10,7 @@ import type { QuoteHeader } from "@/lib/plugin-types";
 import { draftWasDeleted, onDraftsDeleted } from "@/lib/compose/deleted-drafts";
 import { keepRescuedDraft, takeRescuedDraft } from "@/lib/popout/rescued-drafts";
 import { loginIsHere } from "@/lib/login-client";
+import { useUIStore } from "@/stores/ui-store";
 
 /**
  * Whether the login `draft` was written in is still here. Without it the draft
@@ -30,7 +31,7 @@ export type ComposerMode = 'compose' | 'reply' | 'replyAll' | 'forward';
  * `isMobile` and `setActiveView`: on a phone the composer takes the reader's
  * pane, so opening one shows that pane.
  */
-export function useComposerSession(isMobile: boolean, setActiveView: (view: 'list' | 'viewer') => void) {
+export function useComposerSession(isMobile: boolean, setActiveView: (view: 'list' | 'viewer') => void, isPaneScoped = false) {
   const [showComposer, setShowComposer] = useState(false);
   const [composerMode, setComposerMode] = useState<ComposerMode>('compose');
   const [composerDraftText, setComposerDraftText] = useState("");
@@ -153,8 +154,12 @@ export function useComposerSession(isMobile: boolean, setActiveView: (view: 'lis
     // At once: a waiting draft must not take the place of the one opening.
     showComposerRef.current = true;
     setShowComposer(true);
-    if (isMobile) setActiveView('viewer');
-  }, [isMobile, setActiveView]);
+    // kitomail (r7u, 24.12.2026): asked now, not when this was made. Written to from Contacts with
+    // the app started there (reloaded by the phone), Mail mounts for the first time with the draft
+    // waiting: this ran from the first render, which doesn't know the phone yet, and the composer
+    // stood open behind the list. A Pro pane goes by its own width.
+    if (isMobile || (!isPaneScoped && useUIStore.getState().isMobile)) setActiveView('viewer');
+  }, [isMobile, isPaneScoped, setActiveView]);
 
   /**
    * A fresh session in `mode`, with the draft or the text to start from. No

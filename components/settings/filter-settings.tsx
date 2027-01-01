@@ -43,6 +43,9 @@ import { localizeMailboxName } from "@/lib/mailbox-label";
 import { knownPlugins, subscribeKnownPlugins } from "@/lib/plugin-sandbox/known-plugins";
 import { Plus, GripVertical, Loader2, ArrowRight } from "@/components/icons";
 import { moveItem } from "@/lib/move-item";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KitoFilterList } from "./kito-filter-settings";
 
 function isReadonlyRule(r: FilterRule): boolean {
   return r.origin === "external" || r.origin === "opaque";
@@ -289,8 +292,10 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
   // a search result shows it once. It follows the switch itself too, so it
   // stays hidden outside a settings page.
   const showAdvanced = useSettingsStore((s) => s.showAdvancedSettings);
-  const rawEditor = useAdvancedVisibility(true);
-  const showRawEditor = rawEditor.visible && (showAdvanced || rawEditor.revealed);
+  // kitomail (29.12.2026): without the script editor nothing is hidden here.
+  const rawEditor = useAdvancedVisibility(KITOMAIL_FEATURES.sieveEditor);
+  const kitoPhone = useKitoPhone() && KITOMAIL_FEATURES.fewSettings;
+  const showRawEditor = KITOMAIL_FEATURES.sieveEditor && rawEditor.visible && (showAdvanced || rawEditor.revealed);
   const tSidebar = useTranslations("sidebar");
   const { client } = useAuthStore();
   const storeMailboxes = useEmailStore((s) => s.mailboxes);
@@ -906,21 +911,23 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
   const tDialog = useTranslations("confirm_dialog");
   const ask = useAskForAccount();
   const { confirm } = ask;
-  const switchOn = async () => {
+  // kitomail: `askOnPhone` asks in the phone's action sheet instead.
+  const switchOn = async (askOnPhone?: (message: string) => Promise<boolean>) => {
     if (!client) return;
     const stillThere = watchFilterReads();
-    if (!canAddVacationInclude(rawScript, parseScript(rawScript)) || !supportsInclude(sieveCapabilities)) {
-      const stops = await checkReply(rawScript);
+    const { rawScript: script, activeScriptId: id } = useFilterStore.getState();
+    if (!canAddVacationInclude(script, parseScript(script)) || !supportsInclude(sieveCapabilities)) {
+      const stops = await checkReply(script);
       if (stops === null || !stillThere()) return;
-      if (stops && !await confirm({
+      if (stops && !await (askOnPhone ? askOnPhone(t("sieve_editor.reply_off")) : confirm({
         at: "switch",
         title: "",
         message: t("sieve_editor.reply_off"),
         confirmText: t("switch_on"),
         variant: "destructive",
-      })) return;
+      }))) return;
     }
-    if (!stillThere() || useFilterStore.getState().activeScriptId !== activeScriptId) return;
+    if (!stillThere() || useFilterStore.getState().activeScriptId !== id) return;
     try {
       await useFilterStore.getState().activateScript(client);
       refreshReply();
@@ -929,21 +936,9 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
     }
   };
 
-  // The script typed in the raw editor is thrown away, so it asks first (R3).
-  const handleResetToVisual = useCallback(async () => {
-    const isOnScreen = watchFilters();
-    const { rawScript: asked, activeScriptId: id } = useFilterStore.getState();
-    const sameRead = watchFilterReads();
-    const stops = await checkResetReply();
-    if (stops === null || !isOnScreen() || !sameRead()) return;
-    const ok = await confirm({
-      at: "reset",
-      title: t("reset_title"),
-      message: [t("reset_warning"), stops && t("reset_reply_off"), tDialog("cannot_undo")].filter(Boolean).join(" "),
-      confirmText: t("confirm_reset"),
-      variant: "destructive",
-    });
-    if (!ok || !isOnScreen()) return;
+  /** Starts the rules over: `asked` is the script the question was about, `id` its own. */
+  const performReset = useCallback(async (asked: string, id: string | null, isOnScreen: () => boolean) => {
+    if (!isOnScreen()) return;
     const { isOpaque: wasOpaque, rawScript: before, rules: rulesBefore, externalRequires, includeVacation } = useFilterStore.getState();
     // Not the script the question was about.
     if (before !== asked || useFilterStore.getState().activeScriptId !== id) {
@@ -962,7 +957,36 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
         reportSaveFailed(error);
       }
     }
-  }, [confirm, t, tDialog, checkResetReply, resetToVisualBuilder, client, saveFilters, refreshReply, reportSaveFailed, tNotifications]);
+  }, [resetToVisualBuilder, client, saveFilters, refreshReply, reportSaveFailed, tNotifications]);
+  /** kitomail: what the phone's sheet asks before the rules start over, and the reset it then does. */
+  const askPhoneReset = async () => {
+    const isOnScreen = watchFilters();
+    const { rawScript: asked, activeScriptId: id } = useFilterStore.getState();
+    const sameRead = watchFilterReads();
+    const stops = await checkResetReply();
+    if (stops === null || !isOnScreen() || !sameRead()) return null;
+    return {
+      message: [t("reset_warning"), stops && t("reset_reply_off")].filter(Boolean).join(" "),
+      reset: () => void performReset(asked, id, isOnScreen),
+    };
+  };
+  // The script typed in the raw editor is thrown away, so it asks first (R3).
+  const handleResetToVisual = useCallback(async () => {
+    const isOnScreen = watchFilters();
+    const { rawScript: asked, activeScriptId: id } = useFilterStore.getState();
+    const sameRead = watchFilterReads();
+    const stops = await checkResetReply();
+    if (stops === null || !isOnScreen() || !sameRead()) return;
+    const ok = await confirm({
+      at: "reset",
+      // kitomail (10.12.2026, variant b): without the Sieve editor, no title about a „visual editor“.
+      title: KITOMAIL_FEATURES.sieveEditor ? t("reset_title") : "",
+      message: [t("reset_warning"), stops && t("reset_reply_off"), tDialog("cannot_undo")].filter(Boolean).join(" "),
+      confirmText: t("confirm_reset"),
+      variant: "destructive",
+    });
+    if (ok) await performReset(asked, id, isOnScreen);
+  }, [confirm, t, tDialog, checkResetReply, performReset]);
 
   const handleValidate = useCallback(
     async (content: string) => {
@@ -991,6 +1015,57 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
     [rules, reorderRules, client, saveFilters, reportSaveFailed]
   );
   const reorder = useListReorder(rules.length, useCallback((from: number, to: number) => void moveRule(from, to), [moveRule]));
+
+  const ruleEditor = showRuleModal && (
+    <RuleEditor
+      rule={editingRule}
+      previewMatches={inboxOffer ? (r, o) => previewRule(inboxOffer.target, r, { ...o, folderId: inboxOffer.inbox.id }) : undefined}
+      onDelete={editingRule ? () => {
+        const id = editingRule.id;
+        closeEditor();
+        void handleDelete(id);
+      } : undefined}
+      mailboxes={mailboxes}
+      maxRedirects={sieveCapabilities?.maxNumberRedirects}
+      periodsSupported={supportsPeriods(sieveCapabilities?.sieveExtensions)}
+      regexSupported={supportsRegex(sieveCapabilities?.sieveExtensions)}
+      forwardsBefore={forwardsOfEdited.before}
+      forwardsAfter={forwardsOfEdited.after}
+      offerApplyToExisting={!!inboxOffer}
+      applyExistingFolder={inboxOffer?.folder}
+      onSave={handleSaveRule}
+      onClose={closeEditor}
+    />
+  );
+
+  // kitomail (10.12.2026; Style Guide „Filter“): the phone's own page.
+  if (kitoPhone) {
+    const busy = showRuleModal;
+    const state = !isSupported ? "unsupported" : isLoading && !busy ? "loading" : error && !busy ? "error" : scriptChoice.length ? "off" : isOpaque ? "opaque" : "ready";
+    return (
+      <>
+        <KitoFilterList
+          rules={rules}
+          mailboxes={mailboxes}
+          state={state}
+          vacationEnabled={!!vacationEnabled}
+          forwardsIgnored={forwardsIgnored}
+          onNew={() => openEditor()}
+          onOpen={openEditor}
+          onMove={(from, to) => void moveRule(from, to)}
+          onAskReset={askPhoneReset}
+          scripts={scriptChoice}
+          onSwitchOn={async (id, askOnPhone) => {
+            if (!client || isSaving) return;
+            await showScript(client, id);
+            if (useFilterStore.getState().activeScriptId === id) await switchOn(askOnPhone);
+          }}
+          onVacation={() => goToSettings("vacation")}
+        />
+        {ruleEditor}
+      </>
+    );
+  }
 
   if (!isSupported) {
     return (
@@ -1072,9 +1147,9 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
               <p className="text-sm text-muted-foreground">{t("opaque_warning")}</p>
             </div>
             <div className="flex flex-shrink-0 flex-wrap gap-2">
-              <Button variant="outline" onClick={openSieveEditor}>{t("open_sieve_editor")}</Button>
+              {KITOMAIL_FEATURES.sieveEditor && <Button variant="outline" onClick={openSieveEditor}>{t("open_sieve_editor")}</Button>}
               <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => void handleResetToVisual()}>
-                {t("reset_to_visual")}
+                {KITOMAIL_FEATURES.sieveEditor ? t("reset_to_visual") : t("confirm_reset")}
               </Button>
             </div>
           </div>
@@ -1253,27 +1328,7 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
         )}
       </SettingsSection>
 
-      {showRuleModal && (
-        <RuleEditor
-          rule={editingRule}
-          previewMatches={inboxOffer ? (r, o) => previewRule(inboxOffer.target, r, { ...o, folderId: inboxOffer.inbox.id }) : undefined}
-          onDelete={editingRule ? () => {
-            const id = editingRule.id;
-            closeEditor();
-            void handleDelete(id);
-          } : undefined}
-          mailboxes={mailboxes}
-          maxRedirects={sieveCapabilities?.maxNumberRedirects}
-          periodsSupported={supportsPeriods(sieveCapabilities?.sieveExtensions)}
-          regexSupported={supportsRegex(sieveCapabilities?.sieveExtensions)}
-          forwardsBefore={forwardsOfEdited.before}
-          forwardsAfter={forwardsOfEdited.after}
-          offerApplyToExisting={!!inboxOffer}
-          applyExistingFolder={inboxOffer?.folder}
-          onSave={handleSaveRule}
-          onClose={closeEditor}
-        />
-      )}
+      {ruleEditor}
 
       {scriptView && (
         <ScriptView
@@ -1281,12 +1336,12 @@ function AccountFilters({ managedAccountId }: { managedAccountId: string | null 
           note={scriptView.note}
           script={scriptView.script}
           included={includedScripts(scriptView.script, included)}
-          onEdit={scriptView.editable ? () => { setScriptView(null); openSieveEditor(); } : undefined}
+          onEdit={KITOMAIL_FEATURES.sieveEditor && scriptView.editable ? () => { setScriptView(null); openSieveEditor(); } : undefined}
           onClose={() => setScriptView(null)}
         />
       )}
 
-      {showSieveEditor && (
+      {KITOMAIL_FEATURES.sieveEditor && showSieveEditor && (
         <SieveEditorModal
           content={rawScript}
           conflict={sieveConflict}

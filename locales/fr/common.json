@@ -595,7 +595,9 @@
       "previous": "Page précédente",
       "next": "Page suivante",
       "position": "{more, select, yes {Page {page} sur {pages} ou plus} other {Page {page} sur {pages}}}"
-    }
+    },
+    "no_more_emails": "Plus d'emails à charger",
+    "group_by_date": "Regrouper par date"
   },
   "category_tab_strip": {
     "earlier": "Catégories précédentes",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Déplacé dans la corbeille",
     "moved_to": "Déplacé vers {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail déplacé vers {mailbox}} other {# e-mails déplacés vers {mailbox}}}",
-    "new_folder_title": "Nouveau dossier"
+    "new_folder_title": "Nouveau dossier",
+    "new_subfolder_title": "Nouveau sous-dossier"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversation archivée} other {# conversations archivées}}",
@@ -1719,7 +1722,11 @@
     "new_mail_count": "{count, plural, one {# nouveau message} other {# nouveaux messages}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# message supprimé définitivement} other {# messages supprimés définitivement}}, {leave, plural, one {# retiré de {folder}} other {# retirés de {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# message déplacé dans la corbeille} other {# messages déplacés dans la corbeille}}, {leave, plural, one {# retiré de {folder}} other {# retirés de {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# message supprimé définitivement} other {# messages supprimés définitivement}}, {trash, plural, one {# déplacé dans la corbeille} other {# déplacés dans la corbeille}}, {leave, plural, one {# retiré de {folder}} other {# retirés de {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# message supprimé définitivement} other {# messages supprimés définitivement}}, {trash, plural, one {# déplacé dans la corbeille} other {# déplacés dans la corbeille}}, {leave, plural, one {# retiré de {folder}} other {# retirés de {folder}}}",
+    "identity_create_failed": "Échec de la création de l'identité: {error}",
+    "identity_delete_failed": "Échec de la suppression de l'identité: {error}",
+    "identity_set_primary": "Identité principale mise à jour",
+    "identity_update_failed": "Échec de la mise à jour de l'identité: {error}"
   },
   "org_notice": {
     "label": "Annonce",
@@ -1804,7 +1811,9 @@
     "hours_ago": "Il y a {count} heure",
     "hours_ago_plural": "Il y a {count} heures",
     "days_ago": "Il y a {count} jour",
-    "days_ago_plural": "Il y a {count} jours"
+    "days_ago_plural": "Il y a {count} jours",
+    "this_month": "Ce mois-ci",
+    "this_week": "Cette semaine"
   },
   "language": {
     "title": "Langue",
@@ -3162,7 +3171,9 @@
       "hide_folder": "Masquer de la barre latérale",
       "show_folder_named": "Afficher {name} dans la barre latérale",
       "hide_folder_named": "Masquer {name} de la barre latérale",
-      "error_subscription": "Impossible d'afficher ou de masquer le dossier."
+      "error_subscription": "Impossible d'afficher ou de masquer le dossier.",
+      "confirm_delete": "Êtes-vous sûr de vouloir supprimer \"{name}\" ? Les e-mails de ce dossier seront déplacés dans la Corbeille.",
+      "delete_title": "Supprimer le dossier ?"
     },
     "advanced": {
       "debug_mode": {
@@ -3569,7 +3580,9 @@
         "remove_action": "Retirer {action}",
         "more_options": "Plus d'options",
         "back": "Retour"
-      }
+      },
+      "no_rules_description": "Créez des règles pour organiser automatiquement vos courriers entrants",
+      "origin_external": "Externe"
     },
     "templates": {
       "title": "Modèles d'e-mails",
@@ -4535,7 +4548,9 @@
     "mark_all_confirm": "Marquer tous les messages non lus de votre compte personnel comme lus ? Impossible de revenir en arrière.",
     "name_in": "Nouveau dossier dans {parent}",
     "name_rename": "Nouveau nom pour {name}",
-    "name_taken": "Il existe déjà un dossier portant ce nom."
+    "name_taken": "Il existe déjà un dossier portant ce nom.",
+    "prompt_new_subfolder": "Entrez un nom pour le nouveau sous-dossier.",
+    "prompt_rename": "Entrez un nouveau nom pour ce dossier."
   },
   "mail_p2_folders": {
     "all_folders": "Tous les dossiers",
@@ -4653,12 +4668,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Emails invalides : {emails}"
+      "invalid_emails": "Emails invalides : {emails}",
+      "unknown_error": "Erreur inconnue"
     },
     "form": {
       "email_label": "Adresse email",
       "email_placeholder": "votre.email@exemple.com",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "bcc_label": "Copie cachée automatique (optionnel)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Création...",
+      "email_immutable": "L'adresse email ne peut pas être modifiée après création",
+      "reply_to_label": "Répondre à (optionnel)",
+      "reply_to_placeholder": "autre@example.com",
+      "save": "Enregistrer l'identité",
+      "updating": "Mise à jour..."
     },
     "sub_address": {
       "button_tooltip": "Utiliser le sous-adressage",
@@ -4677,7 +4701,17 @@
     },
     "badge": {
       "sub_address_tag": "Envoyé avec le sous-adresse: {tag}"
-    }
+    },
+    "cannot_delete": "Cette identité ne peut pas être supprimée",
+    "delete_button": "Supprimer",
+    "delete_confirm": "Supprimer cette identité ? Cette action est irréversible.",
+    "display": {
+      "bcc": "CCI :",
+      "reply_to": "Répondre à :",
+      "signature": "Signature :"
+    },
+    "primary_identity": "Principale",
+    "set_as_primary": "Définir comme principale"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Ajouté à l'envoi",
@@ -4915,7 +4949,8 @@
       "move_to": "Déplacer vers…",
       "move_title": "Déplacer vers un carnet d'adresses",
       "move_here": "Déplacer ici",
-      "confirm_delete_count": "Supprimer « {name} » et {count, plural, one {le contact qu’il contient} other {les # contacts qu’il contient}} ?"
+      "confirm_delete_count": "Supprimer « {name} » et {count, plural, one {le contact qu’il contient} other {les # contacts qu’il contient}} ?",
+      "create_confirm": "Créer"
     },
     "detail": {
       "emails": "Adresses e-mail",
@@ -5102,7 +5137,13 @@
       "online_service_url": "Adresse",
       "anniversary_date": "Date",
       "anniversary_kind": "Occasion",
-      "personal_info_kind": "Type"
+      "personal_info_kind": "Type",
+      "discard_title": "Abandonner les modifications ?",
+      "discard_message": "Vos modifications n'ont pas été enregistrées.",
+      "discard": "Abandonner",
+      "keep_editing": "Continuer l'édition",
+      "addresses": "Adresses",
+      "section_address_book": "Carnet d'adresses"
     },
     "groups": {
       "create": "Nouveau groupe",
@@ -5128,7 +5169,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Cci",
       "no_member_emails": "Ce groupe n'a aucun membre avec une adresse e-mail.",
-      "contacts_kept": "Les contacts qu'il contient sont conservés."
+      "contacts_kept": "Les contacts qu'il contient sont conservés.",
+      "delete_message": "Le groupe sera supprimé. Les contacts qu'il contient sont conservés."
     },
     "import": {
       "title": "Importer des contacts",
@@ -5166,7 +5208,8 @@
       "adding_contacts": "Ajout de {count, plural, one {1 contact} other {# contacts}}",
       "moving_contacts": "Déplacement de {count, plural, one {1 contact} other {# contacts}}",
       "added_to_group": "Contacts ajoutés au groupe",
-      "clear": "Effacer la sélection"
+      "clear": "Effacer la sélection",
+      "delete": "Supprimer"
     },
     "toast": {
       "created": "Contact créé",
@@ -5227,7 +5270,8 @@
     },
     "open_categories": "Ouvrir les catégories",
     "row_actions": "Actions pour {name}",
-    "category_taken": "Il existe déjà une catégorie portant ce nom."
+    "category_taken": "Il existe déjà une catégorie portant ce nom.",
+    "delete_details_message": "Les adresses e-mail, numéros de téléphone, notes et toutes les autres informations seront supprimés. Cette action est irréversible."
   },
   "ux_pim_contact": {
     "context_private": "Domicile",
@@ -5370,7 +5414,8 @@
       "expand": "Agrandir",
       "restore_size": "Réduire",
       "find_a_time": "Trouver un créneau",
-      "description_example": "Ordre du jour, liens, notes"
+      "description_example": "Ordre du jour, liens, notes",
+      "all_day_event": "Événement sur toute la journée"
     },
     "participants": {
       "availability": {
@@ -5408,7 +5453,8 @@
       "limit_warning": "Plus de {max, plural, one {# participant} other {# participants}}, organisateur compris : le serveur risque de refuser d'enregistrer cet événement. Un administrateur peut relever la limite.",
       "count": "{count, plural, one {# participant} other {# participants}}",
       "optional": "Facultatif",
-      "optional_role": "facultatif"
+      "optional_role": "facultatif",
+      "respond_below": "Répondez avec les boutons ci-dessous"
     },
     "recurrence": {
       "title": "Récurrence",
@@ -5492,7 +5538,11 @@
       "delete_all_tasks": "Supprimer toutes les tâches"
     },
     "discard": {
-      "done": "Modifications abandonnées"
+      "done": "Modifications abandonnées",
+      "title": "Abandonner les modifications ?",
+      "message": "Vos modifications n'ont pas été enregistrées.",
+      "keep": "Continuer l'édition",
+      "confirm": "Abandonner"
     },
     "delete_dialog": {
       "event_title": "Supprimer l'événement ?",
@@ -5501,7 +5551,8 @@
       "task_message": "« {title} » sera supprimée. Cette action est irréversible.",
       "subscription_title": "Se désabonner du calendrier ?",
       "confirm": "Supprimer",
-      "others_cancellation": "Toutes les personnes invitées d'ici reçoivent une annulation."
+      "others_cancellation": "Toutes les personnes invitées d'ici reçoivent une annulation.",
+      "task_title": "Supprimer la tâche ?"
     },
     "attachments": {
       "title": "Pièces jointes",
@@ -5595,7 +5646,8 @@
       "show_birthday_calendar": "Calendrier des anniversaires",
       "show_birthday_calendar_desc": "Afficher un calendrier virtuel avec les anniversaires de vos contacts",
       "birthday_address_books": "Carnets d'adresses d'anniversaires",
-      "birthday_address_books_desc": "Choisissez les carnets d'adresses qui affichent les anniversaires dans le calendrier des anniversaires"
+      "birthday_address_books_desc": "Choisissez les carnets d'adresses qui affichent les anniversaires dans le calendrier des anniversaires",
+      "default_reminder": "Rappel par défaut"
     },
     "days": {
       "monday": "Lundi",
@@ -5964,7 +6016,8 @@
     "caldav_title": "Adresse pour d’autres applis (CalDAV)",
     "caldav_hint": "Ajoutez cette adresse dans Thunderbird, Calendrier d’Apple ou DAVx⁵ pour synchroniser vos calendriers.",
     "caldav_shared_by": "Partagé par {name} :",
-    "freebusy_description": "Les personnes avec qui vous partagez voient quand vous êtes occupé, pas le contenu de vos événements. « Trouver un créneau » s’en sert."
+    "freebusy_description": "Les personnes avec qui vous partagez voient quand vous êtes occupé, pas le contenu de vos événements. « Trouver un créneau » s’en sert.",
+    "rename_confirm": "Renommer"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6301,7 +6354,10 @@
     "fit_width": "Ajuster à la largeur",
     "pdf_password": "Ce PDF est protégé par un mot de passe.",
     "pdf_damaged": "Ce PDF est endommagé et ne peut pas être affiché.",
-    "always_open_account": "Toujours ouvrir ce compte"
+    "always_open_account": "Toujours ouvrir ce compte",
+    "rename_title": "Renommer",
+    "sidebar_hint": "Ajoutez des dossiers aux favoris et ouvrez des fichiers pour les retrouver ici.",
+    "selection_actions": "Actions sur les éléments sélectionnés"
   },
   "ux_pim_files": {
     "conflict_title": "{name} existe déjà.",
@@ -8468,7 +8524,13 @@
       "added": "Adresse ajoutée.",
       "saved": "Adresse enregistrée.",
       "deleted": "Adresse supprimée.",
-      "delete_title": "Supprimer cette adresse ?"
+      "delete_title": "Supprimer cette adresse ?",
+      "count": "{count, plural, =0 {Pas encore d'adresse} one {# adresse} other {# adresses}}",
+      "edit": "Modifier l'adresse",
+      "modal_title": "Vos adresses e-mail",
+      "offer_new_mail": "Proposer pour les nouveaux e-mails. Désactivé : seulement pour répondre aux e-mails envoyés à cette adresse.",
+      "offer_new_mail_named": "Proposer {address} pour les nouveaux e-mails",
+      "label": "Vos adresses"
     },
     "signatures": {
       "title": "Signatures",
@@ -8480,7 +8542,9 @@
       "same_as": "La même que {address}",
       "shared_note": "Utilise la signature de {address}. Modifiez-la là-bas.",
       "embed_images_label": "Intégrer les images au mail",
-      "embed_images_hint": "Les images https de la signature sont téléchargées et jointes à chaque message envoyé depuis le webmail : elles s'affichent même quand le destinataire bloque le contenu externe."
+      "embed_images_hint": "Les images https de la signature sont téléchargées et jointes à chaque message envoyé depuis le webmail : elles s'affichent même quand le destinataire bloque le contenu externe.",
+      "description": "Ajoutée à la fin des messages que vous écrivez. Chaque adresse a la sienne ou utilise la signature d'une autre adresse.",
+      "no_addresses": "Vous n'avez encore aucune adresse d'envoi."
     },
     "search": {
       "addresses": "identité identités alias expéditeur adresse d'expédition adresse de l'expéditeur identity alias sender",
@@ -12182,5 +12246,12 @@
     "label": "Accès de ce serveur",
     "revoke": "Retirer",
     "revoked": "Autorisation retirée"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

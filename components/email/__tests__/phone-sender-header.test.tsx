@@ -118,16 +118,16 @@ describe('the phone sender header', () => {
     expect(toggle.getAttribute('aria-label')).toBe('hide_details');
   });
 
-  it('puts the unsubscribe offer on its own line under the recipients', () => {
+  // kitomail: a card among the reader's notices, on every screen.
+  it('leaves the unsubscribe offer to the notices', () => {
     const email = mail({
       headers: { 'List-Unsubscribe': '<mailto:unsubscribe@example.com>' },
       messageId: 'unsub-1',
     });
-    const { header } = renderViewer(email);
-    const notice = header.querySelector('[data-mobile-unsubscribe]') as HTMLElement;
-    expect(notice).not.toBeNull();
+    const { container, header } = renderViewer(email);
+    expect(header.querySelector('[data-mobile-unsubscribe]')).toBeNull();
+    const notice = container.querySelector('[data-reader-notices] [data-testid="unsubscribe-card"]') as HTMLElement;
     expect(within(notice).getByText('email_viewer.unsubscribe_banner.button')).toBeInTheDocument();
-    expect(notice.querySelector('[data-message-recipients]')).toBeNull();
   });
 
   it('shows a compact date rather than the full weekday one', () => {

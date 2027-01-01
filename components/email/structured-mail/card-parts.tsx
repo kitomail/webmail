@@ -13,6 +13,7 @@ import { resolveTimeZone } from "@/lib/timezone";
 import { cn } from "@/lib/cn";
 import { useSettingsStore } from "@/stores/settings-store";
 import { ReaderNotice } from "@/components/email/reader-banners";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { createListeners } from "@/lib/listeners";
 
 type IconType = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
@@ -782,6 +783,25 @@ interface CardShellProps {
 export function CardShell({ name, icon: Icon, cancelled = false, eyebrow, title, titleLabel, pills, children, actions, kind, senderDomain }: CardShellProps) {
   const tTrust = useTranslations("sender_trust");
   const shownTitle = typeof title === "string" ? <bdi>{title}</bdi> : title;
+  // kitomail: on the phone what kind of card it is stays above the title.
+  const kitoPhone = useKitoPhone();
+  const eyebrowLine = (
+    <div className={kitoPhone ? "text-[0.6875rem] font-semibold text-muted-foreground break-words" : "text-xs text-muted-foreground break-words"}>
+      {eyebrow}
+      {senderDomain && (
+        <>
+          {" · "}
+          <span
+            className="font-normal [overflow-wrap:anywhere]"
+            title={tTrust("card_sender_title", { domain: senderDomain })}
+            data-testid="structured-mail-sender-domain"
+          >
+            {tTrust("card_sender", { domain: senderDomain })}
+          </span>
+        </>
+      )}
+    </div>
+  );
   return (
     // The reader's notice row (ReaderNotice): the icon plain on the title's
     // line, what kind of card it is and who sent it under the title, not as
@@ -793,10 +813,12 @@ export function CardShell({ name, icon: Icon, cancelled = false, eyebrow, title,
       tone={cancelled ? "muted" : "foreground"}
       testId="structured-mail-card"
       rootProps={{ className: "min-w-0", "data-kind": kind }}
+      kitoCard={cancelled ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}
       actions={actions ? <div className="flex flex-wrap items-center gap-1.5" data-testid="structured-mail-actions">{actions}</div> : undefined}
     >
       <div className="space-y-2">
         <div className="min-w-0">
+          {kitoPhone && eyebrowLine}
           <h3 className={cn("text-sm font-semibold leading-snug break-words", cancelled ? "line-through text-muted-foreground" : "text-foreground")}>
             {titleLabel ? (
               <>
@@ -805,21 +827,7 @@ export function CardShell({ name, icon: Icon, cancelled = false, eyebrow, title,
               </>
             ) : shownTitle}
           </h3>
-          <div className="text-xs text-muted-foreground break-words">
-            {eyebrow}
-            {senderDomain && (
-              <>
-                {" · "}
-                <span
-                  className="[overflow-wrap:anywhere]"
-                  title={tTrust("card_sender_title", { domain: senderDomain })}
-                  data-testid="structured-mail-sender-domain"
-                >
-                  {tTrust("card_sender", { domain: senderDomain })}
-                </span>
-              </>
-            )}
-          </div>
+          {!kitoPhone && eyebrowLine}
         </div>
         {pills && <div className="flex flex-wrap items-center gap-1.5">{pills}</div>}
         {children && <div className="flex flex-col gap-1 text-sm text-muted-foreground">{children}</div>}

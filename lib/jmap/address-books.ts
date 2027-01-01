@@ -11,6 +11,7 @@ import { deniesAccountAccess, PartialAccountsError } from "./partial-accounts";
 import { contactFromWire, contactToWire } from "./contact-wire";
 import { jmapError } from "./core/errors";
 import type { ClientHost } from "./client-host";
+import type { JmapTransport } from "./core/transport";
 import * as contacts from "./core/contacts";
 import { scopedId, scopedKeys } from "./scoped-ids";
 import { CONTACTS_CAPABILITY } from "./core/protocol";
@@ -89,7 +90,7 @@ export class AddressBookSteps {
       return { id: created.id, name, ...(created as unknown as Record<string, unknown>) } as AddressBook;
     }
     const err = result.notCreated?.["new-book"];
-    throw new Error(err?.description || "Failed to create address book");
+    throw jmapError(err?.description || "Failed to create address book", err);
   }
   async updateAddressBook(addressBookId: string, updates: Partial<AddressBook>, targetAccountId?: string): Promise<void> {
     const accountId = targetAccountId || this.c.api.getContactsAccountId();
@@ -269,6 +270,36 @@ export class AddressBookSteps {
         ?? contactFromWire({ ...card, ...result.created?.["new-contact"], id: createdId } as unknown as ContactCard);
     }
     throw new Error("Failed to create contact");
+  }
+  /**
+   * kitomail (r8f): the import's contacts, many in one request (lib/contacts/kito-contact-import.ts).
+   * Answers in the order sent, null for one the server refused. Throws when it refused the whole
+   * request. A 429 is for the import to wait on and does not pause the rest of the app.
+   */
+  async createContacts(list: Partial<ContactCard>[], targetAccountId?: string): Promise<Array<ContactCard | null>> {
+    const accountId = targetAccountId || this.c.api.getContactsAccountId();
+    const own: JmapTransport = {
+      ...this.c.transport,
+      request: (calls, using, options) => this.c.transport.request(calls, using, { ...options, transfer: true, networkOnly: true }),
+    };
+    const sent = list.map((contact) => ({ ...contact, uid: contact.uid || `urn:uuid:${generateUUID()}` }));
+    const result = await contacts.setContactCards(own, accountId, {
+      create: Object.fromEntries(sent.map((contact, i) => [`c${i}`, contactToWire(contact, 'create')])),
+    }, { onError: 'throw', message: "Failed to create contacts" });
+
+    const refused = Object.values(result.notCreated ?? {});
+    if (refused.length > 0) console.error(`Failed to create ${refused.length} contacts:`, refused.map((r) => r.description || r.type).slice(0, 5));
+    const ids = sent.map((_, i) => result.created?.[`c${i}`]?.id);
+
+    // As the server keeps them. They are in already: when this fails, what was sent stands in until the next read.
+    const kept = new Map<string, ContactCard>();
+    try {
+      const made = await contacts.getContactCards(own, accountId, ids.filter((id): id is string => !!id));
+      for (const card of made) kept.set(card.id, contactFromWire(card as unknown as ContactCard));
+    } catch (error) {
+      console.error('Failed to read the new contacts:', error);
+    }
+    return ids.map((id, i) => (id ? kept.get(id) ?? ({ ...sent[i], id } as ContactCard) : null));
   }
   async updateContact(contactId: string, updates: Partial<ContactCard>, targetAccountId?: string): Promise<void> {
     const accountId = targetAccountId || this.c.api.getContactsAccountId();

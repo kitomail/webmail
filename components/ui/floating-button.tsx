@@ -10,7 +10,7 @@ export const FLOATING_BUTTON_CLASS = "absolute bottom-4 end-4 z-30 h-14 w-14 rou
 /** The create button of an app on a phone, over its list. */
 export function FloatingCreateButton({ label, ...props }: { label: string } & Omit<ComponentProps<typeof Button>, "children" | "className">) {
   return (
-    <Button className={FLOATING_BUTTON_CLASS} aria-label={label} title={label} {...props}>
+    <Button data-kito-plus="" className={FLOATING_BUTTON_CLASS} aria-label={label} title={label} {...props}>
       <Plus className="h-6 w-6" />
     </Button>
   );

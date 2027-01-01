@@ -3,11 +3,16 @@ import { create } from 'zustand';
 import { onFullSignOut } from '@/lib/sign-out-cleanup';
 import { generateUUID } from '@/lib/uuid';
 import { parseHttpUrl } from '@/lib/http-url';
+import { useAccountStore } from './account-store';
 
 // The in-app notification list behind the bell: what plugins showed with
 // api.notifications.show and the app's own error and warning toasts. Kept in
 // this browser only (localStorage), the last MAX_ENTRIES of them, until
 // everyone signs out.
+//
+// kitomail (r9g): a list for each login. Every entry names the login it came up under, `entries`
+// is the list of the one on screen, and a login that signs out takes its own along. With one list
+// for all of them, an entry of one account opened in the other one, where it is not found.
 
 export const MAX_ENTRIES = 50;
 const STORAGE_KEY = 'notification-center';
@@ -27,6 +32,8 @@ export interface CenterEntry {
   action?: { label: string; url: string };
   path?: string;
   read: boolean;
+  /** kitomail (r9g): the login (account id) it is of. Entries from before have none. */
+  account?: string;
 }
 
 export type CenterEntryInput = Omit<CenterEntry, 'id' | 'time' | 'read'> & { time?: number };
@@ -38,8 +45,14 @@ interface NotificationCenterState {
   markAllRead: () => void;
   dismiss: (id: string) => void;
   clear: () => void;
-  /** Puts entries back that were taken out with {@link clear} (lib/offline/beside-store.ts). */
-  bring: (entries: CenterEntry[]) => void;
+  /** Puts entries back that were taken out with {@link take} (lib/offline/beside-store.ts). */
+  bring: (entries: CenterEntry[], account?: string) => void;
+  /** kitomail (r9g): another login is on screen now (stores/auth-store). */
+  showAccount: (account: string | null) => void;
+  /** Takes a login's entries out of the list, and gives them. */
+  take: (account: string) => CenterEntry[];
+  /** Every login's entries go: a full sign-out, a device wipe. */
+  clearAll: () => void;
 }
 
 function isEntry(value: unknown): value is CenterEntry {
@@ -49,7 +62,8 @@ function isEntry(value: unknown): value is CenterEntry {
     && typeof e.body === 'string' && typeof e.read === 'boolean'
     && (e.level === 'error' || e.level === 'warning' || e.level === 'info')
     && (e.action === undefined || isLink(e.action))
-    && (e.path === undefined || isInternalPath(e.path));
+    && (e.path === undefined || isInternalPath(e.path))
+    && (e.account === undefined || typeof e.account === 'string');
 }
 
 function isInternalPath(value: unknown): value is string {
@@ -74,12 +88,28 @@ function isLink(value: unknown): value is { label: string; url: string } {
   return typeof label === 'string' && typeof url === 'string' && parseHttpUrl(url) !== null;
 }
 
-const load = () => readStoredList(STORAGE_KEY, isEntry).slice(0, MAX_ENTRIES);
+const isShown = (account: string | null | undefined) => (account ?? null) === shownAccount;
 
-/** Storage blocked or full: the list still works for this page load. */
-function save(entries: CenterEntry[]): void {
-  writeStoredJson(STORAGE_KEY, entries.length > 0 ? entries : null);
+/** The kept entries, each with its login. One from before names none: it is the only login's there is; with several, nobody can tell whose. */
+function readKept(): CenterEntry[] {
+  const { accounts } = useAccountStore.getState();
+  return readStoredList(STORAGE_KEY, isEntry).map((e) => (e.account || accounts.length !== 1 ? e : { ...e, account: accounts[0].id }));
 }
+
+/** The login on screen. Storage is read again for each change: another tab may show another login, or have signed one out. */
+let shownAccount: string | null = useAccountStore.getState().activeAccountId;
+
+const load = () => readKept().filter((e) => isShown(e.account)).slice(0, MAX_ENTRIES);
+
+/** Writes a login's entries, the one's on screen by default, and leaves the others'. Storage blocked or full: the list still works for this page load. */
+function save(entries: CenterEntry[], account = shownAccount): void {
+  const all = [...entries, ...readKept().filter((e) => e.account && e.account !== account)];
+  writeStoredJson(STORAGE_KEY, all.length > 0 ? all : null);
+}
+
+/** The same error or warning once more (a click that fails each time) takes the place of the one before. */
+const isAgain = (entry: CenterEntry) => (e: CenterEntry) => entry.level !== 'info' && e.level === entry.level
+  && e.title === entry.title && e.body === entry.body && e.path === entry.path && e.pluginId === entry.pluginId;
 
 export const useNotificationCenterStore = create<NotificationCenterState>((set, get) => ({
   entries: load(),
@@ -97,7 +127,15 @@ export const useNotificationCenterStore = create<NotificationCenterState>((set, 
       ...(isInternalPath(input.path) ? { path: input.path } : {}),
       read: false,
     };
-    const entries = [entry, ...get().entries].slice(0, MAX_ENTRIES);
+    const account = input.account ?? shownAccount;
+    if (account) entry.account = account;
+    const again = isAgain(entry);
+    const added = (list: CenterEntry[]) => [entry, ...list.filter((e) => !again(e))].slice(0, MAX_ENTRIES);
+    if (!isShown(account)) {
+      save(added(readKept().filter((e) => e.account === account)), account);
+      return;
+    }
+    const entries = added(get().entries);
     set({ entries });
     save(entries);
   },
@@ -125,11 +163,32 @@ export const useNotificationCenterStore = create<NotificationCenterState>((set, 
     save([]);
   },
 
-  bring: (older) => {
+  bring: (older, account) => {
     if (older.length === 0) return;
-    const entries = [...get().entries, ...older.filter(isEntry)].slice(0, MAX_ENTRIES);
-    set({ entries });
-    save(entries);
+    const of = account ?? shownAccount;
+    const back = older.filter(isEntry).map((e) => (of ? { ...e, account: of } : e));
+    const before = isShown(of) ? get().entries : readKept().filter((e) => e.account === of);
+    const entries = [...before, ...back].slice(0, MAX_ENTRIES);
+    if (isShown(of)) set({ entries });
+    save(entries, of);
+  },
+
+  showAccount: (account) => {
+    shownAccount = account;
+    set({ entries: load() });
+  },
+
+  take: (account) => {
+    const kept = readKept().filter((e) => e.account === account);
+    const taken = isShown(account) ? get().entries : kept;
+    if (isShown(account)) set({ entries: [] });
+    if (kept.length > 0) save([], account);
+    return taken;
+  },
+
+  clearAll: () => {
+    set({ entries: [] });
+    writeStoredJson(STORAGE_KEY, null);
   },
 }));
 
@@ -150,4 +209,4 @@ export function reloadNotificationCenter(): void {
 }
 
 // Once everyone has signed out, the next person in this tab finds an empty list.
-onFullSignOut(() => useNotificationCenterStore.getState().clear());
+onFullSignOut(() => useNotificationCenterStore.getState().clearAll());

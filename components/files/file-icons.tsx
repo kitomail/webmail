@@ -1,7 +1,8 @@
 import {
   File, Folder, Image as ImageIcon, FileText, FileAudio, FileVideo, FileArchive,
   FileSpreadsheet, Presentation, FileCode, Box, PenTool,
-  Terminal as TerminalIcon, Database, Type as TypeIcon, FileSymlink,
+  Terminal as TerminalIcon, Database, Type as TypeIcon,
+  Link,
 } from "@/components/icons";
 import { fileExtension } from "@/lib/file-name-rules";
 import { isTextFileName } from "@/lib/file-preview";
@@ -70,6 +71,11 @@ function fileIconFor(name: string): [typeof File, string] {
   return [File, "text-muted-foreground"];
 }
 
+/** kitomail: the phone previews a PDF by its pages (kito-preview-swipe.tsx). */
+export function isPdfFile(name: string): boolean {
+  return name.split(".").pop()?.toLowerCase() === "pdf";
+}
+
 /** The icon for a file name; `colored: false` draws every type in the muted text colour. */
 export function getFileIconByName(name: string, size: FileIconSize, colored = true) {
   const [Icon, color] = fileIconFor(name);
@@ -82,9 +88,9 @@ export function getFileIconByName(name: string, size: FileIconSize, colored = tr
  */
 export function getSymlinkIcon(size: FileIconSize, label: string) {
   return (
-    <FileSymlink className={`${ICON_SIZE_CLASSES[size]} shrink-0 text-muted-foreground`} aria-label={label}>
+    <Link className={`${ICON_SIZE_CLASSES[size]} shrink-0 text-muted-foreground`} aria-label={label}>
       <title>{label}</title>
-    </FileSymlink>
+    </Link>
   );
 }
 

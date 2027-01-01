@@ -73,7 +73,7 @@ export async function moveBeside(from: string, to: string): Promise<void> {
     const { [from]: kept, ...others } = all;
     writeStoredRecord(BESIDE_SET_ASIDE_KEY, others);
     useProTabStore.getState().bringTabs(kept?.tabs ?? []);
-    useNotificationCenterStore.getState().bring(kept?.bell ?? []);
+    useNotificationCenterStore.getState().bring(kept?.bell ?? [], to);
     if (moved.includes(false)) throw new Error(STORAGE_FULL);
     return;
   }
@@ -85,9 +85,8 @@ export async function moveBeside(from: string, to: string): Promise<void> {
   const reply = await takePendingReply({ leave: async (login) => (await Promise.all(others.map((entry) => loginFingerprint(entry.serverUrl, entry.username)))).includes(login) });
   if (reply) keepRescuedDraft({ to: '', cc: '', bcc: '', subject: '', body: reply, showCc: false, showBcc: false, selectedIdentityId: null, subAddressTag: '', mode: 'reply', draftId: null, composerLogin: to, draftLocalAccountId: to });
   const tabs = useProTabStore.getState().takeLoginTabs(from);
-  const { entries: bell } = useNotificationCenterStore.getState();
-  // Its lines name files and subjects, and no login.
-  useNotificationCenterStore.getState().clear();
+  // kitomail (r9g): its lines name their login, so the others' stay.
+  const bell = useNotificationCenterStore.getState().take(from);
   // After a try that was cut short, some are there already.
   if (tabs.length + bell.length > 0) writeStoredRecord(BESIDE_SET_ASIDE_KEY, { ...all, [to]: { tabs: [...all[to]?.tabs ?? [], ...tabs], bell: [...all[to]?.bell ?? [], ...bell] } });
   if (moved.includes(false)) throw new Error(STORAGE_FULL);

@@ -8,6 +8,7 @@ import type { Recipient } from "@/lib/email-composer-utils";
 import { useSharedSentRecipients } from "@/hooks/use-shared-sent-recipients";
 import { useContactStore } from "@/stores/contact-store";
 import { useEmailStore } from "@/stores/email-store";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 export type RecipientField = 'to' | 'cc' | 'bcc';
 
@@ -49,7 +50,8 @@ export function useRecipientAutocomplete({ client, sendFromEmail, fields }: {
   useSharedSentRecipients(client, mailboxes ?? [], ownSentMailboxId);
   // Whether a Sent mailbox is known so the on-demand server search is worth
   // offering (falls back to hiding the "search the server" row otherwise).
-  const canSearchServer = useContactStore((s) => s.sentMailboxId != null);
+  const hasSentMailbox = useContactStore((s) => s.sentMailboxId != null);
+  const canSearchServer = KITOMAIL_FEATURES.recipientServerSearch && hasSentMailbox;
 
   const [autocompleteResults, setAutocompleteResults] = useState<Array<SuggestionItem>>([]);
   const [activeAutoField, setActiveAutoField] = useState<RecipientField | null>(null);

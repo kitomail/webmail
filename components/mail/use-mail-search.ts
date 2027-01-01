@@ -288,5 +288,7 @@ export function useMailSearch({
     openSavedSearch, renameSavedSearch, deleteSavedSearch, handleSearch, handleSelectContactSuggestion, handleClearSearch,
     handleSearchQueryChange, goToStarred,
     handleAdvancedSearch, handleAdvancedSearchDebounced, runAdvancedSearchNow: handleAdvancedSearch, flushAdvancedSearch,
+    // kitomail: whether the phone's filter sheet left a change that no search took up yet.
+    isAdvancedSearchWaiting: () => !!advancedSearchDebounceRef.current,
   };
 }

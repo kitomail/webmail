@@ -2,9 +2,13 @@
 
 import { useFolderHeaderShown } from "@/hooks/use-folder-header-shown";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Mail, Calendar, ListCheck, Users, Folder, Settings } from "@/components/icons";
+import { Mail, CalendarEvent, ListCheck, Users, Folder, Settings } from "@/components/icons";
 import { useConfig } from "@/hooks/use-config";
 import { useThemeStore } from "@/stores/theme-store";
+import { useKitoDesign, KITO_DESIGN_MIZU } from "@/hooks/use-kito-design";
+import { useOfferKitoNavMenu } from "@/hooks/use-kito-nav-menu";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useMizuNavPinned } from "@/hooks/use-mizu-nav-pinned";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useSettingsStore } from "@/stores/settings-store";
@@ -89,6 +93,7 @@ interface NavigationRailProps {
   /** Pro shell only: the rail can be folded away (setting `railFolded`). */
   foldable?: boolean;
 }
+
 
 export function NavigationRail({
   orientation = "vertical",
@@ -209,6 +214,18 @@ export function NavigationRail({
   // at all. A dot keeps the count in the link's name; hidden drops it too.
   const unreadCountStyle = useSettingsStore((s) => s.unreadCountStyle);
   const badgeShown = (item: NavItem) => item.badge != null && item.badge > 0 && unreadCountStyle !== 'hidden';
+  // kitomail (Mizu, r7c, 22.12.2026): in the design Mizu the phone's bottom bar floats
+  // and is always open, as wide as its entries (before, r4p to r7b, it folded into a
+  // button ···). Shimo keeps the fixed bar. "Always show navigation" (Settings >
+  // Appearance) keeps it in place while a list scrolls (kito-head-auto-hide.tsx).
+  // Look and place: kitomail.css, which knows the open bar by data-kito-mz-open.
+  const mizuNav = useKitoDesign() === KITO_DESIGN_MIZU;
+  const mizuPinnedStored = useMizuNavPinned();
+  const mizuPinned = mizuNav && mizuPinnedStored;
+  // r7d: the page's ⋮ stands at the end of the bar (hooks/use-kito-nav-menu.ts).
+  const mizuMenuRef = useRef<HTMLSpanElement>(null);
+  const mizuMenu = useKitoPhone() && mizuNav && orientation === "horizontal";
+  useOfferKitoNavMenu(mizuMenuRef, mizuMenu);
   // Counts that inline apps report from their frame (bulwark:app-badge), or
   // a mark that their count cannot be trusted ("!" signed out, "?").
   const appBadge = useSidebarAppBadges();
@@ -241,7 +258,7 @@ export function NavigationRail({
   const settingsInApps = orientation === "vertical" && railSettingsWithApps;
   const navItems: NavItem[] = [
     { id: "mail", icon: Mail, labelKey: "mail", href: "/", badge: inboxUnread },
-    { id: "calendar", icon: Calendar, labelKey: "calendar", href: "/calendar", hidden: !appsShown.calendar },
+    { id: "calendar", icon: CalendarEvent, labelKey: "calendar", href: "/calendar", hidden: !appsShown.calendar },
     { id: "tasks", icon: ListCheck, labelKey: "tasks", href: "/tasks", hidden: !appsShown.tasks },
     { id: "contacts", icon: Users, labelKey: "contacts", href: "/contacts", hidden: !appsShown.contacts },
     { id: "files", icon: Folder, labelKey: "files", href: "/files", hidden: !supportsFiles || !filesEnabled },
@@ -360,8 +377,11 @@ export function NavigationRail({
     return pathname.startsWith(href);
   };
 
-  const handleNavClick = (itemId: RailItemId) =>
+  // kitomail (r8h): on the phone a tap on the area one is in changes nothing on screen, so it
+  // adds no step for Back either (`here`).
+  const handleNavClick = (itemId: RailItemId, here = false) =>
     (e: React.MouseEvent) => {
+      if (here && !onNavigate) { e.preventDefault(); return; }
       if (onNavigate) {
         const intercepted = onNavigate(itemId);
         if (intercepted !== false) {
@@ -393,7 +413,7 @@ export function NavigationRail({
     });
     return renderPhoneTabBar({
       activeAppId, adminActive, appBadge, badgeShown, className, getIsActive, handleNavClick,
-      hasUpdate, isSettingsActive, isStalwartAdmin, itemName, mountainView, onCloseInlineApp,
+      hasUpdate, isSettingsActive, isStalwartAdmin, itemName, mizu: { nav: mizuNav, pinned: mizuPinned, menu: mizuMenu, menuRef: mizuMenuRef }, mountainView, onCloseInlineApp,
       onInlineApp, onBar, pageBadgeShown, pageName, pathname, pluginPages, prefetchLinks, t, tabBarRef, tabBarScrollRef,
       more: { entries: tabMore.moreEntries, marked: tabMore.moreMarked, current: tabMore.moreCurrent, menu: tabMoreMenu },
       unreadCountStyle, updateImportant, updateLabel, visibleItems, visibleSidebarApps,

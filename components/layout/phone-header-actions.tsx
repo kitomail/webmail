@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { MoreVertical, Terminal, Bell } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
@@ -10,8 +11,12 @@ import { PluginMenuSection } from "@/components/plugins/plugin-actions";
 import { AppSidePanelPhoneButton } from "@/components/plugins/app-side-panel";
 import { PluginPhoneMenuEntries } from "@/components/plugins/plugin-phone-view-host";
 import { useContextMenu } from "@/hooks/use-context-menu";
+import { KITO_DESIGN_MIZU, useKitoDesign } from "@/hooks/use-kito-design";
+import { useKitoNavMenuPlace, useKitoNavMenuWait } from "@/hooks/use-kito-nav-menu";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { useIsDesktop, useIsMobile } from "@/hooks/use-media-query";
 import { openCommandPalette } from "@/lib/app-commands";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import { cn } from "@/lib/cn";
 import {
   NotificationSheet,
@@ -35,6 +40,11 @@ export interface PhoneHeaderMenuProps {
  * notifications (the desktop bell), the command palette (no Ctrl+K on a
  * phone) and what the desktop top bar shows as buttons (plugin
  * top-bar-actions) and has no room for here.
+ *
+ * kitomail (Mizu, r7d, 22.12.2026): on a phone the button stands at the end of the floating
+ * navigation, with the same menu. No red dot there: red in the navigation means unread mail
+ * only; the number beside "Notifications" in the menu stays. r9f: nor does the
+ * button stand in the header until the navigation is there.
  */
 export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
   const t = useTranslations("top_bar");
@@ -47,10 +57,14 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
   const close = menu.closeContextMenu;
 
   const appItems = menuItems?.(close);
+  const place = useKitoNavMenuPlace();
+  const phone = useKitoPhone();
+  const mizuPhone = useKitoDesign() === KITO_DESIGN_MIZU && phone;
+  const waiting = useKitoNavMenuWait(mizuPhone, place);
 
-  return (
-    <div className="relative">
-      <IconButton
+  const button = (
+    <div className={place || waiting ? "contents" : "relative"}>
+      {!waiting && <IconButton
         size="icon-lg"
         onClick={(e) => (open ? close() : menu.openContextMenuFrom(e.currentTarget, null, "end"))}
         className={cn(open && "bg-accent")}
@@ -60,10 +74,10 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
         aria-expanded={open}
       >
         <MoreVertical />
-        {unread > 0 && (
+        {unread > 0 && !place && !mizuPhone && (
           <span className="absolute top-2 end-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-background" aria-hidden="true" />
         )}
-      </IconButton>
+      </IconButton>}
       <ContextMenu ref={menu.menuRef} isOpen={open} position={menu.contextMenu.position} onClose={close} label={t("more")}>
           {appItems && (
             <>
@@ -77,11 +91,14 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
             badge={unread > 0 ? formatBadgeCount(unread) : undefined}
             onClick={() => { close(); setShowNotifications(true); }}
           />
-          <ContextMenuItem
-            icon={Terminal}
-            label={tPalette("title")}
-            onClick={() => { close(); openCommandPalette(); }}
-          />
+          {/* kitomail (10.12.2026): no command palette. */}
+          {KITOMAIL_FEATURES.commandPalette && (
+            <ContextMenuItem
+              icon={Terminal}
+              label={tPalette("title")}
+              onClick={() => { close(); openCommandPalette(); }}
+            />
+          )}
           <PluginMenuSection surface="top-bar-actions" context={TOP_BAR_CONTEXT} onRan={close} />
           {/* Plugins' side panels and rail frames, which have no place of their own on a phone. */}
           <PluginPhoneMenuEntries onRan={close} />
@@ -89,6 +106,7 @@ export function PhoneHeaderMenu({ menuItems }: PhoneHeaderMenuProps) {
       {showNotifications && <NotificationSheet onClose={() => setShowNotifications(false)} />}
     </div>
   );
+  return place ? createPortal(button, place) : button;
 }
 
 export interface PhoneHeaderActionsProps extends PhoneHeaderMenuProps {

@@ -2,7 +2,8 @@
 
 import { ErrorBoundary, EmailListErrorFallback } from "@/components/error";
 import { EmailList } from "@/components/email/email-list";
-import { emailKeyFor } from "@/lib/thread-utils";
+import { emailKeyFor, threadKeyFor } from "@/lib/thread-utils";
+import { mayShareOrigin } from "@/lib/jmap/core/origin";
 import { isOtherRow, messageMatcher } from "@/stores/email/row-patches";
 import { useProTabStore, type ProEmailTabData, type ProPaneId } from "@/stores/pro-tab-store";
 import { listRowSource, type DraftSource } from "@/lib/draft-source";
@@ -142,6 +143,18 @@ export function renderMailList(get: StoreGet, {
     if (view) noteListOfTab(tabId, view, paneConversationView, toTab);
   };
   openInTabRef.current = isEmbedded ? openInTab : null;
+  // kitomail: load the conversation and keep those in this folder, the newest first. Sent copies
+  // and messages elsewhere stay where they are. In a view over several folders the row's own
+  // messages are taken.
+  const conversationInFolder = async (rowEmails: Email[]): Promise<Email[]> => {
+    const ref = rowEmails[0];
+    if (!client || !ref?.threadId || get().isUnifiedView || !selectedMailbox) return rowEmails;
+    const all = await get().fetchThreadEmails(client, threadKeyFor(ref));
+    const byId = new Map(rowEmails.map((e) => [e.id, e]));
+    // Only what was read where the row was (Bulwark 1.26.4): an id counts in its own account alone.
+    for (const e of all) if (e.mailboxIds?.[selectedMailbox] && !byId.has(e.id) && mayShareOrigin(ref, e)) byId.set(e.id, e);
+    return [...byId.values()].sort((a, b) => (b.receivedAt || '').localeCompare(a.receivedAt || ''));
+  };
   return (
     <ErrorBoundary fallback={EmailListErrorFallback}>
       <EmailList
@@ -239,6 +252,16 @@ export function renderMailList(get: StoreGet, {
         }}
         onArchive={archiveActionEnabled ? async (email, conversation) => {
           await handleArchive(email, conversation);
+        } : undefined}
+        // kitomail: a folded conversation row holds only some of its messages (often just the
+        // newest). Its swipe covers every message of the conversation in the folder on screen.
+        onDeleteConversation={async (rowEmails) => {
+          const emails = await conversationInFolder(rowEmails);
+          await handleDelete(emails[0], emails);
+        }}
+        onArchiveConversation={archiveActionEnabled ? async (rowEmails) => {
+          const emails = await conversationInFolder(rowEmails);
+          await handleArchive(emails[0], emails);
         } : undefined}
         onSetTag={(emailId, color, emailKey, conversation) => {
           handleSetTag(emailId, color, emailKey, conversation);

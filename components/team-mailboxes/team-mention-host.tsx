@@ -86,7 +86,7 @@ export function TeamMentionHost() {
     toast.info(title, { action: { label: t('show'), onClick: show } });
     // Listed either way: a mention whose message can't be found still happened.
     void link.then((mailLink) => {
-      recordNotification({ level: 'info', title, body: note.text ?? '', ...(mailLink ? { path: mailDeepLinkPath(mailLink) } : {}) });
+      recordNotification({ level: 'info', title, body: note.text ?? '', account: ref.loginId, ...(mailLink ? { path: mailDeepLinkPath(mailLink) } : {}) });
     });
   }), [t, router]);
 

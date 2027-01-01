@@ -11,6 +11,7 @@ import {
   Eye,
   Pencil,
   CopyPlus,
+  CalendarPlus,
   Copy,
   Download,
   Video,
@@ -25,6 +26,7 @@ import {
 import type { CalendarEvent, CalendarParticipant } from "@/lib/jmap/types";
 import { buildCalendarPath } from "@/lib/deep-links";
 import { useCopyLink } from "@/hooks/use-copy-link";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { findMeetingLink } from "@/lib/event-links";
 
 interface Position {
@@ -50,6 +52,8 @@ interface EventContextMenuProps {
   onPrint?: () => void;
   /** False for an event the user can't change (a birthday, a subscription, a read-only share): no Edit or Delete. */
   editable?: boolean;
+  /** kitomail: false where a pencil beside the menu already edits (the phone's event sheet). */
+  showEdit?: boolean;
   /**
    * Answer the invitation from the grid (pim-9): Accept, Maybe and Decline
    * at the top. Only for an event the user is invited to.
@@ -93,6 +97,7 @@ export function EventContextMenu({
   onDelete,
   onPrint,
   editable = true,
+  showEdit = true,
   onRespond,
   responseStatus,
   ownerAnswer,
@@ -110,6 +115,7 @@ export function EventContextMenu({
   const tDelegate = useTranslations("calendar_delegate");
   const tForward = useTranslations("calendar_forward");
   const copyLink = useCopyLink();
+  const kitoPhone = useKitoPhone();
 
   const handle = (fn: () => void) => () => {
     fn();
@@ -161,7 +167,7 @@ export function EventContextMenu({
     ...copyTo.map((target) => (
       <ContextMenuItem
         key={target.address}
-        icon={Copy}
+        icon={CalendarPlus}
         label={tP2("copy_to_account", { address: target.address })}
         onClick={handle(target.onCopy)}
         testId="event-copy-to-account"
@@ -170,7 +176,7 @@ export function EventContextMenu({
     onCopyToCalendar && (
       <ContextMenuItem
         key="copy-to-calendar"
-        icon={Copy}
+        icon={CalendarPlus}
         label={tP2("copy_to_calendar")}
         onClick={handle(onCopyToCalendar)}
         testId="event-copy-to-calendar"
@@ -201,10 +207,33 @@ export function EventContextMenu({
     onPrint && <ContextMenuItem key="print" icon={Printer} label={tP3("print")} onClick={handle(onPrint)} />,
   ];
 
+  // kitomail: on the phone one list without a second level, in the order it always had.
+  const [copyTitle, copyEventLink] = texts;
+  const [exportFile, printEvent] = files;
+  const kitoGroups = [
+    [answers],
+    [
+      editable && showEdit && onEdit && <ContextMenuItem key="edit" icon={Pencil} label={t("events.edit")} onClick={handle(onEdit)} />,
+      onDuplicate && <ContextMenuItem key="duplicate" icon={CopyPlus} label={t("events.duplicate")} onClick={handle(onDuplicate)} />,
+      onForward && <ContextMenuItem key="forward" icon={Forward} label={tForward("menu")} onClick={handle(onForward)} testId="event-forward" />,
+      ...copies,
+    ],
+    [
+      exportFile,
+      copyTitle,
+      hasMeetingLink && onCopyMeetingLink && (
+        <ContextMenuItem key="meeting-link" icon={Video} label={t("events.copy_link")} onClick={handle(onCopyMeetingLink)} />
+      ),
+      copyEventLink,
+      printEvent,
+    ],
+    [editable && onDelete && <ContextMenuItem key="delete" icon={Trash2} label={t("events.delete")} onClick={handle(onDelete)} destructive />],
+  ];
+
   return (
     <ContextMenu ref={menuRef} isOpen={isOpen} position={position} onClose={onClose} overDialog={overDialog}>
       <MenuGroups
-        groups={[
+        groups={kitoPhone ? kitoGroups : [
           [answers],
           [
             onOpen && <ContextMenuItem key="open" icon={Eye} label={tFiles("open")} onClick={handle(onOpen)} />,

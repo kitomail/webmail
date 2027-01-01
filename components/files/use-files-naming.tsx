@@ -144,6 +144,9 @@ export function useFilesNaming({
       // A file keeps its extension unless the user means to change it.
       selectBaseName={!!renamed && !renamed.isDirectory}
       suffix={suffix}
+      sheet={renamed
+        ? { title: t("rename_title"), confirmText: t("save") }
+        : { title: what.kind === "folder" ? t("new_folder") : t("new_file"), confirmText: t("create") }}
       validate={check}
       onSave={save}
       onClose={() => setNaming((now) => (now === naming ? null : now))}

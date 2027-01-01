@@ -160,7 +160,7 @@ export const RESTRICTION_KEYS: readonly RestrictionKeyDef[] = [
     type: 'enum',
     allowedValues: [...MAPS_PROVIDERS],
     page: 'policy',
-    defaultValue: 'google',
+    defaultValue: 'openstreetmap',
   },
   { key: 'debugMode', label: 'Debug mode', labelKey: 'settings.advanced.debug_mode.label', category: 'Advanced', type: 'boolean', page: 'policy', defaultValue: false },
   {

@@ -17,6 +17,12 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { FilterSettings } from '../filter-settings';
 import { RuleEditor } from '@/components/filters/rule-editor';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, sieveEditor: true, fewSettings: false } };
+});
+
 // Settings > Filters, the real page, rule dialog, filter store and script
 // generator; only the server write is caught.
 

@@ -134,6 +134,7 @@ const ASYNC_DEFAULTS: { [K in AsyncKey]: (() => Awaited<ReturnType<IJMAPClient[K
   createCalendarEvent: undefined,
   createCalendarTask: undefined,
   createContact: undefined,
+  createContacts: undefined,
   createDraft: undefined,
   draftBlobIdOf: undefined,
   isDraftVersion: undefined,

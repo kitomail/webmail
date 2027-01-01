@@ -2,7 +2,7 @@
 
 import { AppMain, SkipLink } from "@/components/layout/app-landmarks";
 import { Suspense } from "react";
-import { ArrowLeft, Upload, Printer, Merge, UsersPlus, Lock, Mail, FolderInput, Download, Trash2 } from "@/components/icons";
+import { ArrowLeft, Printer, Merge, UsersPlus, Lock, Mail, Download, Trash2, MoveTo } from "@/components/icons";
 import { FloatingCreateButton } from "@/components/ui/floating-button";
 import { Button } from "@/components/ui/button";
 import { ContextMenuItem } from "@/components/ui/context-menu";
@@ -42,18 +42,25 @@ import { ContactGroupPrintSheet, ContactListPrint, ContactPrintSheet, DirectoryE
 import { useContactsPage } from "./use-contacts-page";
 import { bookRowPlace } from "./use-contacts-categories";
 import { contactRowPlace, groupRowPlace, selectionPlace } from "./use-contacts-contact-actions";
+import { ContactForm } from "@/components/contacts/contact-form";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { buildSettingsPath } from "@/lib/deep-links";
+import { formatRecipient } from "@/lib/email-composer-utils";
 import { ContactsRightPanel } from "./contacts-right-panel";
 import type { ContactsAppProps } from "./use-contacts-shell";
 
 function ContactsAppContent(props: ContactsAppProps = {}) {
   const page = useContactsPage(props);
-  const { activeCategory, addressBooks, ask, clearSelection, client, closeAppsModal, closeInlineApp, closeNarrowSidebar, contacts, contactsEnabled, contactsLoaded, createPrefill, creatingAddressBook, defaultBookIdForCreate, department, directoryPrincipals, directorySelection, exportBusy, fetchContactFromServer, getGroupAddressMembers, getGroupMembers, handleInlineApp, handleManageApps, inlineApp, isAuthenticated, isEmbedded, isMobile, isNarrow, locale, logout, mergeCards, mergePickFor, movingContactIds, mvShell, narrowSidebarOpen, newGroupMemberIds, openDirectoryKey, printOff, printTarget, printing, profiles, quota, returnToEmail, searchQuery, selectAllContacts, selectRangeContacts, selectedContactId, selectedContactIds, selectedPrincipal, setCreatePrefill, setCreatingAddressBook, setDefaultAddressBook, setDefaultBookIdForCreate, setDepartment, setDirectorySelection, setMergeCards, setMergePickFor, setMovingContactIds, setNarrowSidebarOpen, setOpenDirectoryKey, setReturnToEmail, setSearchQuery, setSelectedContact, setSharingAddressBookId, setShowImportDialog, setView, shareAddressBook, sharingAddressBookId, showAppsModal, showDirectory, showImportDialog, shownName, skeleton, supportsSync, t, tCommon, tMenu, tMerge, tShell, tSidebar, tUxContact, toggleContactSelection, view } = page.shell;
+  const { activeCategory, addressBooks, ask, clearSelection, client, closeAppsModal, closeInlineApp, closeNarrowSidebar, contacts, contactsEnabled, contactsLoaded, createPrefill, creatingAddressBook, defaultBookIdForCreate, department, directoryPrincipals, directorySelection, exportBusy, fetchContactFromServer, getGroupAddressMembers, getGroupMembers, handleInlineApp, handleManageApps, inlineApp, isAuthenticated, isEmbedded, isMobile, isNarrow, locale, logout, mergeCards, mergePickFor, movingContactIds, mvShell, narrowSidebarOpen, newGroupMemberIds, openDirectoryKey, printOff, printTarget, printing, profiles, quota, returnToEmail, router, searchQuery, selectAllContacts, selectRangeContacts, selectedContactId, selectedContactIds, selectedPrincipal, setCreatePrefill, setCreatingAddressBook, setDefaultAddressBook, setDefaultBookIdForCreate, setDepartment, setDirectorySelection, setMergeCards, setMergePickFor, setMovingContactIds, setNarrowSidebarOpen, setOpenDirectoryKey, setReturnToEmail, setSearchQuery, setSelectedContact, setSharingAddressBookId, setShowImportDialog, setView, shareAddressBook, sharingAddressBookId, showAppsModal, showDirectory, showImportDialog, shownName, skeleton, supportsSync, t, tCommon, tMenu, tMerge, tShell, tSidebar, toggleContactSelection, view } = page.shell;
   const { formKey, fromDrawer, guard, keepDraft, restored, routerBack } = page.editorGuard;
   const { accountClients, launchedFile, listPane, multiAccountEnabled, refreshIndicator, sidebarPane } = page.links;
+  const { armLevelAhead, editAt, handleEditNote, handleSaveNote, setEditAt } = page.kito;
+  const kitoPhone = useKitoPhone();
   const { allKeywords, allOrganizations, displayedContacts, groups, individuals, selectedContact, selectedGroup, selectedGroupMembers, sidePanel, sidePanelTitle } = page.data;
   const { canMoveContacts, handleCreateAddressBook, handleDeleteAddressBook, handleDeleteKeyword, handleDropContacts, handleDropContactsToCategory, handleImportContacts, loadContactsBeforeImport, handleImported, handleMoveContacts, handleRenameAddressBook, handleRenameKeyword, handleSelectCategory, handleUpdateFromImport, isContactReadOnly, movingFromBookId, startCreateAddressBook, writableBooks } = page.categories;
   const { duplicateGroups, handleAddContactToGroup, handleBulkMerge, handleCancel, handleCopyToNew, handleCreateNew, handleDelete, handleDeleteContact, handleEdit, handleEditContact, handleMergeCards, handleRemoveRelated, handleSaveEdit, handleSaveNew, handleSelectContact, mergeable, openBookId, runMerge } = page.contactActions;
-  const { handleAddDirectoryEntryToContacts, handleBulkAddToGroup, handleBulkAddToGroupConfirm, handleBulkCompose, handleBulkDelete, handleBulkExport, handleComposeContact, handleComposeDirectory, handleComposeGroupFromSidebar, handleCreateGroup, handleCreateGroupFromSelection, handleDeleteGroup, handleDeleteGroupFromSidebar, handleEditGroup, handleExportGroup, handleEditGroupFromSidebar, handleRemoveGroupMember, handleSaveGroup } = page.groupActions;
+  const { handleAddDirectoryEntryToContacts, handleBulkAddToGroup, handleBulkAddToGroupConfirm, handleBulkCompose, handleBulkDelete, handleBulkExport, handleComposeContact, handleComposeDirectory, handleComposeGroupFromSidebar, handleCreateGroup, handleCreateGroupFromSelection, handleDeleteGroup, handleDeleteGroupFromSidebar, handleEditGroup, handleExportGroup, handleEditGroupFromSidebar, handleRemoveGroupMember, handleSaveGroup, openComposeInApp } = page.groupActions;
   if (!isAuthenticated) {
     return isEmbedded
       ? <ContactsSkeletonBody embedded />
@@ -74,7 +81,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
   };
   const contactSelectionActions: SelectionAction[] = [
     { key: "group", label: tMenu("contacts_bulk_add_to_group"), icon: UsersPlus, onClick: guard(handleBulkAddToGroup), testId: "contact-selection-group" },
-    ...(canMoveContacts && !chosenAllReadOnly ? [{ key: "move", label: t("address_books.move_title"), icon: FolderInput, onClick: () => handleMoveContacts(chosenContacts.map((c) => c.id)), testId: "contact-selection-move" }] : []),
+    ...(canMoveContacts && !chosenAllReadOnly ? [{ key: "move", label: t("address_books.move_title"), icon: MoveTo, onClick: () => handleMoveContacts(chosenContacts.map((c) => c.id)), testId: "contact-selection-move" }] : []),
     ...(mergeable(chosenContacts) ? [{ key: "merge", label: tMerge("merge_selected"), icon: Merge, onClick: handleBulkMerge, testId: "contact-selection-merge" }] : []),
     { key: "export", label: t("context_menu.export_vcard"), icon: Download, onClick: () => { void handleBulkExport(); }, busy: exportBusy, testId: "contact-selection-export" },
     ...(!chosenAllReadOnly ? [{ key: "delete", label: t("context_menu.delete"), icon: Trash2, onClick: () => { void handleBulkDelete(); }, destructive: true, shortcut: "Del", keyshortcuts: "Delete", testId: "contact-selection-delete" }] : []),
@@ -103,8 +110,13 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
     );
   }
 
-  const showListPanel = !isMobile || view === "list";
-  const showRightPanel = !isMobile || view !== "list";
+  // kitomail (Style Guide "Neuer Kontakt"): on the phone New/Edit contact is a sheet over
+  // the list (new) or the contact (edit), not a page of its own.
+  const kitoFormSheet = isMobile && (view === "create" || (view === "edit" && !!selectedContact));
+  const panelView = kitoFormSheet ? (view === "create" ? "list" : "detail") : view;
+  const kitoContactView = isMobile && kitoPhone && activeCategory !== "directory" && panelView === "detail" && !!selectedContact;
+  const showListPanel = !isMobile || panelView === "list";
+  const showRightPanel = !isMobile || panelView !== "list";
 
   // The print copy (Ctrl+P or Print): the contact, group or directory entry
   // that is open, else the list as it is on screen.
@@ -149,8 +161,11 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
   })();
 
   // The categories: beside the list on the full desktop, a drawer below it.
-  const contactsSidebar = (
+  // kitomail (r6q): the phone's drawer at the window's edge gets Mail's head and foot.
+  const kitoPhoneDrawer = isNarrow && !isEmbedded && !mvShell;
+  const renderContactsSidebar = (kitoDrawer?: { onClose: () => void; onOpenAbout: () => void }) => (
     <ContactsSidebar
+      kitoDrawer={kitoDrawer}
       onClose={isNarrow ? closeNarrowSidebar : undefined}
       groups={groups}
       individuals={individuals}
@@ -161,7 +176,8 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
       onCreateContact={fromDrawer(guard(handleCreateNew))}
       onCreateAddressBook={client ? startCreateAddressBook : undefined}
       newAddressBook={creatingAddressBook ? { onSave: handleCreateAddressBook, onClose: () => setCreatingAddressBook(false) } : null}
-      onImport={fromDrawer(() => setShowImportDialog(true))}
+      // kitomail (12.12.2026): no import on the phone.
+      onImport={isMobile ? undefined : fromDrawer(() => setShowImportDialog(true))}
       onEditGroup={fromDrawer(guard(handleEditGroupFromSidebar))}
       onDeleteGroup={(groupId) => void handleDeleteGroupFromSidebar(groupId)}
       onExportGroup={(groupId) => void handleExportGroup(groupId)}
@@ -169,7 +185,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
       onDropContacts={handleDropContacts}
       onDropContactsToCategory={handleDropContactsToCategory}
       onRenameAddressBook={client ? handleRenameAddressBook : undefined}
-      onShareAddressBook={client ? fromDrawer((book: AddressBook) => setSharingAddressBookId(book.id)) : undefined}
+      onShareAddressBook={KITOMAIL_FEATURES.sharing && client ? fromDrawer((book: AddressBook) => setSharingAddressBookId(book.id)) : undefined}
       onSetDefaultAddressBook={client ? fromDrawer(async (book: AddressBook) => {
         try {
           await setDefaultAddressBook(client, book);
@@ -255,7 +271,10 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
               data-pane="sidebar"
               className="border-e border-border bg-background"
             >
-              {contactsSidebar}
+              {renderContactsSidebar(kitoPhoneDrawer ? {
+                onClose: closeNarrowSidebar,
+                onOpenAbout: () => { setNarrowSidebarOpen(false); router.push(buildSettingsPath('about')); },
+              } : undefined)}
             </EdgeDrawer>
           )}
           {showListPanel && !isNarrow && !isMobile && (
@@ -268,7 +287,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                 )}
                 style={{ width: `${sidebarPane.width}px` }}
               >
-                {contactsSidebar}
+                {renderContactsSidebar()}
               </div>
               <ResizeHandle
                 pane="sidebar"
@@ -329,7 +348,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                   selectedContactId={view === "group-detail" || view === "group-edit" ? null : selectedContactId}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
-                  onSelectContact={guard(handleSelectContact)}
+                  onSelectContact={guard((id: string) => { armLevelAhead(); handleSelectContact(id); })}
                   onCreateNew={guard(handleCreateNew)}
                   className="flex-1 min-h-0"
                   selectedContactIds={selectedContactIds}
@@ -340,7 +359,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                   onBulkDelete={handleBulkDelete}
                   onBulkAddToGroup={guard(handleBulkAddToGroup)}
                   onBulkExport={handleBulkExport}
-                  onEditContact={guard(handleEditContact)}
+                  onEditContact={guard((id: string) => { setEditAt(undefined); handleEditContact(id); })}
                   onDeleteContact={handleDeleteContact}
                   placeQuestion={(id, row) => ask.place(contactRowPlace(id), row, "border-b border-border px-4")}
                   onAddContactToGroup={guard(handleAddContactToGroup)}
@@ -361,13 +380,13 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                   ) : undefined}
                   onMoveContacts={canMoveContacts ? handleMoveContacts : undefined}
                   onMenuClick={isNarrow ? () => setNarrowSidebarOpen(true) : undefined}
+                  menuOpen={narrowSidebarOpen}
                   emptyView={activeCategory !== "all"}
-                  onImport={() => setShowImportDialog(true)}
+                  onImport={isMobile ? undefined : () => setShowImportDialog(true)}
                   phoneMenuItems={(close) => (
                     // On the phone these are otherwise only in the drawer's "+".
                     <>
                       <ContextMenuItem icon={UsersPlus} label={t("groups.create")} onClick={() => { close(); guard(handleCreateGroup)(); }} />
-                      <ContextMenuItem icon={Upload} label={tUxContact("import_menu")} onClick={() => { close(); setShowImportDialog(true); }} />
                       <ContextMenuItem icon={Merge} label={tMerge("find_duplicates")} onClick={() => { close(); guard(() => setView("duplicates"))(); }} />
                       {!printOff && <ContextMenuItem icon={Printer} label={tCommon("print")} onClick={() => { close(); void requestPrint({ kind: "contact-list" }); }} />}
                     </>
@@ -383,7 +402,8 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                     Beside a form or a group the pane has no room for them either: Del asks here. */}
                 {activeCategory !== "directory" && chosenContacts.length > 0 && (isMobile || (view !== "detail" && view !== "list")) && ask.place(
                   selectionPlace(selectedContactIds),
-                  isMobile && (
+                  // kitomail: the phone's bar floats, as in Mail (contact-list.tsx).
+                  isMobile && !kitoPhone && (
                     <SelectionBar
                       testId="contact-selection-bar"
                       count={t("bulk.selected", { count: chosenContacts.length })}
@@ -422,7 +442,8 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                   {sidePanel.toggle}
                 </div>
               )}
-              {isMobile && (
+              {/* kitomail: an open contact on the phone has its own head with ← (Nachtrag Kontakte). */}
+              {isMobile && !kitoContactView && (
                 <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
                   <Button
                     variant="ghost"
@@ -474,7 +495,7 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                     handleDelete={handleDelete}
                     handleDeleteGroup={handleDeleteGroup}
                     handleExportGroup={handleExportGroup}
-                    handleEdit={handleEdit}
+                    handleEdit={() => { setEditAt(undefined); handleEdit(); }}
                     handleEditGroup={handleEditGroup}
                     handleMergeCards={handleMergeCards}
                     handleCopyToNew={handleCopyToNew}
@@ -507,7 +528,18 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
                     setView={setView}
                     supportsSync={supportsSync}
                     t={t}
-                    view={view}
+                    view={panelView}
+                    kitoDetail={{
+                      onComposeAddress: selectedContact
+                        ? (address) => openComposeInApp([formatRecipient(getContactDisplayName(selectedContact), address)], "to")
+                        : undefined,
+                      onBack: isMobile ? guard(mobileBackToList) : undefined,
+                      backLabel: returnToEmail ? t("back_to_email") : t("back_to_contacts"),
+                      headExtra: <AppSidePanelPhoneButton />,
+                      onSaveNote: handleSaveNote,
+                      onEditNote: handleEditNote,
+                      covered: kitoFormSheet,
+                    }}
                   />
                 </div>
                 {sidePanel.panel}
@@ -530,6 +562,34 @@ function ContactsAppContent(props: ContactsAppProps = {}) {
 
       <SidebarAppsModal isOpen={showAppsModal} onClose={closeAppsModal} />
       {ask.fallback}
+      {kitoFormSheet && (view === "create" ? (
+        <ContactForm
+          key={`${formKey}:new:${createPrefill?.copyOf?.id ?? ""}`}
+          addressBooks={addressBooks}
+          allKeywords={allKeywords}
+          allOrganizations={allOrganizations}
+          defaultAddressBookId={defaultBookIdForCreate}
+          prefill={createPrefill}
+          onSave={handleSaveNew}
+          onCancel={guard(handleCancel)}
+          restore={restored?.kind === "contact" ? restored.form : undefined}
+          onDraftChange={(form) => keepDraft(form && { kind: "contact", contactId: null, prefill: createPrefill, bookId: defaultBookIdForCreate, form })}
+        />
+      ) : selectedContact && (
+        <ContactForm
+          key={`${formKey}:${selectedContact.id}`}
+          contact={selectedContact}
+          addressBooks={addressBooks}
+          allKeywords={allKeywords}
+          allOrganizations={allOrganizations}
+          onSave={handleSaveEdit}
+          onCancel={guard(handleCancel)}
+          restore={restored?.kind === "contact" ? restored.form : undefined}
+          onDraftChange={(form) => keepDraft(form && { kind: "contact", contactId: selectedContact.id, form })}
+          openAt={editAt}
+          loadCurrentMedia={supportsSync && client ? () => fetchContactFromServer(client, selectedContact.id) : undefined}
+        />
+      ))}
       <AddressBookPickerDialog
         isOpen={movingContactIds !== null}
         onClose={() => setMovingContactIds(null)}

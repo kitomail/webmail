@@ -33,6 +33,7 @@ import { sharedLoad } from '@/lib/shared-load';
 import { PartialAccountsError, partialAccounts, withFailedAccountsKept } from '@/lib/jmap/partial-accounts';
 import type { EmailAddress, Principal } from '@/lib/jmap/types';
 import { currentStoreEpoch } from '@/lib/store-epoch';
+import { kitoSendContacts } from '@/lib/contacts/kito-contact-import';
 import { bareUid, memberKeys, membersOfGroup, planGroupMoves, type MergePlan } from '@/lib/contacts/merge';
 import { cardNameFromText, hasStandInName, standInCardName } from '@/lib/contacts/card-name';
 import { planRelatedToCleanup } from '@/lib/contact-related';
@@ -637,8 +638,10 @@ interface ContactStore {
   /**
    * Into `addressBookId` when given, else where the server files new cards.
    * Resolves how many went in; `onNotImported` is told about the rest.
+   * kitomail (r4t/r4u): `onProgress` hears how many cards are done; `signal` stops before the next
+   * cards (those already in stay, and the rest isn't told: it was left out on purpose).
    */
-  importContacts: (client: IJMAPClient | null, contacts: ContactCard[], addressBookId?: string, onNotImported?: (left: NotImported) => void) => Promise<number>;
+  importContacts: (client: IJMAPClient | null, contacts: ContactCard[], addressBookId?: string, onNotImported?: (left: NotImported) => void, onProgress?: (done: number) => void, signal?: AbortSignal) => Promise<number>;
   /**
    * The contacts to look for duplicates in before an import. Loaded first when
    * they aren't yet, or when an import was interrupted: a card whose answer
@@ -720,7 +723,9 @@ let recentRecipientsClient: object | null = null;
 function withoutLoginSenders() {
   trustedSendersClient = null;
   recentRecipientsClient = null;
+  sentMailboxOwner = null;
   return {
+    sentMailboxId: null,
     trustedSenderEmails: [],
     trustedSendersBookId: null,
     trustedSendersLoaded: false,
@@ -1874,8 +1879,10 @@ export const useContactStore = create<ContactStore>()(
         const own = (async () => {
           try {
             // The account in view searches at once: no lookup before the request.
-            const sentMailboxId = !sentMailboxOwner || client === sentMailboxOwner
-              ? get().sentMailboxId
+            // kitomail (r8u): after a change of account, with the new one's own Sent folder.
+            const known = get().sentMailboxId;
+            const sentMailboxId = known && (!sentMailboxOwner || client === sentMailboxOwner)
+              ? known
               : await sentMailboxOf(client);
             if (!sentMailboxId) return [];
             return await client.searchSentRecipients(q, sentMailboxId);
@@ -2199,7 +2206,7 @@ export const useContactStore = create<ContactStore>()(
         };
       },
 
-      importContacts: async (client, contacts, targetBookId, onNotImported) => {
+      importContacts: async (client, contacts, targetBookId, onNotImported, onProgress, signal) => {
         const { supportsSync } = get();
         let imported = 0;
         // The first answer that said no, and whether any card had no answer at all.
@@ -2215,41 +2222,52 @@ export const useContactStore = create<ContactStore>()(
         // The chosen book as the server knows it, and the login and account it belongs to.
         const target = book ? resolveRawAddressBookIds({ [book.id]: true }, get().addressBooks) : undefined;
 
-        for (const contact of contacts) {
+        const noteLeftOut = (error: unknown) => {
+          if (jmapErrorType(error)) refusal ??= error;
+          else interrupted = true;
+        };
+        // kitomail (r4t/r4u): tells how many are done, and stops before the next ones; what is in stays.
+        const add = (added: ContactCard[]) => {
+          set((state) => ({ contacts: [...state.contacts, ...added] }));
+          imported += added.length;
+          if (!addressBookId) addressBookId = Object.keys(added[0].addressBookIds || {}).find(k => added[0].addressBookIds[k]) || '';
+        };
+        if (client && supportsSync) {
+          const sharedAccountId = target?.sharedAccountId;
           try {
-            let added: ContactCard;
-            if (client && supportsSync && book && target) {
-              const { id: _id, ...data } = contact;
-              const sharedAccountId = target.sharedAccountId;
-              const created = await resolveAccountClient(client, target.localAccountId)
-                .createContact({ ...data, addressBookIds: target.addressBookIds }, sharedAccountId);
-              // Under the ids the listings give it, as createContact keeps it.
-              added = sharedAccountId ? sharedAccountCard(created, sharedAccountId, book.accountName) : created;
-              if (target.localAccountId) added = prefixContactsWithLocalAccount([added], target.localAccountId)[0];
-            } else if (client && supportsSync) {
-              const { id: _id, ...data } = contact;
-              added = await client.createContact(data);
-            } else {
-              added = {
-                ...contact,
-                id: `local-${generateUUID()}`,
-                ...(book ? { addressBookIds: { [book.id]: true } } : {}),
-              };
-            }
-            set((state) => ({ contacts: [...state.contacts, added] }));
-            if (!addressBookId) addressBookId = Object.keys(added.addressBookIds || {}).find(k => added.addressBookIds[k]) || '';
-            imported++;
+            // kitomail (r8f): many at a time, and waiting when the server asks to (lib/contacts/kito-contact-import.ts).
+            await kitoSendContacts({
+              client: target ? resolveAccountClient(client, target.localAccountId) : client,
+              cards: contacts.map(({ id: _id, ...data }) => (target ? { ...data, addressBookIds: target.addressBookIds } : data)),
+              into: target && { accountId: sharedAccountId },
+              signal,
+              onDone: onProgress,
+              onRefused: noteLeftOut,
+              onIn: (created) => {
+                // Under the ids the listings give them, as createContact keeps them.
+                const listed = sharedAccountId ? created.map((card) => sharedAccountCard(card, sharedAccountId, book?.accountName)) : created;
+                add(target?.localAccountId ? prefixContactsWithLocalAccount(listed, target.localAccountId) : listed);
+              },
+            });
           } catch (error) {
-            console.error('Failed to import contact:', error);
-            if (jmapErrorType(error)) refusal ??= error;
-            else interrupted = true;
+            console.error('The contact import stopped early:', error);
+            noteLeftOut(error);
           }
+        } else {
+          if (contacts.length > 0) {
+            add(contacts.map((contact) => ({
+              ...contact,
+              id: `local-${generateUUID()}`,
+              ...(book ? { addressBookIds: { [book.id]: true } } : {}),
+            })));
+          }
+          onProgress?.(contacts.length);
         }
         if (interrupted && client) {
           const login = resolveAccountClient(client, target?.localAccountId);
           uncertain.set(login, new Map(uncertain.get(login)).set(target?.sharedAccountId ?? '', ++contactOrderSeq));
         }
-        if (imported < contacts.length) {
+        if (imported < contacts.length && !signal?.aborted) {
           onNotImported?.({ count: contacts.length - imported, ...(interrupted ? {} : { reason: errorMessage(refusal) }) });
         }
 
@@ -2396,6 +2414,18 @@ export function forgetLoginContacts(localAccountId: string): void {
       selectedContactIds: new Set([...s.selectedContactIds].filter((id) => !gone.has(id))),
     };
   });
+}
+
+/**
+ * kitomail (r8u): the client on screen changed. What the store holds of another login's trusted
+ * senders and recent recipients goes, whichever path set the client: an account taken back from
+ * its snapshot does not start the stores anew (initFeature below).
+ */
+export function dropSendersOfOtherLogin(client: IJMAPClient | null): void {
+  const others = (owner: object | null) => owner !== null && owner !== client;
+  if (others(trustedSendersClient) || others(recentRecipientsClient) || others(sentMailboxOwner)) {
+    useContactStore.setState(withoutLoginSenders());
+  }
 }
 
 // The book is often in before the account's settings are. The senders trusted

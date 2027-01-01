@@ -79,6 +79,9 @@ let shownOwner: string | null | undefined;
 // The account the server had no settings of at the last load: what goes up is
 // its first copy (asFirstCopy).
 let firstCopyFor: string | null = null;
+// kitomail (28.12.2026): the account whose settings were loaded last, so
+// enableSync also sends what changed between the load and itself.
+let loadedSyncAccountId: string | null = null;
 // Counts the loads from the server, and every time sync is switched off for
 // an account switch or a sign-out. A load that is no longer the newest writes
 // nothing: its account isn't the one on screen.
@@ -299,6 +302,16 @@ export function adoptSettingStamps(stamps: Record<string, number>): void {
 
 function hasUnsyncedChanges(): boolean {
   return Object.keys(getLocalStamps().dirty).length > 0;
+}
+
+/**
+ * Whether a push may go up: while sync is on, and once more after it was
+ * switched off. kitomail (28.12.2026): that last one empties the account's
+ * file (lib/kito-settings-account); made without a connection it was never
+ * sent again, and the settings stayed on the server.
+ */
+function mayPush(syncDisabled: boolean): boolean {
+  return !syncDisabled || getLocalStamps().dirty.settingsSyncDisabled !== undefined;
 }
 
 /** The server took a push: its changes are no longer only here. */
@@ -617,9 +630,9 @@ export function createSettingsSyncActions(set: SetSettings, get: GetSettings, de
       syncServerUrl = serverUrl;
       syncEnabled = true;
       syncLog('Settings sync enabled for', username);
-      if (pushAfterLoad) {
+      if (pushAfterLoad || (loadedSyncAccountId === accountId && hasUnsyncedChanges())) {
         pushAfterLoad = false;
-        if (!get().settingsSyncDisabled) requestSync?.();
+        if (mayPush(get().settingsSyncDisabled)) requestSync?.();
       }
       metadataSyncHooks?.onTargetChange();
     },
@@ -641,6 +654,15 @@ export function createSettingsSyncActions(set: SetSettings, get: GetSettings, de
 
     loadFromServer: async (username: string, serverUrl: string) => {
       const accountId = accountIdOf(username, serverUrl);
+      // kitomail (28.12.2026): sync still stood on the account before until
+      // enableSync, so a change between this load and that call sent the
+      // new account's settings to the other one's file. Its last changes go
+      // out now, and nothing after them.
+      if (syncEnabled && (syncUsername !== username || syncServerUrl !== serverUrl)) {
+        void get().flushSync();
+        get().disableSync();
+      }
+      loadedSyncAccountId = null;
       const turn = ++loadTurn;
       // Sign-out removes the login before it finishes flushing pending
       // changes. A reply in that gap must not put its views back.
@@ -719,6 +741,7 @@ export function createSettingsSyncActions(set: SetSettings, get: GetSettings, de
           firstCopyFor = accountId;
           forgetSignedOutChoices();
           pushAfterLoad = mirrored || localTemplatesAhead(null, accountId) || hasUnsyncedChanges() || themePickAhead(null);
+          loadedSyncAccountId = accountId;
           return false;
         }
         if (settings && typeof settings === 'object') {
@@ -735,6 +758,7 @@ export function createSettingsSyncActions(set: SetSettings, get: GetSettings, de
           forgetSignedOutChoices();
           // Changes kept over the server copy go up now.
           pushAfterLoad = localTemplatesAhead(settings, accountId) || hasUnsyncedChanges() || themePickAhead(settings);
+          loadedSyncAccountId = accountId;
           syncLog('Settings loaded from server successfully');
           outcome = 'copy';
           void settingsHooks.onSettingsSync.emit({ direction: 'pulled' });
@@ -916,7 +940,7 @@ export function startSettingsSync(store: SettingsStoreApi): void {
   });
   // Changes made without a connection go up when it's back.
   window.addEventListener('online', () => {
-    if (store.getState().settingsSyncDisabled || !hasUnsyncedChanges()) return;
+    if (!mayPush(store.getState().settingsSyncDisabled) || !hasUnsyncedChanges()) return;
     triggerSync();
     void store.getState().flushSync();
   });

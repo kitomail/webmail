@@ -1,6 +1,5 @@
 "use client";
 
-import "@/components/email/email-content.css";
 import { useState } from "react";
 import { escapeHtml } from "@/lib/html-escape";
 import { useTranslations } from "next-intl";

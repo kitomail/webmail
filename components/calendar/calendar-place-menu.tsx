@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { CalendarPlus, CheckCircle2, Circle, ClockExclamation, ListCheck, Plus, RefreshCw, Rss, Upload, type AppIcon } from "@/components/icons";
+import { CheckCircle2, Circle, ClockExclamation, ListCheck, Plus, RefreshCw, Upload, type AppIcon, Globe } from "@/components/icons";
 import { ContextMenu, ContextMenuCheckItem, ContextMenuItem, ContextMenuSeparator } from "@/components/ui/context-menu";
 import type { CalendarPage } from "@/components/calendar/use-calendar-page";
 import { useContextMenu } from "@/hooks/use-context-menu";
@@ -38,7 +38,7 @@ export function useCalendarPlaceMenu(page: CalendarPage, place: "sidebar" | "tas
     menu: (
       <ContextMenu ref={menu.menuRef} isOpen={menu.contextMenu.isOpen} position={menu.contextMenu.position} onClose={menu.closeContextMenu}>
         {(inTasks ? writableTaskCalendars.length > 0 : canCreateEvents) && (
-          <ContextMenuItem icon={inTasks ? ListCheck : CalendarPlus} label={createLabel} onClick={pick(openCreateForView)} testId="place-create" />
+          <ContextMenuItem icon={inTasks ? ListCheck : Plus} label={createLabel} onClick={pick(openCreateForView)} testId="place-create" />
         )}
         {inTasks && (
           <>
@@ -59,7 +59,7 @@ export function useCalendarPlaceMenu(page: CalendarPage, place: "sidebar" | "tas
           <>
             {client && <ContextMenuItem icon={Plus} label={tMgmt("add_calendar")} onClick={pick(() => setShowCreateCalendar(true))} testId="place-add-calendar" />}
             <ContextMenuSeparator />
-            {canSubscribe && <ContextMenuItem icon={Rss} label={t("toolbar.subscribe")} onClick={pick(() => setShowSubscriptionModal(true))} />}
+            {canSubscribe && <ContextMenuItem icon={Globe} label={t("toolbar.subscribe")} onClick={pick(() => setShowSubscriptionModal(true))} />}
             {!demoMode && <ContextMenuItem icon={Upload} label={t("toolbar.import")} onClick={pick(() => setShowImportModal(true))} />}
           </>
         )}

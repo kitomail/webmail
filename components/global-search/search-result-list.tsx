@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, AlertCircle } from "@/components/icons";
+import { Loader2, AlertTriangle } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { compareByRecency } from "@/lib/global-search/rank";
 import { hitKey, SEARCH_KINDS, type GlobalSearchHit, type SearchKind, type SearchOutcome } from "@/lib/global-search/types";
@@ -38,7 +38,7 @@ export function SearchResultList({ outcome, kinds, flat, selectedKey, onSelect, 
 
   const errorRows = (kind: SearchKind) => outcome.status[kind].errors.map((error) => (
     <div key={`${kind}-${error.localAccountId}`} className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground">
-      <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
+      <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-500" />
       {t('account_error', { account: error.accountLabel })}
     </div>
   ));

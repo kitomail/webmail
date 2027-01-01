@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import {
   Archive,
   CheckSquare,
-  FolderInput,
+  MoveTo,
   FolderX,
   Loader2,
   Mail,
@@ -16,7 +16,8 @@ import {
   Tag,
   Trash2,
   RefreshCw,
-  Plus, CheckCheck, TrashX, FishHook,
+  Plus, CheckCheck, TrashX,
+  Fish,
 } from "@/components/icons";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { usePhishingReport } from "@/hooks/use-phishing-report";
@@ -530,7 +531,7 @@ export function MvListToolbar({
           )}
           {phishing.available && (
             <ToolbarButton
-              icon={FishHook}
+              icon={Fish}
               label={tPhishing("action")}
               onClick={phishing.report}
               disabled={isProcessing}
@@ -575,7 +576,7 @@ export function MvListToolbar({
               data-mv-move-unavailable=""
               className="grid place-items-center w-10 h-10 rounded-full text-muted-foreground opacity-50 shrink-0"
             >
-              <FolderInput className="w-[18px] h-[18px]" />
+              <MoveTo className="w-[18px] h-[18px]" />
             </button>
           )}
           {!moveMenuIsEmpty(moveModel) && (
@@ -594,7 +595,7 @@ export function MvListToolbar({
                     : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
                 )}
               >
-                <FolderInput className="w-[18px] h-[18px]" />
+                <MoveTo className="w-[18px] h-[18px]" />
               </button>
               <ContextMenu ref={moveMenu.menuRef} isOpen={moveOpen} position={moveMenu.contextMenu.position} onClose={closeMove}>
                 <div className="min-w-64" data-mv-move-menu="">

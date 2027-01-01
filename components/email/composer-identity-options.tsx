@@ -10,10 +10,12 @@ interface IdentityOptions {
   listedInFrom: (identity: Identity) => boolean;
   subAddressTag: string;
   subAddressDelimiter: string;
+  /** kitomail: how a sender reads in the list (kito-composer-head.tsx). */
+  label?: (identity: Identity, displayEmail: string) => string;
 }
 
 export function ComposerIdentityOptions({
-  groups, identities, listedInFrom, subAddressTag, subAddressDelimiter,
+  groups, identities, listedInFrom, subAddressTag, subAddressDelimiter, label,
 }: IdentityOptions) {
   function option(identity: Identity) {
     const displayEmail = toUnicodeEmail(subAddressTag
@@ -21,7 +23,7 @@ export function ComposerIdentityOptions({
       : identity.email);
     return (
       <option key={identity.id} value={identity.id} dir="ltr">
-        {identity.name ? `${identity.name} <${displayEmail}>` : displayEmail}
+        {label ? label(identity, displayEmail) : identity.name ? `${identity.name} <${displayEmail}>` : displayEmail}
       </option>
     );
   }

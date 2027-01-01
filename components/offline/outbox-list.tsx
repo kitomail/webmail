@@ -13,6 +13,7 @@ import { isOfflineNow, useOfflineStore, type AreaConflict, type OutboxRow } from
 import { canGoOnWithoutTelling } from '@/lib/jmap/not-told';
 import { useTellingReason } from '@/hooks/use-telling-reason';
 import { useAccountStore } from '@/stores/account-store';
+import { KitoCard, KitoHint } from '@/components/kitomail/kito-rows';
 
 /**
  * The offline outbox (#523): messages written offline that wait for the
@@ -26,7 +27,7 @@ import { useAccountStore } from '@/stores/account-store';
  * change the others can't be told of yet is listed with the reason while it
  * goes on being tried.
  */
-export function OutboxList({ onOpenDraft }: { onOpenDraft?: () => void }) {
+export function OutboxList({ onOpenDraft, phone }: { onOpenDraft?: () => void; phone?: boolean }) {
   const t = useTranslations('offline.outbox');
   const tErrors = useTranslations('offline.errors');
   const tConflicts = useTranslations('offlineConflicts');
@@ -140,6 +141,17 @@ export function OutboxList({ onOpenDraft }: { onOpenDraft?: () => void }) {
       </div>
     </li>
   );
+  if (phone && rows.length === 0) {
+    // kitomail (phone): "nothing waiting" as a quiet row in a card, what the outbox is as a hint.
+    return (
+      <>
+        <KitoCard testId="offline-outbox">
+          <div data-kito-row="" data-kito-row-static="" data-kito-row-muted=""><span data-kito-row-label="" data-testid="offline-outbox-empty">{t('empty')}</span></div>
+        </KitoCard>
+        <KitoHint>{t('description')}</KitoHint>
+      </>
+    );
+  }
 
   return (
     <div data-testid="offline-outbox">

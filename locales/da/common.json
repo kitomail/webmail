@@ -595,7 +595,9 @@
       "previous": "Forrige side",
       "next": "Næste side",
       "position": "{more, select, yes {Side {page} af {pages} eller flere} other {Side {page} af {pages}}}"
-    }
+    },
+    "no_more_emails": "Ikke flere e-mails at indlæse",
+    "group_by_date": "Gruppér efter dato"
   },
   "category_tab_strip": {
     "earlier": "Forrige kategorier",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Flyttet til papirkurven",
     "moved_to": "Flyttet til {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail flyttet til {mailbox}} other {# e-mails flyttet til {mailbox}}}",
-    "new_folder_title": "Ny mappe"
+    "new_folder_title": "Ny mappe",
+    "new_subfolder_title": "Ny undermappe"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# samtale arkiveret} other {# samtaler arkiveret}}",
@@ -1712,7 +1715,11 @@
     "new_mail_count": "{count, plural, one {# ny besked} other {# nye beskeder}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {leave, plural, other {# fjernet fra {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# besked flyttet til papirkurven} other {# beskeder flyttet til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {trash, plural, other {# til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# besked slettet permanent} other {# beskeder slettet permanent}}, {trash, plural, other {# til papirkurven}}, {leave, plural, other {# fjernet fra {folder}}}",
+    "identity_create_failed": "Kunne ikke oprette identitet: {error}",
+    "identity_delete_failed": "Kunne ikke slette identitet: {error}",
+    "identity_set_primary": "Primær identitet opdateret",
+    "identity_update_failed": "Kunne ikke opdatere identitet: {error}"
   },
   "org_notice": {
     "label": "Meddelelse",
@@ -1797,7 +1804,9 @@
     "hours_ago": "{count} time siden",
     "hours_ago_plural": "{count} timer siden",
     "days_ago": "{count} dag siden",
-    "days_ago_plural": "{count} dage siden"
+    "days_ago_plural": "{count} dage siden",
+    "this_month": "Denne måned",
+    "this_week": "Denne uge"
   },
   "language": {
     "title": "Sprog",
@@ -3158,7 +3167,9 @@
       "hide_folder": "Skjul i sidepanelet",
       "show_folder_named": "Vis {name} i sidepanelet",
       "hide_folder_named": "Skjul {name} i sidepanelet",
-      "error_subscription": "Mappen kunne ikke vises eller skjules."
+      "error_subscription": "Mappen kunne ikke vises eller skjules.",
+      "confirm_delete": "Er du sikker på, at du vil slette \"{name}\"? E-mails i denne mappe flyttes til papirkurven.",
+      "delete_title": "Slet mappen?"
     },
     "advanced": {
       "debug_mode": {
@@ -3565,7 +3576,9 @@
         "remove_action": "Fjern {action}",
         "more_options": "Flere indstillinger",
         "back": "Tilbage"
-      }
+      },
+      "no_rules_description": "Opret regler for automatisk at organisere dine indkommende e-mails",
+      "origin_external": "Ekstern"
     },
     "templates": {
       "title": "E-mail-skabeloner",
@@ -4528,7 +4541,9 @@
     "mark_all_confirm": "Markér alle ulæste beskeder på din personlige konto som læst? Det kan ikke fortrydes.",
     "name_in": "Ny mappe i {parent}",
     "name_rename": "Nyt navn til {name}",
-    "name_taken": "Der findes allerede en mappe med dette navn."
+    "name_taken": "Der findes allerede en mappe med dette navn.",
+    "prompt_new_subfolder": "Indtast et navn til den nye undermappe.",
+    "prompt_rename": "Indtast et nyt navn til denne mappe."
   },
   "mail_p2_folders": {
     "all_folders": "Alle mapper",
@@ -4646,12 +4661,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Ugyldige e-mails: {emails}"
+      "invalid_emails": "Ugyldige e-mails: {emails}",
+      "unknown_error": "Ukendt fejl"
     },
     "form": {
       "email_label": "E-mailadresse",
       "email_placeholder": "din.email@example.com",
-      "cancel": "Annuller"
+      "cancel": "Annuller",
+      "bcc_label": "Auto BCC (valgfrit)",
+      "bcc_placeholder": "arkiv@email.dk",
+      "creating": "Opretter...",
+      "email_immutable": "E-mailadresse kan ikke ændres efter oprettelse",
+      "reply_to_label": "Svar-til (valgfrit)",
+      "reply_to_placeholder": "anden@email.dk",
+      "save": "Gem identitet",
+      "updating": "Opdaterer..."
     },
     "sub_address": {
       "button_tooltip": "Brug underadresse",
@@ -4670,7 +4694,17 @@
     },
     "badge": {
       "sub_address_tag": "Sendt med underadresse: {tag}"
-    }
+    },
+    "cannot_delete": "Denne identitet kan ikke slettes",
+    "delete_button": "Slet",
+    "delete_confirm": "Slet denne identitet? Dette kan ikke fortrydes.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Svar-til:",
+      "signature": "Signatur:"
+    },
+    "primary_identity": "Primær",
+    "set_as_primary": "Angiv som primær"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Tilføjes, når du sender",
@@ -4908,7 +4942,8 @@
       "move_to": "Flyt til…",
       "move_title": "Flyt til adressebog",
       "move_here": "Flyt hertil",
-      "confirm_delete_count": "Slet \"{name}\" og {count, plural, one {kontakten i den} other {alle # kontakter i den}}?"
+      "confirm_delete_count": "Slet \"{name}\" og {count, plural, one {kontakten i den} other {alle # kontakter i den}}?",
+      "create_confirm": "Opret"
     },
     "detail": {
       "emails": "E-mailadresser",
@@ -5095,7 +5130,13 @@
       "online_service_url": "Adresse",
       "anniversary_date": "Dato",
       "anniversary_kind": "Anledning",
-      "personal_info_kind": "Type"
+      "personal_info_kind": "Type",
+      "discard_title": "Kassér ændringer?",
+      "discard_message": "Dine ændringer er ikke gemt.",
+      "discard": "Kassér",
+      "keep_editing": "Fortsæt redigering",
+      "addresses": "Adresser",
+      "section_address_book": "Adressebog"
     },
     "groups": {
       "create": "Ny gruppe",
@@ -5121,7 +5162,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Denne gruppe har ingen medlemmer med en e-mailadresse.",
-      "contacts_kept": "Kontakterne i den bevares."
+      "contacts_kept": "Kontakterne i den bevares.",
+      "delete_message": "Gruppen bliver slettet. Kontakterne i den bevares."
     },
     "import": {
       "title": "Importér kontakter",
@@ -5159,7 +5201,8 @@
       "adding_contacts": "Tilføjer {count, plural, one {1 kontakt} other {# kontakter}}",
       "moving_contacts": "Flytter {count, plural, one {1 kontakt} other {# kontakter}}",
       "added_to_group": "Kontakter tilføjet til gruppe",
-      "clear": "Ryd markering"
+      "clear": "Ryd markering",
+      "delete": "Slet"
     },
     "toast": {
       "created": "Kontakt oprettet",
@@ -5220,7 +5263,8 @@
     },
     "open_categories": "Åbn kategorier",
     "row_actions": "Handlinger for {name}",
-    "category_taken": "Der findes allerede en kategori med dette navn."
+    "category_taken": "Der findes allerede en kategori med dette navn.",
+    "delete_details_message": "E-mailadresser, telefonnumre, noter og alle andre oplysninger bliver slettet. Det kan ikke fortrydes."
   },
   "ux_pim_contact": {
     "context_private": "Hjem",
@@ -5363,7 +5407,8 @@
       "expand": "Udvid",
       "restore_size": "Gendan størrelse",
       "find_a_time": "Find et tidspunkt",
-      "description_example": "Dagsorden, links, noter"
+      "description_example": "Dagsorden, links, noter",
+      "all_day_event": "Heldagsbegivenhed"
     },
     "participants": {
       "availability": {
@@ -5401,7 +5446,8 @@
       "limit_warning": "Mere end {max, plural, one {# deltager} other {# deltagere}}, arrangøren medregnet: serveren kan afvise at gemme denne begivenhed. En administrator kan hæve grænsen.",
       "count": "{count, plural, one {# deltager} other {# deltagere}}",
       "optional": "Valgfri",
-      "optional_role": "valgfri"
+      "optional_role": "valgfri",
+      "respond_below": "Svar ved hjælp af knapperne nedenfor"
     },
     "recurrence": {
       "title": "Gentagelse",
@@ -5485,7 +5531,11 @@
       "delete_all_tasks": "Slet alle opgaver"
     },
     "discard": {
-      "done": "Ændringer kasseret"
+      "done": "Ændringer kasseret",
+      "title": "Kassér ændringer?",
+      "message": "Dine ændringer er ikke gemt.",
+      "keep": "Fortsæt redigering",
+      "confirm": "Kassér"
     },
     "delete_dialog": {
       "event_title": "Slet begivenhed?",
@@ -5494,7 +5544,8 @@
       "task_message": "\"{title}\" bliver slettet. Det kan ikke fortrydes.",
       "subscription_title": "Afmeld kalender?",
       "confirm": "Slet",
-      "others_cancellation": "Alle, der er inviteret herfra, får en aflysning."
+      "others_cancellation": "Alle, der er inviteret herfra, får en aflysning.",
+      "task_title": "Slet opgave?"
     },
     "attachments": {
       "title": "Vedhæftninger",
@@ -5588,7 +5639,8 @@
       "show_birthday_calendar": "Kontaktfødselsdagskalender",
       "show_birthday_calendar_desc": "Vis en virtuel kalender med fødselsdage fra dine kontakter",
       "birthday_address_books": "Adressebøger til fødselsdage",
-      "birthday_address_books_desc": "Vælg, hvilke adressebøger der skal vise fødselsdage i fødselsdagskalenderen"
+      "birthday_address_books_desc": "Vælg, hvilke adressebøger der skal vise fødselsdage i fødselsdagskalenderen",
+      "default_reminder": "Standardpåmindelse"
     },
     "days": {
       "monday": "Mandag",
@@ -5957,7 +6009,8 @@
     "caldav_title": "Adresse til andre apps (CalDAV)",
     "caldav_hint": "Tilføj denne adresse i Thunderbird, Apple Kalender eller DAVx⁵ for at synkronisere dine kalendere.",
     "caldav_shared_by": "Delt af {name}:",
-    "freebusy_description": "Dem, du deler med, ser, hvornår du er optaget, ikke hvad dine begivenheder er. Find et tidspunkt bruger det."
+    "freebusy_description": "Dem, du deler med, ser, hvornår du er optaget, ikke hvad dine begivenheder er. Find et tidspunkt bruger det.",
+    "rename_confirm": "Omdøb"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Liste",
@@ -6659,7 +6712,10 @@
     "fit_width": "Tilpas til bredden",
     "pdf_password": "Denne PDF er beskyttet med en adgangskode.",
     "pdf_damaged": "Denne PDF er beskadiget og kan ikke vises.",
-    "always_open_account": "Åbn altid denne konto"
+    "always_open_account": "Åbn altid denne konto",
+    "rename_title": "Omdøb",
+    "sidebar_hint": "Favoritmapper og åbnede filer vises her.",
+    "selection_actions": "Handlinger for valgte elementer"
   },
   "ux_pim_files": {
     "conflict_title": "{name} findes allerede.",
@@ -8461,7 +8517,13 @@
       "added": "Adressen er tilføjet.",
       "saved": "Adressen er gemt.",
       "deleted": "Adressen er slettet.",
-      "delete_title": "Slet denne adresse?"
+      "delete_title": "Slet denne adresse?",
+      "count": "{count, plural, =0 {Ingen adresser endnu} one {# adresse} other {# adresser}}",
+      "edit": "Rediger adresse",
+      "modal_title": "Dine e-mailadresser",
+      "offer_new_mail": "Tilbyd til ny post. Fra: bruges kun til at svare på post sendt til denne adresse.",
+      "offer_new_mail_named": "Tilbyd {address} til ny post",
+      "label": "Dine adresser"
     },
     "signatures": {
       "title": "Signaturer",
@@ -8473,7 +8535,9 @@
       "same_as": "Samme som {address}",
       "shared_note": "Bruger signaturen fra {address}. Rediger den dér.",
       "embed_images_label": "Indlejr billeder i sendte beskeder",
-      "embed_images_hint": "Signaturens https-billeder hentes og vedhæftes hver besked, der sendes fra webmailen, så de vises, selv når modtageren blokerer eksternt indhold."
+      "embed_images_hint": "Signaturens https-billeder hentes og vedhæftes hver besked, der sendes fra webmailen, så de vises, selv når modtageren blokerer eksternt indhold.",
+      "description": "Tilføjes i slutningen af de beskeder, du skriver. Hver adresse har sin egen eller bruger signaturen fra en anden adresse.",
+      "no_addresses": "Der er endnu ingen adresse at sende fra."
     },
     "search": {
       "addresses": "identitet identiteter alias afsender afsenderadresse fra-adresse identity alias sender",
@@ -12175,5 +12239,12 @@
     "label": "Adgang for denne server",
     "revoke": "Træk tilbage",
     "revoked": "Tilladelsen er trukket tilbage"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

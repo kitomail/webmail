@@ -162,11 +162,14 @@ describe('GET /api/remote-content/<token>', () => {
     expect(state.calls).toHaveLength(0);
   });
 
-  it('fetches nothing with no third-party traffic', async () => {
+  // kitomail: the mode keeps the browser off outside hosts; this route is
+  // how it stays off them, so it still serves.
+  it('still serves with no third-party traffic', async () => {
     state.noThirdParty = true;
+    state.upstream.push(new Response(PNG, { headers: { 'content-type': 'image/png' } }));
     const { res } = await get('https://t.example/p.png');
-    expect(res.status).toBe(403);
-    expect(state.calls).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect(state.calls).toHaveLength(1);
   });
 
   it.each([
@@ -330,7 +333,7 @@ describe('GET /api/remote-content/<token> through a dedicated proxy', () => {
     ['the admin gate is off', () => { state.gate = false; }, 404],
     ['there is no session secret', () => { state.secret = false; }, 404],
     ['there is no session', () => { state.signedIn = false; }, 401],
-    ['third-party traffic is off', () => { state.noThirdParty = true; }, 403],
+    // kitomail: not with third-party traffic off, where this route still serves (see above).
   ])('asks nothing of the proxy while %s', async (_what, setup, status) => {
     setup();
     const { res } = await get('https://t.example/p.png');

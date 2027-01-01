@@ -12,6 +12,7 @@ import { useConfirmDialog } from "@/hooks/use-confirm-dialog";
 import { usePromiseDialog } from "@/hooks/use-promise-dialog";
 import type { ParsedWebcal } from "@/lib/protocol-handlers/webcal";
 import { useCloseOnBack } from "@/hooks/use-close-on-back";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { isAppLockedNow } from "@/lib/app-lock/state";
 import { getDesktopBridge } from "@/lib/desktop/bridge";
 import { useAuthStore } from "@/stores/auth-store";
@@ -226,6 +227,8 @@ export function useCalendarOpenEditors(
     taskDraftRef.current = null;
     // Signed out: nobody is left to go back to it.
     if (!useAuthStore.getState().isAuthenticated) return true;
+    // kitomail: on the phone the sheet asked before (hooks/use-kito-discard.tsx); its notices have no Undo.
+    if (isKitoPhone()) return true;
     const e = latest.current.editors;
     const kept: CalendarReturn = {
       surface: tasksSurface ? "tasks" : "calendar",
@@ -349,7 +352,7 @@ export function useCalendarDismissal(
     setEditTask, eventDraftRef, taskDraftRef, editorDirty, setRestored, setDeleteAsk, moveQuestion }: ReturnType<typeof useCalendarEditors>,
   { discardEditors, whenEditorsDiscarded, openEditModal }: ReturnType<typeof useCalendarOpenEditors>,
   { closeDetail }: ReturnType<typeof useCalendarDetails>,
-  { isFocusedProTab, inFront }: ReturnType<typeof useCalendarLinks>,
+  { isFocusedProTab, isPaneScoped, inFront }: ReturnType<typeof useCalendarLinks>,
 ) {
   const closeEditors = useCallback(() => {
     setShowEventModal(false);
@@ -389,8 +392,10 @@ export function useCalendarDismissal(
 
   // Browser Back closes the event or task editor instead of leaving the calendar (R5).
   const editorsInView = (showEventModal || showTaskModal) && (isEmbedded ? isFocusedProTab : !proInterfaceActive);
+  // kitomail (r8h): on the phone the sheets are steps themselves: event, its form, the form's pages.
+  const kitoSheets = useKitoPhone() && isMobile && !isPaneScoped;
   useCloseOnBack({
-    active: editorsInView,
+    active: editorsInView && !kitoSheets,
     onBack: () => whenEditorsDiscarded(closeEditors),
   });
 

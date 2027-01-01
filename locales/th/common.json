@@ -232,7 +232,9 @@
     "hours_ago": "{count} ชั่วโมงที่แล้ว",
     "hours_ago_plural": "{count} ชั่วโมงที่แล้ว",
     "days_ago": "{count} วันที่แล้ว",
-    "days_ago_plural": "{count} วันที่แล้ว"
+    "days_ago_plural": "{count} วันที่แล้ว",
+    "this_month": "เดือนนี้",
+    "this_week": "สัปดาห์นี้"
   },
   "command_palette": {
     "title": "แถบคำสั่งด่วน (Command palette)",
@@ -905,7 +907,11 @@
     "new_mail_count": "{count, plural, other {ข้อความใหม่ # ฉบับ}}",
     "deleted_mixed_forever_leave": "{forever, plural, other {ลบถาวร # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
-    "deleted_mixed_all": "{forever, plural, other {ลบถาวร # ข้อความ}}, {trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}"
+    "deleted_mixed_all": "{forever, plural, other {ลบถาวร # ข้อความ}}, {trash, plural, other {ย้ายไปถังขยะ # ข้อความ}}, {leave, plural, other {นำออก # ข้อความจาก {folder}}}",
+    "identity_create_failed": "สร้างข้อมูลประจำตัวไม่สำเร็จ: {error}",
+    "identity_delete_failed": "ลบข้อมูลประจำตัวไม่สำเร็จ: {error}",
+    "identity_set_primary": "ตั้งเป็นข้อมูลประจำตัวหลักแล้ว",
+    "identity_update_failed": "อัปเดตข้อมูลประจำตัวไม่สำเร็จ: {error}"
   },
   "org_notice": {
     "label": "ประกาศ",
@@ -1088,7 +1094,9 @@
       "previous": "หน้าก่อนหน้า",
       "next": "หน้าถัดไป",
       "position": "{more, select, yes {หน้า {page} จาก {pages} หรือมากกว่า} other {หน้า {page} จาก {pages}}}"
-    }
+    },
+    "no_more_emails": "ไม่มีอีเมลเพิ่มเติมแล้ว",
+    "group_by_date": "จัดกลุ่มตามวันที่"
   },
   "category_tab_strip": {
     "earlier": "หมวดหมู่ก่อนหน้า",
@@ -1102,7 +1110,8 @@
     "moved_to_trash": "ย้ายไปถังขยะแล้ว",
     "moved_to": "ย้ายไปยัง {mailbox} แล้ว",
     "moved_count_to": "{count, plural, other {ย้าย # อีเมลไปยัง {mailbox} แล้ว}}",
-    "new_folder_title": "สร้างโฟลเดอร์ใหม่"
+    "new_folder_title": "สร้างโฟลเดอร์ใหม่",
+    "new_subfolder_title": "สร้างโฟลเดอร์ย่อยใหม่"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, other {เก็บถาวร # การสนทนาแล้ว}}",
@@ -1308,7 +1317,9 @@
     "mark_all_confirm": "ต้องการทำเครื่องหมายข้อความที่ยังไม่อ่านทั้งหมดในบัญชีส่วนตัวของคุณว่าอ่านแล้วหรือไม่? ย้อนกลับไม่ได้",
     "name_in": "โฟลเดอร์ใหม่ใน {parent}",
     "name_rename": "ชื่อใหม่ของ {name}",
-    "name_taken": "มีโฟลเดอร์ชื่อนี้อยู่แล้ว"
+    "name_taken": "มีโฟลเดอร์ชื่อนี้อยู่แล้ว",
+    "prompt_new_subfolder": "ระบุชื่อสำหรับโฟลเดอร์ย่อยใหม่",
+    "prompt_rename": "ระบุชื่อใหม่สำหรับโฟลเดอร์นี้"
   },
   "mail_p2_folders": {
     "all_folders": "โฟลเดอร์ทั้งหมด",
@@ -1401,12 +1412,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "อีเมลไม่ถูกต้อง: {emails}"
+      "invalid_emails": "อีเมลไม่ถูกต้อง: {emails}",
+      "unknown_error": "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ"
     },
     "form": {
       "email_label": "ที่อยู่อีเมล",
       "email_placeholder": "your.email@example.com",
-      "cancel": "ยกเลิก"
+      "cancel": "ยกเลิก",
+      "bcc_label": "สำเนาลับอัตโนมัติ (ไม่บังคับ)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "กำลังสร้าง...",
+      "email_immutable": "ที่อยู่อีเมลไม่สามารถแก้ไขได้หลังจากสร้างแล้ว",
+      "reply_to_label": "ตอบกลับไปยัง (ไม่บังคับ)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "บันทึกข้อมูลประจำตัว",
+      "updating": "กำลังอัปเดต..."
     },
     "sub_address": {
       "button_tooltip": "ใช้ที่อยู่ย่อย (Sub-address)",
@@ -1425,7 +1445,17 @@
     },
     "badge": {
       "sub_address_tag": "ส่งโดยใช้ที่อยู่ย่อย: {tag}"
-    }
+    },
+    "cannot_delete": "ข้อมูลประจำตัวนี้ไม่สามารถลบได้",
+    "delete_button": "ลบ",
+    "delete_confirm": "ต้องการลบข้อมูลประจำตัวนี้หรือไม่? การดำเนินการนี้ไม่สามารถยกเลิกได้",
+    "display": {
+      "bcc": "สำเนาลับ (BCC):",
+      "reply_to": "ที่อยู่ตอบกลับ (Reply-To):",
+      "signature": "ลายเซ็น:"
+    },
+    "primary_identity": "หลัก",
+    "set_as_primary": "ตั้งเป็นข้อมูลประจำตัวหลัก"
   },
   "org_signature": {
     "disclaimer_added_on_send": "เพิ่มเมื่อคุณส่ง",
@@ -3170,7 +3200,10 @@
     "fit_width": "พอดีความกว้าง",
     "pdf_password": "PDF นี้มีรหัสผ่านป้องกันอยู่",
     "pdf_damaged": "PDF นี้เสียหายและไม่สามารถแสดงได้",
-    "always_open_account": "เปิดบัญชีนี้เสมอ"
+    "always_open_account": "เปิดบัญชีนี้เสมอ",
+    "rename_title": "เปลี่ยนชื่อ",
+    "sidebar_hint": "ติดดาวโฟลเดอร์และเปิดไฟล์เพื่อค้นหาได้อย่างรวดเร็วที่นี่",
+    "selection_actions": "การดำเนินการกับรายการที่เลือก"
   },
   "ux_pim_files": {
     "conflict_title": "{name} มีอยู่แล้ว",
@@ -4294,7 +4327,8 @@
       "move_to": "ย้ายไปที่…",
       "move_title": "ย้ายไปยังสมุดที่อยู่",
       "move_here": "ย้ายมาที่นี่",
-      "confirm_delete_count": "ลบ “{name}” และ{count, plural, other {ผู้ติดต่อทั้งหมด # รายการในนั้น}}หรือไม่?"
+      "confirm_delete_count": "ลบ “{name}” และ{count, plural, other {ผู้ติดต่อทั้งหมด # รายการในนั้น}}หรือไม่?",
+      "create_confirm": "สร้าง"
     },
     "detail": {
       "emails": "ที่อยู่อีเมล",
@@ -4481,7 +4515,13 @@
       "online_service_url": "ที่อยู่",
       "anniversary_date": "วันที่",
       "anniversary_kind": "โอกาส",
-      "personal_info_kind": "ประเภท"
+      "personal_info_kind": "ประเภท",
+      "discard_title": "ละทิ้งการเปลี่ยนแปลงหรือไม่?",
+      "discard_message": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก",
+      "discard": "ละทิ้ง",
+      "keep_editing": "แก้ไขต่อ",
+      "addresses": "ที่อยู่",
+      "section_address_book": "สมุดที่อยู่"
     },
     "groups": {
       "create": "กลุ่มใหม่",
@@ -4507,7 +4547,8 @@
       "send_email_cc": "สำเนา (Cc)",
       "send_email_bcc": "สำเนาลับ (Bcc)",
       "no_member_emails": "กลุ่มนี้ไม่มีสมาชิกที่มีที่อยู่อีเมล",
-      "contacts_kept": "ผู้ติดต่อในกลุ่มจะยังคงอยู่"
+      "contacts_kept": "ผู้ติดต่อในกลุ่มจะยังคงอยู่",
+      "delete_message": "กลุ่มจะถูกลบ ผู้ติดต่อในกลุ่มจะยังคงอยู่"
     },
     "import": {
       "title": "นำเข้าผู้ติดต่อ",
@@ -4545,7 +4586,8 @@
       "adding_contacts": "กำลังเพิ่มผู้ติดต่อ {count, plural, one {1 รายการ} other {# รายการ}}",
       "moving_contacts": "กำลังย้ายผู้ติดต่อ {count, plural, one {1 รายการ} other {# รายการ}}",
       "added_to_group": "เพิ่มผู้ติดต่อในกลุ่มแล้ว",
-      "clear": "ล้างการเลือก"
+      "clear": "ล้างการเลือก",
+      "delete": "ลบ"
     },
     "toast": {
       "created": "สร้างผู้ติดต่อแล้ว",
@@ -4604,7 +4646,8 @@
       "open": "เปิดผู้ติดต่อ",
       "menu": "เปิดเมนูของผู้ติดต่อ"
     },
-    "category_taken": "มีหมวดหมู่ชื่อนี้อยู่แล้ว"
+    "category_taken": "มีหมวดหมู่ชื่อนี้อยู่แล้ว",
+    "delete_details_message": "ที่อยู่อีเมล หมายเลขโทรศัพท์ บันทึก และรายละเอียดอื่นทั้งหมดจะถูกลบ คุณไม่สามารถเลิกทำได้"
   },
   "ux_pim_contact": {
     "context_private": "บ้าน",
@@ -4747,7 +4790,8 @@
       "expand": "ขยาย",
       "restore_size": "คืนขนาดเดิม",
       "find_a_time": "หาเวลา",
-      "description_example": "วาระ ลิงก์ บันทึก"
+      "description_example": "วาระ ลิงก์ บันทึก",
+      "all_day_event": "กิจกรรมตลอดวัน"
     },
     "participants": {
       "availability": {
@@ -4785,7 +4829,8 @@
       "limit_warning": "มีผู้เข้าร่วมมากกว่า {max, plural, one {# คน} other {# คน}} (รวมผู้จัด): เซิร์ฟเวอร์อาจปฏิเสธการบันทึกกิจกรรมนี้ ผู้ดูแลระบบสามารถเพิ่มขีดจำกัดได้",
       "count": "{count, plural, one {ผู้เข้าร่วม 1 คน} other {ผู้เข้าร่วม # คน}}",
       "optional": "ไม่บังคับ",
-      "optional_role": "ไม่บังคับ"
+      "optional_role": "ไม่บังคับ",
+      "respond_below": "ตอบกลับโดยใช้ปุ่มด้านล่าง"
     },
     "recurrence": {
       "title": "การทำซ้ำ",
@@ -4869,7 +4914,11 @@
       "delete_all_tasks": "ลบงานทั้งหมด"
     },
     "discard": {
-      "done": "ละทิ้งการเปลี่ยนแปลงแล้ว"
+      "done": "ละทิ้งการเปลี่ยนแปลงแล้ว",
+      "title": "ละทิ้งการเปลี่ยนแปลงหรือไม่?",
+      "message": "การเปลี่ยนแปลงของคุณยังไม่ได้บันทึก",
+      "keep": "แก้ไขต่อ",
+      "confirm": "ละทิ้ง"
     },
     "delete_dialog": {
       "event_title": "ลบกิจกรรมหรือไม่?",
@@ -4878,7 +4927,8 @@
       "task_message": "“{title}” จะถูกลบ และไม่สามารถเรียกคืนได้",
       "subscription_title": "ยกเลิกการสมัครรับปฏิทินหรือไม่?",
       "confirm": "ลบ",
-      "others_cancellation": "ทุกคนที่ได้รับเชิญจากที่นี่จะได้รับแจ้งการยกเลิก"
+      "others_cancellation": "ทุกคนที่ได้รับเชิญจากที่นี่จะได้รับแจ้งการยกเลิก",
+      "task_title": "ลบงานหรือไม่?"
     },
     "attachments": {
       "title": "ไฟล์แนบ",
@@ -4972,7 +5022,8 @@
       "show_birthday_calendar": "ปฏิทินวันเกิดของผู้ติดต่อ",
       "show_birthday_calendar_desc": "แสดงปฏิทินเสมือนจริงที่รวบรวมวันเกิดจากรายชื่อผู้ติดต่อของคุณ",
       "birthday_address_books": "สมุดรายชื่อวันเกิด",
-      "birthday_address_books_desc": "เลือกสมุดรายชื่อที่จะแสดงวันเกิดในปฏิทินวันเกิด"
+      "birthday_address_books_desc": "เลือกสมุดรายชื่อที่จะแสดงวันเกิดในปฏิทินวันเกิด",
+      "default_reminder": "การแจ้งเตือนเริ่มต้น"
     },
     "days": {
       "monday": "วันจันทร์",
@@ -5341,7 +5392,8 @@
     "caldav_title": "ที่อยู่สำหรับแอปอื่น (CalDAV)",
     "caldav_hint": "เพิ่มที่อยู่นี้ใน Thunderbird, ปฏิทินของ Apple หรือ DAVx⁵ เพื่อซิงค์ปฏิทินของคุณ",
     "caldav_shared_by": "แชร์โดย {name}:",
-    "freebusy_description": "ผู้ที่คุณแชร์ด้วยจะเห็นว่าคุณไม่ว่างเมื่อใด แต่ไม่เห็นรายละเอียดกิจกรรม ฟีเจอร์หาเวลาใช้ข้อมูลนี้"
+    "freebusy_description": "ผู้ที่คุณแชร์ด้วยจะเห็นว่าคุณไม่ว่างเมื่อใด แต่ไม่เห็นรายละเอียดกิจกรรม ฟีเจอร์หาเวลาใช้ข้อมูลนี้",
+    "rename_confirm": "เปลี่ยนชื่อ"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "รายการ",
@@ -6502,7 +6554,9 @@
       "hide_folder": "ซ่อนจากแถบด้านข้าง",
       "show_folder_named": "แสดง {name} ในแถบด้านข้าง",
       "hide_folder_named": "ซ่อน {name} จากแถบด้านข้าง",
-      "error_subscription": "ไม่สามารถแสดงหรือซ่อนโฟลเดอร์ได้"
+      "error_subscription": "ไม่สามารถแสดงหรือซ่อนโฟลเดอร์ได้",
+      "confirm_delete": "คุณแน่ใจหรือไม่ว่าต้องการลบ “{name}”? อีเมลในโฟลเดอร์นี้จะถูกย้ายไปยังถังขยะ",
+      "delete_title": "ลบโฟลเดอร์ไหม"
     },
     "security": {
       "masked_addresses": {
@@ -7132,7 +7186,9 @@
         "remove_action": "นำ {action} ออก",
         "more_options": "ตัวเลือกเพิ่มเติม",
         "back": "กลับ"
-      }
+      },
+      "no_rules_description": "สร้างกฎเพื่อจัดระเบียบอีเมลขาเข้าของคุณโดยอัตโนมัติ",
+      "origin_external": "ภายนอก"
     },
     "templates": {
       "title": "เทมเพลตอีเมล",
@@ -8462,7 +8518,13 @@
       "added": "เพิ่มที่อยู่แล้ว",
       "saved": "บันทึกที่อยู่แล้ว",
       "deleted": "ลบที่อยู่แล้ว",
-      "delete_title": "ลบที่อยู่นี้หรือไม่"
+      "delete_title": "ลบที่อยู่นี้หรือไม่",
+      "count": "{count, plural, =0 {ยังไม่มีที่อยู่} other {# ที่อยู่}}",
+      "edit": "แก้ไขที่อยู่",
+      "modal_title": "ที่อยู่อีเมลของคุณ",
+      "offer_new_mail": "แสดงสำหรับอีเมลใหม่ ปิด: ใช้เฉพาะตอบกลับอีเมลที่ส่งมาที่ที่อยู่นี้",
+      "offer_new_mail_named": "แสดง {address} สำหรับอีเมลใหม่",
+      "label": "ที่อยู่ของคุณ"
     },
     "signatures": {
       "title": "ลายเซ็น",
@@ -8474,7 +8536,9 @@
       "same_as": "เหมือนกับ {address}",
       "shared_note": "ใช้ลายเซ็นของ {address} แก้ไขได้ที่นั่น",
       "embed_images_label": "ฝังรูปภาพในข้อความที่ส่ง",
-      "embed_images_hint": "รูปภาพ https ของลายเซ็นจะถูกดาวน์โหลดและแนบไปกับทุกข้อความที่ส่งจากเว็บเมล จึงแสดงได้แม้ผู้รับจะบล็อกเนื้อหาภายนอก"
+      "embed_images_hint": "รูปภาพ https ของลายเซ็นจะถูกดาวน์โหลดและแนบไปกับทุกข้อความที่ส่งจากเว็บเมล จึงแสดงได้แม้ผู้รับจะบล็อกเนื้อหาภายนอก",
+      "description": "ใส่ไว้ท้ายข้อความที่คุณเขียน แต่ละที่อยู่มีลายเซ็นของตัวเอง หรือใช้ลายเซ็นของที่อยู่อื่น",
+      "no_addresses": "ยังไม่มีที่อยู่สำหรับส่ง"
     },
     "search": {
       "addresses": "ข้อมูลประจำตัว นามแฝง ผู้ส่ง ที่อยู่ผู้ส่ง ที่อยู่จาก identity alias sender",
@@ -12176,5 +12240,12 @@
     "label": "การเข้าถึงของเซิร์ฟเวอร์นี้",
     "revoke": "ถอน",
     "revoked": "ถอนการอนุญาตแล้ว"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

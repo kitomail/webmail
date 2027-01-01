@@ -7,6 +7,7 @@ import type { ConfirmFn } from "@/lib/mail-removal-confirm";
 import { actionKeyFor } from "@/lib/mail-origin";
 import { emailKeyFor } from "@/lib/thread-utils";
 import { useEmailStoreApi } from "@/hooks/use-email-store-api";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEmailStore } from "@/stores/email-store";
 import type { EmailStore } from "@/stores/email/types";
@@ -73,6 +74,8 @@ export function useMailAskOwner({ ownMessage = false }: { ownMessage?: boolean }
   const emailStore = useEmailStoreApi();
   const { confirm: open, place, askingAt: openAt, dismiss, fallback } = useAskInPlace();
   const [asked, setAsked] = useState({ round: 0, login: "", list: "" });
+  // kitomail: on the phone `place` draws the row alone (ask-in-place.tsx).
+  const phone = useKitoPhone();
   const activeAccountId = useAuthStore((s) => s.activeAccountId);
   const viewingAccountId = useEmailStore((s) => (ownMessage ? null : s.viewingAccountId));
   // Nothing to compare without a question.
@@ -99,7 +102,7 @@ export function useMailAskOwner({ ownMessage = false }: { ownMessage?: boolean }
   useEffect(() => { if (openAt !== null && !stillHere) dismiss(); }, [openAt, stillHere, dismiss]);
   // `place` is new on every render, but draws something else only once a question comes or goes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const ask = useMemo<MailAsk>(() => ({ confirm, place: openAt === null || askingAt ? place : (_at, row) => row, askingAt }), [confirm, openAt, askingAt, asked]);
+  const ask = useMemo<MailAsk>(() => ({ confirm, place: openAt === null || askingAt ? place : (_at, row) => row, askingAt }), [confirm, openAt, askingAt, asked, phone]);
   return { ask, fallback };
 }
 
@@ -119,7 +122,7 @@ export const confirmAt = (confirm: MailAsk["confirm"], at: string): ConfirmFn =>
 /** One row of a list that uses useRowAsk (components/ui/ask-in-place), drawn by a component further down. */
 export function AskRow({ at, className, children }: { at: string; className?: string; children: ReactNode }) {
   const ask = useMailAsk();
-  return <>{ask?.askingAt === at ? ask.place(at, children, className) : children}</>;
+  return <>{ask?.askingAt === at && !isKitoPhone() ? ask.place(at, children, className) : children}</>;
 }
 
 /** What stands at `at`, or the question while it is asked there. */

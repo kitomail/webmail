@@ -279,12 +279,12 @@ describe('what else names people, files and mail', () => {
 
   it('a store that loaded while locked reads its values again', async () => {
     const { scrubBrowserStorage, restoreSealedStorage, reloadSealedStores } = await import('../scrub');
-    plant({ 'search-history-storage': JSON.stringify({ state: { recentSearches: ['divorce lawyer'] }, version: 0 }) });
+    plant({ 'search-history-storage': JSON.stringify({ state: { byAccount: { a: ['divorce lawyer'] } }, version: 0 }) });
     await scrubBrowserStorage();
     const { useSearchHistoryStore } = await import('@/stores/search-history-store');
-    expect(useSearchHistoryStore.getState().recentSearches).toEqual([]);
+    expect(useSearchHistoryStore.getState().byAccount).toEqual({});
     await restoreSealedStorage(await importLockKey(raw));
     await reloadSealedStores();
-    expect(useSearchHistoryStore.getState().recentSearches).toEqual(['divorce lawyer']);
+    expect(useSearchHistoryStore.getState().byAccount).toEqual({ a: ['divorce lawyer'] });
   });
 });

@@ -9,7 +9,7 @@ import { DesktopOsSettings } from './desktop-os-settings';
 import { playNotificationSound, NOTIFICATION_SOUNDS } from '@/lib/notification-sound';
 import type { NotificationSoundChoice } from '@/lib/notification-sound';
 import { Button } from '@/components/ui/button';
-import { Loader2, RefreshCw, Volume2, AlertCircle } from '@/components/icons';
+import { Loader2, RefreshCw, Volume2, XCircle } from '@/components/icons';
 import { usePolicyStore } from '@/stores/policy-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { useAccountStore } from '@/stores/account-store';
@@ -40,6 +40,10 @@ import {
   resolveActiveRelayUrl,
   resolvePushRelayOptions,
 } from '@/lib/push-relays';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { Dialog } from '@/components/ui/dialog';
+import { KitoCard, KitoGroupLabel, KitoHint, KitoRowButton } from '@/components/kitomail/kito-rows';
+import { KitoChoicePage, KitoSwitchRow, kitoCloseSettings } from '@/components/kitomail/kito-choice';
 
 type PushStatus =
   | { kind: 'idle' }
@@ -115,6 +119,9 @@ export function NotificationSettings() {
   // Several accounts connected: a switch each instead of one for the account on screen (settings-p2-17).
   const perAccount = supported && pushAccounts.length > 1;
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const phone = useKitoPhone();
+  const tShell = useTranslations('shell');
+  const [kitoPage, setKitoPage] = useState<'tone' | 'devices' | null>(null);
 
   // Relay URLs come from admin policy only - users pick one of the offered
   // relays, they never type a URL.
@@ -339,6 +346,124 @@ export function NotificationSettings() {
     label: t(`sounds.${s.id}`),
   }));
 
+  if (phone && !inApp) {
+    // kitomail (Style Guide, Notifications, phone; decided 08.12.2026): groups with cards
+    // and switches, no jump row. Tone is a sub-page with a speaker on each row; devices a
+    // sub-page, a tap asks before removing. No choice of notification service and no
+    // Refresh: kitomail runs its own relay.
+    const pushProblem = pushStatus.kind === 'unsupported' || (noRelay && !pushEnabled);
+    const back = () => setKitoPage(null);
+    return (
+      <div data-kito-sec="" data-testid="kito-notifications">
+        {!isSettingHidden('doNotDisturb') && (
+          <KitoCard>
+            <KitoSwitchRow label={tWords('pause_label')} checked={doNotDisturb} onChange={(checked) => updateSetting('doNotDisturb', checked)} testId="kito-notify-pause" />
+          </KitoCard>
+        )}
+
+        <KitoGroupLabel>{t('email.title')}</KitoGroupLabel>
+        <KitoCard>
+          {!isSettingHidden('emailNotificationsEnabled') && (
+            <KitoSwitchRow label={t('email.enabled')} checked={emailNotificationsEnabled} disabled={isSettingLocked('emailNotificationsEnabled')}
+              onChange={(checked) => updateSetting('emailNotificationsEnabled', checked)} />
+          )}
+          <KitoSwitchRow label={t('email.sound')} checked={emailNotificationSound} disabled={!emailNotificationsEnabled}
+            onChange={(checked) => updateSetting('emailNotificationSound', checked)} />
+          {inboxOnlyAvailable && !isSettingHidden('pushNotifyInboxOnly') && (
+            <KitoSwitchRow label={t('email.inbox_only')} checked={pushNotifyInboxOnly} disabled={!emailNotificationsEnabled || isSettingLocked('pushNotifyInboxOnly')}
+              onChange={(checked) => updateSetting('pushNotifyInboxOnly', checked)} />
+          )}
+          <KitoSwitchRow label={tAppearance('favicon_unread_badge.label')} checked={faviconUnreadBadge}
+            onChange={(checked) => updateSetting('faviconUnreadBadge', checked)} />
+          {severalAccounts && (
+            <KitoSwitchRow label={tUnread('badge_all_accounts.label')} checked={unreadBadgeAllAccounts} disabled={!faviconUnreadBadge}
+              onChange={(checked) => updateSetting('unreadBadgeAllAccounts', checked)} />
+          )}
+        </KitoCard>
+
+        <KitoGroupLabel>{t('calendar.title')}</KitoGroupLabel>
+        <KitoCard>
+          {!isSettingHidden('calendarNotificationsEnabled') && (
+            <KitoSwitchRow label={t('calendar.enabled')} checked={calendarNotificationsEnabled} disabled={isSettingLocked('calendarNotificationsEnabled')}
+              onChange={(checked) => updateSetting('calendarNotificationsEnabled', checked)} />
+          )}
+          <KitoSwitchRow label={t('calendar.sound')} checked={calendarNotificationSound} disabled={!calendarNotificationsEnabled}
+            onChange={(checked) => updateSetting('calendarNotificationSound', checked)} />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('sound_selection.title')}</KitoGroupLabel>
+        <KitoCard>
+          <KitoRowButton label={t('sound_selection.choose')} value={soundOptions.find((o) => o.value === notificationSoundChoice)?.label}
+            onClick={() => setKitoPage('tone')} testId="kito-notify-tone" />
+        </KitoCard>
+
+        <KitoGroupLabel>{t('push.title', { appName })}</KitoGroupLabel>
+        <KitoCard>
+          {perAccount ? (
+            <AccountPushSwitches relayBaseUrl={activeRelayUrl} disabled={noRelay}
+              onChanged={() => { setPushRecheck((n) => n + 1); void refreshDevices(); }} />
+          ) : (
+            <KitoSwitchRow label={t('push.enable')} checked={pushEnabled} testId="kito-notify-push"
+              onChange={(checked) => void (checked ? handleEnablePush() : handleDisablePush())}
+              disabled={busy || pushStatus.kind === 'unsupported' || !client || (noRelay && !pushEnabled)} />
+          )}
+          {client && (
+            <KitoRowButton label={t('push.devices_title')} value={devices.kind === 'loaded' ? devices.devices.length : undefined}
+              onClick={() => setKitoPage('devices')} testId="kito-notify-devices" />
+          )}
+        </KitoCard>
+        <KitoHint>{t('push.description')}</KitoHint>
+        {pushProblem && <KitoHint>{statusDescription}</KitoHint>}
+        {sharedMailboxesWithoutPush && <KitoHint>{t('push.shared_mailboxes_no_push')}</KitoHint>}
+        {pushStatus.kind === 'error' && <p data-kito-error="" role="alert">{pushStatus.message}</p>}
+
+        <KitoChoicePage
+          isOpen={kitoPage === 'tone'}
+          title={t('sound_selection.choose')}
+          options={soundOptions}
+          value={notificationSoundChoice}
+          onSelect={(value) => { updateSetting('notificationSoundChoice', value as NotificationSoundChoice); playNotificationSound(value as NotificationSoundChoice); }}
+          preview={(value) => playNotificationSound(value as NotificationSoundChoice)}
+          previewLabel={t('test_sound')}
+          onBack={back}
+          testId="kito-notify-tone-page"
+        />
+
+        <Dialog
+          isOpen={kitoPage === 'devices'}
+          onClose={back}
+          title={t('push.devices_title')}
+          sheetBack={{ onBack: back, label: tShell('back'), onCloseAll: () => { back(); kitoCloseSettings(); } }}
+        >
+          <div data-kito-page="" data-testid="kito-notify-devices-page">
+            <KitoHint>{t('push.devices_desc')}</KitoHint>
+            {devices.kind === 'loading' && <KitoHint>{t('push.devices_loading')}</KitoHint>}
+            {devices.kind === 'error' && <p data-kito-error="" role="alert">{t('push.devices_error')}</p>}
+            {devices.kind === 'loaded' && (
+              <KitoCard>
+                {devices.devices.length ? devices.devices.map((device) => (
+                  <button key={device.id} type="button" data-kito-row="" data-kito-row-two="" disabled={revokingId !== null}
+                    onClick={() => void handleRevokeDevice(device)} data-testid={`kito-push-device-${device.id}`}>
+                    <span data-kito-row-label="">
+                      <span>{device.isThisDevice ? t('push.device_this') : t('push.device_other')}</span>
+                      <span data-kito-row-sub="">
+                        {relayStatusLabel(device.relayStatus)}
+                        {device.expires ? ` · ${t('push.device_expires', { date: new Date(device.expires).toLocaleDateString() })}` : ''}
+                      </span>
+                    </span>
+                  </button>
+                )) : (
+                  <div data-kito-row="" data-kito-row-static="" data-kito-row-muted=""><span data-kito-row-label="">{t('push.devices_empty')}</span></div>
+                )}
+              </KitoCard>
+            )}
+          </div>
+        </Dialog>
+        {ask.fallback}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       {/* Pausing everything and quiet hours (app only) in one place, at the top, where
@@ -547,7 +672,7 @@ export function NotificationSettings() {
 
         {pushStatus.kind === 'error' && (
           <p role="alert" className="flex items-start gap-1.5 text-xs text-destructive">
-            <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" />
+            <XCircle className="w-3.5 h-3.5 mt-px shrink-0" />
             {pushStatus.message}
           </p>
         )}

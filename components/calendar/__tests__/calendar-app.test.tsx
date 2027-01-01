@@ -952,14 +952,13 @@ describe('CalendarApp on a phone', () => {
     useCalendarStore.setState({ participantIdentities: [] } as never);
   });
 
-  it('opens on the week strip and the list, whatever view the desktop keeps', async () => {
+  it('opens on the month (kitomail; Bulwark has Agenda), whatever view the desktop keeps', () => {
     media.mobile = true;
     media.desktop = false;
-    setUp([makeEvent()], 'month');
+    setUp([makeEvent()], 'day');
     const before = readLocalSettingStamps().calendarView;
     renderApp();
-    expect(useCalendarStore.getState().viewMode).toBe('agenda');
-    expect(await screen.findByTestId('phone-week-strip')).toBeInTheDocument();
+    expect(useCalendarStore.getState().viewMode).toBe('month');
     // A look, not a pick: the desktop's view and the synced choice stay.
     expect(readLocalSettingStamps().calendarView).toBe(before);
   });
@@ -981,6 +980,7 @@ describe('CalendarApp on a phone', () => {
     media.mobile = true;
     media.desktop = false;
     setUp([makeEvent()], 'agenda');
+    phoneLeftOn('agenda');
     renderApp();
     const start = useCalendarStore.getState().selectedDate;
     fireEvent.keyDown(document.body, { key: 'ArrowRight', code: 'ArrowRight' });
@@ -1006,6 +1006,7 @@ describe('CalendarApp on touch screens', () => {
     media.mobile = true;
     media.desktop = false;
     setUp([makeEvent()], 'day');
+    phoneLeftOn('agenda');
     renderApp();
     fireEvent.click(screen.getAllByRole('button', { name: /Standup/ })[0]);
     const view = await screen.findByRole('dialog', { name: 'Standup' });

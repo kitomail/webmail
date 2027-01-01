@@ -1,10 +1,18 @@
 "use client";
 
-import "./settings-search.css";
 import { AppMain, SkipLink } from "@/components/layout/app-landmarks";
 import { SidebarItem, SidebarRule } from "@/components/layout/sidebar/sidebar-parts";
 import { PageListEmpty, PageListGroup, PageListPane, PageListResult, PageListRow } from "@/components/layout/page-list";
 import { LEGACY_TAB_MAP, MOVED_SECTIONS } from "@/lib/settings-tabs";
+import { peekKitoReturn } from '@/lib/kito-return';
+import { KITOMAIL_FEATURES } from '@/lib/kitomail-features';
+import { useKitoPhone } from '@/hooks/use-kito-phone';
+import { useKitoStep } from '@/hooks/use-kito-step';
+import { KitoPageTitleProvider } from '@/components/kitomail/kito-page-title';
+import { KitoSettingsList } from '@/components/settings/kito-settings-list';
+import { Dialog } from '@/components/ui/dialog';
+import { KITO_CLOSE_SETTINGS_SHEET } from '@/lib/kito-settings-sheet';
+import { kitoOpenedByLink, kitoStepBack, pushKitoPage } from '@/lib/kito-steps';
 import { useState, useEffect, useCallback, useRef, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { useTranslations, useMessages, useLocale } from 'next-intl';
@@ -249,6 +257,15 @@ export interface SettingsAppProps {
   linkSegments?: string[];
 }
 
+/**
+ * Pages listed only with „Show advanced settings“ on: Bulwark's (Troubleshooting), and for
+ * kitomail Reading, which holds only the advanced Downloads (variant A, 09.12.2026).
+ * A search or link still opens them, as Bulwark does for Troubleshooting.
+ */
+function kitoAdvancedOnly(tabId: string): boolean {
+  return ADVANCED_ONLY_TABS.has(tabId as Tab) || (KITOMAIL_FEATURES.fewSettings && tabId === 'reading');
+}
+
 /** Settings pages that share their name with an app in the palette's Go to group. */
 const APP_SETTINGS_TABS = new Set(['calendar', 'contacts', 'files']);
 
@@ -278,7 +295,9 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   // Mountain View's desktop chrome: its top bar in place of the left rail.
   const mvShell = useMountainViewShell(isEmbedded);
   const { quota } = useEmailStore();
-  const { stalwartFeaturesEnabled, appName: configAppName } = useConfig();
+  const { stalwartFeaturesEnabled, settingsSyncEnabled, appName: configAppName } = useConfig();
+  // kitomail: on the phone the list's search sits in the head pill (Style Guide).
+  const kitoPhone = useKitoPhone();
   const appName = productName(configAppName);
   const { isFeatureEnabled } = usePolicyStore();
   const archiveActionEnabled = isFeatureEnabled('archiveActionEnabled');
@@ -423,6 +442,9 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       if (entry.when === 'calendar') return calendarShown;
       if (entry.when === 'contacts') return contactsShown;
       if (entry.when === 'requireTls') return requireTlsOffered;
+      if (entry.when === 'kitoSync') return kitoPhone && settingsSyncEnabled;
+      if (entry.when === 'kitoPhone') return kitoPhone;
+      if (entry.when === 'notKitoPhone') return !kitoPhone;
       return true;
     };
     for (const tabId of Object.keys(tabSearchEntries) as Tab[]) {
@@ -491,7 +513,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       ];
     }
     return { tabSearchHaystacks: haystacks, tabSubResults: subs };
-  }, [messages, installedPlugins, installedThemes, sidebarAppsList, archiveActionEnabled, appName, touchScreen, mountainViewLayout, multiAccount, filesAccounts, messagePopouts, calendarShown, contactsShown, requireTlsOffered, locale]);
+  }, [messages, installedPlugins, installedThemes, sidebarAppsList, archiveActionEnabled, appName, touchScreen, mountainViewLayout, multiAccount, filesAccounts, messagePopouts, calendarShown, requireTlsOffered, locale, kitoPhone, settingsSyncEnabled, contactsShown]);
 
   // The phone's page list keeps its place while a page is open on top of it.
   const mobileListScrollTop = useRef(0);
@@ -557,6 +579,19 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   useEffect(() => () => setManagedAccount(null), [setManagedAccount]);
 
 
+  // kitomail (r8i): on the phone a page opened from another one is a step of its own over it.
+  const kitoSteps = useRef(false);
+  kitoSteps.current = kitoPhone && !isEmbedded;
+  const shownTab = useRef(activeTab);
+  useEffect(() => {
+    if (shownTab.current === activeTab) return;
+    shownTab.current = activeTab;
+    const state = window.history.state as { __settingsSubmenu?: boolean } | null;
+    if (kitoSteps.current && mobileShowContent && state?.__settingsSubmenu) pushKitoPage({ __settingsSubmenu: true, __settingsTab: activeTab });
+  }, [activeTab, mobileShowContent]);
+  // So is the search; it stays below a page opened from its results.
+  useKitoStep({ levels: kitoSteps.current && !isDesktop && searchQuery ? 1 : 0, onBack: () => setSearchQuery(''), stays: true });
+
   // Sync the mobile submenu view with browser history so the system back
   // button (or gesture) returns to the settings list before exiting /settings.
   useEffect(() => {
@@ -566,25 +601,52 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
     // The first hydration pass reports a phone layout on every screen.
     if (!isEmbedded && window.matchMedia(atLeast(PHONE_BELOW)).matches) return;
 
+    // A page opened straight from a link has no list below it yet: turn the
+    // entry it arrived on into the list, then push the page on top. Inside
+    // the Pro shell /pro owns the address bar, so its URL stays.
+    // kitomail (r8i): on the phone only if the app was opened with that link. From another page of
+    // the app ("Manage account" in Mail) Back leads there, not to a list nobody has seen.
+    const listPath = appPath(buildSettingsPath(null));
     // Back should reach the list once, even after repeated breakpoint
     // crossings. Keep the page URL when narrowing an already open page.
     if (!window.history.state?.__settingsSubmenu) {
-      const pageUrl = window.location.href;
-      if (!isEmbedded) {
-        const listPath = appPath(buildSettingsPath(null));
-        if (window.location.pathname.startsWith(`${listPath}/`)) {
+      if (kitoSteps.current && window.location.pathname.startsWith(`${listPath}/`) && !kitoOpenedByLink()) {
+        window.history.replaceState({ ...window.history.state, __settingsSubmenu: true, __settingsTab: shownTab.current }, '');
+      } else {
+        const pageUrl = window.location.href;
+        if (!isEmbedded && window.location.pathname.startsWith(`${listPath}/`)) {
           window.history.replaceState(window.history.state, '', listPath);
         }
+        // kitomail (r8h): in the place of a menu the page was opened from, if one is still on top.
+        if (kitoSteps.current) pushKitoPage({ __settingsSubmenu: true, __settingsTab: shownTab.current });
+        else window.history.pushState({ ...window.history.state, __settingsSubmenu: true }, '', pageUrl);
       }
-      window.history.pushState({ ...window.history.state, __settingsSubmenu: true }, '', pageUrl);
     }
 
-    const handlePop = () => {
+    const handlePop = (event: PopStateEvent) => {
+      // kitomail (r8i): back from a page to the one it was opened from (Accessibility to Appearance),
+      // and out of the settings without showing the list on the way.
+      const to = event.state as { __settingsSubmenu?: boolean; __settingsTab?: SettingsTabId } | null;
+      if (kitoSteps.current && to?.__settingsSubmenu && to.__settingsTab) {
+        shownTab.current = to.__settingsTab;
+        setActiveTab(to.__settingsTab);
+        setPendingSection(null);
+        return;
+      }
+      if (kitoSteps.current && !isEmbedded && !window.location.pathname.startsWith(listPath)) return;
       setMobileShowContent(false);
     };
     window.addEventListener('popstate', handlePop);
     return () => window.removeEventListener('popstate', handlePop);
   }, [isDesktop, isEmbedded, mobileShowContent]);
+
+  // kitomail: a sub-page of the phone sheet (Your email addresses) closes the sheet with its X.
+  const closeSheetRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const handler = () => closeSheetRef.current();
+    window.addEventListener(KITO_CLOSE_SETTINGS_SHEET, handler);
+    return () => window.removeEventListener(KITO_CLOSE_SETTINGS_SHEET, handler);
+  }, []);
 
   // After clicking a search sub-result, scroll the matching setting into view
   // and add a temporary highlight class. Some tabs fetch data and render
@@ -722,7 +784,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   const inDesktopApp = useInDesktopApp();
   const filesSyncAvailable = useFilesSyncStore((s) => s.available && !(s.folderSyncForcedOff && (!s.drive || s.drive.forcedOff || !s.drive.supported) && s.roots.length === 0));
   // Delegates (Settings > Sharing) needs someone to share with and something to share.
-  const supportsSharing = !delegationHidden && !!client?.getShareTargets && (client?.supportsPrincipals() ?? false)
+  // kitomail: customers share nothing with each other (KITOMAIL_FEATURES.sharing).
+  const supportsSharing = KITOMAIL_FEATURES.sharing && !delegationHidden && !!client?.getShareTargets && (client?.supportsPrincipals() ?? false)
     && ((client?.supportsMailboxSharing?.() ?? false)
       || (supportsCalendar && isFeatureEnabled('calendarEnabled'))
       || ((client?.supportsContacts() ?? false) && isFeatureEnabled('contactsEnabled')));
@@ -744,7 +807,8 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
 
     // Mail
     { id: 'message_list', label: t('tabs.message_list'), icon: SETTINGS_TAB_ICONS.message_list, group: 'mail' },
-    { id: 'reading', label: t('tabs.reading'), icon: SETTINGS_TAB_ICONS.reading, group: 'mail' },
+    // kitomail (09.12.2026): Reading holds only Downloads now - not on the phone at all.
+    ...(KITOMAIL_FEATURES.fewSettings && kitoPhone ? [] : [{ id: 'reading' as Tab, label: t('tabs.reading'), icon: SETTINGS_TAB_ICONS.reading, group: 'mail' as TabGroup }]),
     { id: 'composing', label: t('tabs.composing'), icon: SETTINGS_TAB_ICONS.composing, group: 'mail' },
     { id: 'organize', label: isFeatureEnabled('customKeywordsEnabled') ? t('tabs.organize') : t('tabs.folders'), icon: SETTINGS_TAB_ICONS.organize, group: 'mail' },
     ...(supportsSieve ? [{ id: 'filters' as Tab, label: t('tabs.filters'), icon: SETTINGS_TAB_ICONS.filters, group: 'mail' as TabGroup }] : []),
@@ -789,7 +853,9 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       })),
 
     // After a rule at the end, with no heading.
-    { id: 'backup', label: tRoot(settingsTabLabelKey('backup')), icon: SETTINGS_TAB_ICONS.backup, group: 'bottom' },
+    // kitomail (10.12.2026, variant A): no Backup & import on the phone - mail archives of
+    // several GB don't belong in a phone browser; the desktop and IMAP stay for taking mail along.
+    ...(KITOMAIL_FEATURES.fewSettings && kitoPhone ? [] : [{ id: 'backup' as Tab, label: tRoot(settingsTabLabelKey('backup')), icon: SETTINGS_TAB_ICONS.backup, group: 'bottom' as TabGroup }]),
     // Listed only with advanced settings on (ADVANCED_ONLY_TABS); search and links open it anyway.
     { id: 'troubleshooting', label: tRoot(settingsTabLabelKey('troubleshooting')), icon: SETTINGS_TAB_ICONS.troubleshooting, group: 'bottom' },
     { id: 'about', label: tRoot(settingsTabLabelKey('about', inDesktopApp)), icon: SETTINGS_TAB_ICONS.about, group: 'bottom' },
@@ -819,7 +885,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   // Troubleshooting is in the list only with "Show advanced settings" on, while
   // it is open, or when a search finds it: its rows are for when something
   // goes wrong, and a result or link still opens them.
-  const listedTabs = visibleTabs.filter((tab) => (!ADVANCED_ONLY_TABS.has(tab.id as Tab)
+  const listedTabs = visibleTabs.filter((tab) => (!kitoAdvancedOnly(tab.id)
     || showAdvancedSettings || !!trimmedQuery || tab.id === activeTab)
     && (!tab.hidden || tab.id === activeTab));
 
@@ -931,7 +997,7 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
   // capabilities are known; plugin entries are left out.
   const hintedTabs = client && !managedAccountId
     ? visibleTabs
-        .filter((tab) => !tab.id.includes(':') && (!ADVANCED_ONLY_TABS.has(tab.id as Tab) || showAdvancedSettings))
+        .filter((tab) => !tab.id.includes(':') && (!kitoAdvancedOnly(tab.id) || showAdvancedSettings))
         .map((tab) => tab.id).join(' ')
     : null;
   useEffect(() => {
@@ -984,12 +1050,17 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       {effectiveActiveTab === 'calendar' && (
         managedAccountId
           ? <CalendarManagementSettings />
-          : <><CalendarSettings /><div className="mt-8"><CalendarManagementSettings /></div></>
+          // kitomail: on the phone one page of cards, no gap of Bulwark's between the parts.
+          : kitoPhone && KITOMAIL_FEATURES.fewSettings
+            ? <><CalendarSettings /><CalendarManagementSettings /></>
+            : <><CalendarSettings /><div className="mt-8"><CalendarManagementSettings /></div></>
       )}
       {effectiveActiveTab === 'contacts' && (
         managedAccountId
           ? <AddressBookManagementSettings />
-          : <><ContactsSettings /><div className="mt-8"><AddressBookManagementSettings /></div></>
+          : kitoPhone && KITOMAIL_FEATURES.fewSettings
+            ? <><ContactsSettings /><AddressBookManagementSettings /></>
+            : <><ContactsSettings /><div className="mt-8"><AddressBookManagementSettings /></div></>
       )}
       {effectiveActiveTab === 'files' && <FilesSettingsComponent />}
       {effectiveActiveTab === 'files_sync' && <DesktopFilesSettings />}
@@ -1067,6 +1138,78 @@ export function SettingsApp({ linkSegments: routeSegments }: SettingsAppProps = 
       ))}
     </>
   );
+
+  // Leaving a page on the phone: back to where it was opened from.
+  const closeMobilePage = () => {
+    // kitomail: opened from a phone sheet (Rules › Manage rules): back to that message.
+    const back = effectiveActiveTab === 'filters' ? peekKitoReturn() : null;
+    if (back) { router.push(back.path); return; }
+    // kitomail (r8h): over a sub-page that is still open (its X closes everything).
+    kitoStepBack();
+  };
+  // kitomail (Style Guide, Einstellungen): on the phone a page opens as a sheet from the
+  // bottom over the list, like the mail's menu sheets; the X closes it. Same history
+  // entry as Bulwark's page, so the system back gesture still closes it.
+  const kitoSheetPages = kitoPhone && !isEmbedded;
+  closeSheetRef.current = () => { if (kitoSheetPages && mobileShowContent) closeMobilePage(); };
+
+  if (!isDesktop && kitoSheetPages) {
+    const phoneFooter = (
+      <>
+        {!isEmbedded && (
+          <NavigationRail
+            orientation="horizontal"
+            onManageApps={handleManageApps}
+            onInlineApp={handleInlineApp}
+            onCloseInlineApp={closeInlineApp}
+            activeAppId={inlineApp?.id ?? null}
+          />
+        )}
+        <SidebarAppsModal isOpen={showAppsModal} onClose={closeAppsModal} />
+      </>
+    );
+    return (
+      <div className="flex flex-col bg-background h-dvh pt-[var(--app-top-inset)]">
+        <AppTopBannerSlot />
+        {/* The head pill holds the search, then ⋮ and the avatar; no back to mail
+            (the navigation bar is the way there), no gear, the title stays for screen readers. */}
+        <div className="flex items-center gap-2 shrink-0" data-kito-settings-head="">
+          <h1 className="sr-only">{t('title')}</h1>
+          <div className="flex-1 min-w-0" data-kito-settings-search="">{searchField}</div>
+          <PhoneHeaderActions />
+        </div>
+        <KitoSettingsList
+          key="settings-page-list"
+          groups={filteredGroupedTabs}
+          subsOf={subResultsForTab}
+          onOpen={handleTabSelect}
+          onOpenSub={handleSubResultSelect}
+          advancedBadge={<SearchResultAdvancedBadge label={t('advanced_switch.badge')} />}
+          extras={<><HelpLinks className="px-3 py-2" /><AdvancedSettingsSwitch /></>}
+          onSignOut={() => logout()}
+          mainRef={attachMobileList}
+          onScroll={(e) => { mobileListScrollTop.current = e.currentTarget.scrollTop; }}
+        />
+        {phoneFooter}
+        <Dialog
+          isOpen={mobileShowContent}
+          onClose={closeMobilePage}
+          title={activeTabLabel}
+          testId="kito-settings-sheet"
+          // The page has a history entry of its own (above).
+          backStep={false}
+          bodyClassName="px-0 pb-16"
+        >
+          {/* A key per page: a page opens at its top, not at the scroll offset of the one before. */}
+          <div key={effectiveActiveTab} data-kito-settings-page={effectiveActiveTab}>
+            <KitoPageTitleProvider value={activeTabLabel || null}>
+              {renderTabContent()}
+            </KitoPageTitleProvider>
+          </div>
+        </Dialog>
+      </div>
+    );
+  }
 
   // One tree for phone content and desktop so narrowing/widening across the
   // phone breakpoint keeps the open page (and any open dialog or unsaved text)

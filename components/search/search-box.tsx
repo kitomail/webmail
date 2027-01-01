@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { isComposingKey } from "@/lib/composing-key";
@@ -37,6 +38,13 @@ interface SearchBoxProps {
    * then leaves the search.
    */
   onEscape?: () => boolean;
+  /** Another text in the empty field than "Search mail...". */
+  placeholder?: string;
+  /**
+   * kitomail (phone): the suggestions are drawn into this element as a list under the head
+   * pill (SearchSuggestions `kito`), not as a dropdown under the field.
+   */
+  suggestionsHost?: HTMLElement | null;
 }
 
 const EMPTY_SUGGESTIONS: SearchSuggestion[] = [];
@@ -56,6 +64,8 @@ function SearchBoxDropdown({
   onSelect,
   onSelectContactTo,
   onStoreChange,
+  host,
+  onSearch,
 }: {
   id: string;
   draft: string;
@@ -64,6 +74,9 @@ function SearchBoxDropdown({
   onSelect: (suggestion: SearchSuggestion) => void;
   onSelectContactTo: (contact: { name: string; email: string }) => void;
   onStoreChange: () => void;
+  /** kitomail: the phone's place for the list (suggestionsHost), and its first row, the search itself. */
+  host?: HTMLElement | null;
+  onSearch?: () => void;
 }) {
   // Subscriptions live here so closed SearchBox never re-renders when
   // contacts, directory principals, or recent searches finish loading.
@@ -81,9 +94,11 @@ function SearchBoxDropdown({
     onStoreChange();
   }, [contacts, recentRecipients, directoryPrincipals, recentSearches, onStoreChange]);
 
-  if (suggestions.length === 0) return null;
-  return (
+  if (suggestions.length === 0 && !(host && onSearch)) return null;
+  const list = (
     <SearchSuggestions
+      kito={!!host}
+      onSearch={host ? onSearch : undefined}
       id={id}
       query={draft}
       suggestions={suggestions}
@@ -93,6 +108,7 @@ function SearchBoxDropdown({
       onRemoveRecent={removeRecentSearch}
     />
   );
+  return host ? createPortal(list, host) : list;
 }
 
 /**
@@ -102,7 +118,7 @@ function SearchBoxDropdown({
  * reuses the composer's contact autocomplete lookup so directory principals,
  * address-book contacts and recent recipients all surface here too.
  */
-export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact, disabled = false, title, autoFocus, trailing, onEscape, className }: SearchBoxProps) {
+export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact, disabled = false, title, autoFocus, trailing, onEscape, className, placeholder, suggestionsHost }: SearchBoxProps) {
   const keySet = useSettingsStore((state) => state.keySet);
   const t = useTranslations("sidebar");
   const listId = `search-suggestions-${useId().replace(/:/g, "")}`;
@@ -132,7 +148,10 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
     return readSearchSuggestions(draft);
   }, [open, disabled, draft, storeTick]);
 
-  const showDropdown = open && !disabled && suggestions.length > 0;
+  // kitomail (r7j, 22.12.2026): on the phone the list opens with the search itself as its first row
+  // while there is text; before, nothing said that mail is only searched on Enter.
+  const kitoSearchRow = !!suggestionsHost && draft.trim() !== "";
+  const showDropdown = open && !disabled && (suggestions.length > 0 || kitoSearchRow);
   const activeIndex = showDropdown && selectedIndex < suggestions.length ? selectedIndex : -1;
 
   const close = () => {
@@ -209,7 +228,7 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
           autoFocus={autoFocus}
           // Short, so a narrow list column doesn't cut it; the "/" shortcut
           // shows as a key cap instead of in the text.
-          placeholder={t("search_placeholder")}
+          placeholder={placeholder ?? t("search_placeholder")}
           shortcut={mailKeyHint("focus-search", keySet)}
           value={draft}
           onChange={(e) => {
@@ -264,6 +283,8 @@ export function SearchBox({ value, onChange, onSubmit, onClear, onSelectContact,
             onSelectContact(contact, "to");
           }}
           onStoreChange={bumpStoreTick}
+          host={suggestionsHost}
+          onSearch={kitoSearchRow ? () => { close(); onSubmit(draft); } : undefined}
         />
       )}
     </div>

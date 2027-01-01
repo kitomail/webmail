@@ -595,7 +595,9 @@
       "previous": "Pagina anterioară",
       "next": "Pagina următoare",
       "position": "{more, select, yes {Pagina {page} din {pages} sau mai multe} other {Pagina {page} din {pages}}}"
-    }
+    },
+    "no_more_emails": "Nu mai sunt e-mailuri de încărcat",
+    "group_by_date": "Grupează după dată"
   },
   "category_tab_strip": {
     "earlier": "Categoriile anterioare",
@@ -609,7 +611,8 @@
     "moved_to_trash": "Mutat în coșul de gunoi",
     "moved_to": "Mutată la {mailbox}",
     "moved_count_to": "{count, plural, one {# e-mail mutat în {mailbox}} few {# e-mailuri mutate în {mailbox}} other {# de e-mailuri mutate în {mailbox}}}",
-    "new_folder_title": "Dosar nou"
+    "new_folder_title": "Dosar nou",
+    "new_subfolder_title": "Subfolder nou"
   },
   "mail_p2_list": {
     "conversations_archived": "{count, plural, one {# conversație arhivată} few {# conversații arhivate} other {# de conversații arhivate}}",
@@ -1715,7 +1718,11 @@
     "new_mail_count": "{count, plural, one {# mesaj nou} few {# mesaje noi} other {# de mesaje noi}}",
     "deleted_mixed_forever_leave": "{forever, plural, one {# mesaj șters definitiv} few {# mesaje șterse definitiv} other {# de mesaje șterse definitiv}}, {leave, plural, one {# eliminat din {folder}} few {# eliminate din {folder}} other {# eliminate din {folder}}}",
     "deleted_mixed_trash_leave": "{trash, plural, one {# mesaj mutat la coș} few {# mesaje mutate la coș} other {# de mesaje mutate la coș}}, {leave, plural, one {# eliminat din {folder}} few {# eliminate din {folder}} other {# eliminate din {folder}}}",
-    "deleted_mixed_all": "{forever, plural, one {# mesaj șters definitiv} few {# mesaje șterse definitiv} other {# de mesaje șterse definitiv}}, {trash, plural, one {# la coș} few {# la coș} other {# la coș}}, {leave, plural, one {# eliminat din {folder}} few {# eliminate din {folder}} other {# eliminate din {folder}}}"
+    "deleted_mixed_all": "{forever, plural, one {# mesaj șters definitiv} few {# mesaje șterse definitiv} other {# de mesaje șterse definitiv}}, {trash, plural, one {# la coș} few {# la coș} other {# la coș}}, {leave, plural, one {# eliminat din {folder}} few {# eliminate din {folder}} other {# eliminate din {folder}}}",
+    "identity_create_failed": "Nu s-a putut crea identitatea: {error}",
+    "identity_delete_failed": "Nu s-a putut șterge identitatea: {error}",
+    "identity_set_primary": "Identitate principală actualizată",
+    "identity_update_failed": "Nu s-a putut actualiza identitatea: {error}"
   },
   "org_notice": {
     "label": "Anunț",
@@ -1800,7 +1807,9 @@
     "hours_ago": "{count} acum o oră",
     "hours_ago_plural": "{count} acum câteva ore",
     "days_ago": "{count} acum o zi",
-    "days_ago_plural": "{count} zile în urmă"
+    "days_ago_plural": "{count} zile în urmă",
+    "this_month": "Luna aceasta",
+    "this_week": "Săptămâna aceasta"
   },
   "language": {
     "title": "Limba",
@@ -3165,7 +3174,9 @@
       "hide_folder": "Ascunde din bara laterală",
       "show_folder_named": "Afișează {name} în bara laterală",
       "hide_folder_named": "Ascunde {name} din bara laterală",
-      "error_subscription": "Dosarul nu a putut fi afișat sau ascuns."
+      "error_subscription": "Dosarul nu a putut fi afișat sau ascuns.",
+      "confirm_delete": "Sunteți sigur că doriți să ștergeți „{name}”? E-mailurile din acest folder vor fi mutate în Coșul de gunoi.",
+      "delete_title": "Ștergeți dosarul?"
     },
     "advanced": {
       "debug_mode": {
@@ -3572,7 +3583,9 @@
         "remove_action": "Eliminați: {action}",
         "more_options": "Mai multe opțiuni",
         "back": "Înapoi"
-      }
+      },
+      "no_rules_description": "Creați reguli pentru a vă organiza automat e-mailurile primite",
+      "origin_external": "Extern"
     },
     "templates": {
       "title": "Șabloane de e-mail",
@@ -4531,7 +4544,9 @@
     "mark_all_confirm": "Doriți să marcați toate mesajele necitite din contul dvs. personal ca fiind citite? Nu se poate anula.",
     "name_in": "Dosar nou în {parent}",
     "name_rename": "Nume nou pentru {name}",
-    "name_taken": "Există deja un dosar cu acest nume."
+    "name_taken": "Există deja un dosar cu acest nume.",
+    "prompt_new_subfolder": "Introduceți un nume pentru noul subfolder.",
+    "prompt_rename": "Introduceți un nume nou pentru acest folder."
   },
   "mail_p2_folders": {
     "all_folders": "Toate dosarele",
@@ -4649,12 +4664,21 @@
   },
   "identities": {
     "validation_errors": {
-      "invalid_emails": "Adrese de e-mail nevalide: {emails}"
+      "invalid_emails": "Adrese de e-mail nevalide: {emails}",
+      "unknown_error": "Eroare necunoscută"
     },
     "form": {
       "email_label": "Adresă de e-mail",
       "email_placeholder": "your.email@example.com",
-      "cancel": "Anulează"
+      "cancel": "Anulează",
+      "bcc_label": "BCC automat (opțional)",
+      "bcc_placeholder": "archive@example.com",
+      "creating": "Se creează...",
+      "email_immutable": "Adresa de e-mail nu poate fi modificată după creare",
+      "reply_to_label": "Răspunde la (opțional)",
+      "reply_to_placeholder": "different@example.com",
+      "save": "Salvați identitatea",
+      "updating": "Se actualizează..."
     },
     "sub_address": {
       "button_tooltip": "Utilizați subadrese",
@@ -4673,7 +4697,17 @@
     },
     "badge": {
       "sub_address_tag": "Trimis folosind subadresa: {tag}"
-    }
+    },
+    "cannot_delete": "Această identitate nu poate fi ștearsă",
+    "delete_button": "Șterge",
+    "delete_confirm": "Doriți să ștergeți această identitate? Această acțiune nu poate fi anulată.",
+    "display": {
+      "bcc": "BCC:",
+      "reply_to": "Răspunde la:",
+      "signature": "Semnătură:"
+    },
+    "primary_identity": "Primar",
+    "set_as_primary": "Setați ca principal"
   },
   "org_signature": {
     "disclaimer_added_on_send": "Se adaugă la trimitere",
@@ -4913,7 +4947,8 @@
       "move_to": "Mutați în…",
       "move_title": "Mutați în agendă",
       "move_here": "Mutați aici",
-      "confirm_delete_count": "Ștergeți „{name}” și {count, plural, one {contactul din ea} few {toate cele # contacte din ea} other {toate cele # de contacte din ea}}?"
+      "confirm_delete_count": "Ștergeți „{name}” și {count, plural, one {contactul din ea} few {toate cele # contacte din ea} other {toate cele # de contacte din ea}}?",
+      "create_confirm": "Creați"
     },
     "detail": {
       "emails": "Adrese de e-mail",
@@ -5100,7 +5135,13 @@
       "online_service_url": "Adresă",
       "anniversary_date": "Dată",
       "anniversary_kind": "Ocazie",
-      "personal_info_kind": "Tip"
+      "personal_info_kind": "Tip",
+      "discard_title": "Renunțați la modificări?",
+      "discard_message": "Modificările dvs. nu au fost salvate.",
+      "discard": "Renunțați",
+      "keep_editing": "Continuați editarea",
+      "addresses": "Adrese",
+      "section_address_book": "Agendă"
     },
     "groups": {
       "create": "Grup nou",
@@ -5126,7 +5167,8 @@
       "send_email_cc": "Cc",
       "send_email_bcc": "Bcc",
       "no_member_emails": "Acest grup nu are membri cu adresă de e-mail.",
-      "contacts_kept": "Contactele din el se păstrează."
+      "contacts_kept": "Contactele din el se păstrează.",
+      "delete_message": "Grupul va fi șters. Contactele din el se păstrează."
     },
     "import": {
       "title": "Importați contactele",
@@ -5164,7 +5206,8 @@
       "adding_contacts": "Adăugare {count, plural, one {1 contact} few {# contacte} other {# de contacte}}",
       "moving_contacts": "Mutare {count, plural, one {1 contact} few {# contacte} other {# de contacte}}",
       "added_to_group": "Contacte adăugate la grup",
-      "clear": "Șterge selecția"
+      "clear": "Șterge selecția",
+      "delete": "Șterge"
     },
     "toast": {
       "created": "Contact creat",
@@ -5223,7 +5266,8 @@
       "open": "Deschideți contactul",
       "menu": "Deschideți meniul contactului"
     },
-    "category_taken": "Există deja o categorie cu acest nume."
+    "category_taken": "Există deja o categorie cu acest nume.",
+    "delete_details_message": "Adresele de e-mail, numerele de telefon, notițele și toate celelalte detalii vor fi șterse. Acțiunea nu poate fi anulată."
   },
   "ux_pim_contact": {
     "context_private": "Acasă",
@@ -5366,7 +5410,8 @@
       "expand": "Extinde",
       "restore_size": "Restabilește dimensiunea",
       "find_a_time": "Găsește o oră",
-      "description_example": "Ordinea de zi, linkuri, notițe"
+      "description_example": "Ordinea de zi, linkuri, notițe",
+      "all_day_event": "Eveniment pe toată durata zilei"
     },
     "participants": {
       "availability": {
@@ -5404,7 +5449,8 @@
       "limit_warning": "Mai mult de {max, plural, one {# participant} few {# participanți} other {# de participanți}}, inclusiv organizatorul: serverul poate refuza salvarea acestui eveniment. Un administrator poate mări limita.",
       "count": "{count, plural, one {# participant} few {# participanți} other {# de participanți}}",
       "optional": "Opțional",
-      "optional_role": "opțional"
+      "optional_role": "opțional",
+      "respond_below": "Răspundeți folosind butoanele de mai jos"
     },
     "recurrence": {
       "title": "Recurență",
@@ -5488,7 +5534,11 @@
       "delete_all_tasks": "Șterge toate sarcinile"
     },
     "discard": {
-      "done": "Modificări abandonate"
+      "done": "Modificări abandonate",
+      "title": "Renunțați la modificări?",
+      "message": "Modificările dvs. nu au fost salvate.",
+      "keep": "Continuați editarea",
+      "confirm": "Renunțați"
     },
     "delete_dialog": {
       "event_title": "Ștergeți evenimentul?",
@@ -5497,7 +5547,8 @@
       "task_message": "„{title}” va fi ștearsă. Acțiunea nu poate fi anulată.",
       "subscription_title": "Vă dezabonați de la calendar?",
       "confirm": "Ștergeți",
-      "others_cancellation": "Toți cei invitați de aici primesc o notificare de anulare."
+      "others_cancellation": "Toți cei invitați de aici primesc o notificare de anulare.",
+      "task_title": "Ștergeți sarcina?"
     },
     "attachments": {
       "title": "Anexe",
@@ -5591,7 +5642,8 @@
       "show_birthday_calendar": "Calendarul zilelor de naștere ale contactelor",
       "show_birthday_calendar_desc": "Afișați un calendar virtual cu zilele de naștere ale contactelor dvs.",
       "birthday_address_books": "Agende de adrese pentru zile de naștere",
-      "birthday_address_books_desc": "Alegeți ce agende de adrese afișează zilele de naștere în calendarul zilelor de naștere"
+      "birthday_address_books_desc": "Alegeți ce agende de adrese afișează zilele de naștere în calendarul zilelor de naștere",
+      "default_reminder": "Memento implicit"
     },
     "days": {
       "monday": "Luni",
@@ -5960,7 +6012,8 @@
     "caldav_title": "Adresă pentru alte aplicații (CalDAV)",
     "caldav_hint": "Adăugați această adresă în Thunderbird, Calendarul Apple sau DAVx⁵ pentru a sincroniza calendarele.",
     "caldav_shared_by": "Partajat de {name}:",
-    "freebusy_description": "Cei cu care partajați văd când sunteți ocupat, nu ce evenimente aveți. „Găsește o oră” folosește asta."
+    "freebusy_description": "Cei cu care partajați văd când sunteți ocupat, nu ce evenimente aveți. „Găsește o oră” folosește asta.",
+    "rename_confirm": "Redenumiți"
   },
   "ux_p2_pim_cal": {
     "task_list_label": "Listă",
@@ -6662,7 +6715,10 @@
     "fit_width": "Potrivire la lățime",
     "pdf_password": "Acest PDF este protejat cu o parolă.",
     "pdf_damaged": "Acest PDF este deteriorat și nu poate fi afișat.",
-    "always_open_account": "Deschide mereu acest cont"
+    "always_open_account": "Deschide mereu acest cont",
+    "rename_title": "Redenumire",
+    "sidebar_hint": "Marchează folderele cu stea și deschide fișiere pentru a le găsi aici.",
+    "selection_actions": "Acțiuni pentru elementele selectate"
   },
   "ux_pim_files": {
     "conflict_title": "{name} există deja.",
@@ -8464,7 +8520,13 @@
       "added": "Adresa a fost adăugată.",
       "saved": "Adresa a fost salvată.",
       "deleted": "Adresa a fost ștearsă.",
-      "delete_title": "Ștergeți această adresă?"
+      "delete_title": "Ștergeți această adresă?",
+      "count": "{count, plural, =0 {Încă nicio adresă} one {# adresă} few {# adrese} other {# de adrese}}",
+      "edit": "Editați adresa",
+      "modal_title": "Adresele dvs. de e-mail",
+      "offer_new_mail": "Propune pentru e-mailuri noi. Dezactivat: doar pentru răspunsuri la e-mailurile trimise la această adresă.",
+      "offer_new_mail_named": "Propune {address} pentru e-mailuri noi",
+      "label": "Adresele dvs."
     },
     "signatures": {
       "title": "Semnături",
@@ -8476,7 +8538,9 @@
       "same_as": "La fel ca {address}",
       "shared_note": "Folosește semnătura adresei {address}. Editați-o acolo.",
       "embed_images_label": "Încorporează imaginile în mesajele trimise",
-      "embed_images_hint": "Imaginile https ale semnăturii sunt descărcate și atașate fiecărui mesaj trimis din webmail, astfel încât apar chiar și când destinatarul blochează conținutul extern."
+      "embed_images_hint": "Imaginile https ale semnăturii sunt descărcate și atașate fiecărui mesaj trimis din webmail, astfel încât apar chiar și când destinatarul blochează conținutul extern.",
+      "description": "Se adaugă la sfârșitul mesajelor pe care le scrieți. Fiecare adresă are semnătura ei sau folosește semnătura altei adrese.",
+      "no_addresses": "Nu există încă nicio adresă de pe care să trimiteți."
     },
     "search": {
       "addresses": "identitate identități alias expeditor adresa expeditorului adresa de la identity sender",
@@ -12178,5 +12242,12 @@
     "label": "Accesul acestui server",
     "revoke": "Retrage",
     "revoked": "Permisiune retrasă"
+  },
+  "kitomail_limits": {
+    "title": "Limit reached",
+    "ok": "OK",
+    "folders": "You've reached the maximum number of folders. Delete a folder or switch to a larger plan.",
+    "identities": "You've reached the maximum number of identities. Delete an identity or switch to a larger plan.",
+    "address_books": "You've reached the maximum number of address books. Delete an address book or switch to a larger plan."
   }
 }

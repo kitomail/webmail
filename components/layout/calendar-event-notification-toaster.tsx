@@ -80,7 +80,7 @@ export function CalendarEventNotificationToaster({ client }: { client: IJMAPClie
         if (kind === "cancelled") toast.warning(message, options);
         else {
           toast.info(message, options);
-          recordNotification({ level: "info", title: message, body, path });
+          recordNotification({ level: "info", title: message, body, path, ...(login ? { account: login } : {}) });
         }
       }
     }

@@ -23,7 +23,8 @@ vi.mock('@/stores/auth-store', () => {
   };
 });
 
-const accountState = { accounts: [], getAccountById: () => undefined };
+// Hoisted: the bell's list asks for the login on screen as it is imported (kitomail r9g).
+const accountState = vi.hoisted(() => ({ accounts: [], getAccountById: () => undefined }));
 vi.mock('@/stores/account-store', () => ({
   useAccountStore: Object.assign(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

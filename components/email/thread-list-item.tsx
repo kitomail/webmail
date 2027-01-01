@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useRef } from "react";
+import { isKitoPhone, useKitoPhone } from "@/hooks/use-kito-phone";
 import { samePropsExcept } from "@/lib/props-equal";
 import { spamApplicableIn } from "@/lib/spam-applicable";
 import { displayText } from "@/lib/bidi";
@@ -204,10 +205,13 @@ function RowChips({ email, loadAttachments, onOpenAttachment, mountainView, mvRo
   mvRow?: boolean;
 }) {
   const showAttachmentChips = useSettingsStore((state) => state.showAttachmentChips && densityShowsAttachmentChips(state.density));
+  const density = useSettingsStore((state) => state.density);
   const variant = mountainView || mvRow ? "mountain-view" : "default";
   const code = useListVerificationCode(email);
   // A compact one-line row shows its code before the subject (InlineRowCode).
-  const leading = code && !(mvRow && !showAttachmentChips) ? <VerificationCodeChip code={code} variant={variant} /> : undefined;
+  // kitomail (30.12.2026): by the density alone, as InlineRowCode goes. With the attachment chips
+  // turned off in a wider density the code was in neither place.
+  const leading = code && !(mvRow && !densityShowsAttachmentChips(density)) ? <VerificationCodeChip code={code} variant={variant} /> : undefined;
   // The sender column is w-32 (lg:w-40) and the row line has gap-3 after it.
   const className = cn(variant === "mountain-view" ? "mt-2" : "mt-1.5", mvRow && "-mt-0.5 pb-2.5 ps-[8.75rem] lg:ps-[10.75rem]");
   // Most rows have no attachment: no loader for them, nor an empty chip row.
@@ -522,6 +526,9 @@ interface ThreadListItemProps {
   onMarkAsRead?: (email: Email, read: boolean, conversation?: Email[]) => void;
   onDelete?: (email: Email, conversation?: Email[]) => void;
   onArchive?: (email: Email, conversation?: Email[]) => void;
+  /** kitomail: a folded row may hold only its newest message; its swipe covers the whole conversation. */
+  onDeleteConversation?: (emails: Email[]) => void;
+  onArchiveConversation?: (emails: Email[]) => void;
   onSetTag?: (emailId: string, tagId: string | null, emailKey?: string, conversation?: Email[]) => void;
   onMarkAsSpam?: (email: Email, conversation?: Email[]) => void;
   onUndoSpam?: (email: Email, conversation?: Email[]) => void;
@@ -558,6 +565,7 @@ interface SingleEmailItemProps {
 function DraftMarker({ label, className }: { label: string; className?: string }) {
   return <span className={cn("shrink-0 text-sm font-medium text-[color-mix(in_oklab,var(--color-destructive)_80%,var(--color-foreground))]", className)} data-testid="row-reply-draft">{label}</span>;
 }
+
 
 const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
   function SingleEmailItem({ email, selected, onClick, onTick, onDoubleClick, onPrefetch, onContextMenu, onToggleStar, onMarkAsRead, onDelete, onArchive, onSetTag, onMarkAsSpam, onUndoSpam, onOpenAttachment, loadAttachments, listFolder, hasReplyDraft = false }, ref) {
@@ -626,7 +634,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     const showSourceFolder = useShowSourceFolder(email.sourceFolder);
     // A folder chip fills a tight sender line: the tags go named in front of
     // the subject rather than shrinking to a letter.
-    const tagsBesideSubject = tagPlacement === 'subject' || (senderLineTight && showSourceFolder);
+    const tagsBesideSubject = tagPlacement === 'subject' || (senderLineTight && showSourceFolder && !isKitoPhone());
     const getAccountById = useAccountStore((state) => state.getAccountById);
     const account = email.accountId ? getAccountById(email.accountId) : undefined;
     const accountColor = account?.avatarColor;
@@ -673,19 +681,19 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver(emailKeyFor(email));
-    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          email
-        );
-      }, [onContextMenu, email]),
+    const kitoPhone = useKitoPhone();
+    // kitomail: on a phone a long press ticks the row and starts selecting; no menu.
+    const { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel, isPressed, takeOverContextMenu } = useLongPress(
+      useCallback(() => {
+        toggleEmailSelection(email);
+        onTick?.();
+      }, [toggleEmailSelection, email, onTick]),
       isMobile
     );
     const longPressHandlers = { onTouchStart, onTouchEnd, onTouchMove, onTouchCancel };
 
     // Mobile swipe actions (Gmail-style). Desktop keeps hover actions + context menu.
-    const { swipeEnabled, touchHandlers, offsetX, side: swipeSide, willCommit, consumeTap, meta: swipeMeta } = useRowSwipe({
+    const { swipeEnabled, touchHandlers, offsetX, side: swipeSide, willCommit, consumeTap, meta: swipeMeta, dragging: swipeDragging, open: swipeOpen, commitOpen: swipeCommitOpen, action: swipeAction } = useRowSwipe({
       swipeRows,
       rightAction: swipeRightAction,
       leftAction: swipeLeftAction,
@@ -710,6 +718,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && takeOverContextMenu(e)) return;
       onContextMenu?.(e, email);
     };
 
@@ -732,7 +742,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
     // Once something is ticked, the whole row is the checkbox, as in phone
     // mail apps (#1014). Mountain View on the desktop opens the message and
     // keeps the ticks instead, as Gmail does (#1231).
-    const togglesOnClick = selecting && !mvRow && !desktopClicks;
+    // kitomail: on a phone a tap ticks or unticks while selecting, in every layout.
+    const togglesOnClick = selecting && (!mvRow || kitoPhone) && !desktopClicks;
 
     const handleClick = (e: React.MouseEvent) => {
       if (swipeEnabled && consumeTap()) { return; }
@@ -858,14 +869,14 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
           <RowActionsButton label={tStatus('row_actions')} onOpen={handleContextMenu} />
         )}
         {swipeEnabled && swipeMeta && (
-          <SwipeReveal meta={swipeMeta} side={swipeSide} willCommit={willCommit} />
+          <SwipeReveal meta={swipeMeta} side={swipeSide} willCommit={willCommit} open={swipeOpen} action={swipeAction} onCommit={swipeCommitOpen} />
         )}
         {facts ? (table ? <TableCells facts={facts} columns={tableColumns} /> : <CardLines facts={facts} lines={cardLines as 2 | 3} />) : (
         <div
           role="gridcell"
           data-row-text={rowLayout}
           className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', swipeEnabled && 'relative z-10 bg-inherit')}
-          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && offsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+          style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: swipeEnabled && offsetX ? `translateX(${offsetX}px)` : undefined, transition: swipeEnabled && !swipeDragging ? 'transform 200ms ease-out' : undefined }}
         >
           {/* Checkbox - only for the densities without an avatar while in selection mode */}
           {!mvRow && !densityShowsAvatar(density) && selecting && (
@@ -1011,7 +1022,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
                     {showTagChips && !tagsBesideSubject && tagIds.length > 0 && (
                       <span className={ROW_TAG_GROUP_CLASS}>
                         {tagIds.map((id) => (
-                          <TagBadge key={id} tagId={id} variant={senderLineTight && tagIds.length > 1 ? 'dot' : tagVariant} scope={tagScope} className="max-w-[min(12rem,100%)]" />
+                          <TagBadge key={id} tagId={id} variant={senderLineTight && (showSourceFolder || tagIds.length > 1) ? 'dot' : tagVariant} scope={tagScope} className="max-w-[min(12rem,100%)]" />
                         ))}
                       </span>
                   )}
@@ -1183,6 +1194,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     onMarkAsRead,
     onDelete,
     onArchive,
+    onDeleteConversation,
+    onArchiveConversation,
     onSetTag,
     onMarkAsSpam,
     onUndoSpam,
@@ -1275,14 +1288,11 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     });
 
     const [hoverActionsArmed, armHoverActions] = useArmOnPointerOver();
-    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed } = useLongPress(
-      useCallback((pos) => {
-        onContextMenu?.(
-          { preventDefault: () => {}, stopPropagation: () => {}, clientX: pos.clientX, clientY: pos.clientY } as React.MouseEvent,
-          latestEmail,
-          thread.threadKey,
-        );
-      }, [onContextMenu, latestEmail, thread.threadKey]),
+    const kitoPhone = useKitoPhone();
+    // kitomail: a long press ticks the conversation, as a single row's does.
+    const threadLongPressRef = useRef<() => void>(() => {});
+    const { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel, isPressed: isThreadPressed, takeOverContextMenu: threadTakeOverContextMenu } = useLongPress(
+      useCallback(() => threadLongPressRef.current(), []),
       isMobile
     );
     const threadLongPressHandlers = { onTouchStart: threadOnTouchStart, onTouchEnd: threadOnTouchEnd, onTouchMove: threadOnTouchMove, onTouchCancel: threadOnTouchCancel };
@@ -1292,16 +1302,20 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     // conversation, which keeps the row bold while any of it is unread.
     const threadSwipeRightAction = useSettingsStore((state) => state.swipeRightAction);
     const threadSwipeLeftAction = useSettingsStore((state) => state.swipeLeftAction);
+    // kitomail: a conversation of several messages moves as a whole. A folded row may hold only
+    // its newest message (emailCount counts them all), so the count decides; the caller loads the rest.
+    const wholeConversation = thread.emails.length > 1 || thread.emailCount > 1;
     const {
       swipeEnabled: threadSwipeEnabled, touchHandlers: threadTouchHandlers, offsetX: threadOffsetX,
       side: threadSwipeSide, willCommit: threadWillCommit, consumeTap: threadConsumeTap, meta: threadSwipeMeta,
+      dragging: threadSwipeDragging, open: threadSwipeOpen, commitOpen: threadSwipeCommitOpen, action: threadSwipeAction,
     } = useRowSwipe({
       swipeRows,
       rightAction: threadSwipeRightAction,
       leftAction: threadSwipeLeftAction,
       run: {
-        archive: onArchive && (() => onArchive(latestEmail, thread.emails)),
-        delete: onDelete && (() => onDelete(latestEmail, thread.emails)),
+        archive: onArchive && (() => (wholeConversation && onArchiveConversation ? onArchiveConversation(thread.emails) : onArchive(latestEmail, thread.emails))),
+        delete: onDelete && (() => (wholeConversation && onDeleteConversation ? onDeleteConversation(thread.emails) : onDelete(latestEmail, thread.emails))),
         markRead: onMarkAsRead && (() => onMarkAsRead(latestEmail, hasUnread, thread.emails)),
         star: onToggleStar && (() => onToggleStar(latestEmail, thread.emails)),
         spam: onMarkAsSpam && (() => onMarkAsSpam(latestEmail, thread.emails)),
@@ -1316,7 +1330,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const { variant: tagVariant, placement: tagPlacement, tight: senderLineTight } = useRowTagDisplay((showTagChips && tagIds.length > 0) || !!latestEmail.sourceFolder);
     // A folder chip fills a tight sender line: the tags go named in front of
     // the subject rather than shrinking to a letter.
-    const tagsBesideSubject = tagPlacement === 'subject' || (senderLineTight && showSourceFolder);
+    const tagsBesideSubject = tagPlacement === 'subject' || (senderLineTight && showSourceFolder && !isKitoPhone());
     const tintListRowsByTag = useSettingsStore((state) => state.tintListRowsByTag);
     const tintListRowsByAccount = useSettingsStore((state) => state.tintListRowsByAccount);
     // The tint replaces the dot, and the dot can be switched off on its own (#912).
@@ -1354,6 +1368,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
       emailStore.setState({ selectedEmailKeys: newSelection, lastSelectedEmailKey: emailKeyFor(latestEmail) });
       onTick?.(latestEmail);
     };
+    threadLongPressRef.current = toggleThreadSelection;
 
     const handleThreadCheckboxClick = (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -1366,7 +1381,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     };
 
     // See SingleEmailItem: with rows ticked, a click ticks instead of opening.
-    const threadTogglesOnClick = selecting && !mvRow && !desktopClicks;
+    // kitomail: on a phone a tap ticks or unticks while selecting, in every layout.
+    const threadTogglesOnClick = selecting && (!mvRow || kitoPhone) && !desktopClicks;
 
     const handleHeaderClick = (e: React.MouseEvent) => {
       if (threadSwipeEnabled && threadConsumeTap()) { return; }
@@ -1413,6 +1429,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
+      // kitomail: on a phone a long press selects; Android's contextmenu from it opens no menu.
+      if (kitoPhone && threadTakeOverContextMenu(e)) return;
       onContextMenu?.(e, latestEmail, thread.threadKey);
     };
 
@@ -1553,14 +1571,14 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
             <RowActionsButton label={tStatus('row_actions')} onOpen={handleContextMenu} />
           )}
           {threadSwipeEnabled && threadSwipeMeta && (
-            <SwipeReveal meta={threadSwipeMeta} side={threadSwipeSide} willCommit={threadWillCommit} />
+            <SwipeReveal meta={threadSwipeMeta} side={threadSwipeSide} willCommit={threadWillCommit} open={threadSwipeOpen} action={threadSwipeAction} onCommit={threadSwipeCommitOpen} />
           )}
           {facts ? (table ? <TableCells facts={facts} columns={tableColumns} /> : <CardLines facts={facts} lines={cardLines as 2 | 3} />) : (
           <div
             role="gridcell"
             data-row-text={rowLayout}
             className={cn('px-3', showRowActionButton && onContextMenu && 'pe-12', oneLineRow ? 'flex items-center' : 'flex items-start', mvRow && 'min-h-[var(--list-item-height)]', threadSwipeEnabled && 'relative z-10 bg-inherit')}
-            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && threadOffsetX === 0 ? 'transform 200ms ease-out' : undefined }}
+            style={{ gap: 'var(--density-item-gap)', paddingBlock: mvRow ? undefined : 'var(--density-item-py)', transform: threadSwipeEnabled && threadOffsetX ? `translateX(${threadOffsetX}px)` : undefined, transition: threadSwipeEnabled && !threadSwipeDragging ? 'transform 200ms ease-out' : undefined }}
           >
             {/* Checkbox for thread selection - only for the densities without an avatar while in selection mode */}
             {!mvRow && !densityShowsAvatar(density) && selecting && (
@@ -1758,7 +1776,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
                       {showTagChips && !tagsBesideSubject && tagIds.length > 0 && (
                         <span className={ROW_TAG_GROUP_CLASS}>
                           {tagIds.map((id) => (
-                            <TagBadge key={id} tagId={id} variant={senderLineTight && tagIds.length > 1 ? 'dot' : tagVariant} scope={tagScope} className="max-w-[min(12rem,100%)]" />
+                            <TagBadge key={id} tagId={id} variant={senderLineTight && (showSourceFolder || tagIds.length > 1) ? 'dot' : tagVariant} scope={tagScope} className="max-w-[min(12rem,100%)]" />
                           ))}
                         </span>
                       )}

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCollectionDefaults, writableCollection } from '@/stores/collection-defaults';
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { splitOwnedAndShared, type OwnedAndShared } from "@/lib/owned-and-shared";
 import { stringSetFormat, usePersistedState } from "@/hooks/use-persisted-state";
 import { sidebarIconStart } from "@/components/layout/sidebar/sidebar-look";
-import { SidebarHeading, SidebarItem } from "@/components/layout/sidebar/sidebar-parts";
+import { SidebarHeading, SidebarItem, type SidebarItemMenu } from "@/components/layout/sidebar/sidebar-parts";
 import { useTranslations } from "next-intl";
-import { Check, EyeOff, Pencil, RefreshCw, Star, Trash2, Cake, User, Palette, RotateCcw, Shuffle, ListCheck, Rss, CalendarPlus, TrashX, Share, CursorText } from "@/components/icons";
+import { Check, EyeOff, Pencil, RefreshCw, Star, Trash2, Cake, User, Palette, RotateCcw, Shuffle, ListCheck, CalendarPlus, TrashX, Share, Eraser, Plus, Globe } from "@/components/icons";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/date-format";
 import type { Calendar } from "@/lib/jmap/types";
@@ -33,6 +33,9 @@ import { readableTextOn } from "@/lib/color-transform";
 import { shareRecipientNames, useShareRecipientLabels } from "@/hooks/use-share-recipient-labels";
 import { useCvdColor } from "@/hooks/use-cvd-color";
 import { useCollectionNames } from "@/hooks/use-collection-names";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
+import { KitoCalendarAccount, KitoCalendarHeading, KitoCalendarRow, KitoCalendarSubheading, KitoTasksEntry } from "@/components/calendar/kito-calendar-sidebar";
 
 interface CalendarSidebarPanelProps {
   /** The drawer this is in is closed: a question asked in it is answered no. */
@@ -344,12 +347,18 @@ export function CalendarSidebarPanel({
     }
   };
 
+  // kitomail: the drawer's own rows and headings on the phone (kito-calendar-sidebar.tsx).
+  const kitoPhone = useKitoPhone();
+  const subheading = (label: string, icon?: ReactNode) => (
+    kitoPhone ? <KitoCalendarSubheading>{icon}<span className="truncate">{label}</span></KitoCalendarSubheading> : <SidebarHeading sub label={label} />
+  );
+
   const renderTaskListsSection = () => (
     <div data-testid="task-lists-section">
       {renderSectionHeader('__task_lists__', tUx('task_lists'))}
       {!collapsedAccountGroups.has('__task_lists__') && taskListGroups.map((group) => (
         <div key={group.key}>
-          {group.label && <SidebarHeading sub label={accountLabel(group.label)} />}
+          {group.label && subheading(accountLabel(group.label), <User className="w-3 h-3" aria-hidden="true" />)}
           {group.lists.map((cal) => renderCalendarItem(cal, true))}
         </div>
       ))}
@@ -361,11 +370,11 @@ export function CalendarSidebarPanel({
   const renderCalendarItem = (cal: Calendar, asTaskList = false) => {
     const isVisible = asTaskList ? !hiddenTaskListIds.includes(cal.id) : selectedCalendarIds.includes(cal.id);
     const onToggle = asTaskList ? () => toggleTaskListVisibility(cal.id) : () => onToggleVisibility(cal.id);
-    const color = paint(cal.color || "#3b82f6");
+    const color = paint(cal.color || "#9B59EE");
     // A company calendar can only be shown or hidden: no menu.
     const hasMenu = cal.isCompany ? false : isSubscriptionCalendar(cal.id) ? !!client && !!getSubscriptionForCalendar(cal) : true;
 
-    if (renaming?.id === cal.id) {
+    if (renaming?.id === cal.id && !kitoPhone) {
       return (
         <InlineNameField
           key={cal.id}
@@ -379,6 +388,62 @@ export function CalendarSidebarPanel({
           indent={sidebarIconStart()}
           testId="calendar-rename"
         />
+      );
+    }
+
+    const rowMenu: SidebarItemMenu | undefined = hasMenu ? {
+      label: t('calendar_options', { name: shownName.calendar(cal) }),
+      isOpen: contextMenu.isOpen && contextMenu.data?.id === cal.id,
+      onOpen: (anchor) => openContextMenuFrom(anchor, cal, "end"),
+      onContextMenu: (e) => openContextMenu(e, cal),
+    } : undefined;
+    const rowData = {
+      "data-testid": asTaskList ? "task-list-item" : "calendar-item",
+      "data-calendar-id": cal.id,
+      "data-calendar-name": cal.name,
+      "data-account": cal.accountName ?? '',
+      "data-visible": isVisible,
+    };
+    const rowMarks = (
+      <>
+        {isSubscriptionCalendar(cal.id) && (
+          <>
+            <Globe className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+            {refreshingSubId === getSubscriptionForCalendar(cal)?.id && (
+              <RefreshCw className="w-3 h-3 text-muted-foreground flex-shrink-0 animate-spin [animation-direction:reverse]" />
+            )}
+          </>
+        )}
+        {cal.id === BIRTHDAY_CALENDAR_ID && (
+          <Cake className="w-3 h-3 text-muted-foreground flex-shrink-0" />
+        )}
+        {!cal.isShared && Object.keys(cal.shareWith || {}).length > 0 && (() => {
+          const label = sharedWithLabel(cal);
+          return (
+            <span className="flex-shrink-0 flex items-center" title={label} data-testid="calendar-shared-indicator">
+              <Share className="w-3 h-3 text-muted-foreground" aria-hidden="true" />
+              <span className="sr-only">{label}</span>
+            </span>
+          );
+        })()}
+      </>
+    );
+
+    if (kitoPhone) {
+      return (
+        <Fragment key={cal.id}>
+          <KitoCalendarRow name={shownName.calendar(cal)} color={color} isVisible={isVisible} onToggle={onToggle} marks={rowMarks} menu={rowMenu} buttonProps={rowData} />
+          {renaming?.id === cal.id && (
+            <InlineNameField
+              label={tUx('rename_title')}
+              defaultValue={cal.name}
+              placeholder={tMgmt('name_placeholder')}
+              sheet={{ title: tUx('rename_title'), confirmText: tUx('rename_confirm') }}
+              onSave={(name) => handleRename(cal, name)}
+              onClose={() => setRenaming(null)}
+            />
+          )}
+        </Fragment>
       );
     }
 
@@ -402,43 +467,9 @@ export function CalendarSidebarPanel({
           label={shownName.calendar(cal)}
           className={isVisible ? undefined : "text-muted-foreground"}
           onSelect={onToggle}
-          menu={hasMenu ? {
-            label: t('calendar_options', { name: shownName.calendar(cal) }),
-            isOpen: contextMenu.isOpen && contextMenu.data?.id === cal.id,
-            onOpen: (anchor) => openContextMenuFrom(anchor, cal, "end"),
-            onContextMenu: (e) => openContextMenu(e, cal),
-          } : undefined}
-          buttonProps={{
-            role: "checkbox",
-            "aria-checked": isVisible,
-            "data-testid": asTaskList ? "task-list-item" : "calendar-item",
-            "data-calendar-id": cal.id,
-            "data-calendar-name": cal.name,
-            "data-account": cal.accountName ?? '',
-            "data-visible": isVisible,
-          }}
-          marks={<>
-            {isSubscriptionCalendar(cal.id) && (
-              <>
-                <Rss className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-                {refreshingSubId === getSubscriptionForCalendar(cal)?.id && (
-                  <RefreshCw className="w-3 h-3 text-muted-foreground flex-shrink-0 animate-spin [animation-direction:reverse]" />
-                )}
-              </>
-            )}
-            {cal.id === BIRTHDAY_CALENDAR_ID && (
-              <Cake className="w-3 h-3 text-muted-foreground flex-shrink-0" />
-            )}
-            {!cal.isShared && Object.keys(cal.shareWith || {}).length > 0 && (() => {
-              const label = sharedWithLabel(cal);
-              return (
-                <span className="flex-shrink-0 flex items-center" title={label} data-testid="calendar-shared-indicator">
-                  <Share className="w-3 h-3 text-muted-foreground" aria-hidden="true" />
-                  <span className="sr-only">{label}</span>
-                </span>
-              );
-            })()}
-          </>}
+          menu={rowMenu}
+          buttonProps={{ role: "checkbox", "aria-checked": isVisible, ...rowData }}
+          marks={rowMarks}
         />
       ), "px-5")}</div>
     );
@@ -494,20 +525,20 @@ export function CalendarSidebarPanel({
     const canClear = onClearCalendar && !isBirthday && cal.myRights?.mayDelete !== false;
     const canDelete = onDeleteCalendar && !isBirthday && !cal.isDefault && !cal.isShared;
     const showSeparator = (canCreate || canRename || canShare || canSetDefault || canChangeColor || canResetColor || canUnsubscribe) && (canClear || canDelete);
-    const color = cal.color || "#3b82f6";
+    const color = cal.color || "#9B59EE";
 
     return (
       <ContextMenu ref={menuRef} isOpen={contextMenu.isOpen} position={contextMenu.position} onClose={closeContextMenu}>
         {canCreate && (
           <ContextMenuItem
-            icon={CalendarPlus}
+            icon={kitoPhone ? Plus : CalendarPlus}
             label={tMgmt('new_event_in_calendar')}
             onClick={() => { closeContextMenu(); onCreateEvent(cal); }}
           />
         )}
         {canRename && (
           <ContextMenuItem
-            icon={CursorText}
+            icon={Pencil}
             label={tUx('rename_calendar')}
             onClick={() => { closeContextMenu(); setRenaming(cal); }}
           />
@@ -544,7 +575,8 @@ export function CalendarSidebarPanel({
             onClick={() => { closeContextMenu(); onResetColor!(cal); }}
           />
         )}
-        <CalendarAvailabilityMenu calendar={cal} client={client} onDone={closeContextMenu} />
+        {/* kitomail: whether others see it as busy only matters with sharing. */}
+        {KITOMAIL_FEATURES.sharing && <CalendarAvailabilityMenu calendar={cal} client={client} onDone={closeContextMenu} />}
         {canUnsubscribe && (
           <ContextMenuItem
             icon={EyeOff}
@@ -559,7 +591,7 @@ export function CalendarSidebarPanel({
         {showSeparator && <ContextMenuSeparator />}
         {canClear && (
           <ContextMenuItem
-            icon={TrashX}
+            icon={kitoPhone ? Eraser : TrashX}
             label={tUx('clear_all_events')}
             destructive
             testId="calendar-clear-all"
@@ -580,7 +612,9 @@ export function CalendarSidebarPanel({
 
   // "My calendars" / "Other calendars" fold away like the account groups,
   // and share their remembered state.
-  const renderSectionHeader = (key: string, label: string, onAdd?: () => void) => (
+  const renderSectionHeader = (key: string, label: string, onAdd?: () => void) => (kitoPhone ? (
+    <KitoCalendarHeading label={label} expanded={!collapsedAccountGroups.has(key)} onToggle={() => toggleAccountGroup(key)} onAdd={onAdd} addLabel={tMgmt('add_calendar')} />
+  ) : (
     <SidebarHeading
       label={label}
       expanded={!collapsedAccountGroups.has(key)}
@@ -588,7 +622,7 @@ export function CalendarSidebarPanel({
       onAdd={onAdd}
       addTitle={tMgmt('add_calendar')}
     />
-  );
+  ));
 
   const renderSection = (key: string, label: string, list: Calendar[], onAdd?: () => void) => (
     <div>
@@ -597,9 +631,13 @@ export function CalendarSidebarPanel({
     </div>
   );
 
+  const overdueText = overdueTaskCount > 0 ? `${overdueTaskCount} ${t('tasks.filter_overdue').toLowerCase()}` : null;
   return (
-    <div>
-      {enableCalendarTasks && showTasksEntry && (
+    <div className={kitoPhone ? "mt-4" : undefined}>
+      {enableCalendarTasks && showTasksEntry && kitoPhone && (
+        <KitoTasksEntry label={t('tasks.label')} pending={pendingTaskCount} overdue={overdueText} onOpen={() => setViewMode('tasks')} />
+      )}
+      {enableCalendarTasks && showTasksEntry && !kitoPhone && (
         <SidebarItem
           icon={<ListCheck />}
           label={t('tasks.label')}
@@ -616,12 +654,21 @@ export function CalendarSidebarPanel({
         renderTaskListsSection()
       ) : multiAccountMode && localAccountGroups.length > 0 ? (
         <>
-          {localAccountGroups.map((group) => {
+          {localAccountGroups.map((group, index) => {
             const expanded = !collapsedAccountGroups.has(group.key);
             const { owned, sharedGroups } = group.split;
             return (
-              <div key={group.key}>
-                <SidebarHeading
+              <div key={group.key} className={kitoPhone && index > 0 ? "mt-3" : undefined}>
+                {kitoPhone ? (
+                  <KitoCalendarAccount
+                    label={group.label}
+                    title={group.name && group.name !== group.label ? `${group.name} <${group.label}>` : group.label}
+                    expanded={expanded}
+                    onToggle={() => toggleAccountGroup(group.key)}
+                    onAdd={group.key === activeLocalAccountId ? onCreateCalendar : undefined}
+                    addLabel={tMgmt('add_calendar')}
+                  />
+                ) : <SidebarHeading
                   label={group.label}
                   title={group.name && group.name !== group.label ? `${group.name} <${group.label}>` : group.label}
                   icon={<User className="w-3.5 h-3.5 text-muted-foreground" />}
@@ -630,18 +677,18 @@ export function CalendarSidebarPanel({
                   onToggle={() => toggleAccountGroup(group.key)}
                   onAdd={group.key === activeLocalAccountId ? onCreateCalendar : undefined}
                   addTitle={tMgmt('add_calendar')}
-                />
+                />}
                 {expanded && (
                   <>
                     {owned.length > 0 && (
                       <>
-                        <SidebarHeading sub label={t('my_calendars')} />
+                        {subheading(t('my_calendars'))}
                         {owned.map((cal) => renderCalendarItem(cal))}
                       </>
                     )}
                     {sharedGroups.map((sg) => (
                       <div key={`${group.key}-shared-${sg.label}`}>
-                        <SidebarHeading sub label={sg.label} />
+                        {subheading(sg.label, <Share className="w-3 h-3" />)}
                         {sg.items.map((cal) => renderCalendarItem(cal))}
                       </div>
                     ))}
@@ -656,17 +703,17 @@ export function CalendarSidebarPanel({
           {renderSection('__mine__', t('my_calendars'), personalCalendars, onCreateCalendar)}
 
           {companyCalendars.length > 0 && (
-            <div data-testid="company-calendars-section">
+            <div className={kitoPhone ? "mt-2" : undefined} data-testid="company-calendars-section">
               {renderSection('__organisation__', tCompany('section'), companyCalendars)}
             </div>
           )}
 
           {sharedAccountGroups.length > 0 && (
-            <div>
+            <div className={kitoPhone ? "mt-2" : undefined}>
               {renderSectionHeader('__others__', t('other_calendars'))}
               {!collapsedAccountGroups.has('__others__') && sharedAccountGroups.map((group) => (
                 <div key={group.accountName}>
-                  <SidebarHeading sub label={group.accountName} />
+                  {subheading(group.accountName, <Share className="w-3 h-3" />)}
                   {group.calendars.map((cal) => renderCalendarItem(cal))}
                 </div>
               ))}
@@ -674,7 +721,7 @@ export function CalendarSidebarPanel({
           )}
         </>
       )}
-      {!inTasksView && taskLists.length > 0 && renderTaskListsSection()}
+      {!inTasksView && taskLists.length > 0 && <div className={kitoPhone ? "mt-3" : undefined}>{renderTaskListsSection()}</div>}
 
       {renderCalendarMenu()}
       {ask.fallback}

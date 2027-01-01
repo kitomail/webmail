@@ -2,7 +2,7 @@ import { invoke, call, type SetMethod } from "./core/batch";
 import { recordJmapCall, reportJmapFailure } from "@/lib/error-reporting/client";
 import { getDesktopBridge } from '@/lib/desktop/bridge';
 import { onConnectionsReset } from '@/lib/desktop/connections-reset';
-import { desktopJmapBase, desktopJmapOrigin, isDesktopProxiedServer, withDesktopBlobType } from '@/lib/desktop/jmap-route';
+import { desktopJmapOrigin, isDesktopProxiedServer, withDesktopBlobType } from '@/lib/desktop/jmap-route';
 import { downloadAllowed, saveBlobAs, type DownloadKind } from "@/lib/download-guard";
 import type { SharedAccount } from "./types";
 import type { ClientFeature, ClientKind } from "./client-interface";
@@ -47,6 +47,7 @@ import type { AccountInfo } from "./types";
 import { offlineInterceptor } from "./offline-hooks";
 import { toInertBlob } from "@/lib/file-preview";
 import { IS_LITE_STALWART } from "@/lib/lite";
+import { kitoJmapBase, kitoJmapOrigin } from "@/lib/kito-jmap-here";
 import { toStorageQuota, type StorageQuota } from "@/lib/quota";
 
 /**
@@ -68,8 +69,10 @@ function bulwarkHooks(): JmapCoreHooks {
     // same-origin JMAP server behind a cookie-gated proxy (Pangolin,
     // Authelia) needs the cookie sent.
     credentials: IS_LITE_STALWART ? 'omit' : undefined,
-    discoveryBase: desktopJmapBase,
-    sessionOrigin: desktopJmapOrigin,
+    // kitomail (r9e): the mail server under the webmail's own address, where the proxy answers there.
+    discoveryBase: kitoJmapBase,
+    sessionOrigin: kitoJmapOrigin,
+    fileOrigin: desktopJmapOrigin,
     // A download or upload origin of its own needs the CORS headers the
     // desktop app adds for this account's servers.
     onSession: (serverUrl, urls) => getDesktopBridge()?.servers?.noteSession(serverUrl, urls),
@@ -162,7 +165,7 @@ const SUBMISSION_METHODS: readonly (keyof AsyncMethods<SubmissionSteps> & string
 const ADDRESS_BOOK_METHODS: readonly (keyof AsyncMethods<AddressBookSteps> & string)[] = [
   'getAddressBooks', 'getAllAddressBooks', 'createAddressBook', 'updateAddressBook',
   'setDefaultAddressBook', 'deleteAddressBook', 'getContacts', 'getAllContacts',
-  'getContact', 'getContactWithState', 'createContact', 'updateContact', 'patchContact', 'deleteContact', 'searchContacts',
+  'getContact', 'getContactWithState', 'createContact', 'createContacts', 'updateContact', 'patchContact', 'deleteContact', 'searchContacts',
 ];
 const CALENDAR_METHODS: readonly (keyof AsyncMethods<CalendarSteps> & string)[] = [
   'getCalendarEventNotifications', 'destroyCalendarEventNotifications',
@@ -323,12 +326,10 @@ export class JMAPClient extends JmapCore {
 
   async getQuota(): Promise<StorageQuota | null> {
     if (!this.supportsQuota()) return null;
-    try {
-      const quotas = await quota.getQuotas(this.backgroundTransport, this.accountId, { onError: 'empty', empty: null });
-      return quotas ? toStorageQuota(quotas.list || []) : null;
-    } catch {
-      return null;
-    }
+    // kitomail (r7e): null means the account has no quota. A request that failed throws, so
+    // the last known value stays on screen (email store, fetchQuota).
+    const quotas = await quota.getQuotas(this.backgroundTransport, this.accountId, { onError: 'throw', message: "Quota/get failed" });
+    return toStorageQuota(quotas.list || []);
   }
 
   /**

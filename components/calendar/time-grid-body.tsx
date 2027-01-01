@@ -23,6 +23,8 @@ import type { CalendarEvent, Calendar } from "@/lib/jmap/types";
 import type { useDisplayHours } from "@/hooks/use-display-hours";
 import type { useTimeGridFocus } from "@/hooks/use-time-grid-focus";
 import { useTimeGridInteractions, slotMinuteAt } from "@/hooks/use-time-grid-interactions";
+import { useKitoSlotLongPress } from "@/hooks/use-kito-slot-long-press";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { dayKey } from "@/lib/calendar-scroll-window";
 import { useCalendarErrorMessage } from "@/hooks/use-calendar-error-message";
 import { useCvdColor } from "@/hooks/use-cvd-color";
@@ -122,7 +124,8 @@ export function TimeGrid({ view, grid, layout, label, children }: {
   return (
     <div
       ref={rootRef}
-      className="flex min-h-0 min-w-0 flex-col flex-1 overflow-auto [overflow-anchor:none] max-md:pb-20"
+      // kitomail (12.12.2026): a finger held on an hour makes an event, it does not select the hour's text.
+      className="flex min-h-0 min-w-0 flex-col flex-1 overflow-auto [overflow-anchor:none] max-md:pb-20 pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]"
       style={fitsPane ? { overflowX: "hidden" } : undefined}
       onScroll={handleStripScroll}
       role="grid"
@@ -355,6 +358,10 @@ function TimeSlots({ day, timeFormat, visibleHours, slotProps, isMobile, handler
   const intlFormatter = useDisplayDateFormatter();
   const formatHour = useHourLabel(timeFormat);
   const { handleSlotClick, handleSlotDoubleClick, onContextMenuEmpty } = handlers;
+  // kitomail (12.12.2026): with a finger (tablet, a phone on its side) an empty hour opens "New
+  // event" on a long press only; mouse and trackpad keep Bulwark's click.
+  const touchCreate = useMediaQuery("(pointer: coarse)");
+  const slotLongPress = useKitoSlotLongPress(touchCreate, handleSlotDoubleClick);
   // A slot is read out with its whole date: "Wednesday, October 28, 10:00".
   const slotDateLabel = intlFormatter.dateTime(day, { weekday: "long", month: "long", day: "numeric" });
   return (
@@ -366,9 +373,10 @@ function TimeSlots({ day, timeFormat, visibleHours, slotProps, isMobile, handler
           role="button"
           aria-label={`${slotDateLabel}, ${formatHour(h)}`}
           {...slotProps(day, h, !isMobile)}
-          onClick={(e) => handleSlotClick(day, h, slotMinuteAt(e))}
-          onDoubleClick={(e) => handleSlotDoubleClick(day, h, slotMinuteAt(e))}
-          onContextMenu={onContextMenuEmpty ? (e) => onContextMenuEmpty(e, day, h, false) : undefined}
+          {...slotLongPress(day, h)}
+          onClick={touchCreate ? undefined : (e) => handleSlotClick(day, h, slotMinuteAt(e))}
+          onDoubleClick={touchCreate ? undefined : (e) => handleSlotDoubleClick(day, h, slotMinuteAt(e))}
+          onContextMenu={touchCreate ? (e) => e.preventDefault() : onContextMenuEmpty ? (e) => onContextMenuEmpty(e, day, h, false) : undefined}
           className="relative border-b border-border/50 hover:bg-muted/30 cursor-pointer transition-colors outline-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-[15] focus-visible:after:pointer-events-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary"
           style={{ height: hourHeight }}
         />
@@ -449,7 +457,7 @@ function PendingCard({ columnProps, layout }: { columnProps: ColumnProps; layout
   if (endMin <= hours.startMinutes || startMin >= hours.endMinutes) return null;
   const clip = clipToDisplayHours(startMin, endMin, hours);
   const cal = calendarMap.get(pendingPreview.calendarId);
-  const color = paint(cal?.color || "#3b82f6");
+  const color = paint(cal?.color || "#9B59EE");
   // Drawn like a saved event, in the column it will take, so the new
   // event shows where it will land while it is being created.
   return (

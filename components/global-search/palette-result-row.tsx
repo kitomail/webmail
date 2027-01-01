@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Folder, Repeat, CalendarEvent } from "@/components/icons";
+import { FileText, Folder, Repeat, CalendarDays } from "@/components/icons";
 import { useTranslations } from "next-intl";
 import { Avatar } from "@/components/ui/avatar";
 import { useSenderWarning } from "@/hooks/use-sender-warning";
@@ -37,7 +37,7 @@ function LeadingVisual({ hit }: { hit: GlobalSearchHit }) {
     );
   }
   const [Icon, tint] = hit.kind === 'calendar'
-    ? [CalendarEvent, "bg-violet-500/15 text-violet-600 dark:text-violet-400"]
+    ? [CalendarDays, "bg-violet-500/15 text-violet-600 dark:text-violet-400"]
     : hit.isFolder
       ? [Folder, "bg-amber-500/15 text-amber-600 dark:text-amber-400"]
       : [FileText, "bg-amber-500/15 text-amber-600 dark:text-amber-400"];

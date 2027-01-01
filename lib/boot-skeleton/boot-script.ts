@@ -311,10 +311,10 @@ export function applyBootLayout(root: HTMLElement, c: BootLayoutConfig, widthOf:
     var calView = has(c.calendarViews, view) ? view : '';
     if (!calView && /^\d{4}-\d{2}-\d{2}$/.test(view)) calView = 'month';
     if (!calView && !desktop) {
-      // A phone opens on its own view, Agenda unless another was picked
+      // A phone opens on its own view, the month (kitomail) unless another was picked
       // there (calendar-app.tsx, readPhoneView).
       var phoneView = readLocal('calendar-phone-view');
-      calView = has(c.calendarViews, phoneView) ? phoneView : 'agenda';
+      calView = has(c.calendarViews, phoneView) ? phoneView : 'month';
     }
     if (!calView) {
       var stored = stateOf('calendar-storage').viewMode;

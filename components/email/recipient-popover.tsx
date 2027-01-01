@@ -3,13 +3,15 @@
 import { useState, useRef, useEffect, useLayoutEffect, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Mail, Phone, Building, Copy, UserPlus, User } from "@/components/icons";
+import { Mail, Phone, Building, Copy, UserPlus, Send, ExternalLink } from "@/components/icons";
 import { copyWithToast } from "@/lib/clipboard";
 import { useEscapeKey, useOutsidePress } from "@/hooks/use-dismiss";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { MailtoLink } from "@/components/ui/mailto-link";
 import { useContactStore, findContactByAddress, getContactNameOnly } from "@/stores/contact-store";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
+import { useKitoStep } from "@/hooks/use-kito-step";
 import { useOwnDomainAddress } from "@/hooks/use-own-domain-address";
 import type { ContactCard } from "@/lib/jmap/types";
 import { useAddressContextMenu } from "./address-context-menu";
@@ -133,7 +135,7 @@ export function RecipientCard({ name, email, onViewContact, onClose, children, a
           className={actionClass}
           title={t("action_email_title")}
         >
-          <Mail className="w-3.5 h-3.5" />
+          <Send className="w-3.5 h-3.5" />
           {t("action_email")}
         </MailtoLink>
         {onViewContact && (
@@ -143,7 +145,7 @@ export function RecipientCard({ name, email, onViewContact, onClose, children, a
             className={cn(actionClass, "ms-auto")}
             title={contact ? t("view_contact") : t("view_details")}
           >
-            {contact ? <User className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
+            {contact ? <ExternalLink className="w-3.5 h-3.5" /> : <UserPlus className="w-3.5 h-3.5" />}
             {contact ? t("view_contact") : t("view_details")}
           </button>
         )}
@@ -190,6 +192,9 @@ export function RecipientCardPopover({ anchor, onClose, ignoreRef, ...card }: Re
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  // kitomail (r8h): one step for Back on the phone.
+  const kitoPhone = useKitoPhone();
+  useKitoStep({ levels: kitoPhone ? 1 : 0, onBack: onClose });
 
   useLayoutEffect(() => {
     setPosition(placeCard(anchor, popoverRef.current?.offsetHeight ?? 250));

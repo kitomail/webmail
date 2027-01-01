@@ -12,6 +12,8 @@ import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/file-size";
 import { getFileIconByName } from "@/components/files/file-icons";
 import { getFilesSettings } from "@/components/files/files-settings";
+import { KitoFilePicker } from "./kito-file-picker";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import type { IJMAPClient } from "@/lib/jmap/client-interface";
 import type { FileNode } from "@/lib/jmap/types";
 
@@ -62,6 +64,7 @@ export function FilePickerDialog({ client, onClose, onPick }: FilePickerDialogPr
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Map<string, FileNode>>(() => new Map());
   const [showHidden] = useState(() => getFilesSettings().showHiddenFiles);
+  const phone = useKitoPhone();
 
 
 
@@ -235,6 +238,15 @@ export function FilePickerDialog({ client, onClose, onPick }: FilePickerDialogPr
             : fileRow(node, needle ? folderPath(node) : sharedBy(node)),
         )}
       </div>
+    );
+  }
+
+  if (phone) {
+    return (
+      <KitoFilePicker
+        {...{ client, onClose, onPick, trail, setTrail, query, setQuery, needle, nodes, failed, retry, entries, isFolder, openFolder, selected, toggle, folderPath, sharedBy }}
+        sharedLevel={sharedRoots.length > 0 ? SHARED_WITH_ME : null}
+      />
     );
   }
 

@@ -5,6 +5,7 @@ import { useEffect, useCallback, useRef } from "react";
 import { useCalendarStore, isCalendarViewMode } from "@/stores/calendar-store";
 import type { CalendarViewMode } from "@/stores/calendar/types";
 import { isTeamView } from "@/lib/team-availability";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData } from "@/components/calendar/use-calendar-data";
 
@@ -17,10 +18,10 @@ const phoneViewFormat: StoredFormat<CalendarViewMode | null> = {
   serialize: (mode) => mode,
 };
 
-/** The view a phone opens on: the one last picked there, else Agenda. */
+/** The view a phone opens on: the one last picked there, else the month (kitomail, Style Guide; Bulwark has Agenda). */
 function readPhoneView(tasksAppOn: boolean): CalendarViewMode {
   const stored = readStored(PHONE_VIEW_KEY, null, phoneViewFormat);
-  return stored && !(stored === "tasks" && tasksAppOn) ? stored : "agenda";
+  return stored && !(stored === "tasks" && tasksAppOn) ? stored : "month";
 }
 
 export function useCalendarViewMode(
@@ -31,7 +32,7 @@ export function useCalendarViewMode(
   const tasksAppOn = enableCalendarTasks && showTasksApp && tasksPolicyEnabled;
   const storedViewMode = isCalendarViewMode(viewMode) ? viewMode : "month";
   // The Team view needs free/busy from the server (#1878).
-  const teamViewAvailable = !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
+  const teamViewAvailable = KITOMAIL_FEATURES.sharing && !!client?.supportsAvailability?.() && !!client.getPrincipalsAvailability;
   const normalizedViewMode: CalendarViewMode = tasksSurface
     ? "tasks"
     : (tasksAppOn && storedViewMode === "tasks") || (!teamViewAvailable && isTeamView(storedViewMode))

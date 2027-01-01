@@ -18,8 +18,20 @@ import { locales, defaultLocale } from "@/i18n/routing";
 import { IS_LITE, LITE_MOUNT_GLOBAL } from "@/lib/lite";
 import { accessibilityBootScript } from "@/lib/accessibility-settings";
 import { bootSkeletonScript } from "@/lib/boot-skeleton/boot-script";
+import { KITO_BODY_SKIN_SCRIPT } from "@/lib/boot-skeleton/kito-body-skin";
+import { kitoJmapHereScript } from "@/lib/kito-jmap-here";
 import { WindowControlsHost } from "@/components/layout/window-controls-host";
 import "../globals.css";
+// kitomail (r9d): these come with the page, as before Bulwark 1.26. As files of their own, loaded
+// with the part that needs them, they held back everything drawn in the meantime (React shows a
+// new part, and what changes with it, only once its stylesheets are there): the first mails at
+// the start, and the first message, draft, calendar or settings page opened after it.
+import "@/components/email/email-content.css";
+import "@/components/email/composer.css";
+import "@/components/settings/settings-search.css";
+import "@/components/calendar/calendar-animations.css";
+import "@/components/files/pdf-view.css";
+import "../print.css";
 // Small, and has to hold from the first frame in the desktop app (lib/desktop/boot.ts).
 import "../desktop.css";
 import { desktopBootScript } from "@/lib/desktop/boot";
@@ -279,6 +291,7 @@ export default async function RootLayout({
   let backdropCss = "";
   let backdropAttrs: Record<string, string> = {};
   let fontsCss = "";
+  let jmapServer = "";
   if (IS_LITE) {
     // Static export: no request, no nonce, no admin config.
     parentOrigin = process.env.NEXT_PUBLIC_PARENT_ORIGIN || "";
@@ -290,6 +303,7 @@ export default async function RootLayout({
     // Admin setting, then NEXT_PUBLIC_PARENT_ORIGIN, read per request. The
     // iframe bridge only posts to the origin named in this meta tag.
     parentOrigin = configManager.get<string>("parentOrigin", "") || "";
+    jmapServer = configManager.get<string>("jmapServerUrl", "") || "";
     locale = await resolveRequestLocale();
     nonce = (await headers()).get("x-nonce") ?? "";
     themeColorConfigured = await hasExplicitThemeColor();
@@ -325,7 +339,7 @@ export default async function RootLayout({
           suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: `
-              (function() {${IS_LITE ? liteLocaleBootstrap() : ""}
+              (function() {${IS_LITE ? liteLocaleBootstrap() : kitoJmapHereScript(jmapServer)}
                 ${desktopBootScript()}
                 ${IS_LITE ? "" : appLockBootScript()}
                 ${IS_LITE ? "" : signedOutStartScript(process.env.NEXT_PUBLIC_BASE_PATH ?? "")}
@@ -349,7 +363,17 @@ export default async function RootLayout({
       </head>
       <body
         className={`${hankenGrotesk.variable} antialiased`}
+        // kitomail (r4v): the script below gives <body> the design's mark before React takes the page.
+        suppressHydrationWarning
       >
+        {/* kitomail (r4v): the design (data-theme-skin) is on <html> from the boot script; kitomail.css
+            styles a design through <body>, so the loading screen and the first frames already look like
+            it (Mizu's floating buttons, not Shimo's bar). lib/theme-loader.ts sets the same later. */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: KITO_BODY_SKIN_SCRIPT }}
+        />
         <ServiceWorkerRegistration />
         <WindowControlsHost />
         {!themeColorConfigured && <ThemeColorSync />}

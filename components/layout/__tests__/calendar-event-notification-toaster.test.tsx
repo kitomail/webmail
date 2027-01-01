@@ -11,7 +11,10 @@ const info = vi.fn();
 const warning = vi.fn();
 vi.mock('@/stores/toast-store', () => ({ toast: { info: (...a: unknown[]) => info(...a), warning: (...a: unknown[]) => warning(...a) } }));
 const recorded = vi.fn();
-vi.mock('@/stores/notification-center-store', () => ({ recordNotification: (...a: unknown[]) => recorded(...a) }));
+vi.mock('@/stores/notification-center-store', () => ({
+  recordNotification: (...a: unknown[]) => recorded(...a),
+  useNotificationCenterStore: { getState: () => ({ showAccount: () => {} }) },
+}));
 
 const { useAuthStore } = await import('@/stores/auth-store');
 const { useCalendarEventNotificationStore } = await import('@/stores/calendar-event-notification-store');
@@ -90,6 +93,7 @@ describe('CalendarEventNotificationToaster', () => {
         show([shared('1')]);
         expect(recorded).toHaveBeenCalledWith(expect.objectContaining({
           path: '/calendar/event/e-1?account=jean&login=login-a',
+          account: 'login-a',
         }));
       } finally {
         useAuthStore.setState(prevAuth, true);

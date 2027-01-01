@@ -13,6 +13,12 @@ import { cookieJar } from './helpers/mail-admin-rig';
 // Synced settings with a shared store (#1066): every replica reads and
 // writes the one store, never its own disk.
 
+// kitomail: the settings are keyed on the account the mail server names for the credential.
+vi.mock('@/lib/auth/verify-jmap-auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/auth/verify-jmap-auth')>()),
+  resolveSessionUsername: async () => USER,
+}));
+
 vi.mock('@/lib/auth/session-secret', () => ({
   getSessionSecret: () => 's'.repeat(64),
   hasSessionSecret: () => true,

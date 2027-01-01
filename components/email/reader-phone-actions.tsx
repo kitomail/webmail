@@ -11,6 +11,7 @@ import { ArrowLeft, X } from "@/components/icons";
 import type { MessageActionOptions, MessageSubmenuKey } from "./message-actions";
 import type { useMoveMenu } from "./move-target-list";
 import type { useRulesAvailability } from "./rules-menu";
+import { KitoReaderSheet, type KitoReaderSheetState } from "./kito-reader-sheet";
 import { ReaderMorePanelBody } from "./reader-more-menu";
 import type { ReaderBarAction, ReaderBarActions } from "./reader-bar-actions";
 
@@ -20,6 +21,11 @@ export interface ReaderPhoneMorePanelProps {
   t: Translate;
   tCommon: Translate;
   tContextMenu: Translate;
+  tSidebar: Translate;
+  /** kitomail: the phone's sheet in place of the panel from the side. */
+  kitoSheet: KitoReaderSheetState;
+  /** kitomail: how many messages the open conversation has. */
+  conversationSize?: number;
   email: Email;
   isMobile: boolean;
   /** Inside a Pro pane: the panel covers the pane, not the viewport. */
@@ -59,6 +65,7 @@ export interface ReaderPhoneMorePanelProps {
  * reader draws it on every render.
  */
 export function renderReaderPhoneMorePanel(p: ReaderPhoneMorePanelProps): ReactNode {
+  if (p.kitoSheet.phone) return <KitoReaderSheet panel={p} sheet={p.kitoSheet} />;
   const {
     t, tCommon, tContextMenu, email, isMobile, isPaneScoped, isScheduled, moreMenuOpen, setMoreMenuOpen,
     moreMenuSlideEnabled, moreMenuSub, setMoreMenuSub, leaveMoreMenuSub, closeMoreMenu, moreMenuId, mobileMoreRef,

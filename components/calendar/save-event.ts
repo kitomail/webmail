@@ -21,6 +21,7 @@ import { formEnd, formStart, savedStatusFields, timedFormDuration } from "@/lib/
 import { buildAlertsPatch } from "@/lib/calendar-event-form-alerts";
 import { blankContactKeywords } from "@/lib/contacts/keywords";
 import { shiftWallClock } from "@/lib/calendar-event-time";
+import { pendingAttachmentFile } from "@/components/calendar/kito-event-files";
 
 function virtualLocations(uri: string): CalendarEvent["virtualLocations"] {
   return {
@@ -243,9 +244,9 @@ async function applyAttachments(form: EventDraft, data: Partial<CalendarEvent>) 
     if (pendingAttachments.length > 0) {
       try {
         if (!attachTarget) throw new Error("Not connected");
-        added = await Promise.all(pendingAttachments.map(async ({ file }) => attachmentLink(
-          await attachTarget.client.uploadBlob(file, { accountId: attachTarget.accountId, noHold: true }),
-          file.name,
+        added = await Promise.all(pendingAttachments.map(async (pending) => attachmentLink(
+          await attachTarget.client.uploadBlob(await pendingAttachmentFile(attachTarget.client, pending), { accountId: attachTarget.accountId, noHold: true }),
+          pending.file.name,
         )));
       } catch {
         toast.error(t("attachments.upload_failed"));

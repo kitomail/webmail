@@ -21,7 +21,8 @@ function renderView() {
     locations: { l1: { '@type': 'Location', name: 'Hauptstrasse 1, Berlin' } },
   } as unknown as CalendarEvent;
   render(<EventModal event={event} calendars={calendars} onSave={vi.fn()} onClose={vi.fn()} />);
-  return screen.getByTitle('Hauptstrasse 1, Berlin');
+  // kitomail: without a link the place is text to copy, without a title.
+  return screen.queryByTitle('Hauptstrasse 1, Berlin') ?? screen.getByText('Hauptstrasse 1, Berlin');
 }
 
 afterEach(() => {
@@ -31,6 +32,7 @@ afterEach(() => {
 
 describe('EventModal address link', () => {
   it('opens Google Maps with third-party traffic allowed', () => {
+    useSettingsStore.setState({ mapsProvider: 'google' });
     expect(renderView().getAttribute('href')).toMatch(/^https:\/\/www\.google\.com\/maps\//);
   });
 

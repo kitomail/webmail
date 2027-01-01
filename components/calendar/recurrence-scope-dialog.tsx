@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { ModalShell } from "@/components/ui/modal-shell";
 import { AnchoredPopover, useIsPhoneViewport, type PopoverAnchorRect } from "@/components/ui/anchored-popover";
 import { Button } from "@/components/ui/button";
+import { KitoActionSheet } from "@/components/kitomail/action-sheet";
+import { useKitoPhone } from "@/hooks/use-kito-phone";
 import { Repeat, Trash2, X } from "@/components/icons";
 
 export type RecurrenceEditScope = "this" | "this_and_future" | "all";
@@ -50,6 +52,7 @@ export function RecurrenceScopeDialog({
   const isMobile = useIsPhoneViewport();
   const id = useId();
   const [selected, setSelected] = useState<RecurrenceEditScope>("this");
+  const phone = useKitoPhone();
 
 
   if (!isOpen) return null;
@@ -70,6 +73,23 @@ export function RecurrenceScopeDialog({
   const title = isDelete
     ? t("delete_question")
     : isRsvp ? t("rsvp_title") : t(isTask ? "edit_task_title" : "edit_title");
+
+  // kitomail (r8k, 28.12.2026): on a phone an action sheet, as every question there (confirm-dialog.tsx).
+  // A tap on a scope answers at once.
+  if (phone) {
+    const question = isDelete ? undefined : isRsvp ? t("rsvp_description") : t(isTask ? "task_description" : "description");
+    return (
+      <KitoActionSheet
+        isOpen
+        onClose={onClose}
+        title={title}
+        message={question ?? note}
+        details={question && note ? <p data-kito-action-message="" style={{ textAlign: "center" }}>{note}</p> : undefined}
+        cancelText={t("cancel")}
+        actions={options.map(({ value, label }) => ({ label, destructive: isDelete, onSelect: () => onSelect(value) }))}
+      />
+    );
+  }
 
   if (anchorRect && !isMobile) {
     return (

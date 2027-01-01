@@ -9,6 +9,12 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useCalendarStore } from '@/stores/calendar-store';
 import { toast } from '@/stores/toast-store';
 
+// kitomail: Bulwark's own defaults under test (kitomail's: components/kitomail/__tests__/kitomail-features.test.tsx).
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { ...actual, KITOMAIL_FEATURES: { ...actual.KITOMAIL_FEATURES, sharing: true, scheduling: true, fewSettings: false } };
+});
+
 // "Count in my availability" (#1973): a calendar's includeInAvailability, from
 // its menu in Calendar and in Settings > Calendar management.
 
