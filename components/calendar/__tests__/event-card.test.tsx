@@ -4,6 +4,12 @@ import { EventCard } from '../event-card';
 import { useSettingsStore } from '@/stores/settings-store';
 import type { Calendar, CalendarEvent, CalendarParticipant } from '@/lib/jmap/types';
 
+// kitomail (r9k): events are light on a desktop (kito-light-events-r9k.test.tsx); Bulwark's own look, by the setting, stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, lightEvents: false } };
+});
+
 // #1110: an invitation the user declined - the whole series or one occurrence
 // of an accepted series - stays on the calendar, struck through and drawn as
 // an outline like a cancelled event, instead of looking like one they will

@@ -3,6 +3,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 import { addBodyMediaToAttachments } from '@/lib/jmap/body-media-attachments';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // MAIL-25 / R6: one action list for a message. The row's menu, the reader's
 // ⋮ and the phone's More panel show the same entries; Print, View source and
 // Export work from the row, Pin and Copy to account from the reader.

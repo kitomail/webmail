@@ -5,6 +5,12 @@ import { clearAllHooks } from '@/lib/plugin-hooks';
 import type { EmailViewerProps } from '../email-viewer';
 import './helpers/noop-resize-observer';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // Dates in the markup are formatted in the machine's zone and, for "today"
 // or "this week", against the clock: both pinned to what the snapshots were
 // recorded with, so they hold on every machine (CI runs in UTC).

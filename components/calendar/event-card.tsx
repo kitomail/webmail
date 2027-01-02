@@ -14,6 +14,7 @@ import { gridReplyState, type GridReplyState } from "@/lib/calendar-reply-state"
 import { useReplyEmailsFor } from "@/hooks/use-reply-emails";
 import { getEventEndDate, getEventStartDate } from "@/lib/calendar-utils";
 import { useSettingsStore } from "@/stores/settings-store";
+import { useLightEvents } from "@/hooks/use-light-events";
 import type { MonthTimedEventStyle } from "@/stores/settings-state";
 import { readableTextOn } from "@/lib/color-transform";
 import { getEventColor } from "@/lib/calendar-event-color";
@@ -363,7 +364,7 @@ function useEventCard(props: EventCardProps) {
   const startDate = getEventStartDate(event);
   const timeFormat = useSettingsStore((state) => state.timeFormat);
   const showTimeInMonthView = useSettingsStore((state) => state.showTimeInMonthView);
-  const tinted = useSettingsStore((state) => state.calendarTintedEvents);
+  const tinted = useLightEvents();
   // "Show names next to colours": the calendar's name on the event, so the
   // colour is not the only way to tell Work from Personal (WCAG 1.4.1).
   const showColorNames = useSettingsStore((state) => state.showColorNames);

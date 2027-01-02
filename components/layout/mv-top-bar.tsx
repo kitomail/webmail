@@ -223,8 +223,13 @@ export function MvTopBar({
     ...(supportsFiles && filesEnabled
       ? [{ id: "files", icon: Folder, label: t("files"), href: "/files" }]
       : []),
-    { id: "settings", icon: Settings, label: t("settings"), href: "/settings" },
+    ...(KITOMAIL_FEATURES.settingsInAppMenu
+      ? [{ id: "settings", icon: Settings, label: t("settings"), href: "/settings" }]
+      : []),
   ];
+  // kitomail (r9k): four tiles stand two by two, three of them in one row.
+  const appTiles = apps.length + pluginPages.length + sidebarApps.length;
+  const appColumns = appTiles === 2 || appTiles === 4 ? 2 : 3;
 
   const isAdminCurrent = adminActive && !activeAppId;
   const isActive = (href: string) =>
@@ -379,15 +384,17 @@ export function MvTopBar({
 
       <div className="flex items-center gap-1 shrink-0">
         <NotificationBell placement="below" className="w-12 h-12 rounded-full" />
-        <button
-          type="button"
-          onClick={showShortcuts}
-          className="grid place-items-center w-12 h-12 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          title={t("keyboard_shortcuts")}
-          aria-label={t("keyboard_shortcuts")}
-        >
-          <Keyboard className="w-5 h-5" />
-        </button>
+        {KITOMAIL_FEATURES.topBarShortcuts && (
+          <button
+            type="button"
+            onClick={showShortcuts}
+            className="grid place-items-center w-12 h-12 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            title={t("keyboard_shortcuts")}
+            aria-label={t("keyboard_shortcuts")}
+          >
+            <Keyboard className="w-5 h-5" />
+          </button>
+        )}
         {/* Admin (Stalwart admins), as in the navigation rail this bar replaces.
             A hard navigation because /admin lives outside the [locale] tree. */}
         {(isStalwartAdmin || adminActive) && (
@@ -452,9 +459,13 @@ export function MvTopBar({
               onKeyDown={onAppsKeyDown}
               role="menu"
               aria-label={t("nav_label")}
-              className="absolute end-0 top-full mt-1 z-50 w-72 max-h-[70vh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 shadow-xl"
+              data-mv-app-menu={appColumns}
+              className={cn(
+                "absolute end-0 top-full mt-1 z-50 max-h-[70vh] overflow-y-auto rounded-2xl border border-border bg-popover p-3 shadow-xl",
+                appColumns === 2 ? "w-52" : "w-72",
+              )}
             >
-              <div className="grid grid-cols-3 gap-1">
+              <div className={cn("grid gap-1", appColumns === 2 ? "grid-cols-2" : "grid-cols-3")}>
                 {apps.map((app) => {
                   const Icon = app.icon;
                   return (

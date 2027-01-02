@@ -510,11 +510,10 @@ function moreGroupOf(key: MessageActionKey): number {
   return at >= 0 ? at : MORE_GROUPS.length - 1.5;
 }
 
-/** Splits one message's actions into the row menu's top level and its "More actions". */
-export function rowMenuSections(list: MessageActionEntry[]): { top: MessageActionEntry[]; more: MessageActionEntry[] } {
-  const top = tidySeparators(list.filter((entry) => entry.kind === "separator" || ROW_MENU_KEYS.has(entry.key)));
+/** What of a message's actions the top level does not show, in the groups of "More actions". */
+function moreSections(list: MessageActionEntry[], onTop: (key: MessageActionKey) => boolean): MessageActionEntry[] {
   const rest = list.filter(
-    (entry): entry is Exclude<MessageActionEntry, { kind: "separator" }> => entry.kind !== "separator" && !ROW_MENU_KEYS.has(entry.key),
+    (entry): entry is Exclude<MessageActionEntry, { kind: "separator" }> => entry.kind !== "separator" && !onTop(entry.key),
   );
   // Stable: within a group the list's own order stays.
   const sorted = rest
@@ -525,7 +524,36 @@ export function rowMenuSections(list: MessageActionEntry[]): { top: MessageActio
     if (i > 0 && sorted[i - 1].group !== group) more.push(SEPARATOR);
     more.push(entry);
   });
-  return { top, more };
+  return more;
+}
+
+/** Splits one message's actions into the row menu's top level and its "More actions". */
+export function rowMenuSections(list: MessageActionEntry[]): { top: MessageActionEntry[]; more: MessageActionEntry[] } {
+  const top = tidySeparators(list.filter((entry) => entry.kind === "separator" || ROW_MENU_KEYS.has(entry.key)));
+  return { top, more: moreSections(list, (key) => ROW_MENU_KEYS.has(key)) };
+}
+
+/**
+ * kitomail (02.01.2027, r9k): what the ⋮ of an open message shows at its top level, in this order and
+ * with a line between the groups: a draft's or a scheduled message's own entries and Restore; the
+ * toolbar's buttons that found no room there (those it shows are left out already, see `omit`);
+ * answering; an event, the pin and printing. Everything else is under "More actions".
+ */
+const READER_MENU_GROUPS: MessageActionKey[][] = [
+  ["edit_draft", "reschedule", "cancel_and_edit", "cancel_send", "restore"],
+  ["archive", "spam", "delete", "read", "move", "tag", "star"],
+  ["reply", "reply_all", "forward"],
+  ["create_event", "pin", "print"],
+];
+
+/** Splits an open message's actions into the short ⋮ menu and its "More actions". */
+export function readerMenuSections(list: MessageActionEntry[]): { top: MessageActionEntry[]; more: MessageActionEntry[] } {
+  const top = READER_MENU_GROUPS.flatMap((group) => [
+    ...group.flatMap((key) => list.filter((entry) => entry.kind !== "separator" && entry.key === key)),
+    SEPARATOR,
+  ]);
+  const onTop = new Set<MessageActionKey>(READER_MENU_GROUPS.flat());
+  return { top: tidySeparators(top), more: moreSections(list, (key) => onTop.has(key)) };
 }
 
 export interface SelectionActionOptions {

@@ -22,6 +22,7 @@ import { RulesPanel } from "./rules-menu";
 import type { QuickRuleTarget } from "@/lib/filters/quick-rule-target";
 import { kitoPhoneIcon } from "@/lib/kito-phone-icons";
 import { useNewFolderForMove } from "./kito-new-folder";
+import { KITOMAIL_FEATURES } from "@/lib/kitomail-features";
 
 interface ReaderMoreMenuProps {
   menu: UseContextMenuReturn<null>;
@@ -88,6 +89,7 @@ export function ReaderMoreMenu({ menu, asRow = false, options, label, mailboxes,
       // A row's menu brings the team's actions itself.
       extras={asRow ? options.extras?.filter((entry) => entry.kind !== "separator" && entry.key === "extra:team_note") : options.extras}
       rowMenu={asRow}
+      readerMenu={!asRow && KITOMAIL_FEATURES.shortReaderMenu}
       rowPlugins={false}
       extraEntries={pluginEntries}
     />

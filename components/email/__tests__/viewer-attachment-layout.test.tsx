@@ -4,6 +4,12 @@ import type { Email, Mailbox } from '@/lib/jmap/types';
 import type { IJMAPClient } from '@/lib/jmap/client-interface';
 import { ATTACHMENT_DRAG_MIME, parseAttachmentDragPayload } from '@/lib/attachment-drag-payload';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // Attachments always sit right under the message header and its security
 // warnings (forged sender, reported phishing, the plugins' S/MIME and PGP
 // banners), above the "External content" banner and the body, in every

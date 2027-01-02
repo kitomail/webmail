@@ -29,7 +29,7 @@ import { PluginActions, useMessageActionTarget, usePluginActions, useRowActionTa
 import { usePluginSlotOffers } from "@/hooks/use-plugin-slot-offers";
 import { usePluginRowBadges } from "@/components/email/plugin-row-badges";
 import { Palette, Star } from "@/components/icons";
-import { rowMenuSections, tidySeparators, useMessageActionList, useSelectionActionList, type MessageActionEntry, type MessageActionKey } from "./message-actions";
+import { readerMenuSections, rowMenuSections, tidySeparators, useMessageActionList, useSelectionActionList, type MessageActionEntry, type MessageActionKey } from "./message-actions";
 import { restoreTarget, restoreTargetForAll } from "@/lib/trash-origin";
 import { resolveMoveOwnerAccountId } from "@/lib/move-targets";
 import { buildMoveMenu, type MoveMenuModel } from "@/lib/move-menu";
@@ -180,6 +180,8 @@ interface EmailContextMenuProps {
    * "More actions". The reader's ⋮ is that "more" already, so it shows them all.
    */
   rowMenu?: boolean;
+  /** kitomail (r9k): the reader's ⋮ with the daily few on top, the rest under "More actions" too. */
+  readerMenu?: boolean;
   /**
    * "more": only what a selection's menu has under "More actions", for the
    * selection view's More actions button.
@@ -274,6 +276,7 @@ export function EmailContextMenu({
   extraEntries,
   label,
   rowMenu = false,
+  readerMenu = false,
   section = "all",
 }: EmailContextMenuProps) {
   const emailStore = useEmailStoreApi();
@@ -625,9 +628,9 @@ export function EmailContextMenu({
         {extraEntries}
       </>
     );
-  } else if (rowMenu) {
-    // A row's menu: the usual few, the rest one level down.
-    const { top, more } = rowMenuSections(singleEntries);
+  } else if (rowMenu || readerMenu) {
+    // A row's menu: the usual few, the rest one level down. kitomail: the reader's ⋮ likewise.
+    const { top, more } = rowMenu ? rowMenuSections(singleEntries) : readerMenuSections(singleEntries);
     body = (
       <>
         {renderTop(top, false)}

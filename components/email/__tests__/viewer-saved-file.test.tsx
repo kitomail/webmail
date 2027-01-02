@@ -3,6 +3,12 @@ import { describe, it, expect, vi } from 'vitest';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 import './helpers/noop-resize-observer';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // A message opened from a file (desktop-p3-5) is in no folder: the reader offers
 // answering, Print and Move (an import), not what acts on a stored message.
 

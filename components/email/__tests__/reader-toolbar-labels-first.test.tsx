@@ -3,6 +3,12 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // The reader toolbar hid whole buttons (Forward, Archive, Move, at 1024 px
 // even Reply) while their labels stayed. Now the labels go first, and Reply,
 // Reply all, Forward, Archive and Move stay while anything else can give way.

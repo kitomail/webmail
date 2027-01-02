@@ -20,6 +20,11 @@ describe('kitomail features', () => {
       topBarAccount: false,
       readerLinkStatus: false,
       ownPicture: false,
+      // 02.01.2027 (r9k): the desktop.
+      topBarShortcuts: false,
+      settingsInAppMenu: false,
+      shortReaderMenu: true,
+      lightEvents: true,
     });
   });
 

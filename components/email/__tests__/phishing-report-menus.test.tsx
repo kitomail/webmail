@@ -12,6 +12,12 @@ import { FilePreviewModal } from '@/components/files/file-preview-modal';
 import { stampProSource } from '@/components/pro/pro-email-view';
 import { useEmailStore } from '@/stores/email-store';
 
+// kitomail (r9k): the reader's ⋮ is short here (kito-reader-menu-r9k.test.tsx); Bulwark's whole list stays tested.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, shortReaderMenu: false } };
+});
+
 // Where "Report phishing" shows: the row menu, the reader's ⋮ and a
 // selection's menu, only while the admin set an address and not in your own
 // folders. A reported message ($phishing) shows a banner and its links are off.

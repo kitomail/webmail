@@ -23,6 +23,7 @@ export const KITOMAIL_FEATURES: {
   adminProbe: boolean; settingsInMailbox: boolean; remindersPerCalendar: boolean;
   eventColor: boolean; scheduling: boolean; bulkDeleteAsks: boolean; unifiedAcrossAccounts: boolean;
   topBarAccount: boolean; readerLinkStatus: boolean; ownPicture: boolean;
+  topBarShortcuts: boolean; settingsInAppMenu: boolean; shortReaderMenu: boolean; lightEvents: boolean;
 } = {
   subAddressing: false,
   serverDetails: false,
@@ -96,4 +97,15 @@ export const KITOMAIL_FEATURES: {
   // kitomail (01.01.2027, r9g): new in Bulwark 1.26.4, not decided yet: an own picture under Settings > Account,
   // kept in the own contact. The phone's page has no row for it.
   ownPicture: false,
+  // kitomail (02.01.2027, r9k): the desktop's top bar has no button for the keyboard shortcuts. The shortcuts
+  // stay, and so does their list: `?`, and Settings > Accessibility.
+  topBarShortcuts: false,
+  // kitomail (02.01.2027, r9k): the app menu names the apps only; Settings is the gear right beside it.
+  settingsInAppMenu: false,
+  // kitomail (02.01.2027, r9k): the ⋮ of an open message shows the daily few, everything else is under
+  // "More actions" (readerMenuSections in components/email/message-actions.ts).
+  shortReaderMenu: true,
+  // kitomail (02.01.2027, r9k): on a desktop an event is a light tint of its calendar's colour with a bar
+  // at its start (hooks/use-light-events.ts). The phone keeps its own look.
+  lightEvents: true,
 };

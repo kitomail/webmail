@@ -14,6 +14,11 @@ vi.mock('../account-switcher', () => ({
   },
 }));
 vi.mock('@/hooks/use-config', () => ({ useConfig: () => ({ appName: 'Mail' }) }));
+// kitomail (r9k): the button is switched off; where it is on, it works as in Bulwark.
+vi.mock('@/lib/kitomail-features', async (importOriginal) => {
+  const original = await importOriginal<typeof import('@/lib/kitomail-features')>();
+  return { KITOMAIL_FEATURES: { ...original.KITOMAIL_FEATURES, topBarShortcuts: true } };
+});
 vi.mock('@/hooks/use-stalwart-admin', () => ({ useStalwartAdmin: () => false }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: nav.push, back: vi.fn(), replace: vi.fn() }),

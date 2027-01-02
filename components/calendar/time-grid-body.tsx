@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useDisplayDateFormatter } from "@/hooks/use-display-date-formatter";
 import { format } from "date-fns";
 import { cn } from "@/lib/cn";
-import { useSettingsStore } from "@/stores/settings-store";
+import { useLightEvents } from "@/hooks/use-light-events";
 import { EventCard, eventFillClass, eventFillStyle } from "./event-card";
 import { HiddenEventsIndicator } from "./display-hours-controls";
 import {
@@ -451,7 +451,7 @@ function DragOverlay({ timeFormat, dragCreate, dropTarget, hours, hourHeight, vi
 function PendingCard({ columnProps, layout }: { columnProps: ColumnProps; layout?: TimedEventLayout }) {
   const { view, colWidth, hours, hourHeight, pendingPreview, calendarMap, timeFormat } = columnProps;
   const paint = useCvdColor();
-  const tintedEvents = useSettingsStore((s) => s.calendarTintedEvents);
+  const tintedEvents = useLightEvents();
   if (!layout || !pendingPreview) return null;
   const { startMinutes: startMin, endMinutes: endMin, column, totalColumns } = layout;
   if (endMin <= hours.startMinutes || startMin >= hours.endMinutes) return null;
