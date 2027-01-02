@@ -74,7 +74,7 @@ export interface PhoneTabBarProps {
   pageName: (page: RegisteredPage) => string | undefined;
   pathname: string;
   pluginPages: RegisteredPage[];
-  prefetchLinks: false | undefined;
+  prefetchLinks: boolean;
   t: ReturnType<typeof useTranslations<"sidebar">>;
   tabBarRef: (el: HTMLElement | null) => void;
   tabBarScrollRef: React.RefObject<HTMLDivElement | null>;

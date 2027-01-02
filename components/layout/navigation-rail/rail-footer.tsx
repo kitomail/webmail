@@ -41,7 +41,7 @@ export interface RailFooterProps {
   onCloseInlineApp?: (() => void) | undefined;
   onLogout: (() => void) | undefined;
   onShowShortcuts: (() => void) | undefined;
-  prefetchLinks: false | undefined;
+  prefetchLinks: boolean;
   quota: StorageQuota | null | undefined;
   /** The shell can go without its rail: the footer has the button that folds it away. */
   foldable?: boolean;

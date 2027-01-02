@@ -196,7 +196,7 @@ export function KitoContactWindowWide({ sections, letters, density, keep, render
     if (!letters) return <div key="all">{content}</div>;
     return (
       <section key={letter} role="group" aria-label={letter}>
-        <div aria-hidden data-kito-letter="" className="sticky top-0 z-10 px-4 py-0.5 bg-background/90 backdrop-blur-sm text-2xs font-medium text-muted-foreground">
+        <div aria-hidden data-contact-letter="" data-kito-letter="" className="sticky top-0 z-10 px-4 py-0.5 bg-background/90 backdrop-blur-sm text-2xs font-medium text-muted-foreground">
           {letter}
         </div>
         {content}

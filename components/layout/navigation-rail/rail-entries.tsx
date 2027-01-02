@@ -41,7 +41,7 @@ export interface RailEntriesProps {
   pageName: (page: RegisteredPage) => string | undefined;
   pathname: string;
   pluginPages: RegisteredPage[];
-  prefetchLinks: false | undefined;
+  prefetchLinks: boolean;
   sidebarAppsEnabled: boolean;
   t: ReturnType<typeof useTranslations<"sidebar">>;
   tGlobalSearch: ReturnType<typeof useTranslations<"global_search">>;

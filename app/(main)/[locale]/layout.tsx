@@ -29,7 +29,6 @@ import { PaneCycleHost } from "@/components/layout/pane-cycle";
 import { FindInMessageHost } from "@/components/email/find-in-message";
 import { SidebarAppFramesHost } from "@/components/layout/sidebar-app-frames-host";
 import { FocusRescueHost } from "@/components/layout/focus-rescue";
-import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { LazyDocumentHost } from "@/components/documents/lazy-document-host";
 import { CommandPaletteHost } from "@/components/command-palette/command-palette";
 import { AccountShortcutsHost } from "@/components/layout/account-shortcuts";
@@ -147,7 +146,8 @@ export default async function LocaleLayout({
                   {!IS_LITE && <DeferredWindowMenuBar />}
                   {!IS_LITE && <DeferredDesktopHost />}
                   <SessionTimeoutGuard />
-                  <NavigationProgress />
+                  {/* kitomail (r9j): no NavigationProgress here, Bulwark's loading bar at the top (#2196).
+                      The apps' pages are fetched ahead (hooks/use-prefetch-after-start.ts). */}
                   <DeferredAccountTemplateSync />
                   <DeferredCalendarAlertsRunner />
                   <PushPromptProvider>{children}</PushPromptProvider>

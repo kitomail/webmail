@@ -37,13 +37,13 @@ describe('rail links while the page starts on "/"', () => {
 
     nav.pathname = '/mail/folder/inbox';
     rerender(<NavigationRail orientation="vertical" collapsed />);
-    expect(allPrefetch()).toEqual(['undefined']);
+    expect(allPrefetch()).toEqual(['true']);
     unmount();
   });
 
   it('prefetch at once in a rail mounted after the start, even on "/"', () => {
     nav.pathname = '/';
     render(<NavigationRail orientation="vertical" collapsed />);
-    expect(allPrefetch()).toEqual(['undefined']);
+    expect(allPrefetch()).toEqual(['true']);
   });
 });

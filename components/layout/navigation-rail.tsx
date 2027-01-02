@@ -31,7 +31,7 @@ import { useBottomControls } from "@/hooks/use-bottom-controls";
 import { useAllInboxesUnread } from "@/hooks/use-all-inboxes-unread";
 import { readLogoHint, readRailHints, writeLogoHint, writePluginPageHints, writeRailHints, type RailHint } from "@/lib/boot-skeleton/hints";
 import { useStalwartAdminSettled } from "@/lib/admin/stalwart-admin-settled";
-import { usePrefetchAfterStart } from "@/hooks/use-prefetch-after-start";
+import { usePagesAhead } from "@/hooks/use-prefetch-after-start";
 import { savePendingMailto } from "@/lib/protocol-handlers/session";
 import { useSidebarAppBadges } from "@/components/layout/sidebar-app-badge";
 import { useRailOverflow } from "@/hooks/use-rail-overflow";
@@ -123,7 +123,7 @@ export function NavigationRail({
   // In the Pro shell the route is always /pro: the tab in front says which page is shown.
   const pathname = onNavigate ? activePagePath ?? "" : routePath;
   // Not while the page starts on "/" (see the hook).
-  const prefetchLinks = usePrefetchAfterStart(routePath) ? undefined : false;
+  const prefetchLinks = usePagesAhead(routePath);
   const tabBarScrollRef = useRef<HTMLDivElement>(null);
   const [tabBarWidth, setTabBarWidth] = useState(0);
   useEffect(() => {
